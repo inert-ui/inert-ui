@@ -1,0 +1,30 @@
+A progress bar. With `value` it shows how much is done. Without `value` it shows that work is going on and that the amount left is not known.
+
+## Basic example
+
+```example Progress
+<Progress value={40} max={100} aria-label="Uploading" />
+```
+
+## Examples
+
+### Unknown progress
+
+Leave out `value`.
+
+```tsx
+<Progress aria-label="Loading" />
+```
+
+### A different scale
+
+`max` is the value that means done. It is 1 by default, as on a native `<progress>`.
+
+```tsx
+<Progress value={3} max={8} aria-label="Step 3 of 8" />
+```
+
+## Accessibility
+
+- Name the bar with `aria-label`, so that a screen reader says what is in progress.
+- A screen reader reads the value as a percentage of `max`.

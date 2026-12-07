@@ -1,0 +1,191 @@
+---
+title: A progress bar that follows a job
+description: A form starts work on the server. A Progress in its place asks the server how far the work is, and the form returns when it is done.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+import Level from "../../../../components/docs/Level.astro";
+
+<Level name="HTML first" line="The work starts without script. The bar moves only with htmx." />
+
+A form starts something that takes a while, such as sending a message to every subscriber. While it runs, the page shows a Progress where the form was. With htmx that part of the page asks the server again twice a second, so the bar moves. When the work is done the form is back and the asking stops.
+
+This is htmx's [Progress Bar](https://htmx.org/examples/progress-bar/) example, built with a native `<progress>`. Nothing has to tell htmx to stop: the element that asks is replaced by one that does not.
+
+## The recipe
+
+One component prints the form or the progress, depending on whether work is going on.
+
+<Tabs syncKey="markup">
+<TabItem label="Astro">
+
+```astro
+---
+// components/Send.astro
+import { Button, Field, Input, Progress } from "inert-ui/astro";
+import { sending } from "../data.ts";
+import type { Message, Rejected } from "../forms.ts";
+
+interface Props {
+  rejected?: Rejected<typeof Message> | undefined;
+}
+const { sent = {}, errors = {} } = Astro.props.rejected ?? {};
+const job = sending();
+---
+
+{job ? (
+  <div
+    id="send"
+    hx-get="/messages"
+    hx-trigger="every 500ms"
+    hx-select="#send"
+    hx-select-oob="#flash:innerHTML"
+    hx-swap="outerHTML"
+  >
+    <p id="send-label">
+      Sending “{job.subject}”: {job.sent} of {job.recipients}.
+    </p>
+    <Progress value={job.sent} max={job.recipients} aria-labelledby="send-label" />
+    <noscript>
+      <a href="/messages">Check again</a>
+    </noscript>
+  </div>
+) : (
+  <div
+    id="send"
+    hx-boost="true"
+    hx-target="this"
+    hx-select="#send"
+    hx-swap="outerHTML"
+    hx-push-url="false"
+  >
+    <form class="row" action="/messages" method="post">
+      <Field inLabel="Subject" inInvalid="Enter a subject." inError={errors.subject}>
+        <Input id="send-subject" name="subject" required value={sent.subject} />
+      </Field>
+      <Button type="submit" inVariant="primary">Send to everyone active</Button>
+    </form>
+  </div>
+)}
+```
+
+```astro
+---
+// pages/messages.astro: the page answers its own form.
+import Flash from "../components/Flash.astro";
+import Send from "../components/Send.astro";
+import { delivered, send } from "../data.ts";
+import { Message, read } from "../forms.ts";
+import { tell } from "../hx.ts";
+import Page from "../layouts/Page.astro";
+
+const form = await read(Astro.request, Message);
+if (form?.ok) {
+  send(form.values.subject);
+  return Astro.redirect("/messages", 303);
+}
+if (form) Astro.response.status = 422;
+
+// The request that finds the message gone out says so, once.
+const done = delivered();
+if (done) tell(Astro.response, { trigger: "messages-changed" });
+---
+
+<Page title="Messages">
+  <Flash message={done && `“${done.subject}” went out to ${done.recipients}.`} />
+  <Send rejected={form} />
+</Page>
+```
+
+</TabItem>
+<TabItem label="Plain HTML">
+
+While the work is going on:
+
+```html
+<div
+  id="send"
+  hx-get="/messages"
+  hx-trigger="every 500ms"
+  hx-select="#send"
+  hx-select-oob="#flash:innerHTML"
+  hx-swap="outerHTML"
+>
+  <p id="send-label">Sending “Our year in numbers”: 2 of 4.</p>
+  <progress class="in-progress" value="2" max="4" aria-labelledby="send-label"></progress>
+  <noscript>
+    <a href="/messages">Check again</a>
+  </noscript>
+</div>
+```
+
+Before and after:
+
+```html
+<div id="send" hx-boost="true" hx-target="this" hx-select="#send" hx-swap="outerHTML" hx-push-url="false">
+  <form action="/messages" method="post">
+    <div class="in-field">
+      <label class="in-label" for="send-subject">Subject</label>
+      <input class="in-input" id="send-subject" name="subject" required />
+      <p class="in-error">Enter a subject.</p>
+    </div>
+    <button class="in-button" type="submit" data-variant="primary">Send to everyone active</button>
+  </form>
+</div>
+```
+
+The page also holds the status message, which the last answer fills:
+
+```html
+<output id="flash" role="status"></output>
+```
+
+</TabItem>
+</Tabs>
+
+## How it works
+
+1. The form posts to the page. The server starts the work and redirects to the page with a 303.
+2. While work is going on, the page prints the progress where the form was: a paragraph that says how far it is, and a `<progress>` named by that paragraph.
+3. That element has `hx-trigger="every 500ms"`. htmx requests the page twice a second, and `hx-select="#send"` takes the element's new state out of the answer.
+4. When the work is done, the page prints the form again. The form's element has no `hx-trigger`, so nothing asks any more.
+5. The request that finds the work done reports it once. The page prints a status message, and `hx-select-oob="#flash:innerHTML"` puts its text in the status message that is already in the page. The server also sends `HX-Trigger: messages-changed`, and the table of sent messages reloads itself on that event.
+
+The form is sent with `hx-boost`, in the same way as in [A card that turns into its form](/docs/recipes/click-to-edit/). The progress comes back as the answer to the form, in place.
+
+## Without htmx
+
+The form posts, the server starts the work, and the page shows how far it is at that moment. The bar does not move. A `<noscript>` holds a link that loads the page again. When the work is done, the page shows the form and the message.
+
+## What will catch you
+
+- Each answer replaces the whole element. Put nothing inside it that the user types into or that holds focus.
+- A `<progress>` needs a name. Here `aria-labelledby` points at the paragraph, which also says the numbers in words.
+- The paragraph is not a live region, so it is not announced twice a second. The result is reported once, through the status message.
+- Fill the status message that is in the page, and leave the element itself in place. `#flash:innerHTML` does that. A live region is meant to be in the page before its text changes.
+- The server reports that the work is done once. A second tab that asks later gets the form without the message.
+- `hx-push-url="false"` on the form's element keeps the address bar unchanged when the form is sent.
+- A 303 response is followed by the browser, and its headers do not reach htmx. Send `HX-Trigger` on the response with status 200.
+
+## Recipe API
+
+### Attributes
+
+| Attribute | On | Purpose |
+|---|---|---|
+| [`hx-get="/messages"`](https://htmx.org/attributes/hx-get/) | The progress element | The page that prints the current state. |
+| [`hx-trigger="every 500ms"`](https://htmx.org/attributes/hx-trigger/) | The progress element | Requests the page again every 500 ms, for as long as the element is in the page. |
+| [`hx-select="#send"`](https://htmx.org/attributes/hx-select/) | Both elements | Takes the element with this id out of the answer, which is a whole page. |
+| [`hx-select-oob="#flash:innerHTML"`](https://htmx.org/attributes/hx-select-oob/) | The progress element | Also takes the status message out of the answer and puts its text in the page's one. |
+| [`hx-swap="outerHTML"`](https://htmx.org/attributes/hx-swap/) | Both elements | Replaces the element, not only its content. |
+| [`hx-boost="true"`](https://htmx.org/attributes/hx-boost/) | The form's element | Sends the form inside it with htmx. |
+| `value`, `max` | The `<progress>` | Native HTML. How far the work is. |
+
+### Server responses
+
+| Request | Status | Headers | Body |
+|---|---|---|---|
+| `POST /messages`, subject rejected | 422 | None | The page, with the form and its error. |
+| `POST /messages`, subject accepted | 303 | `Location: /messages` | Empty. |
+| `GET /messages`, work going on | 200 | None | The page, with the progress. |
+| `GET /messages`, work just done | 200 | [`HX-Trigger: messages-changed`](https://htmx.org/headers/hx-trigger/) | The page, with the form and the message. |

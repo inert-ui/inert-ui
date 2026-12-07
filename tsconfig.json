@@ -1,0 +1,41 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "types": ["node"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "jsx": "react-jsx"
+  },
+  "include": ["components", "generator", "generated", "scripts", "tests", "types", "*.config.ts"],
+  // Astro files are checked by `astro check`, with tests/astro/tsconfig.json.
+  // Solid has its own JSX, so its files have a tsconfig.json of their own.
+  // Svelte files are checked by svelte-check, with tests/svelte/tsconfig.json.
+  // Each app under tests/apps is a project of its own, as a consumer's would be.
+  "exclude": [
+    "generator/composed",
+    "generated/astro/index.ts",
+    "generated/solid",
+    "generated/svelte",
+    "tests/astro",
+    "tests/solid",
+    "tests/svelte",
+    "tests/apps/react",
+    "tests/apps/solid",
+    "tests/apps/astro",
+    "tests/apps/svelte",
+    "tests/apps/web-components"
+  ]
+}

@@ -1,0 +1,18 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+@layer inert.components {
+  :where(.in-badge) {
+    display: inline-flex;
+    align-items: center;
+    padding-inline: calc(var(--in-space) * 1.5);
+    border: var(--in-border-width) solid var(--in-border);
+    border-radius: var(--in-radius-lg);
+    background-color: var(--in-fill);
+    color: var(--in-fg);
+    font-family: var(--in-font);
+    font-size: var(--in-text-sm);
+    font-weight: var(--in-weight-strong);
+    line-height: var(--in-leading);
+    white-space: nowrap;
+  }
+}

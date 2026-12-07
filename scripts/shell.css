@@ -1,0 +1,89 @@
+/*
+  The page around a fixture: the bar at the top, and a few layout helpers the
+  fixtures use. It is not part of the library, so it may use literal values.
+  scripts/page.ts reads it on every request: edit it and reload.
+*/
+:root {
+  color-scheme: light dark;
+}
+
+:root:has(#scheme-light:checked) {
+  color-scheme: light;
+}
+
+:root:has(#scheme-dark:checked) {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  padding: 2rem;
+  background: var(--in-bg);
+  color: var(--in-fg);
+  font:
+    1rem/1.5 system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+}
+
+.shell-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  margin-block-end: 2rem;
+  padding-block-end: 1rem;
+  border-block-end: 1px dashed var(--in-border);
+  font-size: 0.875rem;
+}
+
+.shell-bar a {
+  color: inherit;
+}
+
+.shell-bar fieldset {
+  display: flex;
+  gap: 0.75rem;
+  margin: 0;
+  margin-inline-start: auto;
+  padding: 0;
+  border: 0;
+}
+
+main {
+  max-inline-size: 44rem;
+}
+
+main > section {
+  margin-block-end: 2.5rem;
+}
+
+main > section > h2 {
+  margin: 0 0 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.tall {
+  block-size: 150vh;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-block-end: 0.75rem;
+}
+
+.stack {
+  display: grid;
+  gap: 1rem;
+  max-inline-size: 22rem;
+}
+
+.gap {
+  display: grid;
+  gap: 1rem;
+}

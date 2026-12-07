@@ -1,0 +1,147 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  Opt-in. Load it while developing and it outlines markup mistakes and lists
+  their codes in a corner of the page. It is never part of the main bundle.
+
+  The variant and size lists in IN003 and IN004 are checked against the
+  component descriptions by a test, so they cannot drift.
+*/
+@layer inert.debug {
+  /* IN001 */
+  :where(button.in-button:not([type])),
+  /* IN002 */
+  :where(.in-dialog:not([aria-label], [aria-labelledby])),
+  /* IN003 */
+  :where(.in-button[data-variant]:not([data-variant="primary"], [data-variant="secondary"], [data-variant="outline"], [data-variant="danger"], [data-variant="ghost"], [data-variant="link"])),
+  /* IN004 */
+  :where([class*="in-"][data-size]:not([data-size="sm"], [data-size="lg"])),
+  /* IN005 */
+  :where(.in-select option:not([value])),
+  /* IN006 */
+  :where(.in-radio:not(fieldset .in-radio)),
+  /* IN007 */
+  :where(.in-input:not([id], [aria-label], [aria-labelledby])),
+  /* IN008 */
+  :where([commandfor]:not(button)),
+  /* IN009 */
+  :where(.in-dialog:not(dialog), .in-select:not(select), .in-details:not(details)),
+  /* IN010 */
+  :where(.in-popover:not([popover])),
+  /* IN011 */
+  :where(form[method="dialog" i] .in-button[type="button"]) {
+    outline: calc(var(--in-ring-width) * 1.5) dashed var(--in-danger);
+    outline-offset: var(--in-ring-offset);
+  }
+
+  /* A closed dialog or popover is not rendered, so its outline would never be seen. Show it. */
+  :where(.in-dialog:not([aria-label], [aria-labelledby], [open])),
+  :where(.in-dialog:not(dialog), .in-popover:not([popover])) {
+    display: block;
+  }
+
+  :where(:root:has(button.in-button:not([type]))) {
+    --in-debug-001: "IN001  A button has no type.\A";
+  }
+
+  :where(:root:has(.in-dialog:not([aria-label], [aria-labelledby]))) {
+    --in-debug-002: "IN002  A dialog has no accessible name.\A";
+  }
+
+  :where(
+    :root:has(
+      .in-button[data-variant]:not(
+          [data-variant="primary"],
+          [data-variant="secondary"],
+          [data-variant="outline"],
+          [data-variant="danger"],
+          [data-variant="ghost"],
+          [data-variant="link"]
+        )
+    )
+  ) {
+    --in-debug-003: "IN003  A button has a variant that does not exist.\A";
+  }
+
+  :where(:root:has([class*="in-"][data-size]:not([data-size="sm"], [data-size="lg"]))) {
+    --in-debug-004: "IN004  A component has a size that does not exist.\A";
+  }
+
+  :where(:root:has(.in-select option:not([value]))) {
+    --in-debug-005: "IN005  An option has no value.\A";
+  }
+
+  :where(:root:has(.in-radio:not(fieldset .in-radio))) {
+    --in-debug-006: "IN006  A radio is not inside a fieldset.\A";
+  }
+
+  :where(:root:has(.in-input:not([id], [aria-label], [aria-labelledby]))) {
+    --in-debug-007: "IN007  An input may have no label: it has no id and no aria-label.\A";
+  }
+
+  :where(:root:has([commandfor]:not(button))) {
+    --in-debug-008: "IN008  commandfor is on something that is not a button.\A";
+  }
+
+  :where(:root:has(.in-dialog:not(dialog), .in-select:not(select), .in-details:not(details))) {
+    --in-debug-009: "IN009  An in- class is on the wrong element.\A";
+  }
+
+  :where(:root:has(.in-popover:not([popover]))) {
+    --in-debug-010: "IN010  A popover has the class but not the popover attribute.\A";
+  }
+
+  /*
+    The Button will not close the dialog. React, Solid and Astro turn it into a
+    submit button for you; Svelte cannot, and neither can plain HTML.
+  */
+  :where(:root:has(form[method="dialog" i] .in-button[type="button"])) {
+    --in-debug-011: "IN011  A button in a dialog's closing form has type=button, so it closes nothing.\A";
+  }
+
+  /* The list. It only exists while at least one code is set. */
+  :where(
+    :root:has(
+      button.in-button:not([type]),
+      .in-dialog:not([aria-label], [aria-labelledby]),
+      .in-button[data-variant]:not(
+          [data-variant="primary"],
+          [data-variant="secondary"],
+          [data-variant="outline"],
+          [data-variant="danger"],
+          [data-variant="ghost"],
+          [data-variant="link"]
+        ),
+      [class*="in-"][data-size]:not([data-size="sm"], [data-size="lg"]),
+      .in-select option:not([value]),
+      .in-radio:not(fieldset .in-radio),
+      .in-input:not([id], [aria-label], [aria-labelledby]),
+      [commandfor]:not(button),
+      .in-dialog:not(dialog),
+      .in-select:not(select),
+      .in-details:not(details),
+      .in-popover:not([popover]),
+      form[method="dialog" i] .in-button[type="button"]
+    )
+  )::after {
+    content: "inert-ui debug\A" var(--in-debug-001, "") var(--in-debug-002, "")
+      var(--in-debug-003, "") var(--in-debug-004, "") var(--in-debug-005, "")
+      var(--in-debug-006, "") var(--in-debug-007, "") var(--in-debug-008, "")
+      var(--in-debug-009, "") var(--in-debug-010, "") var(--in-debug-011, "");
+    position: fixed;
+    inset-block-end: calc(var(--in-space) * 3);
+    inset-inline-end: calc(var(--in-space) * 3);
+    z-index: 2147483647;
+    max-inline-size: calc(100vi - var(--in-space) * 6);
+    padding: calc(var(--in-space) * 3);
+    border: var(--in-border-width) solid var(--in-danger);
+    border-radius: var(--in-radius);
+    background-color: var(--in-surface);
+    color: var(--in-fg);
+    box-shadow: var(--in-shadow);
+    font-family: var(--in-font-mono);
+    font-size: var(--in-text-sm);
+    line-height: var(--in-leading);
+    white-space: pre-wrap;
+  }
+}

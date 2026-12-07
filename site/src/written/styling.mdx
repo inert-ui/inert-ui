@@ -1,0 +1,94 @@
+---
+title: Styling
+description: Restyle the components with CSS variables, themes and your own CSS.
+---
+
+The look of every component comes from 40 CSS variables. Hover and pressed colours, small and large sizes, paddings and gaps are calculated from them, so one variable changes every component that uses it.
+
+## Setting variables
+
+Set the variables on `:root`, in a stylesheet of your own.
+
+```css
+:root {
+  --in-accent: #0b5fff;
+  --in-radius: 0;
+  --in-control: 2rem;
+}
+```
+
+The library's rules are in cascade layers and have zero specificity. A rule of your own overrides them wherever it is loaded, and `!important` is never needed.
+
+## Variables
+
+All 40 variables, with their default values and what each controls.
+
+{/* variables */}
+
+## Themes
+
+A theme is one `:root` block that sets some or all of the variables. The package includes one theme, Ledger, as an example. Load a theme after the library.
+
+```css
+@import "inert-ui";
+@import "inert-ui/themes/ledger.css";
+```
+
+![The same components in the default look and in the Ledger theme](../../../../../docs/images/themes.gif)
+
+The complete Ledger theme:
+
+{/* ledger */}
+
+## Dark mode
+
+Each colour variable holds a light and a dark value, written with `light-dark()`. The value used follows the `color-scheme` of the page. The library does not set `color-scheme`, so a page is light until you set it.
+
+To follow the user's system setting:
+
+```css
+:root {
+  color-scheme: light dark;
+}
+```
+
+To force one scheme, set `color-scheme: dark` or `color-scheme: light`. It can be set on any element, so a part of a page can use the other scheme.
+
+When you set a colour variable yourself, give it both values:
+
+```css
+:root {
+  --in-accent: light-dark(#0b5fff, #7aa7ff);
+}
+```
+
+## Styling one component
+
+Some components read a variable of their own before the shared one. A Button reads `--in-button-radius` and uses `--in-radius` when it is not set. Set the component's variable to change that component only.
+
+```css
+:root {
+  --in-button-radius: 999px;
+}
+```
+
+Each component's page lists its own variables under "Styling".
+
+## Your own CSS
+
+For anything the variables do not cover, write CSS for the component's class. Every class starts with `in-`, and variants and sizes are `data-variant` and `data-size` attributes.
+
+```css
+.in-input {
+  border-width: 0 0 1px;
+  border-radius: 0;
+}
+
+.in-button[data-variant="primary"] {
+  text-transform: uppercase;
+}
+```
+
+## With an agent
+
+The `inert-ui-theme` skill maps a `DESIGN.md` or brand notes onto the variables and writes the `:root` block. See [Agents](/docs/agents/).

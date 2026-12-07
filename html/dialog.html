@@ -1,0 +1,82 @@
+<section>
+  <h2>Dialog</h2>
+  <div class="row">
+    <button class="in-button" type="button" id="open-edit" commandfor="edit" command="show-modal">Edit profile</button>
+    <button class="in-button" type="button" data-variant="danger" id="open-delete" commandfor="delete" command="show-modal">Delete project</button>
+    <button class="in-button" type="button" id="open-terms" commandfor="terms" command="show-modal">Read the terms</button>
+    <button class="in-button" type="button" id="open-blur" commandfor="blur" command="show-modal">Blurred backdrop</button>
+  </div>
+
+  <dialog class="in-dialog" id="edit" aria-labelledby="edit-title" aria-describedby="edit-description" closedby="any">
+    <header class="in-dialog-header">
+      <h2 id="edit-title">Edit profile</h2>
+      <p id="edit-description">Shown on your public page.</p>
+    </header>
+    <div class="in-dialog-body">
+      <form id="edit-form" action="/dialog">
+        <div class="in-field">
+          <label class="in-label" for="display-name">Display name</label>
+          <input class="in-input" id="display-name" name="name" value="Vlad" required>
+        </div>
+      </form>
+    </div>
+    <footer class="in-dialog-footer">
+      <form method="dialog"><button class="in-button" type="submit" id="edit-cancel">Cancel</button></form>
+      <button class="in-button" type="submit" data-variant="primary" id="edit-save" form="edit-form">Save</button>
+    </footer>
+    <button class="in-dialog-close" type="button" commandfor="edit" command="close" aria-label="Close"></button>
+  </dialog>
+
+  <dialog class="in-dialog" id="delete" aria-labelledby="delete-title">
+    <h2 id="delete-title">Delete this project?</h2>
+    <p>This can't be undone.</p>
+    <form method="dialog">
+      <button class="in-button" type="submit" id="delete-cancel">Cancel</button>
+      <button class="in-button" type="submit" data-variant="danger" value="delete">Delete</button>
+    </form>
+  </dialog>
+
+  <dialog class="in-dialog" data-backdrop="blur" id="blur" aria-labelledby="blur-title" closedby="any">
+    <h2 id="blur-title">Blurred backdrop</h2>
+    <p>The page behind is blurred instead of darkened.</p>
+    <form method="dialog"><button class="in-button" type="submit">Close</button></form>
+  </dialog>
+
+  <dialog class="in-dialog" id="terms" aria-labelledby="terms-title" closedby="any">
+    <header class="in-dialog-header">
+      <h2 id="terms-title">Terms</h2>
+    </header>
+    <div class="in-dialog-body" id="terms-body" tabindex="0">
+      <p>The body scrolls. The header and the footer stay where they are.</p>
+      <p>1. A long document goes here.</p>
+      <p>2. A long document goes here.</p>
+      <p>3. A long document goes here.</p>
+      <p>4. A long document goes here.</p>
+      <p>5. A long document goes here.</p>
+      <p>6. A long document goes here.</p>
+      <p>7. A long document goes here.</p>
+      <p>8. A long document goes here.</p>
+      <p>9. A long document goes here.</p>
+      <p>10. A long document goes here.</p>
+      <p>11. A long document goes here.</p>
+      <p>12. A long document goes here.</p>
+      <p>13. A long document goes here.</p>
+      <p>14. A long document goes here.</p>
+      <p>15. A long document goes here.</p>
+      <p>16. A long document goes here.</p>
+      <p>17. A long document goes here.</p>
+      <p>18. A long document goes here.</p>
+      <p>19. A long document goes here.</p>
+      <p>20. A long document goes here.</p>
+      <p>21. A long document goes here.</p>
+      <p>22. A long document goes here.</p>
+      <p>23. A long document goes here.</p>
+      <p>24. A long document goes here.</p>
+    </div>
+    <footer class="in-dialog-footer">
+      <button class="in-button" type="button" id="terms-close" commandfor="terms" command="close">Close</button>
+    </footer>
+  </dialog>
+</section>
+
+<div class="tall" aria-hidden="true"></div>

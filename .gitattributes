@@ -1,0 +1,6 @@
+# One line ending everywhere. Without this, a Windows checkout turns every file
+# to CRLF and `pnpm format:check` fails on a clean clone.
+* text=auto eol=lf
+
+*.gif binary
+*.png binary

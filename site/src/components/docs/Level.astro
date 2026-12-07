@@ -1,0 +1,15 @@
+---
+// A component's level, under its title: Native, Enhancement or Composed.
+import { Badge } from "inert-ui/astro";
+
+interface Props {
+  name: string;
+  line: string;
+}
+
+const { name, line } = Astro.props;
+---
+
+<p class="level not-content">
+  <Badge>{name}</Badge> {line}
+</p>

@@ -1,0 +1,70 @@
+/*
+  Ledger: a dense, square, paper-and-ink look in a monospace face.
+
+  A theme is one :root block that sets tokens and nothing else. Load it after
+  the library. Every colour holds a light and a dark value, in that order.
+  Tokens this file leaves out keep their defaults; DESIGN.md lists all 40.
+*/
+:root {
+  /* The page background. */
+  --in-bg: light-dark(oklch(0.965 0.012 85), oklch(0.19 0.012 85));
+  /* The background of controls, menus and dialogs. */
+  --in-surface: light-dark(oklch(0.985 0.008 85), oklch(0.23 0.012 85));
+  /* Text. */
+  --in-fg: light-dark(oklch(0.24 0.02 60), oklch(0.93 0.015 85));
+  /* Quieter text: hints, placeholders, table headings. */
+  --in-fg-muted: light-dark(oklch(0.46 0.02 60), oklch(0.72 0.015 85));
+  /* Every border and dividing line. Here as dark as the text, for an inked look. */
+  --in-border: light-dark(oklch(0.24 0.02 60), oklch(0.72 0.015 85));
+  /* Soft backgrounds: a hovered row, a badge, a zebra stripe. */
+  --in-fill: light-dark(oklch(0.92 0.02 85), oklch(0.28 0.015 85));
+  /* The brand colour: primary buttons, ticked checkboxes, switches that are on. */
+  --in-accent: light-dark(oklch(0.5 0.17 255), oklch(0.74 0.13 255));
+  /* Text and marks that sit on the accent. */
+  --in-accent-fg: light-dark(oklch(0.985 0.008 85), oklch(0.19 0.012 85));
+  /* Errors and destructive actions. */
+  --in-danger: light-dark(oklch(0.52 0.2 30), oklch(0.7 0.17 30));
+  /* The keyboard focus ring. */
+  --in-ring: light-dark(oklch(0.5 0.17 255), oklch(0.74 0.13 255));
+  /* The veil over the page behind a dialog. */
+  --in-backdrop: oklch(0.24 0.02 60 / 0.3);
+
+  /* The typeface of every component. The default inherits the page's. */
+  --in-font: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* Small text: hints, badges, small controls. */
+  --in-text-sm: 0.75rem;
+  /* The text size of controls and of content inside components. */
+  --in-text: 0.8125rem;
+  /* Large text: dialog titles, large controls. */
+  --in-text-lg: 0.9375rem;
+  /* The weight of buttons, labels and headings inside components. */
+  --in-weight-strong: 700;
+
+  /* The height of every button, input and select. Small and large scale from it. */
+  --in-control: 1.875rem;
+  /* Multiplies padding and gaps. Below 1 is tighter, above 1 is roomier. */
+  --in-density: 0.75;
+  /* The size of checkboxes, radios and the marks inside controls. */
+  --in-icon: 0.875rem;
+
+  /* The corners of controls. Zero makes them square. */
+  --in-radius: 0rem;
+  /* The corners of dialogs and other large surfaces. */
+  --in-radius-lg: 0rem;
+  /* The gap between a control and its focus ring. */
+  --in-ring-offset: 1px;
+
+  /* The shadow under buttons. Here none. */
+  --in-shadow-sm: 0 0 0 transparent;
+  /* The shadow under menus and popovers. Here a hard offset, like a stamp. */
+  --in-shadow: 0.25rem 0.25rem 0 oklch(0.24 0.02 60 / 0.25);
+  /* The shadow under dialogs. */
+  --in-shadow-lg: 0.5rem 0.5rem 0 oklch(0.24 0.02 60 / 0.25);
+
+  /* How long things take to open, close and change colour. Reduced motion still wins. */
+  --in-duration: 80ms;
+  /* How far a menu or dialog travels as it appears. */
+  --in-distance: 0.25rem;
+  /* How strongly a control darkens on hover. Pressed is twice this. */
+  --in-hover-mix: 12%;
+}

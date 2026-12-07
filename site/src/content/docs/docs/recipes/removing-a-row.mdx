@@ -1,0 +1,96 @@
+---
+title: Removing a row after a confirmation
+description: A ConfirmDialog in a table row. htmx sends its form and removes the row from the page.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+import Level from "../../../../components/docs/Level.astro";
+
+<Level name="HTML first" line="Works without script. htmx improves it." />
+
+Each row of a table has a "Remove" button that opens a [Confirm dialog](/docs/components/confirm-dialog/). Confirming posts a form. With htmx the form is sent in the background and the row is taken out of the page without a reload.
+
+## The recipe
+
+The ConfirmDialog is written as usual, with an `action`. The four `hx-` attributes go on an element around it.
+
+<Tabs syncKey="markup">
+<TabItem label="Astro">
+
+```astro
+<span hx-boost="true" hx-target="closest tr" hx-swap="delete" hx-push-url="false">
+  <ConfirmDialog
+    inTitle={`Remove ${row.name}?`}
+    inDescription="They stop receiving messages at once."
+    inConfirmLabel="Remove"
+    inVariant="danger"
+    action={`/subscribers/${row.id}/delete`}
+  >
+    <Button slot="trigger" inSize="sm" inVariant="ghost">Remove</Button>
+  </ConfirmDialog>
+</span>
+```
+
+</TabItem>
+<TabItem label="Plain HTML">
+
+```html
+<span hx-boost="true" hx-target="closest tr" hx-swap="delete" hx-push-url="false">
+  <button class="in-button" type="button" data-size="sm" data-variant="ghost" commandfor="remove-7" command="show-modal">
+    Remove
+  </button>
+  <dialog class="in-dialog" id="remove-7" role="alertdialog" aria-labelledby="remove-7-title" aria-describedby="remove-7-description">
+    <header class="in-dialog-header">
+      <h2 id="remove-7-title">Remove Anna Kowalska?</h2>
+      <p id="remove-7-description">They stop receiving messages at once.</p>
+    </header>
+    <footer class="in-dialog-footer">
+      <form method="dialog"><button class="in-button" type="submit">Cancel</button></form>
+      <form method="post" action="/subscribers/7/delete">
+        <button class="in-button" type="submit" data-variant="danger">Remove</button>
+      </form>
+    </footer>
+  </dialog>
+</span>
+```
+
+</TabItem>
+</Tabs>
+
+## How it works
+
+1. `hx-boost="true"` makes htmx send the forms inside the element in the background instead of letting the browser submit them. The form keeps its `action` and `method`.
+2. On a successful response, `hx-swap="delete"` removes the target, and `hx-target="closest tr"` makes the target the table row that contains the form.
+3. The dialog is inside the row, so it is removed together with the row.
+4. `hx-push-url="false"` keeps the address bar unchanged. A boosted form would otherwise put its address there.
+
+The Cancel button is in a `<form method="dialog">`. htmx does not boost forms with that method, so Cancel only closes the dialog.
+
+In the example app the answer also has the header `HX-Trigger: subscribers-changed`. The row is gone without it. The header is for the other parts of the page that show the list, such as the [numbers above it](/docs/recipes/lazy-loading/).
+
+## Without htmx
+
+The ConfirmDialog works as a plain form. Confirming posts to the `action`, the server removes the subscriber and redirects to the list.
+
+## What will catch you
+
+- Do not use `hx-confirm` for the question. It shows the browser's own confirmation box, which cannot be styled.
+- The dialog must be inside the row it removes. A dialog elsewhere on the page stays open after the row is gone.
+
+## Recipe API
+
+### Attributes
+
+| Attribute | On | Purpose |
+|---|---|---|
+| [`hx-boost="true"`](https://htmx.org/attributes/hx-boost/) | The element around the dialog | Sends the forms inside it with htmx. |
+| [`hx-target="closest tr"`](https://htmx.org/attributes/hx-target/) | The same element | The row is the element that is changed. |
+| [`hx-swap="delete"`](https://htmx.org/attributes/hx-swap/) | The same element | Removes the row, whatever the response contains. |
+| [`hx-push-url="false"`](https://htmx.org/attributes/hx-push-url/) | The same element | Leaves the address bar unchanged. |
+
+### Server responses
+
+| Request | Status | Headers | Body |
+|---|---|---|---|
+| `POST /subscribers/7/delete`, from htmx | 200 | None needed | Empty. htmx removes the row itself. |
+| `POST /subscribers/7/delete`, without htmx | 303 | `Location: /` | Empty. |

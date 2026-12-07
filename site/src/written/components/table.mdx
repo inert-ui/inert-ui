@@ -1,0 +1,208 @@
+A data table. Pass the columns as `inHead` and your rows as `inBody`, or write the `<tr>`, `<th>` and `<td>` elements inside it. Wrap it in a `TableScroll` so that a wide table scrolls in place and does not widen the page.
+
+## Basic example
+
+Each column has a heading, `content`, and a `cell` function that returns the cell for one row. `inBody` is your own list of items.
+
+```example Table
+<Table
+  inBody={subscribers}
+  inHead={[
+    { content: "Name", rowHeader: true, cell: (s) => s.name },
+    { content: "Plan", cell: (s) => s.plan },
+    { content: "Messages", align: "end", cell: (s) => s.messages },
+  ]}
+/>
+--- astro
+---
+import { Table } from "inert-ui/astro";
+
+interface Subscriber {
+  name: string;
+  plan: string;
+  messages: number;
+}
+const subscribers: Subscriber[] = await getSubscribers();
+---
+
+<Table
+  inBody={subscribers}
+  inHead={[
+    { content: "Name", rowHeader: true, cell: (s: Subscriber) => s.name },
+    { content: "Plan", cell: (s: Subscriber) => s.plan },
+    { content: "Messages", align: "end", cell: (s: Subscriber) => s.messages },
+  ]}
+/>
+--- svelte
+<script lang="ts">
+  import { Table } from "inert-ui/svelte";
+
+  interface Subscriber {
+    name: string;
+    plan: string;
+    messages: number;
+  }
+  let { subscribers }: { subscribers: Subscriber[] } = $props();
+</script>
+
+{#snippet name(s: Subscriber)}{s.name}{/snippet}
+{#snippet plan(s: Subscriber)}{s.plan}{/snippet}
+{#snippet messages(s: Subscriber)}{s.messages}{/snippet}
+
+<Table
+  inBody={subscribers}
+  inHead={[
+    { content: "Name", rowHeader: true, cell: name },
+    { content: "Plan", cell: plan },
+    { content: "Messages", align: "end", cell: messages },
+  ]}
+/>
+```
+
+In React and Solid the row type is inferred from `inBody`. In Astro, write the type on the parameter of `cell`. In Svelte, `cell` is a snippet that takes the row, with the type written on its parameter.
+
+## Examples
+
+### Column settings
+
+A heading is text, or an object with `content` and these settings. Any other key is an attribute of the `<th>`.
+
+| Setting | Description |
+|---|---|
+| `align` | `"start"` or `"end"`. Applies to the heading and to every cell of the column. Use `"end"` for numbers. |
+| `rowHeader` | The cells of this column are `<th scope="row">` and name their rows. Usually the first column. |
+| `sort` | `"ascending"` or `"descending"`. Shows an arrow and sets `aria-sort`. |
+| `href` | Makes the heading a link, for example to the address that sorts by this column. |
+| `hideLabel` | Hides the heading visually and keeps it for screen readers, as for a column of checkboxes. `content` must be text. |
+
+### A sortable column
+
+The Table does not sort. Sort the rows on the server, and use `sort` and `href` to show the order and link to the other one.
+
+```tsx
+<Table
+  inBody={subscribers}
+  inHead={[
+    {
+      content: "Name",
+      rowHeader: true,
+      sort: descending ? "descending" : "ascending",
+      href: descending ? "?dir=asc" : "?dir=desc",
+      cell: (s) => s.name,
+    },
+    { content: "Messages", align: "end", cell: (s) => s.messages },
+  ]}
+/>
+```
+
+### Cells with components
+
+In React and Solid, `cell` can return any element.
+
+```tsx
+<Table
+  inBody={subscribers}
+  inHead={[
+    { content: "Name", rowHeader: true, cell: (s) => s.name },
+    { content: "Status", cell: (s) => <Badge>{s.active ? "Active" : "Paused"}</Badge> },
+    {
+      content: "Select",
+      hideLabel: true,
+      cell: (s) => <Checkbox name="ids" value={s.id} aria-label={`Select ${s.name}`} />,
+    },
+  ]}
+/>
+```
+
+In Astro, `cell` returns text. For cells with markup, write the rows by hand. In Svelte, the snippet can hold any markup.
+
+### Rows as lists of cells
+
+For a small static table, pass the headings as text and each row as a list of cells.
+
+```tsx
+<Table
+  inHead={["Plan", { content: "Price", align: "end" }]}
+  inBody={[
+    ["Free", "$0"],
+    ["Pro", "$12"],
+  ]}
+/>
+```
+
+### Written by hand
+
+Without `inHead` and `inBody`, the children are the whole table. Use `data-align="end"` on a cell for numbers.
+
+```example Table
+<Table>
+  <thead>
+    <tr>
+      <th scope="col">Plan</th>
+      <th scope="col" data-align="end">Price</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">Free</th>
+      <td data-align="end">$0</td>
+    </tr>
+    <tr>
+      <th scope="row">Pro</th>
+      <td data-align="end">$12</td>
+    </tr>
+  </tbody>
+</Table>
+```
+
+### Striped and compact rows
+
+`inVariant="zebra"` shades every other row. `inSize="sm"` makes the rows tighter.
+
+```tsx
+<Table inVariant="zebra" inSize="sm" inBody={subscribers} inHead={columns} />
+```
+
+### A header that stays in view
+
+Add `data-sticky` to keep the header row visible while the table scrolls.
+
+```tsx
+<Table data-sticky inBody={subscribers} inHead={columns} />
+```
+
+### A wide table
+
+`TableScroll` scrolls a wide table horizontally. Make it focusable and name it, so that keyboard users can scroll it. `tabIndex` is `tabindex` outside React.
+
+```example Table, TableScroll
+<TableScroll tabIndex={0} role="region" aria-label="Subscribers">
+  <Table inBody={subscribers} inHead={columns} />
+</TableScroll>
+--- solid
+<TableScroll tabindex={0} role="region" aria-label="Subscribers">
+  <Table inBody={subscribers} inHead={columns} />
+</TableScroll>
+--- astro
+<TableScroll tabindex="0" role="region" aria-label="Subscribers">
+  <Table inBody={subscribers} inHead={columns} />
+</TableScroll>
+--- svelte
+<TableScroll tabindex={0} role="region" aria-label="Subscribers">
+  <Table inBody={subscribers} inHead={columns} />
+</TableScroll>
+```
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Tab | Moves focus to a focusable `TableScroll`, then to the links and controls in the table. |
+| Arrow keys | Scroll a focused `TableScroll`. |
+
+## Accessibility
+
+- Headings are `<th scope="col">`. With `rowHeader`, the cells of that column are `<th scope="row">`, so a screen reader reads the row's name with each cell.
+- `sort` sets `aria-sort` on the heading.
+- A column whose heading is not shown still needs one. Use `hideLabel` and give `content` as text.
+- A scrolling region must be focusable to be scrolled with the keyboard. Give the `TableScroll` `tabindex="0"`, `role="region"` and an `aria-label`.

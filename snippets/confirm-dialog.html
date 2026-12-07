@@ -1,0 +1,13 @@
+<!-- Composed: a dialog that asks one question. No cross: it wants an answer. -->
+<button class="in-button" type="button" data-variant="danger" commandfor="remove" command="show-modal">Delete project</button>
+
+<dialog class="in-dialog" id="remove" role="alertdialog" aria-labelledby="remove-title" aria-describedby="remove-description">
+  <header class="in-dialog-header">
+    <h2 id="remove-title">Delete this project?</h2>
+    <p id="remove-description">This can't be undone.</p>
+  </header>
+  <footer class="in-dialog-footer">
+    <form method="dialog"><button class="in-button" type="submit">Cancel</button></form>
+    <form method="post" action="/projects/42/delete"><button class="in-button" type="submit" data-variant="danger">Delete</button></form>
+  </footer>
+</dialog>

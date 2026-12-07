@@ -1,0 +1,71 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  The 40 system tokens. This is the only file allowed to contain literal
+  colours and lengths. Everything else reads these or computes from them.
+  Colours hold a light and a dark value and follow the page's color-scheme.
+*/
+@layer inert.tokens {
+  :root {
+    /* Colour */
+    --in-bg: light-dark(oklch(0.995 0.003 275), oklch(0.17 0.012 275));
+    --in-surface: light-dark(oklch(1 0 0), oklch(0.21 0.014 275));
+    --in-fg: light-dark(oklch(0.22 0.02 275), oklch(0.96 0.005 275));
+    --in-fg-muted: light-dark(oklch(0.5 0.02 275), oklch(0.72 0.015 275));
+    --in-border: light-dark(oklch(0.91 0.008 275), oklch(0.31 0.015 275));
+    --in-fill: light-dark(oklch(0.965 0.006 275), oklch(0.26 0.015 275));
+    --in-accent: light-dark(oklch(0.52 0.2 275), oklch(0.74 0.14 275));
+    --in-accent-fg: light-dark(oklch(0.99 0 0), oklch(0.19 0.012 275));
+    --in-danger: light-dark(oklch(0.55 0.2 25), oklch(0.7 0.17 25));
+    --in-success: light-dark(oklch(0.55 0.15 155), oklch(0.72 0.16 155));
+    --in-warning: light-dark(oklch(0.78 0.16 75), oklch(0.82 0.15 80));
+    --in-ring: light-dark(oklch(0.6 0.19 275), oklch(0.76 0.13 275));
+    --in-backdrop: oklch(0.2 0.03 275 / 0.45);
+
+    /* Type */
+    --in-font: inherit;
+    --in-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    --in-text-sm: 0.8125rem;
+    --in-text: 0.875rem;
+    --in-text-lg: 1rem;
+    --in-leading: 1.5;
+    --in-weight-strong: 500;
+
+    /* Size */
+    --in-space: 0.25rem;
+    --in-control: 2.25rem;
+    --in-density: 1;
+    --in-icon: 1rem;
+    --in-measure: 32rem;
+    --in-hit: 2.75rem;
+
+    /* Shape */
+    --in-radius: 0.5rem;
+    --in-radius-lg: 0.75rem;
+    --in-border-width: 1px;
+    --in-ring-width: 2px;
+    --in-ring-offset: 2px;
+
+    /* Depth */
+    --in-shadow-sm: 0 1px 2px oklch(0 0 0 / 0.06);
+    --in-shadow: 0 4px 12px oklch(0 0 0 / 0.1);
+    --in-shadow-lg: 0 16px 48px oklch(0 0 0 / 0.18);
+    --in-backdrop-blur: 0.5rem;
+
+    /* Motion */
+    --in-duration: 150ms;
+    --in-ease: cubic-bezier(0.2, 0, 0, 1);
+    --in-distance: 0.5rem;
+
+    /* State */
+    --in-disabled-opacity: 0.5;
+    --in-hover-mix: 8%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --in-duration: 0.01ms;
+      --in-distance: 0rem;
+    }
+  }
+}

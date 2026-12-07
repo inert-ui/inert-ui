@@ -1,0 +1,116 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Nothing here needs more than to read the code. A pull request from a fork
+# gets no secrets, and none is used.
+permissions:
+  contents: read
+
+# A new push to a pull request replaces the run before it.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm test
+      - name: The package as it would be published
+        run: pnpm lint:package
+
+  # A pull request from Dependabot is tested in Chromium only, here and in
+  # `apps`. The push to main that merges it runs all three engines, and a
+  # release needs that run green (release.yml).
+  browser:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: ${{ fromJSON(github.event.pull_request.user.login == 'dependabot[bot]' && '["chromium"]' || '["chromium", "webkit", "firefox"]') }}
+    env:
+      ENGINE: ${{ matrix.engine }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: pnpm build
+      - name: Browser tests, scripting disabled, built bundle
+        run: pnpm exec playwright test --project=${{ matrix.engine }}
+      - name: The same tests against the minified bundle
+        if: matrix.engine == 'chromium'
+        run: pnpm exec playwright test --project=chromium
+        env:
+          INERT_CSS: min
+      - name: Screenshots
+        if: always()
+        continue-on-error: true
+        run: pnpm shots
+        env:
+          INERT_CSS: dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ${{ matrix.engine }}
+          path: |
+            out/shots/
+            test-results/
+          if-no-files-found: ignore
+
+  # The library as a consumer has it: packed, installed into five apps, built
+  # by Vite, Solid's start mode, Astro, SvelteKit and Next.js, then used in a browser.
+  apps:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: ${{ fromJSON(github.event.pull_request.user.login == 'dependabot[bot]' && '["chromium"]' || '["chromium", "webkit", "firefox"]') }}
+    env:
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - name: Pack the library into each app, check its types there, build each app
+        run: pnpm apps
+      - name: One import, server rendering, hydration and callbacks
+        run: >-
+          pnpm exec playwright test --config playwright.apps.config.ts
+          --project=react-${{ matrix.engine }}
+          --project=solid-${{ matrix.engine }}
+          --project=astro-${{ matrix.engine }}
+          --project=svelte-${{ matrix.engine }}
+          --project=kitchen-sink-${{ matrix.engine }}
+          --project=htmx-${{ matrix.engine }}
+          --project=web-components-${{ matrix.engine }}
+          --project=site-${{ matrix.engine }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: apps-${{ matrix.engine }}
+          path: test-results/
+          if-no-files-found: ignore

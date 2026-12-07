@@ -1,0 +1,46 @@
+name: A new component, prop or variant
+description: Propose something the library does not have.
+labels: [component]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        inert-ui builds only what the browser can do by itself: if it needs script to work, it is not a component here. That limit is on purpose. Please read the [principles](https://github.com/inert-ui/inert-ui/blob/main/docs/principles.md) first; it saves us both time.
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you building, and what do you write today to get it?
+    validations:
+      required: true
+  - type: textarea
+    id: markup
+    attributes:
+      label: The plain HTML
+      description: How it would be written with no framework. Native elements and attributes first.
+      render: html
+    validations:
+      required: true
+  - type: dropdown
+    id: level
+    attributes:
+      label: Its level
+      options:
+        - "Native: one standard element, styled"
+        - "Enhanced: native, plus something newer where the browser has it"
+        - "Composed: built from standard parts in a way HTML does not name"
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: support
+    attributes:
+      label: Browser support
+      description: Which platform features it needs, and whether each is in current Chrome and Safari. What happens in a browser without them?
+    validations:
+      required: true
+  - type: textarea
+    id: vocabulary
+    attributes:
+      label: What it adds to the `in` vocabulary
+      description: New props, callbacks, classes or tokens, if any. The list is kept short on purpose.

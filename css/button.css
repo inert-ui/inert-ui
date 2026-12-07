@@ -1,0 +1,168 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+@import "./control.css";
+
+@layer inert.components {
+  :where(.in-button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--in-space) * 2);
+    border-radius: var(--in-button-radius, var(--in-radius));
+    box-shadow: var(--in-shadow-sm);
+    font-weight: var(--in-weight-strong);
+    white-space: nowrap;
+    text-decoration: none;
+    user-select: none;
+  }
+
+  /* Zero specificity means source order decides, so the pointer is only set where it applies. */
+  :where(.in-button:not(:disabled, [aria-disabled="true"])) {
+    cursor: pointer;
+  }
+
+  :where(.in-button:hover:not(:disabled, [aria-disabled="true"])) {
+    background-color: color-mix(in oklab, var(--in-surface), var(--in-fg) var(--in-hover-mix));
+  }
+
+  :where(.in-button:active:not(:disabled, [aria-disabled="true"])) {
+    background-color: color-mix(
+      in oklab,
+      var(--in-surface),
+      var(--in-fg) calc(var(--in-hover-mix) * 2)
+    );
+  }
+
+  /* primary */
+  :where(.in-button[data-variant="primary"]) {
+    border-color: transparent;
+    background-color: var(--in-accent);
+    color: var(--in-accent-fg);
+  }
+
+  :where(.in-button[data-variant="primary"]:hover:not(:disabled, [aria-disabled="true"])) {
+    background-color: color-mix(
+      in oklab,
+      var(--in-accent),
+      var(--in-accent-fg) calc(var(--in-hover-mix) * 1.5)
+    );
+  }
+
+  :where(.in-button[data-variant="primary"]:active:not(:disabled, [aria-disabled="true"])) {
+    background-color: color-mix(
+      in oklab,
+      var(--in-accent),
+      var(--in-accent-fg) calc(var(--in-hover-mix) * 3)
+    );
+  }
+
+  /* danger */
+  :where(.in-button[data-variant="danger"]) {
+    border-color: transparent;
+    background-color: var(--in-danger);
+    color: var(--in-accent-fg);
+  }
+
+  :where(.in-button[data-variant="danger"]:hover:not(:disabled, [aria-disabled="true"])) {
+    background-color: color-mix(
+      in oklab,
+      var(--in-danger),
+      var(--in-fg) calc(var(--in-hover-mix) * 1.5)
+    );
+  }
+
+  :where(.in-button[data-variant="danger"]:active:not(:disabled, [aria-disabled="true"])) {
+    background-color: color-mix(
+      in oklab,
+      var(--in-danger),
+      var(--in-fg) calc(var(--in-hover-mix) * 3)
+    );
+  }
+
+  /* ghost */
+  :where(.in-button[data-variant="ghost"]) {
+    border-color: transparent;
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  :where(.in-button[data-variant="ghost"]:hover:not(:disabled, [aria-disabled="true"])) {
+    background-color: color-mix(in oklab, transparent, var(--in-fg) var(--in-hover-mix));
+  }
+
+  :where(.in-button[data-variant="ghost"]:active:not(:disabled, [aria-disabled="true"])) {
+    background-color: color-mix(in oklab, transparent, var(--in-fg) calc(var(--in-hover-mix) * 2));
+  }
+
+  /* secondary */
+  :where(.in-button[data-variant="secondary"]) {
+    border-color: transparent;
+    background-color: color-mix(
+      in oklab,
+      var(--in-surface),
+      var(--in-accent) calc(var(--in-hover-mix) * 1.5)
+    );
+    box-shadow: none;
+    color: var(--in-accent);
+  }
+
+  :where(.in-button[data-variant="secondary"]:hover:not(:disabled, [aria-disabled="true"])) {
+    background-color: color-mix(
+      in oklab,
+      var(--in-surface),
+      var(--in-accent) calc(var(--in-hover-mix) * 2.5)
+    );
+  }
+
+  :where(.in-button[data-variant="secondary"]:active:not(:disabled, [aria-disabled="true"])) {
+    background-color: color-mix(
+      in oklab,
+      var(--in-surface),
+      var(--in-accent) calc(var(--in-hover-mix) * 3.5)
+    );
+  }
+
+  /* outline */
+  :where(.in-button[data-variant="outline"]) {
+    border-color: var(--in-accent);
+    color: var(--in-accent);
+  }
+
+  :where(.in-button[data-variant="outline"]:hover:not(:disabled, [aria-disabled="true"])) {
+    background-color: color-mix(in oklab, var(--in-surface), var(--in-accent) var(--in-hover-mix));
+  }
+
+  :where(.in-button[data-variant="outline"]:active:not(:disabled, [aria-disabled="true"])) {
+    background-color: color-mix(
+      in oklab,
+      var(--in-surface),
+      var(--in-accent) calc(var(--in-hover-mix) * 2)
+    );
+  }
+
+  /* link: the box of a button, the look of a link */
+  :where(.in-button[data-variant="link"]) {
+    border-color: transparent;
+    background-color: transparent;
+    box-shadow: none;
+    color: var(--in-accent);
+    text-decoration: underline;
+    text-decoration-thickness: var(--in-border-width);
+    text-underline-offset: var(--in-space);
+  }
+
+  :where(.in-button[data-variant="link"]:hover:not(:disabled, [aria-disabled="true"])) {
+    background-color: transparent;
+    text-decoration-thickness: calc(var(--in-border-width) * 2);
+  }
+
+  :where(.in-button[data-variant="link"]:active:not(:disabled, [aria-disabled="true"])) {
+    background-color: transparent;
+    color: color-mix(in oklab, var(--in-accent), var(--in-fg) calc(var(--in-hover-mix) * 3));
+  }
+
+  @media (forced-colors: active) {
+    :where(.in-button) {
+      border-color: ButtonText;
+    }
+  }
+}

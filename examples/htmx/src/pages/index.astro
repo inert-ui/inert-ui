@@ -1,0 +1,96 @@
+---
+import { Button, Dialog, DialogBody, Field, Input, Option, Select } from "inert-ui/astro";
+import AddForm from "../components/AddForm.astro";
+import AddSubscriber from "../components/AddSubscriber.astro";
+import Flash from "../components/Flash.astro";
+import Stats from "../components/Stats.astro";
+import Subscribers from "../components/Subscribers.astro";
+import { add, COUNTRIES, find } from "../data.ts";
+import { read, Subscriber } from "../forms.ts";
+import { tell, viaHtmx } from "../hx.ts";
+import Page from "../layouts/Page.astro";
+
+const q = Astro.url.searchParams.get("q") ?? "";
+const country = Astro.url.searchParams.get("country") ?? "";
+
+// The Add form posts here, with htmx or without.
+const form = await read(Astro.request, Subscriber);
+if (form?.ok) {
+  add(form.values);
+  if (!viaHtmx(Astro.request)) return Astro.redirect("/", 303);
+  // The form asked to be swapped for itself. On success the answer goes to
+  // the block around the dialog instead, which comes back closed.
+  tell(Astro.response, {
+    retarget: "#add-subscriber",
+    reselect: "#add-subscriber",
+    reswap: "outerHTML",
+    trigger: "subscribers-changed",
+  });
+} else if (form) {
+  Astro.response.status = 422;
+}
+const rejected = form?.ok ? undefined : form;
+---
+
+<Page title="Subscribers">
+  <header class="page-head">
+    <h1>Subscribers</h1>
+    {!rejected && <AddSubscriber />}
+  </header>
+  <Flash message={form?.ok && `${form.values.name} was added.`} />
+  <Stats />
+
+  <!--
+    A form that was turned down is printed with its errors, on its own.
+    htmx picks it out of this answer and puts it where the open form is.
+    Without htmx this is the page, and the form is in it: a server cannot open a dialog.
+  -->
+  {rejected && (
+    <section class="panel pad" aria-labelledby="again">
+      <h2 id="again">That did not go through</h2>
+      <AddForm rejected={rejected} />
+    </section>
+  )}
+
+  <section aria-label="The list">
+    <!-- A GET form. With htmx it also answers while you type, and keeps the address in step. -->
+    <form
+      class="row"
+      action="/"
+      hx-get="/"
+      hx-trigger="input delay:300ms, submit"
+      hx-target="#subscribers"
+      hx-select="#subscribers"
+      hx-swap="outerHTML"
+      hx-push-url="true"
+      hx-sync="this:replace"
+    >
+      <Field inLabel="Search by name">
+        <Input id="filter-q" type="search" name="q" value={q} />
+      </Field>
+      <Field inLabel="Country">
+        <Select id="filter-country" name="country">
+          <Option value="">Any country</Option>
+          {COUNTRIES.map((name) => (
+            <Option value={name} selected={name === country}>
+              {name}
+            </Option>
+          ))}
+        </Select>
+      </Field>
+      <Button type="submit">Filter</Button>
+    </form>
+
+    <Subscribers rows={find(q, country)} />
+  </section>
+
+  <!-- One dialog for every row. The browser opens it; htmx fills its body. -->
+  <Dialog
+    id="subscriber"
+    inTitle="Subscriber"
+    closedby="any"
+    hx-on:subscribers-changed="this.close()"
+  >
+    <DialogBody id="subscriber-body">Loading…</DialogBody>
+  </Dialog>
+</Page>

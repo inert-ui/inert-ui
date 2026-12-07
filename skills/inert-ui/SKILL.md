@@ -1,0 +1,178 @@
+---
+name: inert-ui
+description: Use when building or editing UI with the inert-ui library (classes starting with in-, imports from "inert-ui/react", "inert-ui/solid" or "inert-ui/astro", or variables starting with --in-). Covers the naming rule, how components wire themselves, forms, and the mistakes to avoid.
+---
+
+# Building with inert-ui
+
+inert-ui components are native HTML elements with a class. They hold no state: the browser opens, closes, ticks and submits. Read `CHEATSHEET.md` in the package for every component and its props; this file is the rules.
+
+## Frameworks
+
+The component names and the `in` props are the same everywhere. The examples here are React.
+
+- **Solid 2:** read the `inert-ui-solid` skill as well.
+- **Astro:** read the `inert-ui-astro` skill as well. An element goes in a slot, and there are no callbacks.
+- **Svelte 5:** read the `inert-ui-svelte` skill as well. An element goes in a snippet, and a Dialog needs its name and its closing button's type written by hand.
+- **No framework:** see "Plain HTML" below.
+
+## The five rules
+
+1. **Native HTML keeps its names.** `name`, `required`, `disabled`, `commandfor`, `onChange` are written as HTML has them and pass straight through.
+2. **`in` marks everything of ours.** Classes `in-button`, variables `--in-accent`, props `inVariant`, callbacks `onInValueChange`. If a name does not start with `in`, look it up on MDN, not here.
+3. **Do not add state to open or close something a click opens.** No `useState`, no `open` prop, no click handler. Use `inTrigger`, `<form method="dialog">`, or the `popover` attribute. Only when something other than a click decides (a server result, a fetch, a timer) use `inOpen`: see "Opening a dialog from code".
+4. **Do not write ids to connect things.** Hand the component what it needs and it wires it.
+5. **Do not restyle components.** Set the `--in-` variables (see the `inert-ui-theme` skill). Never use `!important`.
+
+## Wrong and right
+
+```tsx
+// Wrong: state the browser already keeps, and a client component for nothing.
+"use client";
+const [open, setOpen] = useState(false);
+<Button onClick={() => setOpen(true)}>Delete</Button>
+{open && <Dialog open>…</Dialog>}
+
+// Right: a Server Component.
+<Dialog inTrigger={<Button>Delete</Button>}>…</Dialog>
+```
+
+```tsx
+// Wrong: ids invented and repeated.
+<Button commandfor="confirm" command="show-modal">Delete</Button>
+<Dialog id="confirm" aria-labelledby="confirm-title">
+  <h2 id="confirm-title">Delete?</h2>
+</Dialog>
+
+// Right: the dialog prints its header, makes the ids and is named by its title.
+<Dialog inTrigger={<Button>Delete</Button>} inTitle="Delete?" inDescription="This can't be undone.">
+  …
+</Dialog>
+```
+
+```tsx
+// Wrong: the structure written out, when the component prints it.
+<Choice>
+  <Checkbox name="terms" required /> I accept the terms
+</Choice>
+<Details>
+  <summary>Shipping</summary>
+  <DetailsContent>Two working days.</DetailsContent>
+</Details>
+<Button aria-label="About seats" commandfor="seats" command="show-popover" interestfor="seats">?</Button>
+<span id="seats" className="in-tooltip" popover="" role="tooltip">Everyone counts as a seat.</span>
+
+// Right
+<Checkbox name="terms" required inLabel="I accept the terms" />
+<Details inSummary="Shipping">Two working days.</Details>
+<Tooltip inTrigger="?" inTriggerLabel="About seats">Everyone counts as a seat.</Tooltip>
+```
+
+```tsx
+// Wrong: the same markup repeated, a name made up and written on each, and a form
+// with an id only so a menu item can point at it.
+<Accordion>
+  <Details name="faq" inSummary="Is it free?">Yes.</Details>
+  <Details name="faq" inSummary="Does it need JavaScript?">No.</Details>
+</Accordion>
+<Select name="size">
+  {sizes.map((size) => <Option key={size} value={size}>{size}</Option>)}
+</Select>
+<MenuItem type="submit" form="archive">Archive</MenuItem>
+<form id="archive" action={archive} />
+
+// Right: the data, and the component prints the markup.
+<Accordion
+  inExclusive
+  inItems={[
+    { summary: "Is it free?", content: "Yes." },
+    { summary: "Does it need JavaScript?", content: "No." },
+  ]}
+/>
+<Select name="size" inOptions={sizes} />
+<MenuItem action={archive}>Archive</MenuItem>
+```
+
+```tsx
+// Wrong: a close handler.
+<Button onClick={() => dialogRef.current.close()}>Cancel</Button>
+
+// Right: a form that closes the dialog. The Button becomes a submit button by itself.
+<form method="dialog">
+  <Button>Cancel</Button>
+</form>
+```
+
+```tsx
+// Wrong: label, ids and aria written by hand.
+<label htmlFor="email">Email</label>
+<Input id="email" aria-describedby="email-hint" />
+<p id="email-hint">We only use it to sign you in.</p>
+
+// Right
+<Field inLabel="Email" inHint="We only use it to sign you in.">
+  <Input type="email" name="email" required />
+</Field>
+```
+
+```tsx
+// Wrong: a variant that does not exist, and a class to fake one.
+<Button inVariant="secondary" className="bg-blue-500">Save</Button>
+
+// Right: the variants are primary, secondary, outline, danger, ghost and link. Colour comes from --in-accent.
+<Button inVariant="primary">Save</Button>
+```
+
+## Opening a dialog from code
+
+When a click opens the dialog, use `inTrigger`: no state and no script. `inOpen` is for when something else decides: a result came back, a timer ran out, the page should start with the dialog open.
+
+```tsx
+// Rendered only while it is wanted: in the page means open. The callback
+// takes it out again when the person closes it.
+{saved ? (
+  <Dialog inOpen onInOpenChange={setSaved} inTitle="Saved">
+    <p>Your changes are saved.</p>
+  </Dialog>
+) : null}
+
+// Or always in the page, opened and closed by your state.
+<Dialog inOpen={saved} onInOpenChange={setSaved} inTitle="Saved">
+  <p>Your changes are saved.</p>
+</Dialog>
+```
+
+- **It needs JavaScript.** It is the one prop that does. Without script the dialog stays closed, so never put what a person must see only there.
+- **It is a request, not the state.** The person can still close the dialog with Esc or its buttons. `onInOpenChange` then calls you with `false`; keep your state in step with it.
+- **Close it before you take it out of the page.** Set `inOpen` to `false`, or let the person close it and remove it in `onInOpenChange`. Removing an open dialog skips the browser's own close, and focus is not handed back.
+- **In React it needs a client component,** as a callback does. Passed from a Server Component it is an error that says so.
+- **Do not write `open`.** Native `open` gives a dialog that is not modal: no backdrop, and the page behind stays within reach.
+- `Drawer` and `ConfirmDialog` take both props too. In Astro only `inOpen`, read once: see the `inert-ui-astro` skill.
+
+## Things that will catch you
+
+- **`Button` prints `type="button"`.** In your own form, the submit button needs `type="submit"`.
+- **In React, a Dialog only sees what is written between its tags.** If a Button or the heading is created inside another component of yours, write `type="submit"` on that Button and give the Dialog `aria-label`.
+- **A panel from the edge of the screen is a `Drawer`:** a Dialog with `inSide`, wired the same way. Do not position a Dialog yourself.
+- **For one question and two buttons, use `ConfirmDialog`.** Give it `action` to send a form, or `onInConfirm` to be called. For any other layout, compose a `Dialog`.
+- **A Field wraps exactly one control.**
+- **Options are `Option`s, and every one needs a `value`.** They may contain markup (`<small>`, a `Badge`); write them so the text alone still reads correctly.
+- **For several values, add `inMultiple` and `inLabel` to the `Select`.** The options stay as they are. It becomes a button, a popover and checkboxes, so there is no `required`, and the closed control shows a count, not the chosen names. Do not build this yourself from a Popover.
+- **A Menu is links and buttons.** Do not add `role="menu"` or arrow-key handling.
+- **Callbacks need the browser, and so does `inOpen`.** `onInValueChange`, `onInCheckedChange` and `onInOpenChange` give you the value, not the event. In React pass them only from a client component; without them the component stays on the server.
+
+## Plain HTML
+
+The same components without a framework are the markup in the "Prints" column of the cheatsheet. A variant is `data-variant`, a size is `data-size`, and the ids and `commandfor` are written by hand:
+
+```html
+<button class="in-button" type="button" commandfor="confirm" command="show-modal">Delete</button>
+<dialog class="in-dialog" id="confirm" aria-labelledby="confirm-title">
+  <h2 id="confirm-title">Delete?</h2>
+  <form method="dialog"><button class="in-button" type="submit">Cancel</button></form>
+</dialog>
+```
+
+## Checking your work
+
+Load `inert-ui/debug.css` while developing. It outlines markup mistakes and lists their codes (`IN001` to `IN011`) in a corner of the page. A correct page shows nothing.

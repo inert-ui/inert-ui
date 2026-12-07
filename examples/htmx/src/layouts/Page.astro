@@ -1,0 +1,344 @@
+---
+import { Button, Input } from "inert-ui/astro";
+import type htmx from "htmx.org";
+
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+
+// htmx leaves a 4xx answer out of the page unless told otherwise. A form sent
+// back with its errors is a 422, and that one is wanted.
+const config: Partial<typeof htmx.config> = {
+  responseHandling: [
+    { code: "204", swap: false },
+    { code: "[23]..", swap: true },
+    { code: "422", swap: true },
+    { code: "[45]..", swap: false, error: true },
+  ],
+};
+
+const pages = [
+  { href: "/", text: "Subscribers" },
+  { href: "/messages", text: "Messages" },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="htmx-config" content={JSON.stringify(config)} />
+    <title>{title} · inert-ui with htmx</title>
+  </head>
+  <body>
+    <header class="bar">
+      <a class="brand" href="/">
+        Letters
+      </a>
+      <nav aria-label="Main">
+        {pages.map((page) => (
+          <a href={page.href} aria-current={Astro.url.pathname === page.href ? "page" : undefined}>
+            {page.text}
+          </a>
+        ))}
+      </nav>
+      <!--
+        Every page can look someone up. The suggestions are the browser's own
+        list, filled by the server as you type. Sending the form shows the
+        list of subscribers, filtered.
+      -->
+      <form class="find" action="/" role="search">
+        <Input
+          id="find"
+          type="search"
+          name="q"
+          list="names"
+          autocomplete="off"
+          placeholder="Find a subscriber"
+          aria-label="Find a subscriber"
+          hx-get="/parts/names"
+          hx-trigger="input changed delay:200ms"
+          hx-target="#names"
+        />
+        <datalist id="names"></datalist>
+        <Button type="submit">Find</Button>
+      </form>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <script>
+      import "htmx.org";
+    </script>
+  </body>
+</html>
+
+<!--
+  The app's own layout. It reads the library's variables, so a theme that
+  changes them changes these pages with it. No component is restyled here.
+-->
+<style is:global>
+  /* The library's colours have a light and a dark value. This lets the reader's setting pick. */
+  :root {
+    color-scheme: light dark;
+  }
+
+  body {
+    margin: 0;
+    background: var(--in-bg);
+    color: var(--in-fg);
+    font-family: system-ui, sans-serif;
+    font-size: var(--in-text);
+    line-height: var(--in-leading);
+  }
+
+  h1,
+  h2,
+  p {
+    margin: 0;
+  }
+
+  h1 {
+    font-size: 1.5rem;
+    line-height: 1.2;
+  }
+
+  h2 {
+    font-size: var(--in-text-lg);
+    line-height: 1.25;
+  }
+
+  /* The bar across the top: the name, the pages, and the search. */
+  .bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--in-space) * 2) calc(var(--in-space) * 6);
+    padding: calc(var(--in-space) * 3) calc(var(--in-space) * 6);
+    border-block-end: var(--in-border-width) solid var(--in-border);
+    background: var(--in-surface);
+  }
+
+  .brand {
+    color: var(--in-fg);
+    font-size: var(--in-text-lg);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  nav[aria-label="Main"] {
+    display: flex;
+    gap: var(--in-space);
+  }
+
+  nav[aria-label="Main"] a {
+    padding: calc(var(--in-space) * 1.5) calc(var(--in-space) * 3);
+    border-radius: var(--in-radius);
+    color: var(--in-fg-muted);
+    text-decoration: none;
+  }
+
+  nav[aria-label="Main"] a:hover,
+  nav[aria-label="Main"] [aria-current="page"] {
+    background: var(--in-fill);
+    color: var(--in-fg);
+  }
+
+  nav[aria-label="Main"] [aria-current="page"] {
+    font-weight: var(--in-weight-strong);
+  }
+
+  .bar a:focus-visible {
+    outline: var(--in-ring-width) solid var(--in-ring);
+    outline-offset: var(--in-ring-offset);
+  }
+
+  .find {
+    display: flex;
+    gap: calc(var(--in-space) * 2);
+    margin-inline-start: auto;
+  }
+
+  /* On a narrow screen the search has a line of its own. */
+  @media (width < 40rem) {
+    .find {
+      flex-basis: 100%;
+    }
+
+    .find .in-input {
+      flex: 1;
+    }
+  }
+
+  /* The page under it: one column, as wide as a table reads well. */
+  main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--in-space) * 6);
+    max-inline-size: 64rem;
+    margin-inline: auto;
+    padding: calc(var(--in-space) * 8) calc(var(--in-space) * 6) calc(var(--in-space) * 12);
+  }
+
+  /* A page's title, with what the page is for at its end. */
+  .page-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(var(--in-space) * 3);
+    min-block-size: var(--in-control);
+  }
+
+  /* A column never grows past its place, so a wide table scrolls inside it. */
+  section,
+  aside,
+  form,
+  .stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--in-space) * 3);
+    align-content: start;
+  }
+
+  .stack {
+    gap: calc(var(--in-space) * 8);
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: calc(var(--in-space) * 3);
+  }
+
+  /* Two columns where there is room: the work, and what it is sent with. */
+  .columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--in-space) * 8);
+    align-items: start;
+  }
+
+  @media (width >= 56rem) {
+    .columns {
+      grid-template-columns: minmax(0, 1fr) 20rem;
+    }
+  }
+
+  /* A box around what belongs together, such as a table and its actions. */
+  .panel {
+    border: var(--in-border-width) solid var(--in-border);
+    border-radius: var(--in-radius-lg);
+    background: var(--in-surface);
+  }
+
+  .panel.pad {
+    padding: calc(var(--in-space) * 6);
+  }
+
+  #subscribers,
+  #history,
+  #send {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--in-space) * 3);
+  }
+
+  #subscribers {
+    gap: 0;
+  }
+
+  /* The actions for the ticked rows, in a strip above the table. */
+  #bulk {
+    align-items: center;
+    padding: calc(var(--in-space) * 2) calc(var(--in-space) * 3);
+    border-block-end: var(--in-border-width) solid var(--in-border);
+    color: var(--in-fg-muted);
+  }
+
+  /* A row's own buttons, at its end and on one line. */
+  td > .row {
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+    gap: calc(var(--in-space) * 2);
+  }
+
+  #subscribers > p {
+    padding: calc(var(--in-space) * 6) calc(var(--in-space) * 3);
+    color: var(--in-fg-muted);
+  }
+
+  /* The subject takes the room the button leaves. */
+  #send .in-field {
+    flex: 1;
+    min-inline-size: 12rem;
+  }
+
+  #send p {
+    color: var(--in-fg-muted);
+  }
+
+  /* The numbers, and the grey shape that stands for them while they load. */
+  #stats {
+    min-block-size: 3.25rem;
+  }
+
+  #stats .in-skeleton {
+    inline-size: 24rem;
+    max-inline-size: 100%;
+    block-size: 3.25rem;
+  }
+
+  #stats dl {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--in-space) * 8);
+    margin: 0;
+  }
+
+  #stats dl > div + div {
+    padding-inline-start: calc(var(--in-space) * 8);
+    border-inline-start: var(--in-border-width) solid var(--in-border);
+  }
+
+  #stats dt {
+    color: var(--in-fg-muted);
+    font-size: var(--in-text-sm);
+  }
+
+  #stats dd {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  /* The sender's form, when it is a page of its own. */
+  main > #sender {
+    max-inline-size: 28rem;
+  }
+
+  /* The message after an action. Empty, it takes no room in the layout, but
+     it stays in the page, so a change to it is a change to a live region. */
+  output {
+    padding: calc(var(--in-space) * 3) calc(var(--in-space) * 4);
+    border: var(--in-border-width) solid var(--in-border);
+    border-radius: var(--in-radius);
+    background: var(--in-fill);
+  }
+
+  output:empty {
+    position: absolute;
+    padding: 0;
+    border: 0;
+  }
+
+  /* While htmx waits for the server: the Button that asked, and the body being filled. */
+  .in-button.htmx-request,
+  .htmx-request .in-button[type="submit"] {
+    opacity: var(--in-disabled-opacity);
+  }
+</style>

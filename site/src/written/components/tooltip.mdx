@@ -1,0 +1,61 @@
+A short note shown above the button that opens it. A click, a tap or Enter opens it in every browser. Hovering or focusing the button also opens it in browsers with interest invokers (Chrome 142 and later). Esc or a click outside closes it.
+
+The button has no other job. Do not use a Tooltip on a button that performs an action, because a click on it opens the tooltip.
+
+## Basic example
+
+With text as `inTrigger`, the Tooltip prints a small ghost Button with that text. `inTriggerLabel` is the accessible name of the button.
+
+```example Tooltip
+<Tooltip inTrigger="?" inTriggerLabel="About seats">
+  Everyone who can sign in counts as a seat.
+</Tooltip>
+```
+
+## Examples
+
+### Your own button as the trigger
+
+```example Button, Tooltip
+<Tooltip inTrigger={<Button inSize="sm">What is a seat?</Button>}>
+  Everyone who can sign in counts as a seat.
+</Tooltip>
+--- astro
+<Tooltip>
+  <Button slot="trigger" inSize="sm">What is a seat?</Button>
+  Everyone who can sign in counts as a seat.
+</Tooltip>
+--- svelte
+<Tooltip>
+  {#snippet inTrigger()}
+    <Button inSize="sm">What is a seat?</Button>
+  {/snippet}
+  Everyone who can sign in counts as a seat.
+</Tooltip>
+```
+
+### A trigger elsewhere on the page
+
+Without `inTrigger`, only the tooltip is printed. Give it an `id` and point a button at it with `commandfor`, `command="show-popover"` and `interestfor`.
+
+```tsx
+<Button aria-label="About seats" commandfor="seats" command="show-popover" interestfor="seats">
+  ?
+</Button>
+
+<Tooltip id="seats">Everyone who can sign in counts as a seat.</Tooltip>
+```
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Tab | Moves focus to the button. In a browser with interest invokers, the tooltip is shown. |
+| Enter, Space | Opens the tooltip. |
+| Esc | Closes the tooltip. |
+
+## Accessibility
+
+- The tooltip has `role="tooltip"`.
+- A trigger such as "?" does not say what it is for. Always pass `inTriggerLabel` with a text trigger like that.
+- Keep the content to short text. Do not put links or buttons in a tooltip. For those, use a [Popover](/docs/components/popover/).

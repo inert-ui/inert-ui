@@ -1,0 +1,14 @@
+<div class="in-field">
+  <label class="in-label" for="email">Email</label>
+  <input class="in-input" id="email" name="email" type="email" required aria-describedby="email-hint">
+  <p class="in-hint" id="email-hint">We only use it to sign you in.</p>
+  <!-- Shown by the browser's own validation, with no script. -->
+  <p class="in-error">Enter a valid email address.</p>
+</div>
+
+<!-- An error the server sent back. -->
+<div class="in-field">
+  <label class="in-label" for="username">Username</label>
+  <input class="in-input" id="username" name="username" value="vlad" aria-invalid="true" aria-describedby="username-error">
+  <p class="in-error" id="username-error" data-source="server">That name is already taken.</p>
+</div>

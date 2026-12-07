@@ -1,0 +1,92 @@
+---
+title: A dialog filled as it opens
+description: One dialog for a whole table. The browser opens it and htmx loads its content.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+import Level from "../../../../components/docs/Level.astro";
+
+<Level name="Needs htmx" line="Does nothing without htmx." />
+
+A table has a "View" button in each row, and one dialog shows the details of the row. The button opens the dialog with `commandfor`, and the same click makes htmx request the details and put them in the dialog's body.
+
+## The recipe
+
+<Tabs syncKey="markup">
+<TabItem label="Astro">
+
+```astro
+<Button
+  commandfor="subscriber"
+  command="show-modal"
+  hx-get={`/subscribers/${row.id}`}
+  hx-target="#subscriber-body"
+>
+  View
+</Button>
+
+<Dialog id="subscriber" inTitle="Subscriber">
+  <DialogBody id="subscriber-body">Loading…</DialogBody>
+</Dialog>
+```
+
+</TabItem>
+<TabItem label="Plain HTML">
+
+```html
+<button
+  class="in-button"
+  type="button"
+  commandfor="subscriber"
+  command="show-modal"
+  hx-get="/subscribers/7"
+  hx-target="#subscriber-body"
+>
+  View
+</button>
+
+<dialog class="in-dialog" id="subscriber" aria-labelledby="subscriber-title">
+  <header class="in-dialog-header">
+    <h2 id="subscriber-title">Subscriber</h2>
+  </header>
+  <div class="in-dialog-body" id="subscriber-body">Loading…</div>
+  <button class="in-dialog-close" type="button" commandfor="subscriber" command="close" aria-label="Close"></button>
+</dialog>
+```
+
+</TabItem>
+</Tabs>
+
+## How it works
+
+1. A click on the button does two things. The browser opens the dialog, because of `commandfor` and `command`. htmx sends a GET request, because of `hx-get`.
+2. The dialog opens at once and shows "Loading…".
+3. When the response arrives, htmx replaces the content of `#subscriber-body` with it.
+
+There is one dialog on the page, not one for each row. Each button points at the same dialog and requests a different address.
+
+## Without htmx
+
+The dialog opens and keeps showing "Loading…". If the details must be reachable without script, make the button a link to a page for the row instead.
+
+## What will catch you
+
+- Swap the body of the dialog, not the dialog. A dialog that htmx replaces is a new element, and a new dialog is closed.
+- The body keeps the previous row's content until the new response arrives. To avoid showing it, clear the body when the dialog closes, or have the server answer quickly.
+
+## Recipe API
+
+### Attributes
+
+| Attribute | On | Purpose |
+|---|---|---|
+| `commandfor`, `command="show-modal"` | The button | Native HTML. Opens the dialog. |
+| [`hx-get`](https://htmx.org/attributes/hx-get/) | The button | Requests the details of the row. |
+| [`hx-target`](https://htmx.org/attributes/hx-target/) | The button | Puts the response in the dialog's body. |
+
+### Server responses
+
+| Request | Status | Headers | Body |
+|---|---|---|---|
+| `GET /subscribers/7` | 200 | None | The HTML for the dialog's body. Not a whole page. |
+| `GET /subscribers/999` | 404 | None | Not swapped. The dialog keeps its content. |

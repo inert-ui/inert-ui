@@ -1,0 +1,12 @@
+---
+// Part of inert-ui. Written by hand, once per framework: what an Option prints
+// depends on the Select it is in, so it is not generated.
+//
+// One option of a Select. Takes what `<option>` takes, and content that may hold markup. Prints `<option>`.
+// In a Select with `inMultiple`, the Select prints it as a checkbox row instead.
+import type { HTMLAttributes } from "astro/types";
+
+type Props = HTMLAttributes<"option">;
+---
+
+<option {...Astro.props}><slot /></option>

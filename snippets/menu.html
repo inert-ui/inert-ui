@@ -1,0 +1,10 @@
+<button class="in-button" type="button" commandfor="more" command="toggle-popover">Options</button>
+
+<div class="in-popover in-menu" id="more" popover>
+  <a class="in-menu-item" href="/settings">Settings</a>
+  <button class="in-menu-item" type="button">Duplicate</button>
+  <hr class="in-separator">
+  <form method="post" action="/projects/42/delete">
+    <button class="in-menu-item" type="submit" data-variant="danger">Delete</button>
+  </form>
+</div>

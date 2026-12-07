@@ -1,0 +1,48 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  Links from page to page. Each link has the box of a small ghost Button; the
+  current page is filled.
+*/
+@layer inert.components {
+  :where(.in-pagination) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--in-space);
+    font-family: var(--in-font);
+    font-size: var(--in-text);
+  }
+
+  :where(.in-pagination > :is(a, span)) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: calc(var(--in-control) * 0.8);
+    min-block-size: calc(var(--in-control) * 0.8);
+    padding-inline: calc(var(--in-space) * 2);
+    border-radius: var(--in-radius);
+    color: var(--in-fg);
+    font-weight: var(--in-weight-strong);
+    text-decoration: none;
+    transition: background-color var(--in-duration) var(--in-ease);
+  }
+
+  :where(.in-pagination > a:hover) {
+    background-color: color-mix(in oklab, transparent, var(--in-fg) var(--in-hover-mix));
+  }
+
+  :where(.in-pagination > a:focus-visible) {
+    outline: var(--in-ring-width) solid var(--in-ring);
+    outline-offset: var(--in-ring-offset);
+  }
+
+  :where(.in-pagination > [aria-current="page"]) {
+    background-color: var(--in-accent);
+    color: var(--in-accent-fg);
+  }
+
+  :where(.in-pagination > span) {
+    color: var(--in-fg-muted);
+  }
+}

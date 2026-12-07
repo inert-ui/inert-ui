@@ -1,0 +1,19 @@
+{
+  "name": "@inert-ui/app-solid",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc -p .",
+    "build": "vite build",
+    "preview": "node dist/server/node.js"
+  },
+  "dependencies": {
+    "inert-ui": "workspace:*",
+    "@solidjs/web": "^2.0.4",
+    "solid-js": "^2.0.4"
+  },
+  "devDependencies": {
+    "@solidjs/vite-plugin": "^3.0.1",
+    "vite": "^8.4.0"
+  }
+}

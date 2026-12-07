@@ -1,0 +1,3 @@
+# Who is asked to review. The check bot asks the same person once a pull
+# request has nothing left to fix and its tests are green.
+* @shunezulad

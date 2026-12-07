@@ -1,0 +1,203 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  A month as a table: the month and its arrows in the caption, a heading for
+  each weekday, and a radio for each day. The radio covers its day and draws
+  nothing itself; the label around it is what is seen, filled when checked.
+
+  A caption sits outside the table's border, so the box around both is drawn
+  in two halves: the caption is its top, the table the rest.
+*/
+@layer inert.components {
+  :where(.in-calendar) {
+    /* As wide as the month, even where its box would stretch it, as a grid's does. */
+    inline-size: max-content;
+    max-inline-size: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    padding: 0 calc(var(--in-space) * 3 * var(--in-density))
+      calc(var(--in-space) * 3 * var(--in-density));
+    border: var(--in-border-width) solid var(--in-border);
+    border-block-start: 0;
+    border-end-start-radius: var(--in-radius-lg);
+    border-end-end-radius: var(--in-radius-lg);
+    background-color: var(--in-surface);
+    color: var(--in-fg);
+    font-family: var(--in-font);
+    font-size: var(--in-text);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--in-leading);
+  }
+
+  :where(.in-calendar > caption) {
+    position: relative;
+    padding: calc(var(--in-space) * 3 * var(--in-density))
+      calc(var(--in-space) * 3 * var(--in-density)) var(--in-space);
+    border: var(--in-border-width) solid var(--in-border);
+    border-block-end: 0;
+    border-start-start-radius: var(--in-radius-lg);
+    border-start-end-radius: var(--in-radius-lg);
+    background-color: var(--in-surface);
+    font-weight: var(--in-weight-strong);
+    line-height: calc(var(--in-control) * 0.8);
+    text-align: center;
+  }
+
+  /* The arrows are at the two ends of the caption, square, centred on its text. */
+  :where(.in-calendar-previous, .in-calendar-next) {
+    position: absolute;
+    inset-block: calc(var(--in-space) * 3 * var(--in-density)) var(--in-space);
+    block-size: calc(var(--in-control) * 0.8);
+    inline-size: calc(var(--in-control) * 0.8);
+    margin-block: auto;
+    padding: 0;
+  }
+
+  :where(.in-calendar-previous) {
+    inset-inline-start: calc(var(--in-space) * 3 * var(--in-density));
+  }
+
+  :where(.in-calendar-next) {
+    inset-inline-end: calc(var(--in-space) * 3 * var(--in-density));
+  }
+
+  /* A chevron drawn from two borders, sized from the text, so no glyph is printed. */
+  :where(.in-calendar-previous, .in-calendar-next)::before {
+    content: "";
+    inline-size: 0.45em;
+    block-size: 0.45em;
+    border: solid currentcolor;
+    border-width: 0 0 calc(var(--in-border-width) * 1.5) calc(var(--in-border-width) * 1.5);
+    translate: 15% 0;
+    rotate: 45deg;
+  }
+
+  :where(.in-calendar-next)::before {
+    translate: -15% 0;
+    rotate: 225deg;
+  }
+
+  /*
+    With `inMonthHref`, the month and the year are buttons, each opening a
+    menu of links to the others. The spelled-out month stays, hidden, as the
+    table's name.
+  */
+  :where(.in-calendar-choose) {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--in-space) * 2);
+    margin-inline: calc(var(--in-space) * 0.5);
+    font-weight: inherit;
+    vertical-align: middle;
+  }
+
+  /* A chevron drawn from two borders, as a Select's is. */
+  :where(.in-calendar-choose)::after {
+    content: "";
+    inline-size: 0.4em;
+    block-size: 0.4em;
+    border: solid var(--in-fg-muted);
+    border-width: 0 calc(var(--in-border-width) * 1.5) calc(var(--in-border-width) * 1.5) 0;
+    translate: 0 -25%;
+    rotate: 45deg;
+  }
+
+  /* The month before is on the right in a right-to-left language, and points that way. */
+  :where(.in-calendar:dir(rtl) :is(.in-calendar-previous, .in-calendar-next))::before {
+    scale: -1 1;
+  }
+
+  :where(.in-calendar th) {
+    padding-block: var(--in-space);
+    color: var(--in-fg-muted);
+    font-size: var(--in-text-sm);
+    font-weight: inherit;
+    text-align: center;
+  }
+
+  :where(.in-calendar td) {
+    padding: calc(var(--in-space) * 0.5);
+    text-align: center;
+  }
+
+  :where(.in-calendar td > label) {
+    position: relative;
+    display: grid;
+    place-items: center;
+    inline-size: calc(var(--in-control) * 0.9);
+    block-size: calc(var(--in-control) * 0.9);
+    border-radius: var(--in-radius);
+    cursor: pointer;
+    transition:
+      background-color var(--in-duration) var(--in-ease),
+      color var(--in-duration) var(--in-ease);
+  }
+
+  /* The radio is the whole day, so a click anywhere on it picks it, and it draws nothing. */
+  :where(.in-calendar td > label > input) {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    cursor: inherit;
+    appearance: none;
+  }
+
+  :where(.in-calendar td > label > input:focus-visible) {
+    outline: var(--in-ring-width) solid var(--in-ring);
+    outline-offset: var(--in-ring-offset);
+  }
+
+  :where(.in-calendar td > label:hover:not(:has(:checked, :disabled))) {
+    background-color: color-mix(in oklab, transparent, var(--in-fg) var(--in-hover-mix));
+  }
+
+  :where(.in-calendar td > label:has(:checked)) {
+    background-color: var(--in-fg);
+    color: var(--in-bg);
+  }
+
+  :where(.in-calendar td > label:has(:disabled)) {
+    opacity: var(--in-disabled-opacity);
+    cursor: not-allowed;
+  }
+
+  /* Days of the months either side: there to fill the weeks, and not to be picked. */
+  :where(.in-calendar td[data-outside]) {
+    color: var(--in-fg-muted);
+    opacity: var(--in-disabled-opacity);
+  }
+
+  /* The current month or year is marked in its menu. */
+  :where(.in-calendar-menu > [aria-current="true"]) {
+    font-weight: var(--in-weight-strong);
+  }
+
+  @media (pointer: coarse) {
+    :where(.in-calendar td > label) {
+      inline-size: max(calc(var(--in-control) * 0.9), var(--in-hit));
+      block-size: max(calc(var(--in-control) * 0.9), var(--in-hit));
+    }
+  }
+
+  @media (forced-colors: active) {
+    :where(.in-calendar td > label:has(:checked)) {
+      background-color: Highlight;
+      color: HighlightText;
+    }
+  }
+}
+
+/* A menu of twenty years scrolls rather than run off the screen. */
+@layer inert.context {
+  :where(.in-popover.in-menu.in-calendar-menu) {
+    max-block-size: calc(var(--in-control) * 7);
+    overflow: auto;
+    /* It sits in the caption, so it would take the caption's weight, centring and height. */
+    font-weight: normal;
+    line-height: var(--in-leading);
+    text-align: start;
+  }
+}

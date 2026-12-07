@@ -1,0 +1,44 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/* A label that wraps a checkbox, radio or switch and its text. No ids needed. */
+@layer inert.components {
+  :where(.in-choice) {
+    display: inline-flex;
+    align-items: start;
+    gap: calc(var(--in-space) * 2);
+    color: var(--in-fg);
+    font-family: var(--in-font);
+    font-size: var(--in-text);
+    line-height: var(--in-leading);
+    cursor: pointer;
+  }
+
+  :where(.in-choice:has(:disabled)) {
+    color: var(--in-fg-muted);
+    cursor: not-allowed;
+  }
+
+  @media (pointer: coarse) {
+    :where(.in-choice) {
+      align-items: center;
+      min-block-size: var(--in-hit);
+    }
+  }
+}
+
+/* The mark sits on the first line of the text, however many lines there are. */
+@layer inert.context {
+  :where(.in-choice > .in-checkbox, .in-choice > .in-radio) {
+    margin-block-start: calc((1lh - var(--in-icon)) / 2);
+  }
+
+  :where(.in-choice > .in-switch) {
+    margin-block-start: calc((1lh - var(--in-icon) * 1.25) / 2);
+  }
+
+  @media (pointer: coarse) {
+    :where(.in-choice > :is(.in-checkbox, .in-radio, .in-switch)) {
+      margin-block-start: 0;
+    }
+  }
+}

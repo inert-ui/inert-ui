@@ -1,0 +1,10 @@
+<!-- Composed: HTML has no dropdown that takes several values. -->
+<div class="in-multiselect">
+  <button class="in-button" type="button" id="tags" commandfor="tags-options" command="toggle-popover">Tags</button>
+  <fieldset class="in-popover in-multiselect-options" id="tags-options" popover aria-labelledby="tags">
+    <label class="in-choice"><input class="in-checkbox" type="checkbox" name="tags" value="css"> CSS</label>
+    <label class="in-choice"><input class="in-checkbox" type="checkbox" name="tags" value="html" checked> HTML</label>
+    <label class="in-choice"><input class="in-checkbox" type="checkbox" name="tags" value="js"> JavaScript</label>
+  </fieldset>
+  <span class="in-multiselect-count" aria-hidden="true"></span>
+</div>

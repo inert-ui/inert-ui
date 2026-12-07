@@ -1,0 +1,13 @@
+---
+import { cards } from "../../data/copy.ts";
+---
+
+<section class="home-cards">
+  {cards.map((card) => (
+    <a class="home-card" href={card.href}>
+      <span class="site-label">{card.label}</span>
+      <span class="home-card-line">{card.line}</span>
+      <span class="home-card-address">{card.href.replace(/\/$/, "")}</span>
+    </a>
+  ))}
+</section>

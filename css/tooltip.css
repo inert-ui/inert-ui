@@ -1,0 +1,76 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  A short note in the top layer, anchored above the button that opens it. The
+  button's only job is the note: a click, a tap or Enter opens it in every
+  browser (`command="show-popover"`), and where the browser has interest
+  invokers, hovering or focusing the button opens it too (`interestfor`).
+  Esc, a click outside, and in those browsers moving away, close it.
+
+  It is an auto popover, not a hint: where `popover="hint"` is missing the
+  browser falls back to a manual popover, which nothing but script can close.
+*/
+@layer inert.components {
+  /* Open is the resting state; the closed look is the rule after this one. */
+  :where(.in-tooltip) {
+    box-sizing: border-box;
+    inline-size: max-content;
+    max-inline-size: min(
+      var(--in-tooltip-width, calc(var(--in-measure) / 2)),
+      100vi - var(--in-space) * 8
+    );
+    padding-block: calc(var(--in-space) * 2);
+    padding-inline: calc(var(--in-space) * 3);
+    /* The same surface as a Popover: a note is a small popover that opens on hover too. */
+    border: var(--in-border-width) solid var(--in-border);
+    border-radius: var(--in-popover-radius, var(--in-radius));
+    background-color: var(--in-surface);
+    color: var(--in-fg);
+    box-shadow: var(--in-shadow);
+    font-family: var(--in-font);
+    font-size: var(--in-text-sm);
+    line-height: var(--in-leading);
+    text-wrap: balance;
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity var(--in-duration) var(--in-ease),
+      translate var(--in-duration) var(--in-ease),
+      display var(--in-duration) allow-discrete,
+      overlay var(--in-duration) allow-discrete;
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 calc(var(--in-distance) * 0.25);
+    }
+  }
+
+  :where(.in-tooltip:not(:popover-open)) {
+    opacity: 0;
+    translate: 0 calc(var(--in-distance) * 0.25);
+  }
+
+  /* Without `overlay` a closing popover drops out of the top layer at once. Close it at once too. */
+  @supports not (overlay: auto) {
+    :where(.in-tooltip:not(:popover-open)) {
+      transition-duration: 0s;
+    }
+  }
+
+  /*
+    The button that opens it is its anchor without being named. Above the
+    button and centred on it, flipped below where there is no room above. The
+    browser's own centring is only undone where anchoring takes its place.
+  */
+  @supports (position-area: block-start) {
+    :where(.in-tooltip) {
+      position: fixed;
+      inset: auto;
+      position-area: block-start;
+      position-try-fallbacks: flip-block;
+      /* The inline margin keeps it off the edge of the window when it is pushed in. */
+      margin-block: calc(var(--in-space) * 1.5);
+      margin-inline: calc(var(--in-space) * 2);
+    }
+  }
+}

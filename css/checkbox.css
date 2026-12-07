@@ -1,0 +1,27 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+@import "./mark.css";
+
+@layer inert.components {
+  :where(.in-checkbox) {
+    border-radius: calc(var(--in-radius) * 0.5);
+  }
+
+  /* The tick: two borders of a small box, turned. */
+  :where(.in-checkbox:checked)::before {
+    content: "";
+    inline-size: calc(var(--in-icon) * 0.3);
+    block-size: calc(var(--in-icon) * 0.55);
+    border: solid currentColor;
+    border-width: 0 calc(var(--in-border-width) * 2) calc(var(--in-border-width) * 2) 0;
+    translate: 0 -10%;
+    rotate: 45deg;
+  }
+
+  /* Neither on nor off: a bar. Only script can put a checkbox in this state. */
+  :where(.in-checkbox:indeterminate)::before {
+    content: "";
+    inline-size: calc(var(--in-icon) * 0.5);
+    block-size: calc(var(--in-border-width) * 2);
+    background-color: currentColor;
+  }
+}

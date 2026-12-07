@@ -1,0 +1,71 @@
+---
+// Each <test-case> is rendered and compared with the markup in html/.
+import { Field, Option, Select } from "../../../generated/astro/index.ts";
+---
+
+<test-case name="tags">
+  <Select inMultiple inLabel="Tags" id="tags" name="tags">
+    <Option value="css">CSS</Option>
+    <Option value="html" selected>
+      HTML
+    </Option>
+    <Option value="js">
+      JavaScript <small>Optional</small>
+    </Option>
+    <Option value="wasm" disabled>
+      WebAssembly
+    </Option>
+  </Select>
+</test-case>
+<test-case name="team">
+  <Field inLabel="Team" inHint="Everyone you pick gets an invitation.">
+    <Select inMultiple inLabel="Choose people" id="team" name="team">
+      <Option value="anna">Anna</Option>
+      <Option value="jan">Jan</Option>
+    </Select>
+  </Field>
+</test-case>
+<test-case name="small">
+  <Select inMultiple inLabel="Small" inSize="sm" id="small" name="small">
+    <Option value="a" selected>
+      One
+    </Option>
+    <Option value="b" selected>
+      Two
+    </Option>
+  </Select>
+</test-case>
+<test-case name="off">
+  <Select inMultiple inLabel="Regions" id="off" name="region" disabled>
+    <Option value="eu" selected>
+      Europe
+    </Option>
+  </Select>
+</test-case>
+
+<test-case name="one">
+  <Select name="tags">
+    <Option value="css">CSS</Option>
+    <optgroup>
+      <Option value="html">HTML</Option>
+    </optgroup>
+  </Select>
+</test-case>
+<test-case name="several">
+  <Select name="tags" inMultiple inLabel="Tags" class="wide" aria-label="Pick tags">
+    <Option value="css">CSS</Option>
+    <optgroup>
+      <option value="html" class="first" data-kind="markup">
+        HTML &amp; "more"
+      </option>
+    </optgroup>
+  </Select>
+</test-case>
+
+<test-case name="made">
+  <Field inLabel="Tags" inError="Pick at least one.">
+    <Select inMultiple inLabel="Choose">
+      <Option value="css">CSS</Option>
+    </Select>
+  </Field>
+</test-case>

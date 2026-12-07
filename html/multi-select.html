@@ -1,0 +1,60 @@
+<section>
+  <h2>Multi-select</h2>
+  <p>Composed: a button, a popover and a checkbox for each option. The closed control shows how many are ticked.</p>
+  <p>The list is a <code>fieldset</code>, so it is announced as a group named by the button, and disabling it disables every option.</p>
+
+  <form class="row" action="/multi-select">
+    <div class="in-multiselect">
+      <button class="in-button" type="button" id="tags" commandfor="tags-options" command="toggle-popover">Tags</button>
+      <fieldset class="in-popover in-multiselect-options" id="tags-options" popover aria-labelledby="tags">
+        <label class="in-choice"><input class="in-checkbox" type="checkbox" name="tags" value="css"> CSS</label>
+        <label class="in-choice"><input class="in-checkbox" type="checkbox" name="tags" value="html" checked> HTML</label>
+        <label class="in-choice"><input class="in-checkbox" type="checkbox" name="tags" value="js"> JavaScript <small>Optional</small></label>
+        <label class="in-choice"><input class="in-checkbox" type="checkbox" name="tags" value="wasm" disabled> WebAssembly</label>
+      </fieldset>
+      <span class="in-multiselect-count" aria-hidden="true"></span>
+    </div>
+    <button class="in-button" type="submit" data-variant="primary" id="save-tags">Save</button>
+  </form>
+</section>
+
+<section>
+  <h2>In a field, and small</h2>
+  <div class="in-field">
+    <label class="in-label" for="team">Team</label>
+    <div class="in-multiselect">
+      <button class="in-button" type="button" id="team" aria-describedby="team-hint" commandfor="team-options" command="toggle-popover">Choose people</button>
+      <fieldset class="in-popover in-multiselect-options" id="team-options" popover aria-labelledby="team">
+        <label class="in-choice"><input class="in-checkbox" type="checkbox" name="team" value="anna"> Anna</label>
+        <label class="in-choice"><input class="in-checkbox" type="checkbox" name="team" value="jan"> Jan</label>
+      </fieldset>
+      <span class="in-multiselect-count" aria-hidden="true"></span>
+    </div>
+    <p class="in-hint" id="team-hint">Everyone you pick gets an invitation.</p>
+  </div>
+
+  <div class="row">
+    <div class="in-multiselect">
+      <button class="in-button" type="button" data-size="sm" id="small" commandfor="small-options" command="toggle-popover">Small</button>
+      <fieldset class="in-popover in-multiselect-options" id="small-options" popover aria-labelledby="small">
+        <label class="in-choice"><input class="in-checkbox" type="checkbox" name="small" value="a" checked> One</label>
+        <label class="in-choice"><input class="in-checkbox" type="checkbox" name="small" value="b" checked> Two</label>
+      </fieldset>
+      <span class="in-multiselect-count" aria-hidden="true"></span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Disabled</h2>
+  <form class="row" action="/multi-select">
+    <div class="in-multiselect">
+      <button class="in-button" type="button" id="off" disabled commandfor="off-options" command="toggle-popover">Regions</button>
+      <fieldset class="in-popover in-multiselect-options" id="off-options" popover aria-labelledby="off" disabled>
+        <label class="in-choice"><input class="in-checkbox" type="checkbox" name="region" value="eu" checked> Europe</label>
+      </fieldset>
+      <span class="in-multiselect-count" aria-hidden="true"></span>
+    </div>
+    <button class="in-button" type="submit" id="save-off">Save</button>
+  </form>
+</section>

@@ -1,0 +1,52 @@
+name: Bug
+description: A component does not do what its docs page says.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: markup
+    attributes:
+      label: The markup
+      description: The least HTML or component code that shows it. A link to a repository or a playground is welcome too.
+      render: html
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: Safari 27.2 on macOS
+    validations:
+      required: true
+  - type: dropdown
+    id: framework
+    attributes:
+      label: How you use it
+      options:
+        - Plain HTML
+        - React
+        - Solid
+        - Astro
+        - Svelte
+        - A web component (inert-ui/shadow)
+        - htmx
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Of inert-ui, and of the framework and its meta-framework if any.
+      placeholder: inert-ui 0.1.0, React 19.2, Next.js 16
+  - type: checkboxes
+    id: script
+    attributes:
+      label: With JavaScript off
+      description: Most components must work with scripting disabled. It narrows a bug down quickly.
+      options:
+        - label: It also happens with JavaScript disabled in the browser.

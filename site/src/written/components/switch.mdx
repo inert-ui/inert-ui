@@ -1,0 +1,61 @@
+A checkbox drawn as a switch and announced as one. Use it for a setting that is on or off. It is submitted with a form in the same way as a checkbox.
+
+## Basic example
+
+```example Switch
+<Switch name="alerts" inLabel="Email alerts" />
+```
+
+## Examples
+
+### On at first
+
+Use `defaultChecked` in React and `checked` in Solid, Astro and Svelte.
+
+```example Switch
+<Switch name="alerts" inLabel="Email alerts" defaultChecked />
+--- solid
+<Switch name="alerts" inLabel="Email alerts" checked />
+--- astro
+<Switch name="alerts" inLabel="Email alerts" checked />
+--- svelte
+<Switch name="alerts" inLabel="Email alerts" checked />
+```
+
+### A label with markup
+
+`inLabel` takes text. For anything else, wrap the Switch and its label content in a `Choice`.
+
+```example Choice, Switch
+<Choice>
+  <Switch name="alerts" /> Email alerts <small>At most one a day</small>
+</Choice>
+```
+
+### Reading the value in the browser
+
+`onInCheckedChange` is called with `true` or `false`. It is available in React, Solid and Svelte. In React it needs a client component.
+
+```tsx
+<Switch name="alerts" inLabel="Email alerts" onInCheckedChange={setAlerts} />
+```
+
+### In a form
+
+Like a checkbox, a Switch sends its `name` with the value `on` when it is on, and sends nothing when it is off. Set `value` to send something else.
+
+```tsx
+<Switch name="alerts" value="daily" inLabel="Daily email" />
+```
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Tab | Moves focus to the switch. |
+| Space | Turns it on or off. |
+
+## Accessibility
+
+- The switch has `role="switch"`, so a screen reader says "on" or "off" instead of "ticked" or "not ticked".
+- The label text is its accessible name. Use `inLabel` or a `Choice`.

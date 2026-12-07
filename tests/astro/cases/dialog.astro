@@ -1,0 +1,154 @@
+---
+import {
+  Button,
+  ConfirmDialog,
+  Dialog,
+  DialogBody,
+  DialogFooter,
+  DialogHeader,
+  Field,
+  Input,
+} from "../../../generated/astro/index.ts";
+---
+
+<!-- The only id written here is the dialog's own. No commandfor, no
+     aria-labelledby, no id on the heading, no type on a button. -->
+<test-case name="wired">
+  <Dialog id="delete">
+    <Button slot="trigger" inVariant="danger" id="open-delete">
+      Delete project
+    </Button>
+    <h2>Delete this project?</h2>
+    <p>This can't be undone.</p>
+    <form method="dialog">
+      <Button id="delete-cancel">Cancel</Button>
+      <Button inVariant="danger" value="delete">
+        Delete
+      </Button>
+    </form>
+  </Dialog>
+</test-case>
+
+<test-case name="decided">
+  <Dialog aria-label="Confirm">
+    <h2>Delete?</h2>
+    <form action="/save">
+      <Button>Stays a plain button</Button>
+    </form>
+    <form method="dialog">
+      <Button type="submit">Already a closer</Button>
+      <button type="button">Not ours</button>
+    </form>
+  </Dialog>
+</test-case>
+
+<test-case name="parts">
+  <Dialog
+    id="edit"
+    closedby="any"
+    inTitle="Edit profile"
+    inDescription="Shown on your public page."
+  >
+    <DialogBody>
+      <form id="edit-form" action="/dialog">
+        <Field inLabel="Display name">
+          <Input id="display-name" name="name" value="Vlad" required />
+        </Field>
+      </form>
+    </DialogBody>
+    <DialogFooter>
+      <form method="dialog">
+        <Button id="edit-cancel">Cancel</Button>
+      </form>
+      <Button type="submit" inVariant="primary" id="edit-save" form="edit-form">
+        Save
+      </Button>
+    </DialogFooter>
+  </Dialog>
+</test-case>
+
+<test-case name="no-id">
+  <Dialog>
+    <Button slot="trigger">Open</Button>Hello
+  </Dialog>
+</test-case>
+<test-case name="alone">
+  <Dialog>Hello</Dialog>
+</test-case>
+
+<test-case name="readme">
+  <Dialog>
+    <Button slot="trigger" inVariant="danger">
+      Delete project
+    </Button>
+    <h2>Delete this project?</h2>
+    <p>This can't be undone.</p>
+    <form method="dialog">
+      <Button>Cancel</Button>
+    </form>
+  </Dialog>
+</test-case>
+
+<test-case name="field-inside">
+  <Dialog aria-label="Rename">
+    <Field inLabel="Name">
+      <Input id="rename" />
+    </Field>
+  </Dialog>
+</test-case>
+
+<test-case name="confirm-sends">
+  <ConfirmDialog
+    id="remove"
+    inTitle="Delete this project?"
+    inDescription="This can't be undone."
+    inConfirmLabel="Delete"
+    inVariant="danger"
+    action="/confirm-dialog?removed=1"
+  >
+    <Button slot="trigger" inVariant="danger" id="open-remove">
+      Delete project
+    </Button>
+  </ConfirmDialog>
+</test-case>
+
+<test-case name="confirm-closes">
+  <ConfirmDialog
+    id="archive"
+    inTitle="Archive this project?"
+    inConfirmLabel="Archive"
+    inCancelLabel="Not now"
+  />
+</test-case>
+
+<test-case name="header-by-hand">
+  <Dialog id="hand">
+    <DialogHeader>
+      <h2>Hi</h2>
+    </DialogHeader>
+  </Dialog>
+</test-case>
+<test-case name="titled">
+  <Dialog id="titled" inTitle="Title">
+    <h2>Inside</h2>
+  </Dialog>
+</test-case>
+<test-case name="named">
+  <Dialog id="named" aria-label="Mine" inTitle="Title" />
+</test-case>
+
+<!-- inOpen marks the dialog, and the page gets the script that opens it. -->
+<test-case name="open">
+  <Dialog id="welcome" inOpen>
+    Hello
+  </Dialog>
+</test-case>
+<test-case name="not-open">
+  <Dialog inOpen={false}>Hello</Dialog>
+</test-case>
+<test-case name="open-no-id">
+  <Dialog inOpen>Hello</Dialog>
+</test-case>
+<test-case name="confirm-open">
+  <ConfirmDialog id="sure" inTitle="Delete?" inConfirmLabel="Delete" inOpen />
+</test-case>

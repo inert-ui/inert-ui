@@ -1,0 +1,208 @@
+A modal dialog. The browser moves focus into it, closes it on Esc, returns focus to the button that opened it, and makes the rest of the page inert while it is open.
+
+## Basic example
+
+Pass the button that opens the dialog as `inTrigger`. The Dialog generates an `id` and connects the button to it. A Button inside `<form method="dialog">` closes the dialog.
+
+```example Button, Dialog
+<Dialog inTrigger={<Button>Delete project</Button>}>
+  <h2>Delete this project?</h2>
+  <p>This can't be undone.</p>
+  <form method="dialog">
+    <Button>Cancel</Button>
+  </form>
+</Dialog>
+--- astro
+<Dialog>
+  <Button slot="trigger">Delete project</Button>
+  <h2>Delete this project?</h2>
+  <p>This can't be undone.</p>
+  <form method="dialog">
+    <Button>Cancel</Button>
+  </form>
+</Dialog>
+--- svelte
+<Dialog aria-labelledby="delete-title">
+  {#snippet inTrigger()}
+    <Button>Delete project</Button>
+  {/snippet}
+  <h2 id="delete-title">Delete this project?</h2>
+  <p>This can't be undone.</p>
+  <form method="dialog">
+    <Button type="submit">Cancel</Button>
+  </form>
+</Dialog>
+```
+
+## Examples
+
+### With a header
+
+`inTitle` prints a header with the title as an `<h2>`, names the dialog by it, and adds a close button in the top corner. `inDescription` adds a line under the title.
+
+```tsx
+<Dialog
+  inTrigger={<Button>Edit profile</Button>}
+  inTitle="Edit profile"
+  inDescription="Shown on your public page."
+>
+  …
+</Dialog>
+```
+
+### Body and footer
+
+`DialogBody` holds the content and scrolls when it is taller than the screen. `DialogFooter` aligns its buttons to the end. Both are optional.
+
+```tsx
+<Dialog inTrigger={<Button>Terms</Button>} inTitle="Terms of service">
+  <DialogBody>
+    <p>…</p>
+  </DialogBody>
+  <DialogFooter>
+    <form method="dialog">
+      <Button inVariant="primary">Close</Button>
+    </form>
+  </DialogFooter>
+</Dialog>
+```
+
+### A form in a dialog
+
+HTML forms cannot be nested. Keep the closing form and your own form separate, and connect the submit button to your form with the `form` attribute.
+
+```tsx
+<Dialog inTrigger={<Button>Add subscriber</Button>} inTitle="Add subscriber">
+  <DialogBody>
+    <form id="new-subscriber" action={addSubscriber}>
+      <Field inLabel="Name" inInvalid="Enter a name.">
+        <Input name="name" required />
+      </Field>
+    </form>
+  </DialogBody>
+  <DialogFooter>
+    <form method="dialog">
+      <Button>Cancel</Button>
+    </form>
+    <Button type="submit" inVariant="primary" form="new-subscriber">Add</Button>
+  </DialogFooter>
+</Dialog>
+```
+
+### Closing on a click outside
+
+Add the native `closedby="any"` attribute to close the dialog when the user clicks outside it. Chrome 134 and Firefox 141 support it. Safari does not yet: there the dialog still closes with Esc and with its buttons.
+
+```tsx
+<Dialog closedby="any" inTrigger={<Button>Filters</Button>}>
+  …
+</Dialog>
+```
+
+### A blurred backdrop
+
+By default the page behind the dialog is dimmed. `inBackdrop="blur"` blurs it instead. The amount of blur is the `--in-backdrop-blur` variable.
+
+```tsx
+<Dialog inBackdrop="blur" inTrigger={<Button>Edit profile</Button>}>
+  …
+</Dialog>
+```
+
+### Opening it from another button
+
+To open a dialog from a button elsewhere on the page, give the Dialog an `id` and set `commandfor` and `command="show-modal"` on the button.
+
+```tsx
+<Dialog id="filters">…</Dialog>
+
+<Button commandfor="filters" command="show-modal">Filters</Button>
+```
+
+### Opening it without a click
+
+`inTrigger` is for a dialog that a button opens. When something else decides, such as a saved form, a finished request or a timer, set `inOpen`. `true` opens the dialog as a modal and `false` closes it.
+
+`inOpen` is the only prop in the library that needs client-side JavaScript. The server sends the dialog closed, and without script it stays closed.
+
+```example Dialog
+<Dialog inOpen={saved} onInOpenChange={setSaved} inTitle="Saved">
+  <p>Your changes are saved.</p>
+</Dialog>
+--- solid
+<Dialog inOpen={saved()} onInOpenChange={setSaved} inTitle="Saved">
+  <p>Your changes are saved.</p>
+</Dialog>
+--- astro
+<Dialog inOpen={saved} inTitle="Saved">
+  <p>Your changes are saved.</p>
+</Dialog>
+--- svelte
+<Dialog inOpen={saved} onInOpenChange={(open) => (saved = open)} inTitle="Saved">
+  <p>Your changes are saved.</p>
+</Dialog>
+```
+
+The user can still close the dialog with Esc, the close button or a closing form. `onInOpenChange` is then called with `false`. Pass it, so that your state follows the dialog. `inOpen` is applied again only when its value changes.
+
+- In React, `inOpen` and `onInOpenChange` need a client component, as every callback does. A server component that passes `inOpen` throws an error that says so.
+- In Astro, `inOpen` is read once: the dialog opens when the page loads. That page loads a script of a few hundred bytes, and pages without `inOpen` load none. There is no `onInOpenChange`.
+- Do not use the native `open` attribute for this. It shows the dialog without a backdrop and leaves the rest of the page within reach.
+
+### Rendering it only while it is open
+
+A dialog that is added to the page is closed, so conditional rendering alone does not open it. Add `inOpen`, and the dialog opens when it is rendered.
+
+```example Dialog
+{saved ? (
+  <Dialog inOpen onInOpenChange={setSaved} inTitle="Saved">
+    <p>Your changes are saved.</p>
+  </Dialog>
+) : null}
+--- solid
+<Show when={saved()}>
+  <Dialog inOpen onInOpenChange={setSaved} inTitle="Saved">
+    <p>Your changes are saved.</p>
+  </Dialog>
+</Show>
+--- astro
+{saved ? (
+  <Dialog inOpen inTitle="Saved">
+    <p>Your changes are saved.</p>
+  </Dialog>
+) : null}
+--- svelte
+{#if saved}
+  <Dialog inOpen onInOpenChange={(open) => (saved = open)} inTitle="Saved">
+    <p>Your changes are saved.</p>
+  </Dialog>
+{/if}
+```
+
+Close the dialog before you remove it. In the example, the user closes it and `onInOpenChange` then removes it. If an open dialog is removed from the page, the browser does not run its closing steps: nothing animates, and in Chrome focus is left on the page instead of returning to the element that had it.
+
+### Opening it from script in plain HTML
+
+The Dialog is a `<dialog>` element. Get the element and call its `showModal()` method.
+
+```js
+document.getElementById("filters").showModal();
+```
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Enter, Space | On the trigger: opens the dialog and moves focus inside it. |
+| Tab | Moves through the focusable elements in the dialog. The page behind cannot be reached. |
+| Esc | Closes the dialog. Focus returns to the trigger. |
+
+## Accessibility
+
+- A dialog needs an accessible name. `inTitle` sets one. Without `inTitle`, the first heading inside the dialog names it. If there is neither, add `aria-label`.
+- When the dialog opens, focus moves to its first focusable element. The close button is printed last in the markup so that it is not the first. To start somewhere else, add `autofocus` to that element.
+- In React, a Dialog can only inspect the elements written directly between its tags. If the closing Button or the heading is rendered inside one of your own components, set `type="submit"` on that Button and add `aria-label` to the Dialog.
+- In Svelte, a Dialog cannot inspect its content at all. Always set `type="submit"` on the closing Button, and name the dialog with `inTitle` or `aria-labelledby`.
+- Solid and Astro have neither limit.
+- For a single question with two buttons, use a [Confirm dialog](/docs/components/confirm-dialog/). It is announced as an alert dialog.
+- A dialog opened with `inOpen` has no trigger to return focus to. When it closes, focus returns to the element that had it when the dialog opened.

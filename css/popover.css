@@ -1,0 +1,78 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  A surface in the top layer, anchored to the button that opens it. The browser
+  owns the behaviour: the button toggles it, Esc and a click outside close it.
+*/
+@layer inert.components {
+  /*
+    Open is the resting state; the closed look is the rule after this one.
+    Where it sits is the rule after that.
+  */
+  :where(.in-popover) {
+    inline-size: max-content;
+    max-inline-size: min(var(--in-popover-width, var(--in-measure)), 100vi - var(--in-space) * 8);
+    padding: calc(var(--in-space) * 3 * var(--in-density));
+    border: var(--in-border-width) solid var(--in-border);
+    border-radius: var(--in-popover-radius, var(--in-radius));
+    background-color: var(--in-surface);
+    color: var(--in-fg);
+    box-shadow: var(--in-shadow);
+    font-family: var(--in-font);
+    font-size: var(--in-text);
+    line-height: var(--in-leading);
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity var(--in-duration) var(--in-ease),
+      translate var(--in-duration) var(--in-ease),
+      display var(--in-duration) allow-discrete,
+      overlay var(--in-duration) allow-discrete;
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 calc(var(--in-distance) * -0.5);
+    }
+  }
+
+  :where(.in-popover:not(:popover-open)) {
+    opacity: 0;
+    translate: 0 calc(var(--in-distance) * -0.5);
+  }
+
+  /*
+    The invoking button is the popover's anchor without being named. Below the
+    start of the button, flipped up or across where it would not fit, or both
+    in a corner. The browser's own centring is only undone where anchoring
+    takes its place: without it, `inset: auto` would leave the popover at the
+    top of the screen, so there it stays in the middle.
+  */
+  @supports (position-area: block-end) {
+    :where(.in-popover) {
+      position: fixed;
+      inset: auto;
+      position-area: block-end span-inline-end;
+      position-try-fallbacks:
+        flip-block,
+        flip-inline,
+        flip-block flip-inline;
+      margin: 0;
+      margin-block: var(--in-space);
+    }
+  }
+
+  /* Without `overlay` a closing popover drops out of the top layer at once. Close it at once too. */
+  @supports not (overlay: auto) {
+    :where(.in-popover:not(:popover-open)) {
+      transition-duration: 0s;
+    }
+  }
+
+  :where(.in-popover > :first-child) {
+    margin-block-start: 0;
+  }
+
+  :where(.in-popover > :last-child) {
+    margin-block-end: 0;
+  }
+}

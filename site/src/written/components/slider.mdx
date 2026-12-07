@@ -1,0 +1,59 @@
+A number picked from a range, by dragging the thumb or with the arrow keys. It is a native range input, and the track before the thumb is filled.
+
+## Basic example
+
+```example Field, Slider
+<Field inLabel="Volume">
+  <Slider name="volume" min={0} max={100} />
+</Field>
+```
+
+`min` and `max` are 0 and 100 by default. Without a starting value, the thumb starts in the middle.
+
+## Examples
+
+### Steps
+
+`step` is the distance between values. It is 1 by default.
+
+```tsx
+<Slider name="volume" min={0} max={100} step={10} />
+```
+
+### A starting value
+
+Use `defaultValue` in React and `value` in Solid, Astro and Svelte.
+
+```example Slider
+<Slider name="volume" defaultValue={30} />
+--- solid
+<Slider name="volume" value={30} />
+--- astro
+<Slider name="volume" value={30} />
+--- svelte
+<Slider name="volume" value={30} />
+```
+
+### Reading the value in the browser
+
+`onInValueChange` is called with the value while the thumb moves. The value is a string, as for every input. It is available in React, Solid and Svelte. In React it needs a client component.
+
+```tsx
+<Slider name="volume" onInValueChange={(value) => setVolume(Number(value))} />
+```
+
+The Slider does not show its number. To show it, read the value with `onInValueChange` and print it next to the slider.
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Right, Up | Increase the value by one step. |
+| Left, Down | Decrease the value by one step. |
+| Home, End | Set the lowest or the highest value. |
+| Page Up, Page Down | Change the value by a larger amount. The amount depends on the browser. |
+
+## Accessibility
+
+- The slider needs a label. Put it in a [Field](/docs/components/field/), or add `aria-label`.
+- A screen reader announces it as a slider with its value. The lowest and highest values come from `min` and `max`.

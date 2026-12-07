@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: A question about using inert-ui
+    url: https://github.com/inert-ui/inert-ui/discussions
+    about: Ask in Discussions. The docs and the cheatsheet are at inertui.dev.
+  - name: A security problem
+    url: https://github.com/inert-ui/inert-ui/security/advisories/new
+    about: Report it privately. Please do not open a public issue.

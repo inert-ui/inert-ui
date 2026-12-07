@@ -1,0 +1,98 @@
+---
+// Part of inert-ui. Written by hand, once per framework: it prints a whole
+// month from a handful of props, which one description cannot say. It is held
+// to html/calendar.html like the rest.
+//
+// A month to pick a day from. Each day is a radio, so the chosen date is submitted with the form as `YYYY-MM-DD`. The arrows are links to the month before and after. Prints `<table class="in-calendar">`.
+import type { HTMLAttributes } from "astro/types";
+import { calendarMonth } from "./month.ts";
+import { nextId } from "./markup.ts";
+import "../../css/tokens.css";
+import "../../css/base.css";
+import "../../css/button.css";
+import "../../css/popover.css";
+import "../../css/menu.css";
+import "../../css/calendar.css";
+
+/** Every attribute of `<table>` goes to the table, and `lang` names its months and days. */
+interface Props extends HTMLAttributes<"table"> {
+  /** The name the chosen date is submitted under. Defaults to the Calendar's `id`. */
+  name?: string | undefined;
+  /** The chosen date, as `YYYY-MM-DD`. */
+  value?: string | undefined;
+  /** The first date that can be picked, as `YYYY-MM-DD`. */
+  min?: string | undefined;
+  /** The last date that can be picked, as `YYYY-MM-DD`. */
+  max?: string | undefined;
+  /** Whether a date must be picked before the form is submitted. */
+  required?: boolean | undefined;
+  /** inert-ui: The month shown, as `"YYYY-MM"`. Defaults to the month of `value`, or the current month. */
+  inMonth?: string | undefined;
+  /** inert-ui: A function from a month, as `"YYYY-MM"`, to the address that shows it. With it, the Calendar has arrows and month and year menus; without it, it shows one month. */
+  inMonthHref?: ((month: string) => string) | undefined;
+  /** inert-ui: The first day of the week. Defaults to `"sunday"`. */
+  inWeekStart?: "sunday" | "monday" | undefined;
+}
+
+const {
+  name,
+  value,
+  min,
+  max,
+  required,
+  inMonth,
+  inMonthHref,
+  inWeekStart,
+  class: className,
+  ...rest
+} = Astro.props;
+// An id is not state. It only ties the parts of this component together.
+const base = rest.id ?? nextId(Astro.locals);
+const month = calendarMonth({
+  month: inMonth,
+  value,
+  min,
+  max,
+  weekStart: inWeekStart,
+  lang: rest.lang ?? undefined,
+});
+const named = rest["aria-label"] !== undefined || rest["aria-labelledby"] !== undefined;
+const attrs: HTMLAttributes<"table"> = {
+  ...rest,
+  "aria-labelledby": named ? rest["aria-labelledby"] : `${base}-month`,
+};
+const arrows = inMonthHref
+  ? { previous: inMonthHref(month.previous), next: inMonthHref(month.next) }
+  : undefined;
+// Buttons that open a menu of links to other months or years.
+const menus = inMonthHref
+  ? [
+      { id: `${base}-months`, text: month.monthShort, label: `Month: ${month.monthLong}`, choices: month.months },
+      { id: `${base}-years`, text: month.year, label: `Year: ${month.year}`, choices: month.years },
+    ].map((menu) => ({
+      ...menu,
+      choices: menu.choices.map((choice) => ({
+        label: choice.label,
+        attrs: (choice.disabled
+          ? { "aria-disabled": "true" }
+          : { href: inMonthHref(choice.month), "aria-current": choice.current ? "true" : undefined }) as HTMLAttributes<"a">,
+      })),
+    }))
+  : [];
+const days = month.weeks.map((week) =>
+  week.map((day) => ({
+    ...day,
+    input: {
+      type: "radio",
+      name: name ?? base,
+      value: day.date,
+      "aria-label": day.label,
+      checked: value === day.date,
+      disabled: day.disabled,
+      required,
+    } as HTMLAttributes<"input">,
+  })),
+);
+---
+
+<table {...attrs} class:list={["in-calendar", className]}><caption>{arrows ? <a class="in-button in-calendar-previous" data-variant="ghost" data-size="sm" href={arrows.previous} aria-label="Previous month"></a> : null}<span id={`${base}-month`} hidden={arrows ? true : undefined}>{month.label}</span>{menus.map((menu) => <Fragment><button class="in-button in-calendar-choose" type="button" data-size="sm" aria-label={menu.label} commandfor={menu.id} command="toggle-popover">{menu.text}</button><div class="in-popover in-menu in-calendar-menu" popover="" id={menu.id}>{menu.choices.map((choice) => <a {...choice.attrs} class="in-menu-item">{choice.label}</a>)}</div></Fragment>)}{arrows ? <a class="in-button in-calendar-next" data-variant="ghost" data-size="sm" href={arrows.next} aria-label="Next month"></a> : null}</caption><thead><tr>{month.weekdays.map((weekday) => <th scope="col" aria-label={weekday.long}>{weekday.short}</th>)}</tr></thead><tbody>{days.map((week) => <tr>{week.map((day) => day.outside ? <td data-outside="" aria-hidden="true">{day.day}</td> : <td><label><input {...day.input} />{day.day}</label></td>)}</tr>)}</tbody></table>

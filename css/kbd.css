@@ -1,0 +1,21 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/* A key to press. */
+@layer inert.components {
+  :where(.in-kbd) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: calc(var(--in-space) * 5);
+    padding-inline: calc(var(--in-space) * 1.5);
+    border: var(--in-border-width) solid var(--in-border);
+    border-block-end-width: calc(var(--in-border-width) * 2);
+    border-radius: calc(var(--in-radius) * 0.75);
+    background-color: var(--in-fill);
+    color: var(--in-fg);
+    font-family: var(--in-font-mono);
+    font-size: var(--in-text-sm);
+    line-height: var(--in-leading);
+    white-space: nowrap;
+  }
+}

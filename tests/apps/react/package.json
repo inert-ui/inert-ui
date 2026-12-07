@@ -1,0 +1,21 @@
+{
+  "name": "@inert-ui/app-react",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc -p .",
+    "build": "vite build && vite build --ssr src/entry-server.tsx --outDir dist/server && node prerender.js",
+    "preview": "vite preview --strictPort"
+  },
+  "dependencies": {
+    "inert-ui": "workspace:*",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "vite": "^8.4.0"
+  }
+}

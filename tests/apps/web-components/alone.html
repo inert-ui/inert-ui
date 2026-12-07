@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>A web component that brings inert-ui with it</title>
+    <script type="module" src="/src/alone.ts"></script>
+  </head>
+  <body>
+    <main>
+      <demo-widget id="plain"></demo-widget>
+      <!-- Themed from outside, on the element itself. -->
+      <demo-widget id="themed" style="--in-accent: rgb(0, 128, 0)"></demo-widget>
+    </main>
+  </body>
+</html>

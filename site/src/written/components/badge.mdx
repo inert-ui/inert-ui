@@ -1,0 +1,32 @@
+A small label for a status or a count.
+
+## Basic example
+
+```example Badge
+<Badge>Active</Badge>
+```
+
+## Examples
+
+### Next to a heading
+
+```tsx
+<h2>
+  Subscribers <Badge>128</Badge>
+</h2>
+```
+
+### In a table cell or an option
+
+A Badge is an inline element and can go wherever text can.
+
+```tsx
+<td>
+  <Badge>Paused</Badge>
+</td>
+```
+
+## Accessibility
+
+- A screen reader reads a Badge as plain text, in line with what is around it. Write it so that it makes sense there: "3 unread" is clearer than "3".
+- A Badge whose text changes is not announced. If the change matters, put it in an element with `role="status"`.

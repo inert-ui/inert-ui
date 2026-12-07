@@ -1,0 +1,27 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/* A group of choices under one question. The legend is its label. */
+@layer inert.components {
+  :where(.in-fieldset) {
+    display: grid;
+    gap: calc(var(--in-space) * 2 * var(--in-density));
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  :where(.in-fieldset > legend) {
+    margin-block-end: calc(var(--in-space) * 2 * var(--in-density));
+    padding: 0;
+    color: var(--in-fg);
+    font-family: var(--in-font);
+    font-size: var(--in-text);
+    font-weight: var(--in-weight-strong);
+    line-height: var(--in-leading);
+  }
+
+  :where(.in-fieldset:disabled > legend) {
+    color: var(--in-fg-muted);
+  }
+}

@@ -1,0 +1,16 @@
+---
+// The numbers, as a page of their own. htmx fetches this page and takes
+// #stats out of it; without htmx it is where the link in the placeholder leads.
+import Stats from "../components/Stats.astro";
+import Page from "../layouts/Page.astro";
+
+// Stands for a query that takes a while.
+await new Promise((resolve) => setTimeout(resolve, 300));
+---
+
+<Page title="Numbers">
+  <header class="page-head">
+    <h1>Numbers</h1>
+  </header>
+  <Stats loaded />
+</Page>

@@ -1,0 +1,13 @@
+---
+import { find } from "../../data.ts";
+
+export const partial = true;
+
+const q = Astro.url.searchParams.get("q") ?? "";
+---
+
+{find(q)
+  .slice(0, 8)
+  .map((person) => (
+    <option value={person.name} />
+  ))}

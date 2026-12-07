@@ -1,0 +1,48 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  A callout: a bordered box with a title and what follows it. The colour of a
+  variant is its border and its title; the ground is a tint of the same colour.
+*/
+@layer inert.components {
+  :where(.in-alert) {
+    display: grid;
+    gap: var(--in-space);
+    padding: calc(var(--in-space) * 3 * var(--in-density))
+      calc(var(--in-space) * 4 * var(--in-density));
+    border: var(--in-border-width) solid var(--in-border);
+    border-radius: var(--in-alert-radius, var(--in-radius));
+    background-color: var(--in-surface);
+    color: var(--in-fg);
+    font-family: var(--in-font);
+    font-size: var(--in-text);
+    line-height: var(--in-leading);
+  }
+
+  :where(.in-alert > *) {
+    margin-block: 0;
+  }
+
+  :where(.in-alert-title) {
+    font-weight: var(--in-weight-strong);
+  }
+
+  :where(.in-alert[data-variant="danger"]) {
+    border-color: var(--in-danger);
+    background-color: color-mix(in oklab, var(--in-surface), var(--in-danger) var(--in-hover-mix));
+  }
+
+  :where(.in-alert[data-variant="danger"] > .in-alert-title) {
+    color: var(--in-danger);
+  }
+
+  :where(.in-alert[data-variant="success"]) {
+    border-color: var(--in-success);
+    background-color: color-mix(in oklab, var(--in-surface), var(--in-success) var(--in-hover-mix));
+  }
+
+  :where(.in-alert[data-variant="warning"]) {
+    border-color: var(--in-warning);
+    background-color: color-mix(in oklab, var(--in-surface), var(--in-warning) var(--in-hover-mix));
+  }
+}

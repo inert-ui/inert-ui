@@ -1,0 +1,57 @@
+Links from page to page. Write a link for each page and mark the current one with `aria-current="page"`.
+
+## Basic example
+
+```example Pagination
+<Pagination>
+  <a href="?page=1">Previous</a>
+  <a href="?page=1">1</a>
+  <a href="?page=2" aria-current="page">2</a>
+  <a href="?page=3">3</a>
+  <a href="?page=3">Next</a>
+</Pagination>
+```
+
+## Examples
+
+### Pages left out
+
+A `<span>` stands for pages that are not listed.
+
+```tsx
+<Pagination>
+  <a href="?page=1">1</a>
+  <span>…</span>
+  <a href="?page=7">7</a>
+  <a href="?page=8" aria-current="page">8</a>
+  <a href="?page=9">9</a>
+  <span>…</span>
+  <a href="?page=24">24</a>
+</Pagination>
+```
+
+### First and last page
+
+On the first page, leave out the Previous link. On the last page, leave out the Next link.
+
+```tsx
+<Pagination>
+  <a href="?page=1" aria-current="page">1</a>
+  <a href="?page=2">2</a>
+  <a href="?page=3">3</a>
+  <a href="?page=2">Next</a>
+</Pagination>
+```
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Tab | Moves focus through the links. |
+| Enter | Follows the focused link. |
+
+## Accessibility
+
+- The Pagination is a `<nav>` landmark named "Pagination". Pass `aria-label` to translate the name, or to tell two paginations on one page apart.
+- The current page has `aria-current="page"`.
+- A link that shows only a number is read as that number. For a clearer name, add `aria-label`, for example `aria-label="Page 3"`.

@@ -1,0 +1,90 @@
+A select that takes several values. HTML has no dropdown for that, so this one is built from a button, a popover and a checkbox for each option. It is the `Select` component with `inMultiple`.
+
+## Basic example
+
+Add `inMultiple` and `inLabel` to a Select. `inLabel` is the text on the closed control. The options are written the same way as for a single-value [Select](/docs/components/select/).
+
+```example Option, Select
+<Select name="tags" inMultiple inLabel="Tags">
+  <Option value="css">CSS</Option>
+  <Option value="html">HTML</Option>
+  <Option value="js">JavaScript</Option>
+</Select>
+```
+
+## Examples
+
+### Reading the values on the server
+
+The form receives one value for each ticked option, all under the same `name`. Read them with `getAll`.
+
+```ts
+const tags = formData.getAll("tags"); // ["css", "html"]
+```
+
+### Ticked at first
+
+In React, pass the values as `defaultValue` on the Select. In Solid, Astro and Svelte, set `selected` on each Option.
+
+```example Option, Select
+<Select name="tags" inMultiple inLabel="Tags" defaultValue={["html"]}>
+  <Option value="css">CSS</Option>
+  <Option value="html">HTML</Option>
+</Select>
+--- solid
+<Select name="tags" inMultiple inLabel="Tags">
+  <Option value="css">CSS</Option>
+  <Option value="html" selected>HTML</Option>
+</Select>
+--- astro
+<Select name="tags" inMultiple inLabel="Tags">
+  <Option value="css">CSS</Option>
+  <Option value="html" selected>HTML</Option>
+</Select>
+--- svelte
+<Select name="tags" inMultiple inLabel="Tags">
+  <Option value="css">CSS</Option>
+  <Option value="html" selected>HTML</Option>
+</Select>
+```
+
+### In a field
+
+```tsx
+<Field inLabel="Tags" inHint="As many as you like.">
+  <Select name="tags" inMultiple inLabel="Choose tags">
+    <Option value="css">CSS</Option>
+    <Option value="html">HTML</Option>
+  </Select>
+</Field>
+```
+
+### Reading the values in the browser
+
+`onInValueChange` is called with an array of the ticked values. It is available in React, Solid and Svelte. In React it needs a client component.
+
+```tsx
+<Select name="tags" inMultiple inLabel="Tags" onInValueChange={setTags}>
+  …
+</Select>
+```
+
+### Limits
+
+- There is no `required`. HTML cannot require at least one checkbox of a group. Check on the server and return the error with `inError` on the Field.
+- The closed control shows the label and a count of the ticked options, not their names. Showing the names needs script.
+- In Solid and Svelte, write `Option` and not a plain `<option>` inside a multi-select.
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Enter, Space | On the button: opens or closes the list of options. |
+| Tab | Moves through the options. |
+| Space | Ticks or clears the focused option. |
+| Esc | Closes the list. Focus returns to the button. |
+
+## Accessibility
+
+- The options are checkboxes in a `<fieldset>` that is named by the button's text.
+- The count on the closed control is visual only and hidden from screen readers. They read the state of each checkbox instead.

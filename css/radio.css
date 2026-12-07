@@ -1,0 +1,16 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+@import "./mark.css";
+
+@layer inert.components {
+  :where(.in-radio) {
+    border-radius: 50%;
+  }
+
+  :where(.in-radio:checked)::before {
+    content: "";
+    inline-size: calc(var(--in-icon) * 0.4);
+    block-size: calc(var(--in-icon) * 0.4);
+    border-radius: 50%;
+    background-color: currentColor;
+  }
+}

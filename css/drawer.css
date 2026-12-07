@@ -1,0 +1,99 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  A modal dialog placed against an edge of the screen. It is a Dialog in every
+  other way: the same element, the same behaviour from the browser, the same
+  three parts. Only where it sits, its size and where it slides from change.
+
+  The class sits on the same element as `in-dialog`, so these rules are in a
+  later layer and hold whatever order the two files were loaded in.
+*/
+@layer inert.context {
+  /* The end edge: the right in English, the left in Arabic. As tall as the screen. */
+  :where(.in-drawer) {
+    inset-block: 0;
+    inset-inline: auto 0;
+    margin: 0;
+    block-size: 100dvb;
+    max-block-size: none;
+    inline-size: min(
+      var(--in-drawer-width, calc(var(--in-measure) * 0.6)),
+      100% - var(--in-space) * 12
+    );
+    max-inline-size: none;
+    border-block-width: 0;
+    border-inline-end-width: 0;
+    border-radius: 0;
+    border-start-start-radius: var(--in-dialog-radius, var(--in-radius-lg));
+    border-end-start-radius: var(--in-dialog-radius, var(--in-radius-lg));
+
+    @starting-style {
+      translate: 100% 0;
+    }
+  }
+
+  :where(.in-drawer:not([open])) {
+    translate: 100% 0;
+  }
+
+  /* There is no logical `translate`, so the other writing direction is spelled out. */
+  :where(.in-drawer:dir(rtl)) {
+    @starting-style {
+      translate: -100% 0;
+    }
+  }
+
+  :where(.in-drawer:dir(rtl):not([open])) {
+    translate: -100% 0;
+  }
+
+  /* The start edge. */
+  :where(.in-drawer[data-side="start"]) {
+    inset-inline: 0 auto;
+    border-inline-start-width: 0;
+    border-inline-end-width: var(--in-border-width);
+    border-radius: 0;
+    border-start-end-radius: var(--in-dialog-radius, var(--in-radius-lg));
+    border-end-end-radius: var(--in-dialog-radius, var(--in-radius-lg));
+
+    @starting-style {
+      translate: -100% 0;
+    }
+  }
+
+  :where(.in-drawer[data-side="start"]:not([open])) {
+    translate: -100% 0;
+  }
+
+  :where(.in-drawer[data-side="start"]:dir(rtl)) {
+    @starting-style {
+      translate: 100% 0;
+    }
+  }
+
+  :where(.in-drawer[data-side="start"]:dir(rtl):not([open])) {
+    translate: 100% 0;
+  }
+
+  /* The bottom edge: as wide as the screen, and as tall as what it holds. */
+  :where(.in-drawer[data-side="bottom"]) {
+    inset-block: auto 0;
+    inset-inline: 0;
+    block-size: auto;
+    max-block-size: calc(100dvb - var(--in-space) * 12);
+    inline-size: 100%;
+    border-inline-width: 0;
+    border-block-start-width: var(--in-border-width);
+    border-radius: 0;
+    border-start-start-radius: var(--in-dialog-radius, var(--in-radius-lg));
+    border-start-end-radius: var(--in-dialog-radius, var(--in-radius-lg));
+
+    @starting-style {
+      translate: 0 100%;
+    }
+  }
+
+  :where(.in-drawer[data-side="bottom"]:not([open])) {
+    translate: 0 100%;
+  }
+}

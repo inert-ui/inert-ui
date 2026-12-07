@@ -1,0 +1,55 @@
+A multi-line text input. It grows with its content in browsers that support `field-sizing: content`. In other browsers it keeps its size and scrolls. See [Browser support](/docs/browser-support/).
+
+## Basic example
+
+```example Field, Textarea
+<Field inLabel="Bio">
+  <Textarea name="bio" />
+</Field>
+```
+
+## Examples
+
+### A starting size
+
+`rows` sets the height before any text is typed.
+
+```tsx
+<Textarea name="bio" rows={4} />
+```
+
+### Starting text
+
+How the starting text is passed depends on the framework: `defaultValue` in React, children in Solid and Astro, and `value` in Svelte.
+
+```example Textarea
+<Textarea name="bio" defaultValue="Writes the weekly digest." />
+--- solid
+<Textarea name="bio">Writes the weekly digest.</Textarea>
+--- astro
+<Textarea name="bio">Writes the weekly digest.</Textarea>
+--- svelte
+<Textarea name="bio" value="Writes the weekly digest." />
+```
+
+### A length limit
+
+`maxLength` (`maxlength` outside React) stops typing at that length. `minLength` and `required` are checked by the browser on submit. Put the Textarea in a [Field](/docs/components/field/) to show a message.
+
+```tsx
+<Field inLabel="Bio" inInvalid="Write at least 20 characters.">
+  <Textarea name="bio" required minLength={20} maxLength={280} />
+</Field>
+```
+
+### Reading the value in the browser
+
+`onInValueChange` is called with the text each time it changes. It is available in React, Solid and Svelte. In React it needs a client component.
+
+```tsx
+<Textarea name="bio" onInValueChange={setBio} />
+```
+
+## Accessibility
+
+- The textarea needs a label. Put it in a [Field](/docs/components/field/), or add `aria-label`.

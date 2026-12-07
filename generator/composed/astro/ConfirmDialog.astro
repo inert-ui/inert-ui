@@ -1,0 +1,64 @@
+---
+// Part of inert-ui. Written by hand, once per framework: a composed component
+// has no single element to describe, so it is not generated. It is built from
+// the generated components and held to html/confirm-dialog.html like the rest.
+//
+// A Dialog that asks one question and has two buttons. For any other layout, compose a Dialog. Prints `<dialog class="in-dialog" role="alertdialog">`.
+// Slot `trigger`: the element that opens the dialog, such as a `<Button>`. No `id` or `commandfor` is needed.
+import type { HTMLAttributes } from "astro/types";
+import Button from "./Button.astro";
+import Dialog from "./Dialog.astro";
+import DialogFooter from "./DialogFooter.astro";
+import DialogHeader from "./DialogHeader.astro";
+import { nextId, present } from "./markup.ts";
+
+interface Props extends Omit<HTMLAttributes<"dialog">, "title"> {
+  /** inert-ui: The question the dialog asks, shown as its heading. Required. */
+  inTitle: string;
+  /** inert-ui: A line under the question that explains it. Screen readers read it after the question. */
+  inDescription?: string | false | null | undefined;
+  /** inert-ui: The text of the button that goes ahead, such as "Delete". Required: say what it does, not "OK". */
+  inConfirmLabel: string;
+  /** inert-ui: The text of the button that backs out. Defaults to "Cancel". */
+  inCancelLabel?: string | undefined;
+  /** inert-ui: The look of the button that goes ahead: `primary` or `danger`. Sets `data-variant` on that button. */
+  inVariant?: "primary" | "danger" | undefined;
+  /** inert-ui: Whether the dialog is open, as a modal. Needs JavaScript: without it the dialog stays closed. In Astro it is read once: the dialog opens when the page loads. */
+  inOpen?: boolean | undefined;
+  /** The URL the confirm button sends a form to. Without it, confirming only closes the dialog. */
+  action?: HTMLAttributes<"form">["action"];
+  /** The method the confirm form is sent with. Defaults to `post`. */
+  method?: "post" | "get" | undefined;
+}
+
+const {
+  inTitle,
+  inDescription,
+  inConfirmLabel,
+  inCancelLabel = "Cancel",
+  inVariant = "primary",
+  inOpen,
+  action,
+  method,
+  id,
+  ...rest
+} = Astro.props;
+// An id is not state. It only ties the parts of this component together.
+const target = id ?? nextId(Astro.locals);
+const described = present(inDescription);
+const attrs: HTMLAttributes<"dialog"> = {
+  role: "alertdialog",
+  "aria-describedby": described ? `${target}-description` : undefined,
+  ...rest,
+  id: target,
+};
+// With somewhere to send it, the confirm form is sent there. With nowhere, it closes the dialog.
+const sent = action == null ? "dialog" : (method ?? "post");
+---
+
+<Dialog {...attrs} inOpen={inOpen}><slot name="trigger" slot="trigger" /><DialogHeader><h2>{inTitle}</h2>{
+  described ? <p id={`${target}-description`}>{inDescription}</p> : null
+}</DialogHeader><DialogFooter><form method="dialog"><Button>{inCancelLabel}</Button></form><form
+  action={action}
+  method={sent}
+><Button type="submit" inVariant={inVariant}>{inConfirmLabel}</Button></form></DialogFooter></Dialog>

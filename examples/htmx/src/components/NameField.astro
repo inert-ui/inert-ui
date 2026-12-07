@@ -1,0 +1,32 @@
+---
+// The Name field of the Add form. The server prints it again, by itself, each
+// time the name is checked.
+import { Field, Input } from "inert-ui/astro";
+
+interface Props {
+  value?: string | undefined;
+  error?: string | undefined;
+  /** Whether the server has looked at this value. */
+  checked?: boolean;
+}
+const { value = "", error, checked = false } = Astro.props;
+---
+
+<Field
+  id="name-field"
+  inLabel="Name"
+  inHint={checked && !error && "Nobody has this name yet."}
+  inInvalid="Enter a name."
+  inError={error}
+>
+  <Input
+    id="add-name"
+    name="name"
+    required
+    value={value}
+    hx-get="/parts/name"
+    hx-target="#name-field"
+    hx-swap="outerHTML"
+    hx-sync="closest form:abort"
+  />
+</Field>

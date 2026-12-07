@@ -1,0 +1,444 @@
+// inertui.dev as built: the home page's components work without Starlight's
+// script, the theme switch restyles the sheet and nothing else, and the files
+// for agents and crawlers are there.
+import fs from "node:fs";
+import path from "node:path";
+import { expect, test } from "@playwright/test";
+import { descriptions } from "../../components/index.ts";
+import { site } from "../../site/src/data/copy.ts";
+import { pages } from "../../site/src/generate/pages.ts";
+
+test.describe("the home page, with scripting off", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("the hero has its two links", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+      "An HTML-first interactive UI library for server-rendered apps.",
+    );
+    await expect(page.getByRole("link", { name: "Get started" })).toHaveAttribute(
+      "href",
+      "/docs/installation/",
+    );
+    await expect(page.getByRole("link", { name: "Docs", exact: true }).last()).toHaveAttribute(
+      "href",
+      "/docs/",
+    );
+  });
+
+  test("a dialog opens in the middle of the screen, and a menu beside its button", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Edit profile" }).click();
+    const dialog = page.getByRole("dialog", { name: "Edit profile" });
+    await expect(dialog).toBeVisible();
+    const box = await dialog.boundingBox();
+    const view = page.viewportSize();
+    if (!box || !view) throw new Error("not rendered");
+    // Starlight resets margins, which is what centres a modal.
+    expect(Math.abs(box.x + box.width / 2 - view.width / 2)).toBeLessThan(2);
+    await dialog.getByRole("button", { name: "Close" }).click();
+    await expect(dialog).toBeHidden();
+
+    const options = page.getByRole("button", { name: "Options" });
+    await options.click();
+    const item = page.getByRole("link", { name: "Settings" });
+    await expect(item).toBeVisible();
+    if (await page.evaluate(() => CSS.supports("anchor-name: --a"))) {
+      const [from, to] = await Promise.all([options.boundingBox(), item.boundingBox()]);
+      if (!from || !to) throw new Error("not rendered");
+      expect(Math.abs(to.x - from.x)).toBeLessThan(24);
+    }
+  });
+
+  test("light or dark follows the reader's setting", async ({ browser }) => {
+    const ground = async (colorScheme: "light" | "dark") => {
+      const context = await browser.newContext({ colorScheme, javaScriptEnabled: false });
+      const page = await context.newPage();
+      await page.goto("/");
+      const colour = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+      await context.close();
+      return colour;
+    };
+    expect(await ground("light")).not.toBe(await ground("dark"));
+  });
+
+  test("under the sheet is a note on styling, and the footer says whose it is and where to contribute", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(page.getByRole("link", { name: "How styling works" })).toHaveAttribute(
+      "href",
+      "/docs/styling/",
+    );
+    await expect(page.locator(".home-styling pre")).toContainText("--in-accent");
+    const footer = page.locator(".site-footer");
+    await expect(footer).toContainText("Vlad Shulha");
+    await expect(footer.getByRole("link", { name: "Contribute on GitHub" })).toHaveAttribute(
+      "href",
+      site.repository,
+    );
+  });
+
+  test("the labels of the table in the hero share one column", async ({ page }) => {
+    await page.goto("/");
+    const edges = await page
+      .locator(".home-facts dd")
+      .evaluateAll((cells) => cells.map((cell) => Math.round(cell.getBoundingClientRect().x)));
+    expect(new Set(edges).size).toBe(1);
+  });
+
+  test("the table in the hero names each framework beside its mark", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator(".home-facts .mark")).toHaveText([
+      "React",
+      "Solid",
+      "Astro",
+      "Svelte",
+      "Web components",
+      "htmx",
+      "Plain HTML",
+    ]);
+    await expect(page.locator(".home-facts .mark svg")).toHaveCount(7);
+  });
+
+  test("the theme switch restyles the sheet and leaves the page alone", async ({ page }) => {
+    await page.goto("/");
+    const colour = (name: string, role: "button" | "link") =>
+      page
+        .getByRole(role, { name, exact: true })
+        .first()
+        .evaluate((el) => getComputedStyle(el).backgroundColor);
+    const inSheet = await colour("Save", "button");
+    const onPage = await colour("Get started", "link");
+    await page.getByLabel("Ledger").check();
+    expect(await colour("Save", "button")).not.toBe(inSheet);
+    expect(await colour("Get started", "link")).toBe(onPage);
+  });
+});
+
+test("a button that is a link keeps the library's colours inside Starlight", async ({ page }) => {
+  await page.goto("/");
+  const start = page.getByRole("link", { name: "Get started" });
+  const [ground, text] = await start.evaluate((el) => {
+    const style = getComputedStyle(el);
+    return [style.backgroundColor, style.color];
+  });
+  expect(text, "its text can be read on its ground").not.toBe(ground);
+});
+
+test("the docs have a sidebar with the current page marked", async ({ page }) => {
+  await page.goto("/docs/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Introduction");
+  await expect(
+    page.locator('nav[aria-label="Main"]').first().or(page.locator(".sidebar-content")).first(),
+  ).toBeVisible();
+  await expect(page.locator('.sidebar-content a[aria-current="page"]')).toHaveText("Introduction");
+});
+
+test("Installation has the command for the skills, and a card for each framework that leads to its section", async ({
+  page,
+}) => {
+  await page.goto("/docs/installation/");
+  await expect(page.locator("main")).toContainText("npx -y skills add");
+  const cards = page.locator("main .marks-links a");
+  await expect(cards).toHaveCount(7);
+  await expect(page.locator("main .marks-links svg")).toHaveCount(7);
+  const addresses = await cards.evaluateAll((all) => all.map((a) => a.getAttribute("href") ?? ""));
+  for (const address of addresses) {
+    const [path = "", id = ""] = address.split("#");
+    await page.goto(path);
+    await expect(page.locator(`[id="${id}"]`), address).toBeAttached();
+  }
+});
+
+test("robots.txt allows everything, and the files for agents exist", async ({ request }) => {
+  const robots = await (await request.get("/robots.txt")).text();
+  expect(robots).toContain("Allow: /");
+  expect(robots).not.toContain("Disallow");
+  expect(robots).toContain("Sitemap: https://inertui.dev/sitemap-index.xml");
+  for (const file of ["/llms.txt", "/llms-full.txt", "/llms-small.txt"]) {
+    const response = await request.get(file);
+    expect(response.ok(), file).toBe(true);
+    expect((await response.text()).length, file).toBeGreaterThan(100);
+  }
+});
+
+test("no page asks another host for anything", async ({ page }) => {
+  const outside: string[] = [];
+  page.on("request", (request) => {
+    const host = new URL(request.url()).host;
+    if (host !== "127.0.0.1:4308") outside.push(request.url());
+  });
+  await page.goto("/");
+  await page.goto("/docs/");
+  expect(outside).toEqual([]);
+});
+
+test.describe("a component page", () => {
+  test("every component is on a page, and every prop of its own is shown there", async ({
+    page,
+  }) => {
+    const documented = new Set(pages.flatMap((p) => p.components));
+    expect(descriptions.map((d) => d.name).filter((name) => !documented.has(name))).toEqual([]);
+    for (const p of pages) {
+      await page.goto(`/docs/components/${p.name}/`);
+      const text = await page.locator("main").innerText();
+      for (const name of p.components) {
+        const d = descriptions.find((x) => x.name === name);
+        if (!d) throw new Error(`no component named ${name}`);
+        const own = [
+          ...Object.keys(d.variants ?? {}),
+          ...Object.keys(d.wires ?? {}),
+          ...Object.keys(d.parts ?? {}),
+          ...(d.label ? [d.label.prop] : []),
+          ...Object.keys(d.head?.parts ?? {}),
+          ...Object.keys(d.callbacks ?? {}),
+          ...Object.keys(d.composed?.props ?? {}),
+        ];
+        for (const prop of own) expect(text, `${p.name}: ${name}.${prop}`).toContain(prop);
+      }
+    }
+  });
+
+  test("the sections come in one order, and the API is last but for the standards", async ({
+    page,
+  }) => {
+    await page.goto("/docs/components/dialog/");
+    const headings = await page.locator("main .sl-heading-wrapper h2").allInnerTexts();
+    expect(headings).toEqual([
+      "Basic example",
+      "Plain HTML",
+      "Styling",
+      "Examples",
+      "Keyboard",
+      "Accessibility",
+      "Component API",
+      "Standards",
+    ]);
+  });
+
+  test("every component page has what a person writes: an example per framework", async ({
+    page,
+  }) => {
+    for (const p of pages) {
+      await page.goto(`/docs/components/${p.name}/`);
+      const first = page.locator("main starlight-tabs").first();
+      await expect(first, p.name).toBeVisible();
+      await expect(first.getByRole("tab"), p.name).toHaveText([
+        "React",
+        "Solid",
+        "Astro",
+        "Svelte",
+      ]);
+      // Each tab imports from its own framework's entry.
+      await expect(first.locator("[role=tabpanel]"), p.name).toContainText([
+        /inert-ui\/react|className=/,
+        /inert-ui\/solid|class=/,
+        /inert-ui\/astro|class=/,
+        /inert-ui\/svelte|class=/,
+      ]);
+    }
+  });
+
+  // The marks are set by the tabs' place in the row (site.css), so the order
+  // checked above is what puts the right mark on the right name.
+  test("each framework's tab carries a mark of its own", async ({ page }) => {
+    await page.goto("/docs/components/button/");
+    const marks = await page
+      .locator("main starlight-tabs")
+      .first()
+      .getByRole("tab")
+      .evaluateAll((tabs) =>
+        tabs.map((tab) => getComputedStyle(tab, "::before").getPropertyValue("mask-image")),
+      );
+    expect(marks).toHaveLength(4);
+    for (const mark of marks) expect(mark).toMatch(/^url\(/);
+    expect(new Set(marks).size).toBe(4);
+  });
+
+  test("a code block has a copy button that is shown without the pointer on it", async ({
+    page,
+  }) => {
+    await page.goto("/docs/components/button/");
+    const copy = page.locator("main .expressive-code .copy button").first();
+    await expect(copy).toBeVisible();
+    await expect(copy).toHaveCSS("opacity", "1");
+  });
+
+  test("a confirm dialog starts on its cancel button, as its page says", async ({ page }) => {
+    await page.goto("/docs/components/confirm-dialog/");
+    await page.getByRole("button", { name: "Delete project" }).click();
+    await expect(
+      page.getByRole("alertdialog").getByRole("button", { name: "Cancel" }),
+    ).toBeFocused();
+  });
+
+  test("the component on it works, with scripting off", async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto("/docs/components/dialog/");
+    await page.getByRole("button", { name: "Say hi" }).click();
+    const dialog = page.getByRole("dialog", { name: "Hi!" });
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await context.close();
+  });
+
+  test("a framework chosen on one page is the one shown on the next", async ({ page }) => {
+    await page.goto("/docs/components/dialog/");
+    await page.getByRole("tab", { name: "Svelte" }).first().click();
+    await page.goto("/docs/components/button/");
+    await expect(page.getByRole("tab", { name: "Svelte" }).first()).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+  });
+});
+
+test("the top bar's links that stay on the site lead somewhere", async ({ page, request }) => {
+  await page.goto("/");
+  const links = await page
+    .locator("header a[href^='/']")
+    .evaluateAll((all) => all.map((a) => a.getAttribute("href") ?? ""));
+  for (const href of new Set(links)) {
+    expect((await request.get(href)).ok(), href).toBe(true);
+  }
+});
+
+test("the recipes are twelve pages and a page that lists them", async ({ page }) => {
+  await page.goto("/docs/recipes/");
+  const links = await page
+    .locator("main table a[href^='/docs/recipes/']")
+    .evaluateAll((all) => all.map((a) => a.getAttribute("href") ?? ""));
+  expect(links).toHaveLength(12);
+  for (const href of links) {
+    await page.goto(href);
+    await expect(page.locator("main .sl-heading-wrapper h2"), href).toContainText([
+      "The recipe",
+      "How it works",
+      "Without htmx",
+      "What will catch you",
+      "Recipe API",
+    ]);
+  }
+});
+
+test("no link inside the docs leads to a page that is not there", async ({ page, request }) => {
+  const seen = new Set<string>();
+  for (const start of ["/docs/", "/docs/components/", "/docs/recipes/", "/docs/frameworks/"]) {
+    await page.goto(start);
+    const links = await page
+      .locator("main a[href^='/'], .sidebar-content a[href^='/']")
+      .evaluateAll((all) => all.map((a) => a.getAttribute("href") ?? ""));
+    for (const href of links) seen.add(href.split("#")[0] ?? href);
+  }
+  for (const href of seen) expect((await request.get(href)).ok(), href).toBe(true);
+});
+
+test("llms.txt has a title, a summary, and every page of the docs with a link and a description", async ({
+  request,
+}) => {
+  const text = await (await request.get("/llms.txt")).text();
+  expect(text).toMatch(/^# inert-ui\n\n> .{40,}\n/);
+  expect([...text.matchAll(/^## (.+)$/gm)].map((m) => m[1])).toEqual([
+    "Getting started",
+    "Components",
+    "Forms",
+    "Recipes",
+    "Reference",
+    "Full text",
+    "Optional",
+  ]);
+  // Below the first heading every list item is a link, then a colon, then a line about it.
+  const items = text
+    .slice(text.indexOf("\n## "))
+    .split("\n")
+    .filter((line) => line.startsWith("- "));
+  const links = items.map((line) => /^- \[[^\]]+\]\((https:\/\/[^)\s]+)\): \S.+$/.exec(line)?.[1]);
+  expect(links).not.toContain(undefined);
+  for (const p of pages)
+    expect(links, p.title).toContain(`${site.home}/docs/components/${p.name}/`);
+  // Every address on this site is a page that was built.
+  const own = links.filter((link): link is string => link?.startsWith(`${site.home}/`) === true);
+  expect(own.length).toBeGreaterThan(pages.length + 10);
+  for (const link of own) {
+    expect((await request.get(new URL(link).pathname)).ok(), link).toBe(true);
+  }
+});
+
+test("the file for agents names every component and every recipe", async ({ request }) => {
+  const full = await (await request.get("/llms-full.txt")).text();
+  for (const p of pages) expect(full, p.title).toContain(`\n# ${p.title}\n`);
+  expect(full).toContain("\n# A dialog filled as it opens\n");
+  // The examples for each framework are in it, not only the first tab.
+  for (const framework of ["react", "solid", "astro", "svelte"]) {
+    expect(full).toContain(`from "inert-ui/${framework}"`);
+  }
+});
+
+test.describe("what is built can be public as it is", () => {
+  const dist = path.resolve(import.meta.dirname, "../../site/dist");
+  const files = (dir: string): string[] =>
+    fs
+      .readdirSync(dir, { withFileTypes: true })
+      .flatMap((entry) =>
+        entry.isDirectory() ? files(path.join(dir, entry.name)) : [path.join(dir, entry.name)],
+      );
+  const text = (): [file: string, content: string][] =>
+    files(dist)
+      .filter((file) => /\.(html|css|js|txt|xml|json|svg)$/.test(file))
+      .map((file) => [path.relative(dist, file), fs.readFileSync(file, "utf8")]);
+
+  test("no page loads a script, a stylesheet, a font or a picture from another host", () => {
+    const pagesBuilt = text().filter(([file]) => file.endsWith(".html"));
+    expect(pagesBuilt.length).toBeGreaterThan(40);
+    for (const [file, html] of pagesBuilt) {
+      const loaded = [
+        ...html.matchAll(/<(?:script|img|iframe|source|video|audio)\b[^>]*\ssrc="([^"]+)"/g),
+        ...html.matchAll(
+          /<link\b(?=[^>]*\brel="(?:stylesheet|preload|modulepreload|icon)")[^>]*\shref="([^"]+)"/g,
+        ),
+      ].map((match) => match[1] ?? "");
+      expect(
+        loaded.filter((address) => /^(https?:)?\/\//.test(address)),
+        file,
+      ).toEqual([]);
+    }
+    for (const [file, css] of text().filter(([name]) => name.endsWith(".css"))) {
+      expect(css, file).not.toMatch(/url\(\s*["']?(https?:)?\/\//);
+    }
+  });
+
+  test("nothing in it is private: no session, no key, no address of a person", () => {
+    for (const [file, content] of text()) {
+      expect(content, file).not.toMatch(/claude\.ai|session_[0-9A-Za-z]{8,}/);
+      // The shapes of the keys that are most often pasted by mistake.
+      expect(content, file).not.toMatch(
+        /\b(sk-[A-Za-z0-9]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16})\b/,
+      );
+      // Pages and the files for agents. The search library's own script names its translators.
+      if (!/\.(html|txt|xml)$/.test(file)) continue;
+      const addresses = [...content.matchAll(/[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}/g)]
+        .map((match) => match[0])
+        // Made-up people in examples, and packages named with a scope and a version.
+        .filter((address) => !/@example\.com$/.test(address) && !/@\d/.test(address));
+      expect(addresses, file).toEqual([]);
+    }
+  });
+});
+
+test("the colour scheme select is one small square, and still sets the scheme", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const select = page.getByRole("combobox", { name: "Select theme" }).first();
+  const box = await select.boundingBox();
+  expect(box?.width ?? 99).toBeLessThanOrEqual(32);
+  await select.selectOption("dark");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await select.selectOption("light");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+});

@@ -1,0 +1,50 @@
+---
+// The Messages page. It answers its own form: a message that passes starts
+// going out, and the page is asked for again while it does.
+import Flash from "../components/Flash.astro";
+import History from "../components/History.astro";
+import Send from "../components/Send.astro";
+import SenderCard from "../components/SenderCard.astro";
+import { delivered, send } from "../data.ts";
+import { Message, read } from "../forms.ts";
+import { tell } from "../hx.ts";
+import Page from "../layouts/Page.astro";
+
+const form = await read(Astro.request, Message);
+if (form?.ok) {
+  send(form.values.subject);
+  return Astro.redirect("/messages", 303);
+}
+if (form) Astro.response.status = 422;
+
+// The request that finds the message gone out says so, once: the history hears
+// the event and asks for itself again.
+const done = delivered();
+if (done) tell(Astro.response, { trigger: "messages-changed" });
+---
+
+<Page title="Messages">
+  <header class="page-head">
+    <h1>Messages</h1>
+  </header>
+  <Flash message={done && `“${done.subject}” went out to ${done.recipients}.`} />
+
+  <div class="columns">
+    <div class="stack">
+      <section aria-labelledby="new">
+        <h2 id="new">Send a message</h2>
+        <Send rejected={form} />
+      </section>
+
+      <section aria-labelledby="sent">
+        <h2 id="sent">Sent</h2>
+        <History />
+      </section>
+    </div>
+
+    <aside aria-labelledby="sender-heading">
+      <h2 id="sender-heading">Sender</h2>
+      <SenderCard />
+    </aside>
+  </div>
+</Page>

@@ -1,0 +1,58 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+@layer inert.components {
+  :where(.in-field) {
+    display: grid;
+    gap: calc(var(--in-space) * 1.5 * var(--in-density));
+  }
+
+  :where(.in-label) {
+    color: var(--in-fg);
+    font-family: var(--in-font);
+    font-size: var(--in-text);
+    font-weight: var(--in-weight-strong);
+    line-height: var(--in-leading);
+  }
+
+  /* A required control marks its label. The mark is decoration; `required` itself is announced. */
+  :where(.in-field:has(:required) .in-label)::after {
+    content: " *" / "";
+    color: var(--in-danger);
+  }
+
+  :where(.in-hint, .in-error) {
+    margin: 0;
+    font-family: var(--in-font);
+    font-size: var(--in-text-sm);
+    line-height: var(--in-leading);
+  }
+
+  :where(.in-hint) {
+    color: var(--in-fg-muted);
+  }
+
+  /*
+    One look for both kinds of validation. A client message is pre-written and
+    appears once the browser reports :user-invalid. A server message is
+    rendered by the server and is visible from the start.
+  */
+  :where(.in-error) {
+    display: none;
+    color: var(--in-danger);
+  }
+
+  :where(.in-field:has(:user-invalid) .in-error:not([data-source="server"])) {
+    display: block;
+  }
+
+  :where(.in-error[data-source="server"]) {
+    display: block;
+  }
+}
+
+/* A control placed directly in a field fills it. See the note in select.css on this layer. */
+@layer inert.context {
+  :where(.in-field > .in-input, .in-field > .in-select) {
+    inline-size: 100%;
+  }
+}

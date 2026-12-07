@@ -1,0 +1,30 @@
+---
+// A list of marks: each one's logo, drawn in ink, and its name. With `links`,
+// each is a link to where the docs say how it is used.
+import type { Mark } from "../data/frameworks.ts";
+
+interface Props {
+  marks: Mark[];
+  links?: boolean;
+}
+
+const { marks, links = false } = Astro.props;
+---
+
+<ul class:list={["marks", { "marks-links": links }]}>
+  {marks.map((mark) => (
+    <li>
+      {links ? (
+        <a class="mark" href={mark.href}>
+          <span class="mark-icon" aria-hidden="true" set:html={mark.icon} />
+          {mark.name}
+        </a>
+      ) : (
+        <span class="mark">
+          <span class="mark-icon" aria-hidden="true" set:html={mark.icon} />
+          {mark.name}
+        </span>
+      )}
+    </li>
+  ))}
+</ul>

@@ -1,0 +1,119 @@
+# Platform support
+
+Facts last checked: **25–26 Nov 2026**; the switch row and the note on anchoring, 28 Nov 2026; what is behind `inOpen`, 7 Dec 2026. Browser support moves; re-check before relying on any row, and update the date.
+
+## The support rule
+
+- **Supported** means Baseline in current Chrome and Safari. Firefox is optional.
+- A feature that meets the rule can carry a component of its own.
+- A feature that does not is an **enhancement** on an existing component, with a working fallback.
+- Browser floor: Chrome 135, Safari 26.2, Firefox 147. Below it, a modal dialog cannot be opened declaratively and nothing is anchored.
+
+The rule is enforced by lint. `css/use-baseline` in `eslint.config.ts` fails a stylesheet that uses anything that is not Baseline, by the data in `@eslint/css` (which comes from web-features). An enhancement has to be named in the `enhancements` list there. On 27 Nov 2026 that list is: `interpolate-size`, `user-select`, `overscroll-behavior` and its inline form, `resize`, `forced-color-adjust`, and the selectors `::picker()`, `::picker-icon` and `::checkmark`. The linter's data and the table below can disagree; when they do, check which is out of date.
+
+## Features
+
+| Feature | Replaces | Chrome | Safari | Firefox | Status |
+|---|---|---|---|---|---|
+| `<dialog>`, `::backdrop` | Modal, focus trap, Esc | Yes | Yes | Yes | Supported |
+| `popover` attribute | Top-layer panels, light dismiss | Yes | Yes | Yes | Supported |
+| `command` / `commandfor` | Click handlers that open and close | 135 | 26.2 | 144 | Supported |
+| CSS anchor positioning | Floating UI, Popper | 125 | 26 | 147 | Supported |
+| Invoker as implicit anchor | Per-instance `anchor-name` | 133 | Yes in Playwright's WebKit 27.2; real Safari not checked | Yes | Supported |
+| `<details name>` | Exclusive accordion | Yes | Yes | Yes | Supported |
+| `@starting-style` entry transitions | Enter animation | Yes | Yes | Yes | Supported |
+| `overlay` exit transitions | Exit animation | 117 | No | No | Enhancement |
+| `field-sizing: content` | Auto-growing textarea | Yes | Yes | 152 | Supported |
+| `appearance: base-select`, dropdown | Custom select | 135 | 27 | Behind a preference | Supported |
+| `appearance: base-select`, listbox | Custom listbox | 145 | No | No | Enhancement |
+| `<input type="checkbox" switch>` | `role="switch"` | No | 17.4 | No | Enhancement |
+| `<dialog closedby>` | Click outside to close | 134 | No | 141 | Enhancement |
+| `popover="hint"` | Tooltip stacking | 151 | No | 153 | Enhancement |
+| `interestfor` | Hover and focus triggers | 142 | No | No | Enhancement |
+| `focusgroup` | Roving tabindex, arrow keys | 150 | No | No | Enhancement |
+| `::scroll-button`, `::scroll-marker` | Carousel arrows and dots | 135 | No | No | Enhancement |
+| `interpolate-size` | Animate to `height: auto` | 129 | No | No | Enhancement |
+| Scroll-driven animations | Scroll shadows, progress | Yes | 26 | Partial | Supported |
+| `<menubar>`, `<menulist>`, `<menuitem>` | Real menus | Prototype | No | No | Watch |
+| `appearance: base` for other controls | Checkbox, radio, range styling | Prototype | No | No | Watch |
+
+The base of the library (dialog, popover, commands, anchoring, details) is Baseline. That was not true a year ago and is the reason this project is viable now.
+
+On 28 Nov 2026 Chrome's modern-web-guidance (1.0.2) listed anchor positioning as "limited availability" (Chrome 157, Safari 27, not Firefox), counting the whole feature where the row above counts what the library uses. The library's own tests anchor in Chromium and Firefox; WebKit is checked in CI. In a browser without anchoring, a Popover or Tooltip opens in the middle of the screen.
+
+## Select
+
+**Single select, fully styled.** Supported, with the native select as automatic fallback.
+
+```html
+<select class="in-select" name="plan">
+  <button><selectedcontent></selectedcontent></button>
+  <option value="pro"><svg aria-hidden="true">…</svg> Pro <small>For teams</small></option>
+  <option value="free">Free</option>
+</select>
+```
+
+```css
+.in-select, .in-select::picker(select) { appearance: base-select; }
+```
+
+To design around:
+- Both the select and its picker must opt in.
+- Opting in gives up the OS mobile picker, confines the picker to the viewport, and stops the select sizing itself to its longest option.
+- Safari ships different base styles from Chrome, so the library has to even them out.
+- Every option needs a text label, because browsers without support show plain text only.
+- Rich markup inside `<select>` can trip HTML parsers and SSR hydration in some frameworks. A test item for every framework target.
+
+**Multi-select, inline listbox.** `<select multiple>` is styled in Chrome 145+ only. Elsewhere it is the native listbox, which works but needs Ctrl/Cmd-click on desktop.
+
+**Multi-select dropdown.** Not available natively anywhere; `base-select` does not yet cover `<select multiple size="1">`. The composed version is a button, a popover and a checkbox for each option. Built on 28 Nov 2026 as `Select` with `inMultiple`; the fixture is `html/multi-select.html`:
+
+```html
+<div class="in-multiselect">
+  <button class="in-button" type="button" id="tags" commandfor="tags-options" command="toggle-popover">Tags</button>
+  <fieldset class="in-popover in-multiselect-options" id="tags-options" popover aria-labelledby="tags">
+    <label class="in-choice"><input class="in-checkbox" type="checkbox" name="tags" value="css"> CSS</label>
+    <label class="in-choice"><input class="in-checkbox" type="checkbox" name="tags" value="html" checked> HTML</label>
+  </fieldset>
+  <span class="in-multiselect-count" aria-hidden="true"></span>
+</div>
+```
+
+It submits real form values and is keyboard-usable with Tab and Space. Its semantics are honest: a disclosure plus a checkbox group, not a listbox. Without JS the trigger cannot mirror the chosen labels live. It shows how many are ticked: a CSS counter, which counts only what is rendered, so the closed list stays rendered and is hidden with `visibility`.
+
+**Combobox.** Without JS, `<input list>` with `<datalist>` works everywhere, but its popup cannot be styled. The filtering combobox is the first optional JS enhancer. A filterable customizable select is under discussion at Open UI.
+
+## Where no-JS stops
+
+Chrome's own agent-facing guide for menus shows the line: opening, light dismiss, arrow keys and placement work without script, while focus-on-open, one-level Escape, `aria-expanded` sync and submenu hover still need it.
+
+Needing JS, and so candidates for the optional layer: filtering combobox, validation with custom messages, full ARIA menu and menubar, client-side table sort and filter, toasts fired from client events, copy to clipboard, password reveal, OTP auto-advance, date range picker, command palette, drag and drop.
+
+## Verified on real pages
+
+27 Nov 2026, JavaScript disabled, on throwaway test pages: Chrome for Testing 153 locally, Playwright's WebKit 27.2 and Firefox 159 in CI. **Real Safari has not been checked.** Playwright's WebKit is a Linux build of the same engine, not the browser. Unless a line names an engine, it held in all three.
+
+- A popover anchors to its invoker with no `anchor-name`, for `commandfor` and for `popovertarget`. Both attributes on one button toggle once, so emitting both is safe.
+- A dialog honours `closedby="any"` and fires `toggle`. It animates out only in Chromium; WebKit and Firefox have no `overlay` and close at once.
+- `::details-content` animates in Chromium and WebKit, height included. Firefox opens at once.
+- `<selectedcontent>` follows the selection, and CSS can hide parts of it in the closed control, in Chromium and WebKit. Firefox has no base-select and shows the native select.
+- Button, link, Input and Select reach exactly one height from one recipe at all three sizes.
+- A CSS counter can show a live count on the trigger of a closed popover, if the closed popover stays rendered but hidden.
+- `:user-invalid` matches after the field loses focus or after a blocked submit, not while typing.
+- Arrow keys move between radios in all three. Past the last enabled radio, Chromium and Firefox wrap to the first and WebKit stays put (found by the browser tests).
+- `interestfor` is present only in Chromium. `focusgroup` was not detected anywhere.
+
+7 Dec 2026, Chrome for Testing 158, with scripting on, in the apps of `tests/apps` and the Next.js kitchen sink. This is what `inOpen` rests on. WebKit and Firefox run the same tests in CI, and had not yet when this was written.
+
+- HTML has no attribute that opens a modal dialog. `<dialog open>` is a dialog that is not modal. A modal takes a button with `command="show-modal"` or a call to `showModal()`.
+- `showModal()` called after hydration opens the dialog as a modal (`:modal` matches), from React 19.3, Solid 2.0 and Svelte 5, and from a script on an Astro 7.4 page.
+- React 19.3.1 listens for `toggle` on a `<dialog>` it creates in the browser, and not on one it takes over from the server. There `onToggle` is never called; `close` and `cancel` are heard on both.
+- Next.js 16.4 with Turbopack sends the browser every client file that a Server Component imports, whether or not it is rendered, also when the import is `lazy` with `import()`. It honours the `react-server` condition in a package's `imports`.
+- Astro 7.4 prints a `<script>` written inside a condition only on a page where the condition holds. With `sideEffects` set as ours is, it drops a script that only imports a file, so the script has to call something.
+- Taking an open modal dialog out of the page leaves focus on `<body>`. Closing it first hands focus back to where it was.
+
+27 Nov 2026, Chrome for Testing 153, with scripting on:
+
+- The parser fills `<selectedcontent>` with a copy of the chosen option, before any script runs. A framework that hydrates must not expect it to be empty.
+- `<button><selectedcontent></button>`, with the closing tag missing, parses to the same tree. Astro's compiler prints it that way.
+

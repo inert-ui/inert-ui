@@ -1,0 +1,7 @@
+// Static files and nothing else. The account, the domain and anything secret
+// are set in Cloudflare's dashboard, never here: this folder is public.
+{
+  "name": "inert-ui-site",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./dist" },
+}

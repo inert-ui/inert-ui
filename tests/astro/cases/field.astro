@@ -1,0 +1,59 @@
+---
+import { Field, Input, Select, Textarea } from "../../../generated/astro/index.ts";
+
+const noError: string | undefined = undefined;
+---
+
+<test-case name="hint-and-invalid">
+  <Field
+    id="email-field"
+    inLabel="Email"
+    inHint="We only use it to sign you in."
+    inInvalid="Enter a valid email address."
+  >
+    <Input
+      id="email"
+      name="email"
+      type="email"
+      autocomplete="email"
+      required
+      placeholder="you@example.com"
+    />
+  </Field>
+</test-case>
+
+<!-- An error from the server is linked and marks the control invalid. -->
+<test-case name="server-error">
+  <Field id="username-field" inLabel="Username" inError="That name is already taken.">
+    <Input
+      id="username"
+      name="username"
+      autocomplete="username"
+      spellcheck="false"
+      autocapitalize="none"
+      value="vlad"
+    />
+  </Field>
+</test-case>
+
+<!-- No message, no element. -->
+<test-case name="no-message">
+  <Field inLabel="Bio" inError={noError}>
+    <Textarea id="bio" />
+  </Field>
+</test-case>
+
+<test-case name="no-id">
+  <Field inLabel="Plan" inHint="You can change it later.">
+    <Select name="plan">
+      <option>Free</option>
+    </Select>
+  </Field>
+</test-case>
+
+<!-- A control that is plain markup, with something already describing it. -->
+<test-case name="plain-control">
+  <Field inLabel="Code" inHint="Six digits.">
+    <input class="in-input" name="code" aria-describedby="other" />
+  </Field>
+</test-case>

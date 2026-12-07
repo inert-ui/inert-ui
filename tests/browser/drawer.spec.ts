@@ -1,0 +1,100 @@
+import { expect, test, type Page } from "@playwright/test";
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/drawer");
+});
+
+const box = async (page: Page, id: string) => {
+  const dialog = page.locator(id);
+  // The slide has ended when the drawer has stopped moving. The whole value has
+  // to say so: a drawer at the bottom starts from "0px 100%", which also
+  // begins with "0px".
+  await expect
+    .poll(() => dialog.evaluate((el) => getComputedStyle(el).translate))
+    .toMatch(/^(none|0px)$/);
+  const rect = await dialog.boundingBox();
+  const view = page.viewportSize();
+  if (!rect || !view) throw new Error("nothing to measure");
+  return { rect, view };
+};
+
+test("it is a modal dialog: it opens from its button, and Esc gives focus back", async ({
+  page,
+}) => {
+  const drawer = page.getByRole("dialog", { name: "Filters" });
+  await expect(drawer).toBeHidden();
+  await page.locator("#open-filters").click();
+  await expect(drawer).toBeVisible();
+  expect(await drawer.evaluate((el) => el.matches(":modal"))).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(drawer).toBeHidden();
+  await expect(page.locator("#open-filters")).toBeFocused();
+});
+
+test("it sits against the end edge and is as tall as the screen", async ({ page }) => {
+  await page.locator("#open-filters").click();
+  const { rect, view } = await box(page, "#filters");
+  expect(rect.y).toBeCloseTo(0, 0);
+  expect(rect.height).toBeCloseTo(view.height, 0);
+  expect(rect.x + rect.width).toBeCloseTo(view.width, 0);
+  expect(rect.width).toBeLessThan(view.width / 2);
+});
+
+test("in a right-to-left page the end edge is the left", async ({ page }) => {
+  await page.evaluate(() => (document.documentElement.dir = "rtl"));
+  await page.locator("#open-filters").click();
+  const { rect } = await box(page, "#filters");
+  expect(rect.x).toBeCloseTo(0, 0);
+});
+
+test("the start side sits against the start edge", async ({ page }) => {
+  await page.locator("#open-nav").click();
+  const { rect, view } = await box(page, "#nav");
+  expect(rect.x).toBeCloseTo(0, 0);
+  expect(rect.height).toBeCloseTo(view.height, 0);
+});
+
+test("the bottom side is as wide as the screen and as tall as what it holds", async ({ page }) => {
+  await page.locator("#open-share").click();
+  const { rect, view } = await box(page, "#share");
+  expect(rect.x).toBeCloseTo(0, 0);
+  expect(rect.width).toBeCloseTo(view.width, 0);
+  expect(rect.y + rect.height).toBeCloseTo(view.height, 0);
+  expect(rect.height).toBeLessThan(view.height / 2);
+});
+
+test("its closing form closes it, and so does a click outside when it allows that", async ({
+  page,
+}) => {
+  await page.locator("#open-filters").click();
+  await page.locator("#filters-close").click();
+  await expect(page.locator("#filters")).toBeHidden();
+
+  await page.locator("#open-filters").click();
+  await expect(page.locator("#filters")).toBeVisible();
+  const light = await page.evaluate(() => "closedBy" in HTMLDialogElement.prototype);
+  test.skip(!light, "this browser has no closedby yet");
+  await page.mouse.click(20, 300);
+  await expect(page.locator("#filters")).toBeHidden();
+});
+
+test("a body taller than the screen scrolls inside, and the footer stays in view", async ({
+  page,
+}) => {
+  await page.locator("#open-filters").click();
+  await box(page, "#filters");
+  const body = page.locator("#filters .in-dialog-body");
+  expect(await body.evaluate((el) => el.scrollHeight > el.clientHeight)).toBe(true);
+  await expect(page.locator("#filters-close")).toBeInViewport();
+  expect(
+    await page.locator("#filters").evaluate((el) => el.scrollHeight <= el.clientHeight + 1),
+  ).toBe(true);
+});
+
+test("it slides in from its own edge", async ({ page }) => {
+  // Where it starts from is where it rests while closed.
+  const closed = (id: string) => page.locator(id).evaluate((el) => getComputedStyle(el).translate);
+  expect(await closed("#filters")).toBe("100%");
+  expect(await closed("#nav")).toBe("-100%");
+  expect(await closed("#share")).toBe("0px 100%");
+});

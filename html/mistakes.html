@@ -1,0 +1,17 @@
+<section>
+  <h2>Deliberate mistakes</h2>
+  <p>Every block here is wrong on purpose. Open this page with <code>?debug</code> to see each one outlined and listed.</p>
+  <div class="stack">
+    <button class="in-button" id="in001">No type</button>
+    <dialog class="in-dialog" id="in002">A dialog with no name</dialog>
+    <button class="in-button" type="button" data-variant="loud" id="in003">Unknown variant</button>
+    <input class="in-input" data-size="xl" aria-label="Unknown size" id="in004">
+    <select class="in-select" aria-label="No values" id="in005"><option>No value</option></select>
+    <label class="in-choice"><input class="in-radio" type="radio" name="lonely" id="in006"> Not in a fieldset</label>
+    <input class="in-input" name="unlabelled">
+    <a class="in-button" href="#top" commandfor="in002" id="in008">commandfor on a link</a>
+    <div class="in-details" id="in009">A div dressed as details</div>
+    <div class="in-popover" id="in010">A popover with no attribute</div>
+    <form method="dialog"><button class="in-button" type="button" id="in011">In a closing form, and closes nothing</button></form>
+  </div>
+</section>

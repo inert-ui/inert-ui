@@ -1,0 +1,168 @@
+---
+title: A field checked when it is left
+description: The server checks one field when the user leaves it and prints the field again with its answer. The form is not sent.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+import Level from "../../../../components/docs/Level.astro";
+
+<Level name="HTML first" line="Works without script. htmx improves it." />
+
+Some rules can only be checked by the server, such as whether a name is already taken. A plain form reports them after it is sent. With htmx the field is sent on its own when the user leaves it, and the server prints the field again with its answer.
+
+This is htmx's [Inline Validation](https://htmx.org/examples/inline-validation/) example, built with a Field.
+
+## The recipe
+
+The field is a component of its own, because the server prints it in two places: inside the form, and alone as the answer to a check.
+
+<Tabs syncKey="markup">
+<TabItem label="Astro">
+
+```astro
+---
+// components/NameField.astro
+import { Field, Input } from "inert-ui/astro";
+
+interface Props {
+  value?: string | undefined;
+  error?: string | undefined;
+  /** Whether the server has looked at this value. */
+  checked?: boolean;
+}
+const { value = "", error, checked = false } = Astro.props;
+---
+
+<Field
+  id="name-field"
+  inLabel="Name"
+  inHint={checked && !error && "Nobody has this name yet."}
+  inInvalid="Enter a name."
+  inError={error}
+>
+  <Input
+    id="add-name"
+    name="name"
+    required
+    value={value}
+    hx-get="/parts/name"
+    hx-target="#name-field"
+    hx-swap="outerHTML"
+    hx-sync="closest form:abort"
+  />
+</Field>
+```
+
+```astro
+---
+// pages/parts/name.astro
+import NameField from "../../components/NameField.astro";
+import { check, name } from "../../forms.ts";
+
+export const partial = true;
+
+const value = Astro.url.searchParams.get("name") ?? "";
+---
+
+<NameField value={value} error={check(name(), value)} checked />
+```
+
+</TabItem>
+<TabItem label="Plain HTML">
+
+```html
+<div class="in-field" id="name-field">
+  <label class="in-label" for="add-name">Name</label>
+  <input
+    class="in-input"
+    id="add-name"
+    name="name"
+    required
+    hx-get="/parts/name"
+    hx-target="#name-field"
+    hx-swap="outerHTML"
+    hx-sync="closest form:abort"
+  />
+  <p class="in-error">Enter a name.</p>
+</div>
+```
+
+The answer to `GET /parts/name?name=Jan+Nowak` is the same field, with the server's message:
+
+```html
+<div class="in-field" id="name-field">
+  <label class="in-label" for="add-name">Name</label>
+  <input
+    class="in-input"
+    id="add-name"
+    name="name"
+    required
+    value="Jan Nowak"
+    aria-describedby="add-name-error"
+    aria-invalid="true"
+    hx-get="/parts/name"
+    hx-target="#name-field"
+    hx-swap="outerHTML"
+    hx-sync="closest form:abort"
+  />
+  <p class="in-error">Enter a name.</p>
+  <p class="in-error" id="add-name-error" data-source="server">Jan Nowak is already subscribed.</p>
+</div>
+```
+
+</TabItem>
+</Tabs>
+
+## How it works
+
+1. An `<input>` with `hx-get` makes its request on `change`, which the browser fires when the user leaves the field with a new value. The request carries the input's name and value: `/parts/name?name=Jan+Nowak`.
+2. The server checks the value and prints the Field again. A rejected value comes back with `inError`. An accepted one comes back with a hint that says so.
+3. `hx-target="#name-field"` with `hx-swap="outerHTML"` replaces the whole Field. The label, the input and its messages are printed together, so `aria-describedby` and `aria-invalid` on the input always match the messages.
+4. `hx-sync="closest form:abort"` ties the check to the form's own request. The check is not made while the form is being sent, and a check that is still out is aborted when the form is sent. The form's answer is never replaced by a late check.
+
+The check uses the same rule as the form. `name()` is a schema, and `check()` returns its message for one value. See [Types for htmx and forms](/docs/recipes/types/#forms).
+
+```ts
+// forms.ts
+export const name = (except?: number) =>
+  z
+    .string()
+    .trim()
+    .min(1, "Enter a name.")
+    .refine((value) => !taken(value, except), {
+      error: (issue) => `${String(issue.input)} is already subscribed.`,
+    });
+
+export const Subscriber = z.object({ name: name(), /* … */ });
+```
+
+## Without htmx
+
+The input is an ordinary required field. The server checks the name when the form is sent, with the same schema, and the form comes back with the error. See [A form in a dialog that stays open on errors](/docs/recipes/form-in-dialog/).
+
+## What will catch you
+
+- The check on leaving the field is an addition. The server must check the value again when the form is sent.
+- Replace the whole Field, not only the message. A Field connects the input to its messages with ids, and sets `aria-invalid` on the input.
+- The answer replaces the input together with its value. Text typed into the field after the check was sent is not in the answer.
+- `change` fires only when the value is different from the last one. Leaving an untouched field checks nothing.
+- Give the Field and the Input your own `id`. Ids that the library generates are counted per response and can repeat in swapped content.
+- The form around this field has `hx-disinherit="*"`. Without it the input would inherit the form's `hx-select` and look for the form in the answer.
+
+## Recipe API
+
+### Attributes
+
+| Attribute | On | Purpose |
+|---|---|---|
+| [`hx-get`](https://htmx.org/attributes/hx-get/) | The input | Sends the input's name and value when the input changes. |
+| [`hx-target="#name-field"`](https://htmx.org/attributes/hx-target/) | The input | The Field is the element that is replaced. |
+| [`hx-swap="outerHTML"`](https://htmx.org/attributes/hx-swap/) | The input | Replaces the Field, not only its content. |
+| [`hx-sync="closest form:abort"`](https://htmx.org/attributes/hx-sync/) | The input | Gives way to the form's own request. |
+
+### Server responses
+
+| Request | Status | Headers | Body |
+|---|---|---|---|
+| `GET /parts/name?name=…`, value rejected | 200 | None | The Field with the error. |
+| `GET /parts/name?name=…`, value accepted | 200 | None | The Field with a hint. |

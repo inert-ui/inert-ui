@@ -1,0 +1,26 @@
+---
+// Not compared with a fixture: the output is checked character for character,
+// so nothing here may be reformatted.
+import {
+  Accordion,
+  Badge,
+  Button,
+  Dialog,
+  Field,
+  Input,
+  MenuItem,
+  Option,
+  Select,
+} from "../../../generated/astro/index.ts";
+---
+
+<test-case name="button"><Button>Go</Button></test-case>
+<test-case name="badge"><Badge>New</Badge></test-case>
+<test-case name="dialog"><Dialog><Button slot="trigger">Open</Button>Hello</Dialog></test-case>
+<test-case name="field"><Field inLabel="Name"><Input id="name" /></Field></test-case>
+<test-case name="select"><Select name="plan"><option value="a">A</option></Select></test-case>
+<test-case name="option"><Option value="a" selected>A</Option></test-case>
+<test-case name="multi"><Select inMultiple inLabel="Tags" id="t" name="tags"><Option value="a">A</Option></Select></test-case>
+<test-case name="select-data"><Select name="plan" inOptions={[{ value: "a", content: "A" }]} /></test-case>
+<test-case name="accordion"><Accordion inItems={[{ summary: "Q", content: "A" }]} /></test-case>
+<test-case name="menu-sends"><MenuItem action="/go">Go</MenuItem></test-case>

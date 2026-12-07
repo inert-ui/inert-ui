@@ -1,0 +1,63 @@
+---
+// The messages that were sent, a page at a time.
+import { Pagination, Table } from "inert-ui/astro";
+import { history } from "../data.ts";
+
+const { rows, page, pages } = history(Number(Astro.url.searchParams.get("page")));
+const numbers = Array.from({ length: pages }, (_, index) => index + 1);
+---
+
+<!--
+  The links are plain links to ?page=2. These attributes make htmx fetch the
+  page they lead to and put its #history here. The address changes with them,
+  so a reload, the Back button and a shared link all show the same page.
+  It also asks for itself again when a message has gone out.
+-->
+<div
+  id="history"
+  hx-boost="true"
+  hx-target="this"
+  hx-select="#history"
+  hx-swap="outerHTML"
+  hx-get=""
+  hx-trigger="messages-changed from:body"
+>
+  <div class="panel">
+    <Table>
+      <Fragment slot="head">
+        <th scope="col">Subject</th>
+        <th scope="col" data-align="end">
+          Sent to
+        </th>
+      </Fragment>
+      {rows.map((row) => (
+        <tr>
+          <th scope="row">{row.subject}</th>
+          <td data-align="end">{row.recipients}</td>
+        </tr>
+      ))}
+    </Table>
+  </div>
+  <!-- Each link has an id, so htmx can put focus back on the one that was pressed. -->
+  <Pagination>
+    {page > 1 && (
+      <a id="history-previous" href={`?page=${page - 1}`}>
+        Previous
+      </a>
+    )}
+    {numbers.map((number) => (
+      <a
+        id={`history-${number}`}
+        href={`?page=${number}`}
+        aria-current={number === page ? "page" : undefined}
+      >
+        {number}
+      </a>
+    ))}
+    {page < pages && (
+      <a id="history-next" href={`?page=${page + 1}`}>
+        Next
+      </a>
+    )}
+  </Pagination>
+</div>

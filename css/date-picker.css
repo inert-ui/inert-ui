@@ -1,0 +1,13 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+@import "./control.css";
+
+/*
+  A date input with the box of an Input. The calendar that opens is the
+  browser's own and is not styled. It follows the page's `color-scheme`, as
+  the tokens do, so it is dark where the page is.
+*/
+@layer inert.components {
+  :where(.in-date-picker) {
+    font-variant-numeric: tabular-nums;
+  }
+}

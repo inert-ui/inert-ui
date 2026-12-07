@@ -1,0 +1,27 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/* A ring that turns while something loads. Under reduced motion it stands still. */
+@layer inert.components {
+  :where(.in-spinner) {
+    display: inline-block;
+    flex: none;
+    inline-size: var(--in-icon);
+    block-size: var(--in-icon);
+    border: calc(var(--in-border-width) * 2) solid var(--in-border);
+    border-block-start-color: var(--in-accent);
+    border-radius: var(--in-icon);
+    animation: in-spinner calc(var(--in-duration) * 5) linear infinite;
+  }
+
+  @keyframes in-spinner {
+    to {
+      rotate: 1turn;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(.in-spinner) {
+      animation: none;
+    }
+  }
+}

@@ -1,0 +1,22 @@
+<section>
+  <h2>Date picker</h2>
+  <p>The calendar is the browser's own.</p>
+  <form class="stack" method="get" action="/date-picker">
+    <div class="in-field">
+      <label class="in-label" for="start">Start date</label>
+      <input class="in-input in-date-picker" type="date" id="start" name="start" required>
+    </div>
+    <div class="in-field">
+      <label class="in-label" for="trip">Trip</label>
+      <input class="in-input in-date-picker" type="date" id="trip" name="trip" min="2026-11-01" max="2026-12-31" value="2026-11-29" aria-describedby="trip-hint">
+      <p class="in-hint" id="trip-hint">November or December.</p>
+    </div>
+    <div class="row">
+      <input class="in-input in-date-picker" type="date" data-size="sm" aria-label="Small">
+      <input class="in-input in-date-picker" type="date" data-size="lg" aria-label="Large">
+    </div>
+    <div class="row">
+      <button class="in-button" type="submit" data-variant="primary" id="save">Save</button>
+    </div>
+  </form>
+</section>

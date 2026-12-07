@@ -1,0 +1,12 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/* A hairline between groups. On an <hr>. */
+@layer inert.components {
+  :where(.in-separator) {
+    block-size: 0;
+    margin-block: var(--in-space);
+    margin-inline: 0;
+    border: 0;
+    border-block-start: var(--in-border-width) solid var(--in-border);
+  }
+}

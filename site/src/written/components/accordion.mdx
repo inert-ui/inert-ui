@@ -1,0 +1,93 @@
+A stack of disclosures with a line between them. Each item has a summary that shows and hides its content. An item is a native `<details>` element, so it opens and closes without script.
+
+## Basic example
+
+Pass the items as `inItems`. Each item has a `summary` and its `content`.
+
+```example Accordion
+<Accordion
+  inItems={[
+    { summary: "Is it free?", content: "Yes." },
+    { summary: "Can I cancel?", content: "At any time, from the billing page." },
+  ]}
+/>
+```
+
+## Examples
+
+### One item open at a time
+
+Set `inExclusive` so that opening one item closes the others. The Accordion gives its items a shared `name`, which is how HTML makes `<details>` elements exclusive.
+
+```tsx
+<Accordion
+  inExclusive
+  inItems={[
+    { summary: "Is it free?", content: "Yes." },
+    { summary: "Can I cancel?", content: "At any time, from the billing page." },
+  ]}
+/>
+```
+
+### An item open at first
+
+Any other key of an item is an attribute of its `<details>`. Use `open` to show an item when the page loads.
+
+```tsx
+<Accordion
+  inItems={[
+    { summary: "Is it free?", content: "Yes.", open: true },
+    { summary: "Can I cancel?", content: "At any time, from the billing page." },
+  ]}
+/>
+```
+
+### Items with markup
+
+For content with links or other markup, write a `Details` for each item inside the Accordion. Give them the same `name` to open one at a time.
+
+```example Accordion, Details
+<Accordion>
+  <Details name="faq" inSummary="Is it free?">
+    <p>Yes. <a href="/pricing">See the pricing page</a>.</p>
+  </Details>
+  <Details name="faq" inSummary="Can I cancel?">
+    <p>At any time, from the billing page.</p>
+  </Details>
+</Accordion>
+```
+
+In React and Solid, `content` in `inItems` can also be an element: `content: <p>Yes.</p>`. In Astro it is text. In Svelte it is text or a snippet.
+
+### A single disclosure
+
+A `Details` works without an Accordion.
+
+```example Details
+<Details inSummary="Shipping details">Sent within two working days.</Details>
+```
+
+### A summary with markup
+
+`inSummary` takes text. For a summary with other content, leave it out and write the `<summary>` and a `DetailsContent` yourself.
+
+```example Badge, Details, DetailsContent
+<Details>
+  <summary>Shipping <Badge>Free</Badge></summary>
+  <DetailsContent>Sent within two working days.</DetailsContent>
+</Details>
+```
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Tab | Moves focus to the next summary. |
+| Enter, Space | Opens or closes the focused item. |
+
+## Accessibility
+
+- A screen reader announces each summary with its state, expanded or collapsed. This comes from the `<details>` element.
+- The content of a closed item is hidden from screen readers and skipped by Tab.
+- In browsers that support it, find-in-page searches closed items and opens the one that matches.
+- The height animates in browsers that support `interpolate-size` (Chrome 129 and later). In other browsers the item opens at once.

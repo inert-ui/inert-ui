@@ -1,0 +1,33 @@
+<section>
+  <h2>Popover</h2>
+  <div class="row">
+    <button class="in-button" type="button" id="open-info" commandfor="info" command="toggle-popover">What is this?</button>
+    <div class="in-popover" id="info" popover>
+      <p><strong>A popover holds anything.</strong></p>
+      <p>It opens next to its button, and closes on Esc or a click outside.</p>
+    </div>
+
+    <button class="in-button" type="button" id="open-menu" commandfor="more" command="toggle-popover">Options</button>
+    <div class="in-popover in-menu" id="more" popover>
+      <a class="in-menu-item" href="#settings" id="item-settings">Settings</a>
+      <button class="in-menu-item" type="button" id="item-duplicate">Duplicate</button>
+      <button class="in-menu-item" type="button" disabled>Archive</button>
+      <hr class="in-separator">
+      <form method="get" action="/popover"><button class="in-menu-item" type="submit" name="deleted" value="812" data-variant="danger" id="item-delete">Delete</button></form>
+    </div>
+  </div>
+</section>
+
+<div class="tall" aria-hidden="true"></div>
+
+<section>
+  <h2>Near the bottom of the page</h2>
+  <div class="row">
+    <button class="in-button" type="button" id="open-low" commandfor="low" command="toggle-popover">Opens upwards</button>
+    <div class="in-popover in-menu" id="low" popover>
+      <a class="in-menu-item" href="#one">One</a>
+      <a class="in-menu-item" href="#two">Two</a>
+      <a class="in-menu-item" href="#three">Three</a>
+    </div>
+  </div>
+</section>

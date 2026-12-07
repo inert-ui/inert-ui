@@ -1,0 +1,88 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  A disclosure: a summary that shows and hides what follows it. The browser
+  owns the behaviour, find-in-page included. Several that share a `name`
+  open one at a time.
+*/
+@layer inert.components {
+  :where(.in-details) {
+    interpolate-size: allow-keywords;
+    color: var(--in-fg);
+    font-family: var(--in-font);
+    font-size: var(--in-text);
+    line-height: var(--in-leading);
+  }
+
+  :where(.in-details > summary) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(var(--in-space) * 3);
+    min-block-size: var(--in-control);
+    padding-block: calc(var(--in-space) * 2 * var(--in-density));
+    border-radius: calc(var(--in-radius) * 0.5);
+    font-weight: var(--in-weight-strong);
+    list-style: none;
+    cursor: pointer;
+  }
+
+  :where(.in-details > summary)::-webkit-details-marker {
+    display: none;
+  }
+
+  :where(.in-details > summary:focus-visible) {
+    outline: var(--in-ring-width) solid var(--in-ring);
+    outline-offset: var(--in-ring-offset);
+  }
+
+  /* The chevron: two borders of a small box, turned. It flips when open. */
+  :where(.in-details > summary)::after {
+    content: "";
+    flex: none;
+    inline-size: 0.45em;
+    block-size: 0.45em;
+    margin-inline: 0.3em;
+    border: solid var(--in-fg-muted);
+    border-width: 0 calc(var(--in-border-width) * 1.5) calc(var(--in-border-width) * 1.5) 0;
+    translate: 0 -25%;
+    rotate: 45deg;
+    transition:
+      rotate var(--in-duration) var(--in-ease),
+      translate var(--in-duration) var(--in-ease);
+  }
+
+  :where(.in-details[open] > summary)::after {
+    translate: 0 25%;
+    rotate: 225deg;
+  }
+
+  /* Open is the resting state; the closed look is the rule after this one. */
+  :where(.in-details)::details-content {
+    block-size: auto;
+    overflow: clip;
+    opacity: 1;
+    transition:
+      block-size var(--in-duration) var(--in-ease),
+      opacity var(--in-duration) var(--in-ease),
+      content-visibility var(--in-duration) allow-discrete;
+  }
+
+  :where(.in-details:not([open]))::details-content {
+    block-size: 0;
+    opacity: 0;
+  }
+
+  :where(.in-details-content) {
+    padding-block-end: calc(var(--in-space) * 4 * var(--in-density));
+    color: var(--in-fg-muted);
+  }
+
+  :where(.in-details-content > :first-child) {
+    margin-block-start: 0;
+  }
+
+  :where(.in-details-content > :last-child) {
+    margin-block-end: 0;
+  }
+}

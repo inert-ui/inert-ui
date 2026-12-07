@@ -1,0 +1,125 @@
+---
+title: Installation
+description: Install inert-ui, add the skills for your coding agent, and use it in a framework, in plain HTML or in a web component.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+import Frameworks from "../../../components/docs/Frameworks.astro";
+
+## Install the package
+
+<Tabs syncKey="package-manager">
+<TabItem label="npm">
+
+```
+npm install inert-ui
+```
+
+</TabItem>
+<TabItem label="pnpm">
+
+```
+pnpm add inert-ui
+```
+
+</TabItem>
+<TabItem label="yarn">
+
+```
+yarn add inert-ui
+```
+
+</TabItem>
+<TabItem label="bun">
+
+```
+bun add inert-ui
+```
+
+</TabItem>
+</Tabs>
+
+The package has no dependencies. It supports React 19, Solid 2, Astro 7 and Svelte 5.20, and later versions of each.
+
+## Add the skills
+
+If you work with a coding agent, install the library's skills into your project. They tell the agent how the components are named, connected and styled.
+
+```
+npx -y skills add inert-ui/inert-ui
+```
+
+[Agents](/docs/agents/) lists the eight skills and the other files written for agents.
+
+## Choose your framework
+
+The components have the same names and the same props in every framework. Each card links to what is written differently there.
+
+<Frameworks />
+
+## In a framework
+
+Import the components from the entry for your framework. The import also loads the styles of the components you import, so there is no stylesheet to add and nothing to configure.
+
+```tsx
+import { Button, Dialog } from "inert-ui/react";
+import { Button, Dialog } from "inert-ui/solid";
+import { Button, Dialog } from "inert-ui/astro";
+import { Button, Dialog } from "inert-ui/svelte";
+```
+
+Then use them:
+
+```tsx
+<Dialog inTrigger={<Button>Delete project</Button>}>
+  <h2>Delete this project?</h2>
+  <form method="dialog">
+    <Button>Cancel</Button>
+  </form>
+</Dialog>
+```
+
+This example is React and Solid. [Frameworks](/docs/frameworks/) shows the same component in Astro and Svelte and lists what differs.
+
+## In plain HTML
+
+Load the stylesheet, then write the markup. Every component's page has its HTML under "Plain HTML".
+
+```html
+<link rel="stylesheet" href="https://unpkg.com/inert-ui" />
+
+<button class="in-button" type="button" commandfor="hi" command="show-modal">Say hi</button>
+<dialog class="in-dialog" id="hi" aria-label="Greeting">Hi!</dialog>
+```
+
+With a bundler, import the stylesheet from the package instead:
+
+```css
+@import "inert-ui";
+```
+
+## In a web component
+
+A shadow root does not see the page's stylesheets. `adopt` gives a shadow root the library's styles. Inside it, write the same plain HTML.
+
+```ts
+import { adopt } from "inert-ui/shadow";
+
+adopt(this.shadowRoot);
+```
+
+See [Frameworks](/docs/frameworks/#web-components) for the options.
+
+## Checking your markup
+
+While developing, load `inert-ui/debug.css`. It outlines markup mistakes, such as a dialog without a name, and lists their codes in a corner of the page. A correct page shows nothing.
+
+```css
+@import "inert-ui/debug.css";
+```
+
+## Next steps
+
+- [Styling](/docs/styling/): change the look with CSS variables.
+- [Components](/docs/components/): every component with its examples and API.
+- [Agents](/docs/agents/): skills and reference files for coding agents.

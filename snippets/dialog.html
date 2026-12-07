@@ -1,0 +1,30 @@
+<button class="in-button" type="button" commandfor="edit" command="show-modal">Edit profile</button>
+
+<dialog class="in-dialog" id="edit" aria-labelledby="edit-title" aria-describedby="edit-description">
+  <header class="in-dialog-header">
+    <h2 id="edit-title">Edit profile</h2>
+    <p id="edit-description">Shown on your public page.</p>
+  </header>
+  <div class="in-dialog-body">
+    <form id="edit-form" action="/profile" method="post">
+      <div class="in-field">
+        <label class="in-label" for="display-name">Display name</label>
+        <input class="in-input" id="display-name" name="name" required>
+      </div>
+    </form>
+  </div>
+  <footer class="in-dialog-footer">
+    <form method="dialog"><button class="in-button" type="submit">Cancel</button></form>
+    <button class="in-button" type="submit" data-variant="primary" form="edit-form">Save</button>
+  </footer>
+  <!-- The cross in the top corner. Last, so the first field takes focus. -->
+  <button class="in-dialog-close" type="button" commandfor="edit" command="close" aria-label="Close"></button>
+</dialog>
+
+<!-- The shortest one. Add data-backdrop="blur" to blur the page behind instead of darkening it. -->
+<button class="in-button" type="button" commandfor="hi" command="show-modal">Say hi</button>
+
+<dialog class="in-dialog" id="hi" aria-labelledby="hi-title" closedby="any">
+  <h2 id="hi-title">Hi!</h2>
+  <form method="dialog"><button class="in-button" type="submit">Close</button></form>
+</dialog>

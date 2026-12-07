@@ -1,0 +1,109 @@
+A dialog that asks one question and has two buttons: one that goes ahead and one that cancels. It is announced as an alert dialog. For any other content, use a [Dialog](/docs/components/dialog/).
+
+## Basic example
+
+```example Button, ConfirmDialog
+<ConfirmDialog
+  inTrigger={<Button inVariant="danger">Delete project</Button>}
+  inTitle="Delete this project?"
+  inDescription="This can't be undone."
+  inConfirmLabel="Delete"
+  inVariant="danger"
+  action="/projects/42/delete"
+/>
+--- astro
+<ConfirmDialog
+  inTitle="Delete this project?"
+  inDescription="This can't be undone."
+  inConfirmLabel="Delete"
+  inVariant="danger"
+  action="/projects/42/delete"
+>
+  <Button slot="trigger" inVariant="danger">Delete project</Button>
+</ConfirmDialog>
+--- svelte
+<ConfirmDialog
+  inTitle="Delete this project?"
+  inDescription="This can't be undone."
+  inConfirmLabel="Delete"
+  inVariant="danger"
+  action="/projects/42/delete"
+>
+  {#snippet inTrigger()}
+    <Button inVariant="danger">Delete project</Button>
+  {/snippet}
+</ConfirmDialog>
+```
+
+`inTitle` is the question and `inConfirmLabel` is the text of the button that goes ahead. Both are required.
+
+## Examples
+
+### Sending a form
+
+With `action`, the confirm button submits a form to that address. `action` is a URL, or a server action in React. The form is sent with `post` unless you set `method="get"`.
+
+```tsx
+<ConfirmDialog
+  inTrigger={<Button>Archive</Button>}
+  inTitle="Archive this project?"
+  inConfirmLabel="Archive"
+  action={archiveProject}
+/>
+```
+
+### Handling the answer in the browser
+
+Without `action`, pass `onInConfirm`. The dialog closes and then calls it. `onInCancel` is called when the cancel button is pressed. Both are available in React, Solid and Svelte. In React they need a client component.
+
+```tsx
+<ConfirmDialog
+  inTrigger={<Button>Archive</Button>}
+  inTitle="Archive this project?"
+  inConfirmLabel="Archive"
+  onInConfirm={() => setArchived(true)}
+/>
+```
+
+### Asking without a click
+
+`inOpen` and `onInOpenChange` work as they do on a [Dialog](/docs/components/dialog/#opening-it-without-a-click). Set `inOpen` when your own state decides that the question is asked, and not a button.
+
+```tsx
+<ConfirmDialog
+  inOpen={leaving}
+  onInOpenChange={setLeaving}
+  inTitle="Leave without saving?"
+  inConfirmLabel="Leave"
+  onInConfirm={leave}
+/>
+```
+
+### Button labels and look
+
+Write `inConfirmLabel` as the action that will happen, such as "Delete" or "Archive", not "OK". `inCancelLabel` changes the text of the cancel button, which is "Cancel" by default. `inVariant` sets the look of the confirm button: `primary` or `danger`.
+
+```tsx
+<ConfirmDialog
+  inTrigger={<Button>Sign out</Button>}
+  inTitle="Sign out of all devices?"
+  inConfirmLabel="Sign out"
+  inCancelLabel="Stay signed in"
+  inVariant="primary"
+  action="/sign-out"
+/>
+```
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Enter, Space | On the trigger: opens the dialog and moves focus to the cancel button. |
+| Tab | Moves between the two buttons. The page behind cannot be reached. |
+| Esc | Closes the dialog without confirming. Focus returns to the trigger. |
+
+## Accessibility
+
+- The dialog has `role="alertdialog"`. It is named by the question, and the description is read after it.
+- Focus starts on the cancel button, so pressing Enter straight away does not confirm.
+- There is no close button in the corner, because the dialog needs an answer. Esc cancels.

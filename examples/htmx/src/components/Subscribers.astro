@@ -1,0 +1,122 @@
+---
+import { Badge, Button, Checkbox, ConfirmDialog, Table, TableScroll } from "inert-ui/astro";
+import type { Subscriber } from "../data.ts";
+
+interface Props {
+  rows: Subscriber[];
+}
+const { rows } = Astro.props;
+---
+
+<!--
+  The table asks for itself again when anything says the list changed.
+  An empty hx-get is the address the page is at, so a filter in it is kept.
+  hx-disinherit keeps these to the table: the buttons inside make requests of
+  their own, and would otherwise take this hx-select and hx-swap with them.
+-->
+<div
+  id="subscribers"
+  class="panel"
+  hx-get=""
+  hx-trigger="subscribers-changed from:body"
+  hx-select="#subscribers"
+  hx-swap="outerHTML"
+  hx-disinherit="*"
+>
+  <!--
+    One form for every row. Each checkbox names it with `form`, so the form
+    does not have to wrap the table. The button that was pressed says what to
+    do. The buttons have ids so that focus returns to the one that was pressed
+    when the table is swapped.
+  -->
+  <form
+    id="bulk"
+    class="row"
+    action="/subscribers/bulk"
+    method="post"
+    hx-post="/subscribers/bulk"
+    hx-swap="none"
+  >
+    <span id="bulk-label">Ticked subscribers</span>
+    <Button
+      id="bulk-pause"
+      type="submit"
+      name="active"
+      value="false"
+      inSize="sm"
+      aria-describedby="bulk-label"
+    >
+      Pause
+    </Button>
+    <Button
+      id="bulk-resume"
+      type="submit"
+      name="active"
+      value="true"
+      inSize="sm"
+      aria-describedby="bulk-label"
+    >
+      Resume
+    </Button>
+  </form>
+
+  <TableScroll tabindex="0" role="region" aria-label="Subscribers">
+    <Table>
+      <Fragment slot="head">
+        <th scope="col" aria-label="Tick" />
+        <th scope="col">Name</th>
+        <th scope="col">Country</th>
+        <th scope="col">City</th>
+        <th scope="col">Status</th>
+        <th scope="col" aria-label="Actions" />
+      </Fragment>
+      {rows.map((row) => (
+        <tr>
+          <td>
+            <Checkbox name="ids" value={row.id} form="bulk" aria-label={`Tick ${row.name}`} />
+          </td>
+          <th scope="row">{row.name}</th>
+          <td>{row.country}</td>
+          <td>{row.city}</td>
+          <td>
+            <Badge>{row.active ? "Active" : "Paused"}</Badge>
+          </td>
+          <td data-align="end">
+            <div class="row">
+              <Button
+                inSize="sm"
+                commandfor="subscriber"
+                command="show-modal"
+                hx-get={`/subscribers/${row.id}`}
+                hx-target="#subscriber-body"
+                aria-label={`View ${row.name}`}
+              >
+                View
+              </Button>
+              {/* Four attributes around it: the ConfirmDialog itself is untouched. */}
+              <span hx-boost="true" hx-target="closest tr" hx-swap="delete" hx-push-url="false">
+                <ConfirmDialog
+                  inTitle={`Remove ${row.name}?`}
+                  inDescription="They stop receiving messages at once."
+                  inConfirmLabel="Remove"
+                  inVariant="danger"
+                  action={`/subscribers/${row.id}/delete`}
+                >
+                  <Button
+                    slot="trigger"
+                    inSize="sm"
+                    inVariant="ghost"
+                    aria-label={`Remove ${row.name}`}
+                  >
+                    Remove
+                  </Button>
+                </ConfirmDialog>
+              </span>
+            </div>
+          </td>
+        </tr>
+      ))}
+    </Table>
+  </TableScroll>
+  {rows.length === 0 && <p>Nobody matches.</p>}
+</div>

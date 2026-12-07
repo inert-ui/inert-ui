@@ -1,0 +1,35 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+@import "./control.css";
+
+/* Input and textarea. The box comes from the shared recipe. */
+@layer inert.components {
+  :where(.in-input)::placeholder {
+    color: var(--in-fg-muted);
+    opacity: 1;
+  }
+
+  :where(.in-input:hover:not(:disabled, :focus-visible)) {
+    border-color: color-mix(in oklab, var(--in-border), var(--in-fg) calc(var(--in-hover-mix) * 2));
+  }
+
+  :where(.in-input:user-invalid, .in-input[aria-invalid="true"]) {
+    border-color: var(--in-danger);
+  }
+
+  :where(textarea.in-input) {
+    display: block;
+    /* field-sizing sizes both ways, and an empty textarea has no width of its own. It grows in height only. */
+    inline-size: 100%;
+    min-block-size: calc(3lh + var(--in-space) * 4 * var(--in-density));
+    padding-block: calc(var(--in-space) * 2 * var(--in-density));
+    field-sizing: content;
+    /* eslint-disable-next-line css/prefer-logical-properties -- `resize: block` is in fewer browsers than `vertical` */
+    resize: vertical;
+  }
+
+  @media (forced-colors: active) {
+    :where(.in-input:user-invalid, .in-input[aria-invalid="true"]) {
+      border-style: dashed;
+    }
+  }
+}

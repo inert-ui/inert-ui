@@ -1,0 +1,93 @@
+A dialog that slides in from an edge of the screen and fills that edge. It is the same modal dialog as [Dialog](/docs/components/dialog/): the trigger, the closing form, `inTitle`, `inDescription`, `inOpen`, `DialogBody` and `DialogFooter` work the same way.
+
+## Basic example
+
+```example Button, Drawer
+<Drawer inTrigger={<Button>Filters</Button>} inTitle="Filters">
+  <form method="dialog">
+    <Button>Close</Button>
+  </form>
+</Drawer>
+--- astro
+<Drawer inTitle="Filters">
+  <Button slot="trigger">Filters</Button>
+  <form method="dialog">
+    <Button>Close</Button>
+  </form>
+</Drawer>
+--- svelte
+<Drawer inTitle="Filters">
+  {#snippet inTrigger()}
+    <Button>Filters</Button>
+  {/snippet}
+  <form method="dialog">
+    <Button type="submit">Close</Button>
+  </form>
+</Drawer>
+```
+
+## Examples
+
+### Sides
+
+The Drawer opens from the end edge by default: the right edge in a left-to-right page. `inSide` takes `start` or `bottom` for the other edges.
+
+```tsx
+<Drawer inSide="start" inTrigger={<Button>Menu</Button>} inTitle="Menu">
+  …
+</Drawer>
+
+<Drawer inSide="bottom" inTrigger={<Button>Share</Button>} inTitle="Share">
+  …
+</Drawer>
+```
+
+`start` and the default follow the writing direction. In a right-to-left page they are swapped.
+
+### Body and footer
+
+Use the Dialog parts for scrolling content and for buttons at the end.
+
+```tsx
+<Drawer inTrigger={<Button>Filters</Button>} inTitle="Filters" inDescription="Narrow the list.">
+  <DialogBody>
+    <Checkbox name="active" inLabel="Active only" />
+  </DialogBody>
+  <DialogFooter>
+    <form method="dialog">
+      <Button>Close</Button>
+    </form>
+  </DialogFooter>
+</Drawer>
+```
+
+### Closing on a click outside
+
+Add the native `closedby="any"` attribute. Chrome 134 and Firefox 141 support it. In Safari the Drawer closes with Esc and with its buttons.
+
+```tsx
+<Drawer closedby="any" inTrigger={<Button>Filters</Button>} inTitle="Filters">
+  …
+</Drawer>
+```
+
+### A blurred backdrop
+
+```tsx
+<Drawer inBackdrop="blur" inTrigger={<Button>Filters</Button>} inTitle="Filters">
+  …
+</Drawer>
+```
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Enter, Space | On the trigger: opens the drawer and moves focus inside it. |
+| Tab | Moves through the focusable elements in the drawer. The page behind cannot be reached. |
+| Esc | Closes the drawer. Focus returns to the trigger. |
+
+## Accessibility
+
+- A drawer needs an accessible name, like a dialog. `inTitle` sets one. Without it, the first heading inside names the drawer, or add `aria-label`.
+- The notes on focus and on React and Svelte for [Dialog](/docs/components/dialog/#accessibility) apply to the Drawer as well.

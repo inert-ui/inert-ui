@@ -1,0 +1,138 @@
+name: release
+
+# A release is a merge. To release:
+#
+#   1. Set `version` in package.json and add that version to CHANGELOG.md.
+#   2. Merge it to main.
+#
+# When a push to main changes package.json, this workflow reads the version in
+# it. If npm has that version already, it ends at once. If not, it waits for
+# ci to pass on the commit, publishes the package, tags the commit and writes
+# the GitHub release. "Run workflow" in the Actions tab does the same for main
+# as it is, for a release that stopped half way.
+#
+# Publishing is done here, never from a laptop, and with no stored token.
+# npm's trusted publishing: on npmjs.com the package names this repository and
+# this file as the one publisher, and the job proves who it is with a
+# short-lived identity token. The release then carries a signed statement of
+# the commit it was built from.
+#
+# Once, on npmjs.com: the package's settings, "Trusted publisher", GitHub
+# Actions, this repository, workflow `release.yml`.
+#
+# What stops a release that was not meant:
+#  - `"private": true` in package.json. Nothing is published while it is there.
+#  - Another repository. Only the one package.json names publishes, so a fork
+#    or a copy does nothing.
+#  - A version without its entry in CHANGELOG.md fails before anything is built.
+on:
+  push:
+    branches: [main]
+    paths: [package.json]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  version:
+    name: Is there a version to publish?
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      publish: ${{ steps.read.outputs.publish }}
+      version: ${{ steps.read.outputs.version }}
+      tag: ${{ steps.read.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: read
+        run: |
+          name="$(node -p 'require("./package.json").name')"
+          version="$(node -p 'require("./package.json").version')"
+          private="$(node -p 'Boolean(require("./package.json").private)')"
+          home="$(node -p 'new URL(require("./package.json").repository.url.replace(/^git\+/, "")).pathname.slice(1).replace(/\.git$/, "")')"
+          if [ "$home" != "$GITHUB_REPOSITORY" ]; then
+            echo "::notice::package.json says the package lives in $home, and this is $GITHUB_REPOSITORY. Nothing is published from here."; exit 0
+          fi
+          if [ "$private" = "true" ]; then
+            echo "::notice::package.json is \"private\": true. Nothing is published."; exit 0
+          fi
+          if [ "$(npm view "$name@$version" version 2>/dev/null)" = "$version" ]; then
+            echo "::notice::$name@$version is on npm already. Nothing to publish."; exit 0
+          fi
+          if ! grep -q "^## $version\$" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no \"## $version\" heading."; exit 1
+          fi
+          # A version with a hyphen, such as 0.2.0-beta.1, is not what `npm install` gives.
+          tag=latest
+          case "$version" in *-*) tag=next ;; esac
+          {
+            echo "publish=true"
+            echo "version=$version"
+            echo "tag=$tag"
+          } >> "$GITHUB_OUTPUT"
+          echo "::notice::$name@$version is new. Publishing it as \"$tag\" once ci has passed."
+
+  publish:
+    needs: version
+    if: needs.version.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write # the tag and the GitHub release
+      id-token: write # the identity npm trusts
+      actions: read # to wait for ci
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      TAG: ${{ needs.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: ci passed on this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The same push started ci. It may take a moment to appear.
+          run=""
+          for attempt in $(seq 1 30); do
+            run="$(gh run list --workflow ci.yml --event push --commit "$GITHUB_SHA" --json databaseId --jq '.[0].databaseId // empty')"
+            if [ -n "$run" ]; then break; fi
+            sleep 10
+          done
+          if [ -z "$run" ]; then
+            echo "::error::ci never ran on this commit. Release from a commit on main."; exit 1
+          fi
+          gh run watch "$run" --exit-status --interval 30
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - name: The package as it will be published
+        run: pnpm lint:package
+
+      # Trusted publishing needs npm 11.5.1 or later, and no token in the environment.
+      - run: npm install -g npm@latest
+      - run: npm publish --provenance --access public --tag "$TAG"
+
+      # After the publish, so that a publish that failed leaves no tag behind.
+      # If this step fails, the package is out: write the release by hand with
+      # `gh release create v<version> --generate-notes`.
+      - name: The tag and the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$TAG" = "latest" ]; then
+            gh release create "v$VERSION" --target "$GITHUB_SHA" --generate-notes
+          else
+            gh release create "v$VERSION" --target "$GITHUB_SHA" --generate-notes --prerelease
+          fi

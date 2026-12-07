@@ -1,0 +1,35 @@
+One row of a list: a title with a line under it at the start, and whatever you put inside, such as a Button, at the end. Consecutive Items are separated by a line.
+
+## Basic example
+
+```example Button, Item
+<Item inTitle="Anna Kowalska" inDescription="anna@example.com">
+  <Button inSize="sm">Message</Button>
+</Item>
+<Item inTitle="Jan Nowak" inDescription="jan@example.com">
+  <Button inSize="sm">Message</Button>
+</Item>
+```
+
+## Examples
+
+### Without an action
+
+```tsx
+<Item inTitle="Anna Kowalska" inDescription="anna@example.com" />
+```
+
+### A status at the end
+
+Anything written inside the Item is placed at the end of the row.
+
+```tsx
+<Item inTitle="Weekly digest" inDescription="Every Monday at 9:00">
+  <Badge>Active</Badge>
+  <Button inSize="sm">Edit</Button>
+</Item>
+```
+
+## Accessibility
+
+- An Item is a `<div>` and has no list role. If screen reader users should hear "list, 2 items", add `role="list"` to the element around the Items and `role="listitem"` to each Item.

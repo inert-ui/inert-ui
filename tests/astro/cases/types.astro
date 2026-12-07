@@ -1,0 +1,60 @@
+---
+// Type-level tests. Nothing here is rendered: `pnpm typecheck` fails if a line
+// that should be an error is not one, or if a line that should compile does not.
+import type { ComponentProps } from "astro/types";
+import {
+  Accordion,
+  Button,
+  Dialog,
+  Field,
+  Input,
+  MenuItem,
+  Select,
+  Table,
+} from "../../../generated/astro/index.ts";
+
+export const good: [
+  ComponentProps<typeof Button>,
+  ComponentProps<typeof Button>,
+  ComponentProps<typeof Input>,
+  ComponentProps<typeof Dialog>,
+  ComponentProps<typeof Field>,
+  ComponentProps<typeof Select>,
+  ComponentProps<typeof Accordion>,
+  ComponentProps<typeof MenuItem>,
+] = [
+  { inVariant: "primary", inSize: "sm" },
+  { commandfor: "menu", command: "toggle-popover" },
+  { type: "email", required: true, inSize: "lg" },
+  { closedby: "any", inOpen: true },
+  { inLabel: "Email", inHint: "Optional", inError: undefined },
+  { inOptions: ["S", { value: "M", content: "Medium", disabled: true }] },
+  { inExclusive: true, inItems: [{ summary: "Why?", content: "Because.", open: true }] },
+  { action: "/archive", method: "get", name: "id", value: "42" },
+];
+
+export const bad: unknown[] = [
+  // @ts-expect-error a variant the component does not have
+  { inVariant: "loud" } satisfies ComponentProps<typeof Button>,
+  // @ts-expect-error a size the component does not have
+  { inSize: "xl" } satisfies ComponentProps<typeof Input>,
+  // @ts-expect-error a table has no large size
+  { inSize: "lg" } satisfies ComponentProps<typeof Table>,
+  // @ts-expect-error an Astro component renders on the server and takes no callback
+  { onInValueChange: (value: string) => value } satisfies ComponentProps<typeof Input>,
+  // @ts-expect-error nor does a Dialog: it opens when the page loads, and tells nobody
+  { onInOpenChange: (open: boolean) => open } satisfies ComponentProps<typeof Dialog>,
+  // @ts-expect-error an option given as data needs its value
+  { inOptions: [{ content: "Small" }] } satisfies ComponentProps<typeof Select>,
+  // @ts-expect-error a question needs what opens
+  { inItems: [{ summary: "Why?" }] } satisfies ComponentProps<typeof Accordion>,
+  // @ts-expect-error a form is sent by post or get
+  { action: "/archive", method: "put" } satisfies ComponentProps<typeof MenuItem>,
+];
+---
+
+<!-- Raw markup next to our components is typed too. -->
+<button class="in-button" type="button" commandfor="menu" command="toggle-popover">
+  Open
+</button>
+<dialog class="in-dialog" closedby="any"></dialog>

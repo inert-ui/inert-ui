@@ -1,0 +1,35 @@
+<section>
+  <h2>Drawer</h2>
+  <p>A modal dialog placed against an edge of the screen. Everything a dialog does, it does.</p>
+  <div class="row">
+    <button class="in-button" type="button" id="open-filters" commandfor="filters" command="show-modal">Filters</button>
+    <button class="in-button" type="button" id="open-nav" commandfor="nav" command="show-modal">Menu</button>
+    <button class="in-button" type="button" id="open-share" commandfor="share" command="show-modal">Share</button>
+  </div>
+
+  <dialog class="in-dialog in-drawer" id="filters" aria-labelledby="filters-title" closedby="any">
+    <header class="in-dialog-header">
+      <h2 id="filters-title">Filters</h2>
+      <p>Narrow the list.</p>
+    </header>
+    <div class="in-dialog-body">
+      <label class="in-choice"><input class="in-checkbox" type="checkbox" name="active"> Active only</label>
+      <div class="tall"></div>
+    </div>
+    <footer class="in-dialog-footer">
+      <form method="dialog"><button class="in-button" type="submit" id="filters-close">Close</button></form>
+    </footer>
+  </dialog>
+
+  <dialog class="in-dialog in-drawer" data-side="start" id="nav" aria-labelledby="nav-title">
+    <h2 id="nav-title">Menu</h2>
+    <a href="#drawer">Home</a>
+    <form method="dialog"><button class="in-button" type="submit" id="nav-close">Close</button></form>
+  </dialog>
+
+  <dialog class="in-dialog in-drawer" data-side="bottom" id="share" aria-labelledby="share-title" closedby="any">
+    <h2 id="share-title">Share</h2>
+    <p>Anyone with the link can view.</p>
+    <form method="dialog"><button class="in-button" type="submit" id="share-done">Done</button></form>
+  </dialog>
+</section>

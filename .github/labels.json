@@ -1,0 +1,115 @@
+{
+  "labels": [
+    { "name": "bug", "color": "d73a4a", "description": "Something does not work as the docs say" },
+    {
+      "name": "feature",
+      "color": "0e8a16",
+      "description": "A change to an existing component or to the tooling"
+    },
+    { "name": "component", "color": "5319e7", "description": "A proposal for a new component" },
+    { "name": "docs", "color": "0075ca", "description": "The docs, the site or the README" },
+    { "name": "question", "color": "d876e3", "description": "A question about using the library" },
+
+    {
+      "name": "css",
+      "color": "c5def5",
+      "description": "Stylesheets, markup fixtures, snippets, themes"
+    },
+    { "name": "components", "color": "c5def5", "description": "Descriptions and the generator" },
+    { "name": "react", "color": "c5def5", "description": "The React target" },
+    { "name": "solid", "color": "c5def5", "description": "The Solid target" },
+    { "name": "astro", "color": "c5def5", "description": "The Astro target" },
+    { "name": "svelte", "color": "c5def5", "description": "The Svelte target" },
+    { "name": "site", "color": "c5def5", "description": "inertui.dev" },
+    { "name": "skills", "color": "c5def5", "description": "Skills for agents" },
+    {
+      "name": "examples",
+      "color": "c5def5",
+      "description": "The kitchen sink and the htmx recipes"
+    },
+    { "name": "tests", "color": "c5def5", "description": "Tests only" },
+    { "name": "ci", "color": "c5def5", "description": "Workflows and the bots" },
+
+    {
+      "name": "needs-info",
+      "color": "fbca04",
+      "description": "Waiting for the browser, the framework or the markup"
+    },
+    {
+      "name": "needs-decision",
+      "color": "fbca04",
+      "description": "A new component, prop or token: the maintainer decides"
+    },
+    {
+      "name": "platform-watch",
+      "color": "fbca04",
+      "description": "Waits for Baseline in Chrome and Safari"
+    },
+    {
+      "name": "out-of-scope",
+      "color": "e4e669",
+      "description": "Needs script, a polyfill, or goes against a principle"
+    },
+    {
+      "name": "good first issue",
+      "color": "7057ff",
+      "description": "Small, well described, has a clear check"
+    },
+    {
+      "name": "ready-for-review",
+      "color": "0e8a16",
+      "description": "Checks are green and the rules found nothing to fix"
+    },
+    { "name": "scout", "color": "1d76db", "description": "A report from the platform scout" }
+  ],
+  "paths": {
+    "css": ["css/", "themes/", "html/", "snippets/"],
+    "components": ["components/", "generator/"],
+    "react": ["generator/react.ts", "generator/composed/react/", "tests/apps/react"],
+    "solid": [
+      "generator/solid.ts",
+      "generator/composed/solid/",
+      "tests/solid/",
+      "tests/apps/solid"
+    ],
+    "astro": [
+      "generator/astro.ts",
+      "generator/composed/astro/",
+      "tests/astro/",
+      "tests/apps/astro"
+    ],
+    "svelte": [
+      "generator/svelte.ts",
+      "generator/composed/svelte/",
+      "tests/svelte/",
+      "tests/apps/svelte"
+    ],
+    "site": ["site/"],
+    "docs": ["docs/", "README.md", "CONTRIBUTING.md", "DESIGN.md"],
+    "skills": ["skills/", ".agents/skills/"],
+    "examples": ["examples/"],
+    "tests": ["tests/"],
+    "ci": [".github/", "scripts/bots/", "scripts/scout.ts"]
+  },
+  "triage": [
+    "bug",
+    "feature",
+    "component",
+    "docs",
+    "question",
+    "css",
+    "components",
+    "react",
+    "solid",
+    "astro",
+    "svelte",
+    "site",
+    "skills",
+    "examples",
+    "needs-info",
+    "needs-decision",
+    "platform-watch",
+    "out-of-scope",
+    "good first issue"
+  ]
+}

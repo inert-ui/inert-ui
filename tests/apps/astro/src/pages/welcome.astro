@@ -1,0 +1,26 @@
+---
+// A dialog that is open when the page loads. It is the one page of this app
+// that loads a script: the few lines that open what `inOpen` marked.
+import { Button, Dialog } from "inert-ui/astro";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>inert-ui in Astro: open on load</title>
+  </head>
+  <body>
+    <main>
+      <Dialog inOpen inTitle="Welcome">
+        <form method="dialog">
+          <Button>Start</Button>
+        </form>
+      </Dialog>
+      <Dialog inOpen={false} inTitle="Later">
+        <Button slot="trigger">Open later</Button>
+      </Dialog>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,25 @@
+---
+// The form from the inert-ui-astro skill: one Field, checked by the browser
+// and by the server. Rendered by the tests with a GET and with a POST.
+import { Button, Field, Input } from "../../../generated/astro/index.ts";
+
+const taken = (address: string) => Promise.resolve(address === "vlad@example.com");
+
+const errors: { email?: string } = {};
+let email = "";
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  email = String(form.get("email") ?? "");
+  if (await taken(email)) errors.email = "That address is already registered.";
+  else return Astro.redirect("/welcome");
+}
+---
+
+<form method="post">
+  <Field inLabel="Email" inInvalid="Enter a valid email address." inError={errors.email}>
+    <Input type="email" name="email" required value={email} />
+  </Field>
+  <Button type="submit" inVariant="primary">
+    Sign up
+  </Button>
+</form>

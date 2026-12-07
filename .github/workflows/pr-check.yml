@@ -1,0 +1,58 @@
+name: pr-check
+
+# The check bot. On every pull request it labels by the paths changed, holds
+# the diff against the rules a diff can show (scripts/bots/rules.ts), reports
+# how the tests went, and asks the maintainer for a review once nothing is
+# left to fix and ci is green. One comment, rewritten on every push.
+#
+# No key and no cost: it calls no model.
+#
+# It runs on `pull_request_target` so that it can comment on and label pull
+# requests from forks, whose own token is read-only. That trigger has a write
+# token whatever the pull request holds, so:
+#  - it checks out the default branch, never the pull request;
+#  - it reads the diff through the API and runs nothing from it;
+#  - everything from the event is passed through `env`, never into a shell line.
+# So a change to this bot takes effect only once it is on the default branch.
+on:
+  pull_request_target:
+    types: [opened, edited, reopened, synchronize, ready_for_review]
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+
+permissions:
+  contents: read
+  checks: read
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: pr-check-${{ github.event.pull_request.number || github.event.workflow_run.head_sha }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: "bot: check"
+    if: github.event_name == 'pull_request_target' || github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+          sparse-checkout: |
+            .github
+            scripts
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: node scripts/bots/pr-check.ts
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          MAINTAINER: ${{ vars.MAINTAINER || 'shunezulad' }}

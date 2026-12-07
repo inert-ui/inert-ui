@@ -1,0 +1,41 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  A person, as a round picture or their initials. The picture fills the
+  circle; with no picture the text inside is what shows.
+*/
+@layer inert.components {
+  :where(.in-avatar) {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    inline-size: var(--in-control);
+    block-size: var(--in-control);
+    overflow: hidden;
+    border-radius: calc(var(--in-control) * 2);
+    background-color: var(--in-fill);
+    color: var(--in-fg);
+    font-family: var(--in-font);
+    font-size: var(--in-text-sm);
+    font-weight: var(--in-weight-strong);
+    line-height: 1;
+    user-select: none;
+  }
+
+  :where(.in-avatar > img) {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  :where(.in-avatar[data-size="sm"]) {
+    inline-size: calc(var(--in-control) * 0.8);
+    block-size: calc(var(--in-control) * 0.8);
+  }
+
+  :where(.in-avatar[data-size="lg"]) {
+    inline-size: calc(var(--in-control) * 1.2);
+    block-size: calc(var(--in-control) * 1.2);
+    font-size: var(--in-text);
+  }
+}

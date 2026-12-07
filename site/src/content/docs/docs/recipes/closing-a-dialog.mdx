@@ -1,0 +1,158 @@
+---
+title: Closing a dialog from the server
+description: Two ways to close a dialog after the server has accepted a form.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+import Level from "../../../../components/docs/Level.astro";
+
+<Level name="Composed" line="Combines HTML and htmx to do something neither has a feature for." />
+
+After a [form in a dialog](/docs/recipes/form-in-dialog/) is accepted, the dialog should close. HTML has no way to close a dialog from a server response. This page shows two ways to do it with htmx: one without any script of your own, and one with a single line of script.
+
+## The recipe
+
+### Without script: replace the dialog
+
+Put the dialog and its trigger in a wrapper. On success, the server redirects its answer to the wrapper and sends the whole block again. The new dialog is closed.
+
+<Tabs syncKey="markup">
+<TabItem label="Astro">
+
+```astro
+<div id="add-subscriber">
+  <Dialog id="add" inTitle="Add subscriber">
+    <Button slot="trigger" inVariant="primary">Add subscriber</Button>
+    <AddForm />
+  </Dialog>
+</div>
+```
+
+```ts
+// On the server, after the values are accepted:
+tell(Astro.response, {
+  retarget: "#add-subscriber",
+  reselect: "#add-subscriber",
+  reswap: "outerHTML",
+});
+```
+
+</TabItem>
+<TabItem label="Plain HTML">
+
+```html
+<div id="add-subscriber">
+  <button class="in-button" type="button" data-variant="primary" commandfor="add" command="show-modal">
+    Add subscriber
+  </button>
+  <dialog class="in-dialog" id="add" aria-labelledby="add-title">
+    <header class="in-dialog-header">
+      <h2 id="add-title">Add subscriber</h2>
+    </header>
+    <!-- The form from "A form in a dialog that stays open on errors". -->
+  </dialog>
+</div>
+```
+
+```http
+HTTP/1.1 200 OK
+HX-Retarget: #add-subscriber
+HX-Reselect: #add-subscriber
+HX-Reswap: outerHTML
+```
+
+</TabItem>
+</Tabs>
+
+### With one line of script: close on an event
+
+The server sends an event name in the `HX-Trigger` header. htmx fires that event in the page, and the dialog closes itself when it receives it.
+
+<Tabs syncKey="markup">
+<TabItem label="Astro">
+
+```astro
+<Dialog id="subscriber" inTitle="Subscriber" hx-on:subscribers-changed="this.close()">
+  <DialogBody id="subscriber-body">Loading…</DialogBody>
+</Dialog>
+```
+
+```ts
+// On the server, after the values are accepted:
+tell(Astro.response, { trigger: "subscribers-changed" });
+```
+
+</TabItem>
+<TabItem label="Plain HTML">
+
+```html
+<dialog
+  class="in-dialog"
+  id="subscriber"
+  aria-labelledby="subscriber-title"
+  hx-on:subscribers-changed="this.close()"
+>
+  <header class="in-dialog-header">
+    <h2 id="subscriber-title">Subscriber</h2>
+  </header>
+  <div class="in-dialog-body" id="subscriber-body">Loading…</div>
+</dialog>
+```
+
+```http
+HTTP/1.1 200 OK
+HX-Trigger: subscribers-changed
+```
+
+</TabItem>
+</Tabs>
+
+## How it works
+
+`tell()` sets the response headers that the Plain HTML tab shows. It is a few typed lines from [Types for htmx and forms](/docs/recipes/types/#answers).
+
+**Replacing the dialog.** The form asked htmx to replace the form with the response. The three response headers override that for this one response: `HX-Retarget` changes the element that is replaced, `HX-Reselect` changes the part of the response that is used, and `HX-Reswap` changes how it is swapped. The wrapper is replaced with a fresh copy that contains a closed dialog and an empty form.
+
+**Closing on an event.** `HX-Trigger` makes htmx dispatch an event on the element that made the request. The event bubbles up to the dialog, and `hx-on:` runs `this.close()` there.
+
+Other elements can listen for the same event. In the example app the table reloads itself when it hears it:
+
+```html
+<div id="subscribers" hx-get="" hx-trigger="subscribers-changed from:body" hx-select="#subscribers" hx-swap="outerHTML" hx-disinherit="*">
+```
+
+## Choosing between them
+
+| | Replace the dialog | Close on an event |
+|---|---|---|
+| Script of your own | None | One expression in an attribute |
+| Closing animation | No. The dialog is removed, not closed. | Yes |
+| Works with a strict CSP | Yes | No, if `htmx.config.allowEval` is `false` |
+| Focus after closing | Not returned. The trigger is replaced together with the dialog. | Returned to the trigger, if the trigger is still in the page |
+
+## Without htmx
+
+Neither is needed. The form submits normally, the server redirects to the list, and the new page has no open dialog.
+
+## What will catch you
+
+- With the first way, the trigger button is replaced too, so keyboard focus does not return to it. Use the second way when that matters.
+- With the second way, focus returns to the trigger only if nothing replaces the trigger. In the example app the table reloads on the same event, which replaces the View buttons, so focus is not returned there either.
+- `hx-on:` evaluates script. It stops working when `htmx.config.allowEval` is turned off, which a strict Content Security Policy requires.
+- The event is dispatched on the element that made the request and bubbles up from it. The dialog receives it only when the request comes from inside the dialog.
+
+## Recipe API
+
+### Attributes
+
+| Attribute | On | Purpose |
+|---|---|---|
+| [`hx-on:subscribers-changed`](https://htmx.org/attributes/hx-on/) | The dialog | Closes the dialog when the event arrives. |
+| [`hx-trigger="subscribers-changed from:body"`](https://htmx.org/attributes/hx-trigger/) | The table's wrapper | Reloads the table on the same event. |
+
+### Server responses
+
+| Request | Status | Headers | Body |
+|---|---|---|---|
+| `POST /`, accepted, replace the dialog | 200 | [`HX-Retarget`, `HX-Reselect`, `HX-Reswap`](https://htmx.org/reference/#response_headers) | The page. The wrapper is taken from it. |
+| `POST /subscribers/7`, accepted, close on an event | 200 | [`HX-Trigger`](https://htmx.org/headers/hx-trigger/) | The dialog's body. |

@@ -1,0 +1,81 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  The shared recipe for the small controls a person ticks: checkbox, radio and
+  switch. The native look is dropped and each file draws its own mark in CSS.
+*/
+@layer inert.recipes {
+  :where(.in-checkbox, .in-radio, .in-switch) {
+    appearance: none;
+    display: inline-grid;
+    flex: none;
+    place-content: center;
+    inline-size: var(--in-icon);
+    block-size: var(--in-icon);
+    margin: 0;
+    border: var(--in-border-width) solid
+      color-mix(in oklab, var(--in-border), var(--in-fg) calc(var(--in-hover-mix) * 4));
+    background-color: var(--in-surface);
+    color: var(--in-accent-fg);
+    font: inherit;
+    vertical-align: middle;
+    transition:
+      background-color var(--in-duration) var(--in-ease),
+      border-color var(--in-duration) var(--in-ease);
+  }
+
+  :where(:is(.in-checkbox, .in-radio, .in-switch):not(:disabled)) {
+    cursor: pointer;
+  }
+
+  :where(:is(.in-checkbox, .in-radio, .in-switch):hover:not(:disabled, :checked, :indeterminate)) {
+    border-color: color-mix(in oklab, var(--in-border), var(--in-fg) calc(var(--in-hover-mix) * 8));
+  }
+
+  :where(:is(.in-checkbox, .in-radio, .in-switch):is(:checked, :indeterminate)) {
+    border-color: var(--in-accent);
+    background-color: var(--in-accent);
+  }
+
+  :where(:is(.in-checkbox, .in-radio, .in-switch):focus-visible) {
+    outline: var(--in-ring-width) solid var(--in-ring);
+    outline-offset: var(--in-ring-offset);
+  }
+
+  :where(:is(.in-checkbox, .in-radio, .in-switch):user-invalid) {
+    border-color: var(--in-danger);
+  }
+
+  :where(:is(.in-checkbox, .in-radio, .in-switch):disabled) {
+    opacity: var(--in-disabled-opacity);
+    cursor: not-allowed;
+  }
+
+  /*
+    Forced colours replace every background, which would erase a mark drawn
+    with one. Opt out and use the system's own colours for the same states.
+  */
+  @media (forced-colors: active) {
+    :where(.in-checkbox, .in-radio, .in-switch) {
+      forced-color-adjust: none;
+      border-color: ButtonText;
+      background-color: Canvas;
+      color: HighlightText;
+    }
+
+    :where(:is(.in-checkbox, .in-radio, .in-switch):is(:checked, :indeterminate)) {
+      border-color: Highlight;
+      background-color: Highlight;
+    }
+
+    :where(:is(.in-checkbox, .in-radio, .in-switch):disabled) {
+      border-color: GrayText;
+      opacity: 1;
+    }
+
+    /* Colour alone is gone here, so an invalid mark is told apart by its border. */
+    :where(:is(.in-checkbox, .in-radio, .in-switch):user-invalid) {
+      border-style: dashed;
+    }
+  }
+}

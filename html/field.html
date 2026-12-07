@@ -1,0 +1,52 @@
+<section>
+  <h2>Field</h2>
+  <form class="stack" method="get" action="/field">
+    <div class="in-field" id="email-field">
+      <label class="in-label" for="email">Email</label>
+      <input class="in-input" id="email" name="email" type="email" autocomplete="email" required placeholder="you@example.com" aria-describedby="email-hint">
+      <p class="in-hint" id="email-hint">We only use it to sign you in.</p>
+      <p class="in-error">Enter a valid email address.</p>
+    </div>
+
+    <div class="in-field" id="name-field">
+      <label class="in-label" for="name">Display name</label>
+      <input class="in-input" id="name" name="name" autocomplete="nickname">
+    </div>
+
+    <div class="in-field" id="bio-field">
+      <label class="in-label" for="bio">Bio</label>
+      <textarea class="in-input" id="bio" name="bio" aria-describedby="bio-hint"></textarea>
+      <p class="in-hint" id="bio-hint">Grows as you type.</p>
+    </div>
+
+    <div class="row">
+      <button class="in-button" type="submit" data-variant="primary" id="save">Save</button>
+    </div>
+  </form>
+</section>
+
+<section>
+  <h2>With an error from the server</h2>
+  <div class="stack">
+    <div class="in-field" id="username-field">
+      <label class="in-label" for="username">Username</label>
+      <input class="in-input" id="username" name="username" autocomplete="username" spellcheck="false" autocapitalize="none" value="vlad" aria-invalid="true" aria-describedby="username-error">
+      <p class="in-error" id="username-error" data-source="server">That name is already taken.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Sizes and states</h2>
+  <div class="stack">
+    <input class="in-input" data-size="sm" value="Small" aria-label="Small">
+    <input class="in-input" value="Default" aria-label="Default">
+    <input class="in-input" data-size="lg" value="Large" aria-label="Large">
+    <input class="in-input" value="Disabled" aria-label="Disabled" disabled>
+  </div>
+
+  <h2>A textarea with no Field around it</h2>
+  <div id="bare">
+    <textarea class="in-input" id="notes" name="notes" aria-label="Notes"></textarea>
+  </div>
+</section>

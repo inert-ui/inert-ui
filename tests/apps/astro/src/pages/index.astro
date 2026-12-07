@@ -1,0 +1,86 @@
+---
+// The one line this app is here to test.
+import {
+  Button,
+  ConfirmDialog,
+  Dialog,
+  Field,
+  Input,
+  Menu,
+  MenuItem,
+  MenuLink,
+  Option,
+  Select,
+  Switch,
+} from "inert-ui/astro";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>inert-ui in Astro</title>
+  </head>
+  <body>
+    <main>
+      <Dialog>
+        <Button slot="trigger" inVariant="danger">
+          Delete project
+        </Button>
+        <h2>Delete this project?</h2>
+        <p>This can't be undone.</p>
+        <form method="dialog">
+          <Button>Cancel</Button>
+        </form>
+      </Dialog>
+
+      <ConfirmDialog
+        inTitle="Archive this project?"
+        inDescription="You can bring it back later."
+        inConfirmLabel="Archive"
+        action="/submitted"
+        method="get"
+      >
+        <Button slot="trigger">Archive project</Button>
+      </ConfirmDialog>
+
+      <Menu>
+        <Button slot="trigger">Options</Button>
+        <MenuLink href="#settings">Settings</MenuLink>
+        <MenuItem inVariant="danger">Delete</MenuItem>
+      </Menu>
+
+      <form action="/submitted">
+        <Field inLabel="Name" inHint="As it appears on your card.">
+          <Input name="name" required />
+        </Field>
+        <Field inLabel="Plan">
+          <Select name="plan">
+            <Option value="free">Free</Option>
+            <Option value="pro">
+              Pro <small>For teams</small>
+            </Option>
+          </Select>
+        </Field>
+        <Field inLabel="Tags" inHint="As many as you like.">
+          <Select name="tags" inMultiple inLabel="Choose tags">
+            <Option value="css">CSS</Option>
+            <Option value="html" selected>
+              HTML
+            </Option>
+            <Option value="js">
+              JavaScript <small>Optional</small>
+            </Option>
+          </Select>
+        </Field>
+        <label>
+          <Switch name="alerts" /> Email alerts
+        </label>
+        <Button type="submit" inVariant="primary">
+          Save
+        </Button>
+      </form>
+    </main>
+  </body>
+</html>

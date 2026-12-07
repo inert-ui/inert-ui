@@ -1,0 +1,84 @@
+A list of actions and links that opens next to its button. It is a [Popover](/docs/components/popover/): it closes on Esc, on a click outside, and when another popover opens.
+
+## Basic example
+
+```example Button, Menu, MenuItem, MenuLink
+<Menu inTrigger={<Button>Options</Button>}>
+  <MenuLink href="/settings">Settings</MenuLink>
+  <MenuItem>Duplicate</MenuItem>
+</Menu>
+--- astro
+<Menu>
+  <Button slot="trigger">Options</Button>
+  <MenuLink href="/settings">Settings</MenuLink>
+  <MenuItem>Duplicate</MenuItem>
+</Menu>
+--- svelte
+<Menu>
+  {#snippet inTrigger()}
+    <Button>Options</Button>
+  {/snippet}
+  <MenuLink href="/settings">Settings</MenuLink>
+  <MenuItem>Duplicate</MenuItem>
+</Menu>
+```
+
+A `MenuLink` is a link. A `MenuItem` is a button.
+
+## Examples
+
+### An item that sends a form
+
+Give a `MenuItem` an `action` and it prints its own form around the button. `action` is a URL, or a server action in React. The form is sent with `post` unless you set `method`. `name` and `value` are sent with it.
+
+```tsx
+<Menu inTrigger={<Button>Options</Button>}>
+  <MenuItem action="/projects/42/archive">Archive</MenuItem>
+  <MenuItem action="/projects/42/move" name="folder" value="inbox">Move to inbox</MenuItem>
+</Menu>
+```
+
+### A destructive item
+
+`inVariant="danger"` marks an item that deletes or cannot be undone. Use a `Separator` to set it apart.
+
+```tsx
+<Menu inTrigger={<Button>Options</Button>}>
+  <MenuLink href="/settings">Settings</MenuLink>
+  <MenuItem>Duplicate</MenuItem>
+  <Separator />
+  <MenuItem inVariant="danger" action="/projects/42/delete">Delete</MenuItem>
+</Menu>
+```
+
+### An item that submits another form
+
+To submit a form that is elsewhere on the page, set `type="submit"` and `form` on the item.
+
+```tsx
+<MenuItem type="submit" form="export">Export</MenuItem>
+```
+
+### An item that runs a handler
+
+A `MenuItem` is a button, so `onClick` works. In React this needs a client component.
+
+```tsx
+<MenuItem onClick={() => copy(link)}>Copy link</MenuItem>
+```
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Enter, Space | On the trigger: opens or closes the menu. |
+| Tab | Moves through the items. |
+| Enter | Activates the focused item. |
+| Esc | Closes the menu. Focus returns to the trigger. |
+
+There are no arrow keys. See the note below.
+
+## Accessibility
+
+- The Menu does not use `role="menu"`. That role tells a screen reader user to expect arrow-key navigation, which HTML cannot provide without script. The items are ordinary links and buttons, reached with Tab.
+- Do not add `role="menu"` or arrow-key handling yourself.

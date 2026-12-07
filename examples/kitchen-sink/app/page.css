@@ -1,0 +1,218 @@
+/*
+  The app's own layout: a side with the pages, a bar across the top, the list,
+  and a rail beside it. It reads the library's variables, so a theme that
+  changes them changes this page with it. No component is restyled here.
+*/
+:root {
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+  background: var(--in-bg);
+  color: var(--in-fg);
+  font-family: system-ui, sans-serif;
+  font-size: var(--in-text);
+  line-height: var(--in-leading);
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.5rem;
+  line-height: 1.2;
+}
+
+h2 {
+  font-size: var(--in-text-lg);
+  line-height: 1.25;
+}
+
+/* One column on a narrow screen. With room, the side stands beside the screen. */
+.app {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-block-size: 100dvh;
+}
+
+.side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--in-space) * 3) calc(var(--in-space) * 6);
+  padding: calc(var(--in-space) * 4);
+  border-block-end: var(--in-border-width) solid var(--in-border);
+  background: var(--in-fill);
+}
+
+/* The Card's own variable: less room around its content, for a narrow place. */
+.side .in-card {
+  --in-card-padding: calc(var(--in-space) * 4);
+
+  flex-basis: 100%;
+}
+
+@media (width >= 56rem) {
+  .app {
+    grid-template-columns: 16rem minmax(0, 1fr);
+  }
+
+  .side {
+    position: sticky;
+    inset-block-start: 0;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: calc(var(--in-space) * 6);
+    block-size: 100dvh;
+    padding: calc(var(--in-space) * 5) calc(var(--in-space) * 4);
+    border-block-end: 0;
+    border-inline-end: var(--in-border-width) solid var(--in-border);
+    overflow: auto;
+  }
+
+  .side nav {
+    flex-direction: column;
+  }
+
+  /* The plan sits at the foot of the side. */
+  .side .in-card {
+    flex-basis: auto;
+    margin-block-start: auto;
+  }
+}
+
+.brand {
+  padding-inline: calc(var(--in-space) * 3);
+  color: var(--in-fg);
+  font-size: var(--in-text-lg);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.side nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--in-space);
+}
+
+.side nav a {
+  padding: calc(var(--in-space) * 1.5) calc(var(--in-space) * 3);
+  border-radius: var(--in-radius);
+  color: var(--in-fg-muted);
+  text-decoration: none;
+}
+
+.side nav a:hover,
+.side nav [aria-current="page"] {
+  background: var(--in-surface);
+  color: var(--in-fg);
+}
+
+.side nav [aria-current="page"] {
+  box-shadow: var(--in-shadow-sm);
+  font-weight: var(--in-weight-strong);
+}
+
+.side a:focus-visible {
+  outline: var(--in-ring-width) solid var(--in-ring);
+  outline-offset: var(--in-ring-offset);
+}
+
+/* The bar across the top: where this page is, and help. */
+.top {
+  padding: calc(var(--in-space) * 2) calc(var(--in-space) * 6);
+  border-block-end: var(--in-border-width) solid var(--in-border);
+  background: var(--in-surface);
+}
+
+.screen {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-inline-size: 0;
+}
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--in-space) * 6);
+  align-content: start;
+  max-inline-size: 76rem;
+  padding: calc(var(--in-space) * 6) calc(var(--in-space) * 6) calc(var(--in-space) * 12);
+}
+
+/* The list, and beside it what is next and who is here. Under it on a narrower screen. */
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--in-space) * 8);
+  align-items: start;
+}
+
+@media (width >= 76rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+  }
+}
+
+section,
+.rail,
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--in-space) * 4);
+  align-content: start;
+}
+
+.rail,
+.columns > .stack {
+  gap: calc(var(--in-space) * 8);
+}
+
+.rail form {
+  display: grid;
+  gap: calc(var(--in-space) * 3);
+  justify-items: start;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--in-space) * 2);
+}
+
+.push {
+  margin-inline-start: auto;
+}
+
+.muted {
+  color: var(--in-fg-muted);
+}
+
+/* A box around the table and the line under it. */
+.panel {
+  border: var(--in-border-width) solid var(--in-border);
+  border-radius: var(--in-radius-lg);
+  background: var(--in-surface);
+}
+
+.panel > .foot {
+  padding: calc(var(--in-space) * 2) calc(var(--in-space) * 3);
+  border-block-start: var(--in-border-width) solid var(--in-border);
+}
+
+.note {
+  padding: calc(var(--in-space) * 3) calc(var(--in-space) * 4);
+  border: var(--in-border-width) solid var(--in-border);
+  border-radius: var(--in-radius);
+  background: var(--in-fill);
+}
+
+.note > * + * {
+  margin-block-start: calc(var(--in-space) * 4);
+}

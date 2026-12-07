@@ -1,0 +1,15 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/* A stack of disclosures with a line between them. */
+@layer inert.components {
+  :where(.in-accordion) {
+    display: grid;
+    border-block: var(--in-border-width) solid var(--in-border);
+  }
+}
+
+@layer inert.context {
+  :where(.in-accordion > .in-details + .in-details) {
+    border-block-start: var(--in-border-width) solid var(--in-border);
+  }
+}

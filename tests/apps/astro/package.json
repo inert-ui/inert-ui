@@ -1,0 +1,14 @@
+{
+  "name": "@inert-ui/app-astro",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "astro check",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "astro": "^7.4.13",
+    "inert-ui": "workspace:*"
+  }
+}

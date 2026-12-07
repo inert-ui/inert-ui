@@ -1,0 +1,52 @@
+---
+// The form that sends a message, or the progress of the one going out.
+import { Button, Field, Input, Progress } from "inert-ui/astro";
+import { sending } from "../data.ts";
+import type { Message, Rejected } from "../forms.ts";
+
+interface Props {
+  rejected?: Rejected<typeof Message> | undefined;
+}
+const { sent = {}, errors = {} } = Astro.props.rejected ?? {};
+const job = sending();
+---
+
+{job ? (
+  // While a message goes out, this asks the page again twice a second and
+  // takes its own new state from the answer. The form that comes back when it
+  // is done has no hx-trigger, so the asking stops.
+  <div
+    id="send"
+    hx-get="/messages"
+    hx-trigger="every 500ms"
+    hx-select="#send"
+    hx-select-oob="#flash:innerHTML"
+    hx-swap="outerHTML"
+  >
+    <p id="send-label">
+      Sending “{job.subject}”: {job.sent} of {job.recipients}.
+    </p>
+    <Progress value={job.sent} max={job.recipients} aria-labelledby="send-label" />
+    <noscript>
+      <a href="/messages">Check again</a>
+    </noscript>
+  </div>
+) : (
+  <div
+    id="send"
+    hx-boost="true"
+    hx-target="this"
+    hx-select="#send"
+    hx-swap="outerHTML"
+    hx-push-url="false"
+  >
+    <form class="row" action="/messages" method="post">
+      <Field inLabel="Subject" inInvalid="Enter a subject." inError={errors.subject}>
+        <Input id="send-subject" name="subject" required value={sent.subject} />
+      </Field>
+      <Button type="submit" inVariant="primary">
+        Send to everyone active
+      </Button>
+    </form>
+  </div>
+)}

@@ -1,0 +1,181 @@
+---
+title: Content that loads after the page and keeps up
+description: A part of the page is requested after the page has loaded, and requests itself again each time the server says its data changed.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+import Level from "../../../../components/docs/Level.astro";
+
+<Level name="Needs htmx" line="The content loads only with htmx. Without script there is a link to it." />
+
+Some content is slow to produce, such as totals counted over a whole table. The page is sent without it, with a Skeleton in its place, and htmx requests it once the page has loaded. The same element then requests itself again whenever another part of the page changes the data.
+
+This joins two of htmx's examples: [Lazy Loading](https://htmx.org/examples/lazy-load/) and [Updating Other Content](https://htmx.org/examples/update-other-content/), with events.
+
+## The recipe
+
+One component prints the placeholder or the content.
+
+<Tabs syncKey="markup">
+<TabItem label="Astro">
+
+```astro
+---
+// components/Stats.astro
+import { Skeleton } from "inert-ui/astro";
+import { numbers } from "../data.ts";
+
+interface Props {
+  /** Whether to print the numbers. Without it, the placeholder that asks for them. */
+  loaded?: boolean;
+}
+const { loaded = false } = Astro.props;
+const { subscribers, active, messages } = loaded
+  ? numbers()
+  : { subscribers: 0, active: 0, messages: 0 };
+---
+
+<div
+  id="stats"
+  hx-get="/stats"
+  hx-trigger={`${loaded ? "" : "load, "}subscribers-changed from:body`}
+  hx-select="#stats > *"
+  hx-swap="innerHTML"
+>
+  {loaded ? (
+    <dl>
+      <div>
+        <dt>Subscribers</dt>
+        <dd>{subscribers}</dd>
+      </div>
+      <div>
+        <dt>Active</dt>
+        <dd>{active}</dd>
+      </div>
+      <div>
+        <dt>Messages sent</dt>
+        <dd>{messages}</dd>
+      </div>
+    </dl>
+  ) : (
+    <>
+      <Skeleton />
+      <noscript>
+        <a href="/stats">See the numbers</a>
+      </noscript>
+    </>
+  )}
+</div>
+```
+
+```astro
+---
+// pages/stats.astro: the numbers, as a page.
+import Stats from "../components/Stats.astro";
+import Page from "../layouts/Page.astro";
+---
+
+<Page title="Numbers">
+  <h1>Numbers</h1>
+  <Stats loaded />
+</Page>
+```
+
+Any answer that changes the data says so:
+
+```ts
+import { tell } from "../hx.ts";
+
+tell(Astro.response, { trigger: "subscribers-changed" });
+```
+
+</TabItem>
+<TabItem label="Plain HTML">
+
+In the page as it is sent:
+
+```html
+<div id="stats" hx-get="/stats" hx-trigger="load, subscribers-changed from:body" hx-select="#stats > *" hx-swap="innerHTML">
+  <div class="in-skeleton" aria-hidden="true"></div>
+  <noscript>
+    <a href="/stats">See the numbers</a>
+  </noscript>
+</div>
+```
+
+In the page at `/stats`:
+
+```html
+<div id="stats" hx-get="/stats" hx-trigger="subscribers-changed from:body" hx-select="#stats > *" hx-swap="innerHTML">
+  <dl>
+    <div>
+      <dt>Subscribers</dt>
+      <dd>4</dd>
+    </div>
+    <div>
+      <dt>Active</dt>
+      <dd>4</dd>
+    </div>
+    <div>
+      <dt>Messages sent</dt>
+      <dd>12</dd>
+    </div>
+  </dl>
+</div>
+```
+
+An answer that changes the data:
+
+```http
+HTTP/1.1 200 OK
+HX-Trigger: subscribers-changed
+```
+
+</TabItem>
+</Tabs>
+
+## How it works
+
+1. The page prints the element with a Skeleton inside and `load` in its `hx-trigger`. htmx makes the request as soon as it has found the element.
+2. `/stats` is a page that prints the same element with the numbers. `hx-select="#stats > *"` takes what is inside it out of that page, and `hx-swap="innerHTML"` puts that inside the element in this page. The element itself stays.
+3. `load` fires once for an element, so the numbers are not requested again on their own. From then on the element waits for an event: `subscribers-changed from:body`.
+4. When a form elsewhere on the page adds, renames, pauses or removes a subscriber, the server answers that form with the header `HX-Trigger: subscribers-changed`. htmx fires an event with that name on the element that made the request, and the event bubbles up to `<body>`.
+5. `from:body` listens there, so the element hears the event wherever it started, and requests the numbers again.
+
+The part that changes the data does not know which parts show it. The table on the same page listens for the same event.
+
+The event's name is typed on the server. `tell()` takes a `Signal`, which is the list of this app's events, so a misspelt name there is a type error. See [Types for htmx and forms](/docs/recipes/types/#answers).
+
+## Without htmx
+
+The placeholder stays. A `<noscript>` inside it holds a link to `/stats`, which is a page with the numbers.
+
+## What will catch you
+
+- Give the placeholder the size of the content. In the example both have the same minimum height, so the page does not move when the numbers arrive.
+- A Skeleton is hidden from assistive technology. Until the content arrives, that part of the page says nothing.
+- Swap what is inside the element, and keep the element. A change can arrive while the first request is out, and the server may have counted before the change. htmx keeps that event until the request is done and then asks again, but only if the element that heard it is still in the page. With `outerHTML` it is not, and the numbers stay one change behind.
+- The page at `/stats` prints the element without `load`. Opened as a page, it has the numbers already.
+- `tell()` checks the event's name on the server. The name inside `hx-trigger` is text, and is not checked.
+- A 303 response is followed by the browser, and its headers do not reach htmx. Send `HX-Trigger` on a response with status 200.
+- htmx fires the event on the element that made the request, as soon as the answer arrives. Without `from:body` only that element and the elements around it would hear it.
+- Each listener makes its own request. Three parts that listen for one event are three requests.
+
+## Recipe API
+
+### Attributes
+
+| Attribute | On | Purpose |
+|---|---|---|
+| [`hx-get="/stats"`](https://htmx.org/attributes/hx-get/) | The element | The page that prints the content. |
+| [`hx-trigger="load, …"`](https://htmx.org/attributes/hx-trigger/) | The placeholder | Makes the request once, when htmx finds the element. |
+| [`hx-trigger="subscribers-changed from:body"`](https://htmx.org/attributes/hx-trigger/) | Both states | Makes the request each time the event reaches `<body>`. |
+| [`hx-select="#stats > *"`](https://htmx.org/attributes/hx-select/) | The element | Takes what is inside the element with this id out of the answer, which is a whole page. |
+| [`hx-swap="innerHTML"`](https://htmx.org/attributes/hx-swap/) | The element | Replaces what is inside the element. The element and its trigger stay. |
+
+### Server responses
+
+| Request | Status | Headers | Body |
+|---|---|---|---|
+| `GET /stats` | 200 | None | The page with the numbers. |
+| Any request from htmx that changes the data | 200 | [`HX-Trigger: subscribers-changed`](https://htmx.org/headers/hx-trigger/) | Whatever that request needs. |

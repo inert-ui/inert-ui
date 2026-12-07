@@ -1,0 +1,77 @@
+# Components
+
+Every component has a level. It is shown on its docs page and stored as `kind` in its description. The scout uses the same three levels for candidates.
+
+| Level | Meaning |
+|---|---|
+| **Native** | A standard element, styled. Supported in Chrome and Safari. |
+| **Enhanced** | Native, plus a newer feature where the browser has it. The native control is the fallback. |
+| **Composed** | Built creatively from standard parts (principle 10). Always marked. |
+
+## Native
+
+| Group | Built | Candidates |
+|---|---|---|
+| Basics | Button, Badge, Avatar, Card, Separator, Kbd, Skeleton, Spinner, Alert, Empty, Item | Button group |
+| Form | Field (label, hint, error), Input, Textarea (grows with its text), Checkbox, Radio in a Fieldset, Switch, Slider (`<input type="range">`), DatePicker (`<input type="date">` with the browser's own calendar), Progress | Input group, File input, Meter |
+| Overlay | Dialog, Drawer, Popover, Menu (a list of actions) | Toggletip, collapsible Navbar |
+| Disclosure | Details, Accordion | |
+| Navigation | Breadcrumb (a list of links in a `<nav>`, collapsed pages in a Menu), Pagination | Skip link |
+| Data | Table (sticky header, density, zebra, responsive, row selection via `:has(:checked)`, server-driven sort, filter and paging through links and GET forms) | Description list, Carousel (scroll-snap) |
+
+## Enhanced
+
+| Component | Enhancement | Fallback | Built |
+|---|---|---|---|
+| Select (rich, styled picker) | `base-select`: Chrome, Safari 27 | Native select | Yes |
+| Dialog light dismiss | `closedby="any"`: Chrome, Firefox | Esc and the close button | Yes |
+| Dialog and Popover exit motion | `overlay`: Chrome | Closes instantly | Yes |
+| Tooltip | Hover and focus through `interestfor`: Chrome | Click, tap and Enter through `command="show-popover"`, everywhere | Yes |
+| HoverCard | `interestfor`: Chrome | Plain link; the card stays hidden | Yes |
+| Accordion height animation | `interpolate-size`: Chrome | Instant or fade | Yes |
+| Listbox, single and multi | `base-select` listbox: Chrome | Native listbox | No |
+| Arrow keys in dropdowns, toolbars, tab-like groups | `focusgroup`: Chrome | Tab key | No |
+| Carousel arrows and dots | `::scroll-button`, `::scroll-marker`: Chrome | Swipe and scroll | No |
+
+## Composed
+
+| Component | How | Trade-off to state in the docs | Built |
+|---|---|---|---|
+| Multi-select dropdown (`inMultiple`) | Button + popover + checkbox group | Without JS the closed control cannot list what is ticked; it shows a count. Announced as a button and a group of checkboxes, not a listbox. No "at least one" check in the browser | Yes |
+| ConfirmDialog | Dialog with a fixed title, message and two buttons | Fixed layout; compose a Dialog for anything else | Yes |
+| Calendar | A month as a table, a radio for each day; the arrows and the month and year menus are links | Arrow keys move one day, not one week; announced as a table of radios, not a grid. Changing month loads a page, so what else is in the form is lost unless the server keeps it | Yes |
+| Tabs | Radio-group switcher (arrow keys come free from native radios) | Announced as a radio group, not a tablist | No |
+| Segmented control | Radio group | None of note | No |
+| Toggle chips | Checkboxes | None of note | No |
+| Rating | Radio group | None of note | No |
+| Combobox, no JS | `<input list>` + `<datalist>` | Popup is unstylable | No |
+| Tree view | Nested `<details>` | No arrow-key tree navigation | No |
+| Flash message | Server-rendered | Nothing can fire from a client event | No |
+| Theme switch | `:root:has(:checked)` + `color-scheme` | No persistence without a server | No |
+| Stepper | One step per page, or a radio switcher | No client validation between steps | No |
+| Expandable rows, column toggles | Checkbox + `:has()` | Extra markup per row | No |
+
+## Wiring
+
+A component does the wiring for whatever it holds. In HTML these are ids and attributes written by hand; in a framework component they are not written at all.
+
+| Component | You give it | It writes |
+|---|---|---|
+| Dialog | `inTrigger` | An id on the dialog; `commandfor` and `command="show-modal"` on the trigger |
+| Dialog | A heading inside | An id on the heading and `aria-labelledby` on the dialog |
+| Dialog | A Button in `<form method="dialog">` | `type="submit"` on it, so it closes the dialog |
+| Field | One control as its child, and `inLabel`, `inHint`, `inInvalid`, `inError` | `id`, `for`, `aria-describedby`, `aria-invalid` |
+| Popover, Dropdown menu | `inTrigger` | An id on the popover; `commandfor` and `command="toggle-popover"` on the trigger |
+| Tooltip | `inTrigger`, an element or text | An id on the tooltip; `commandfor`, `command="show-popover"` and `interestfor` on the trigger. Text becomes a small ghost Button. |
+| Dialog | `inTitle`, `inDescription` | The header, ids on the heading and the line, and `aria-labelledby` and `aria-describedby` on the dialog |
+| Checkbox, Radio, Switch | `inLabel` | The `<label class="in-choice">` around the control and the text |
+| Details | `inSummary` | The `<summary>`, and the content `<div>` around the children |
+| HoverCard | `inTrigger`, a link; `inTitle`, `inSubtitle` | An id on the card and `interestfor` on the link; the header |
+| Breadcrumb | `inItems` | The `<ol>` and its `<li>`s, `aria-current="page"` on the last item, and for `{ collapsed }` a ghost Button pointed at a Menu of links with `commandfor` and `command="toggle-popover"` |
+
+`Button` prints `type="button"` unless told otherwise.
+
+## Optional JS enhancers
+
+None exists yet. The first candidates: a filtering combobox (with server search for large lists) and a validation enhancer. See `ROADMAP.md`.
+

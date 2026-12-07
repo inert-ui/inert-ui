@@ -1,0 +1,20 @@
+---
+// The previous and next links Starlight gives, then the bar that closes every page.
+import Default from "@astrojs/starlight/components/Footer.astro";
+import { footer, site } from "../../data/copy.ts";
+import { version } from "../../data/facts.ts";
+
+// The year the site was built.
+const year = new Date().getFullYear();
+const home = Astro.locals.starlightRoute.id === "";
+---
+
+{!home && <Default />}
+<div class="site-footer site-label">
+  <span>
+    {site.name} / {version} / {site.licence} / © {year} {footer.owner}
+  </span>
+  <span class="site-footer-line">
+    {footer.line} <a href={footer.contribute.href}>{footer.contribute.text}</a>
+  </span>
+</div>

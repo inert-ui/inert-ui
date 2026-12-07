@@ -1,0 +1,53 @@
+A bordered box for a message the reader should not miss. It has a default look and three variants: `danger`, `success` and `warning`.
+
+## Basic example
+
+```example Alert
+<Alert inTitle="New feature available">
+  <p>Dark mode now follows your system setting.</p>
+</Alert>
+```
+
+## Examples
+
+### Variants
+
+```tsx
+<Alert inVariant="danger" inTitle="Payment failed">
+  <p>Your card was declined. Try another one.</p>
+</Alert>
+
+<Alert inVariant="success" inTitle="Saved">
+  <p>Your changes are live.</p>
+</Alert>
+
+<Alert inVariant="warning" inTitle="Trial ends in 3 days">
+  <p>Add a card to keep your projects.</p>
+</Alert>
+```
+
+### Without a title
+
+`inTitle` is optional. Without it the Alert prints only its content.
+
+```tsx
+<Alert>
+  <p>Invoices are sent on the first day of each month.</p>
+</Alert>
+```
+
+### An alert that appears after an action
+
+Add `role="alert"` when the Alert is added to the page because of something the user just did, such as a failed submit. A screen reader then reads it immediately.
+
+```tsx
+<Alert inVariant="danger" inTitle="Payment failed" role="alert">
+  <p>Your card was declined. Try another one.</p>
+</Alert>
+```
+
+## Accessibility
+
+- The Alert has no role by default, so a screen reader reads it in page order like any other text.
+- Use `role="alert"` only for a message that appears in response to an action. An alert that is already on the page when it loads does not need it.
+- A variant is shown by colour only. Write the title so that it says what happened without the colour.

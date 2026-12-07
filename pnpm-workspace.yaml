@@ -1,0 +1,8 @@
+# The library is the root package. The apps exist to test it the way a
+# consumer would use it: installed, imported with one line, built by a real
+# toolchain. `pnpm apps` puts the packed library into each of them.
+packages:
+  - tests/apps/*
+  - examples/*
+  # The site, inertui.dev. It uses the library as a consumer does.
+  - site

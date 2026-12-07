@@ -1,0 +1,133 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  A data table. Sorting, filtering and paging are links and forms the server
+  answers; this file only gives them a look.
+*/
+@layer inert.components {
+  /* A wide table scrolls here and never widens the page. */
+  :where(.in-table-scroll) {
+    max-inline-size: 100%;
+    overflow: auto;
+    overscroll-behavior-inline: contain;
+  }
+
+  :where(.in-table-scroll:focus-visible) {
+    outline: var(--in-ring-width) solid var(--in-ring);
+    outline-offset: var(--in-ring-offset);
+  }
+
+  /* Borders are kept separate so a sticky header takes its border along. */
+  :where(.in-table) {
+    inline-size: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    color: var(--in-fg);
+    font-family: var(--in-font);
+    font-size: var(--in-text);
+    line-height: var(--in-leading);
+  }
+
+  :where(.in-table :is(th, td)) {
+    padding-block: calc(var(--in-space) * 2.5 * var(--in-density));
+    padding-inline: calc(var(--in-space) * 3 * var(--in-density));
+    border-block-end: var(--in-border-width) solid var(--in-border);
+    text-align: start;
+    vertical-align: middle;
+  }
+
+  :where(.in-table tbody tr:last-child > :is(th, td)) {
+    border-block-end-width: 0;
+  }
+
+  :where(.in-table thead th) {
+    color: var(--in-fg-muted);
+    font-size: var(--in-text-sm);
+    font-weight: var(--in-weight-strong);
+    white-space: nowrap;
+  }
+
+  :where(.in-table tbody th) {
+    font-weight: var(--in-weight-strong);
+  }
+
+  :where(.in-table tbody tr) {
+    transition: background-color var(--in-duration) var(--in-ease);
+  }
+
+  :where(.in-table tbody tr:hover) {
+    background-color: color-mix(in oklab, var(--in-fill) 60%, transparent);
+  }
+
+  :where(.in-table[data-variant="zebra"] tbody tr:nth-child(even)) {
+    background-color: var(--in-fill);
+  }
+
+  :where(.in-table[data-size="sm"] :is(th, td)) {
+    padding-block: calc(var(--in-space) * 1.5 * var(--in-density));
+    padding-inline: calc(var(--in-space) * 2 * var(--in-density));
+    font-size: var(--in-text-sm);
+  }
+
+  :where(.in-table [data-align="end"]) {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The header stays in view while the rows scroll inside the container. */
+  :where(.in-table[data-sticky] thead th) {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    background-color: var(--in-bg);
+  }
+
+  /* A sortable heading is a link the server answers. The arrow shows the current order. */
+  :where(.in-table thead th a) {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  :where(.in-table thead th a:hover) {
+    color: var(--in-fg);
+    text-decoration: underline;
+  }
+
+  :where(.in-table th[aria-sort])::after {
+    content: "";
+    display: inline-block;
+    margin-inline-start: 0.4em;
+    border-inline: 0.3em solid transparent;
+    vertical-align: middle;
+  }
+
+  :where(.in-table th[aria-sort="ascending"])::after {
+    border-block-end: 0.4em solid currentColor;
+  }
+
+  :where(.in-table th[aria-sort="descending"])::after {
+    border-block-start: 0.4em solid currentColor;
+  }
+
+  /* Forced colours paint the transparent sides too, which would make the arrow a square. */
+  @media (forced-colors: active) {
+    :where(.in-table th[aria-sort])::after {
+      border-inline-color: Canvas;
+    }
+  }
+}
+
+/* A row whose checkbox is ticked is marked as selected. */
+@layer inert.context {
+  :where(.in-table tbody tr:has(.in-checkbox:checked)) {
+    background-color: color-mix(
+      in oklab,
+      var(--in-accent) calc(var(--in-hover-mix) * 1.5),
+      transparent
+    );
+  }
+
+  :where(.in-table :is(th, td) > .in-checkbox) {
+    display: grid;
+  }
+}

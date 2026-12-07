@@ -1,0 +1,58 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  The shared recipe for single-line controls. Button, Input and Select all
+  take their box from here, which is what keeps them the same height.
+
+  It lives in its own layer, below the components. Several component files
+  import this one, and a stylesheet imported twice applies at its last
+  position, so in one shared layer it would land after a component and undo it.
+*/
+@layer inert.recipes {
+  :where(.in-button, .in-input, .in-select) {
+    min-block-size: var(--in-control);
+    margin: 0;
+    padding-block: 0;
+    padding-inline: calc(var(--in-space) * 3 * var(--in-density));
+    border: var(--in-border-width) solid var(--in-border);
+    border-radius: var(--in-radius);
+    background-color: var(--in-surface);
+    color: var(--in-fg);
+    font: inherit;
+    font-family: var(--in-font);
+    font-size: var(--in-text);
+    line-height: var(--in-leading);
+    transition:
+      background-color var(--in-duration) var(--in-ease),
+      border-color var(--in-duration) var(--in-ease),
+      color var(--in-duration) var(--in-ease);
+  }
+
+  :where(:is(.in-button, .in-input, .in-select)[data-size="sm"]) {
+    min-block-size: calc(var(--in-control) * 0.8);
+    padding-inline: calc(var(--in-space) * 2.5 * var(--in-density));
+    font-size: var(--in-text-sm);
+  }
+
+  :where(:is(.in-button, .in-input, .in-select)[data-size="lg"]) {
+    min-block-size: calc(var(--in-control) * 1.2);
+    padding-inline: calc(var(--in-space) * 4 * var(--in-density));
+    font-size: var(--in-text-lg);
+  }
+
+  :where(:is(.in-button, .in-input, .in-select):focus-visible) {
+    outline: var(--in-ring-width) solid var(--in-ring);
+    outline-offset: var(--in-ring-offset);
+  }
+
+  :where(:is(.in-button, .in-input, .in-select):is(:disabled, [aria-disabled="true"])) {
+    opacity: var(--in-disabled-opacity);
+    cursor: not-allowed;
+  }
+
+  @media (pointer: coarse) {
+    :where(.in-button, .in-input, .in-select) {
+      min-block-size: max(var(--in-control), var(--in-hit));
+    }
+  }
+}

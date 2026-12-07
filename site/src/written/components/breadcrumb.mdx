@@ -1,0 +1,74 @@
+The path from the top of the site to the current page, as a list of links. The last item is the current page and is not a link.
+
+## Basic example
+
+Pass the trail as `inItems`. An item is `{ content, href }` for a page, or a string for text without a link.
+
+```example Breadcrumb
+<Breadcrumb
+  inItems={[
+    { content: "Home", href: "/" },
+    { content: "Components", href: "/components" },
+    "Breadcrumb",
+  ]}
+/>
+```
+
+## Examples
+
+### A long trail
+
+To shorten a long trail, put the pages in the middle in a `collapsed` item. They are listed in a menu behind a "…" button.
+
+```tsx
+<Breadcrumb
+  inItems={[
+    { content: "Home", href: "/" },
+    {
+      collapsed: [
+        { content: "Projects", href: "/projects" },
+        { content: "Website", href: "/projects/website" },
+      ],
+    },
+    { content: "Settings", href: "/projects/website/settings" },
+    "Domains",
+  ]}
+/>
+```
+
+The button is named "More pages". Change the name with `aria-label` on the `collapsed` item.
+
+### Link attributes
+
+Any other key of an item is an attribute of its `<a>`.
+
+```tsx
+<Breadcrumb inItems={[{ content: "Home", href: "/", rel: "home" }, "Settings"]} />
+```
+
+### Written by hand
+
+Without `inItems`, write the `<li>` elements inside. Mark the current page with `aria-current="page"`.
+
+```example Breadcrumb
+<Breadcrumb>
+  <li><a href="/">Home</a></li>
+  <li><a href="/components">Components</a></li>
+  <li><span aria-current="page">Breadcrumb</span></li>
+</Breadcrumb>
+```
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Tab | Moves focus through the links and the "…" button. |
+| Enter | Follows the focused link. |
+| Enter, Space | On the "…" button: opens the menu of collapsed pages. |
+| Esc | Closes the menu. |
+
+## Accessibility
+
+- The Breadcrumb is a `<nav>` landmark named "Breadcrumb". Pass `aria-label` to translate the name.
+- The current page has `aria-current="page"`.
+- The separators between items are drawn with CSS and are not read by screen readers.

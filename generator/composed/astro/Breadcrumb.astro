@@ -1,0 +1,67 @@
+---
+// Part of inert-ui. Written by hand, once per framework: with `inItems` it
+// prints its list itself, and pages left out open from a menu, which one
+// description cannot say. It is held to html/breadcrumb.html like the rest.
+//
+// The path to the current page, as a list of links. The last item is the current page. Give it the trail in `inItems`, or write the `<li>`s inside it. Pages left out of a long trail open from a menu. A prop holds no markup in Astro: a trail given as data is text, and markup goes in the children. Prints `<nav class="in-breadcrumb" aria-label="Breadcrumb">`.
+import type { HTMLAttributes } from "astro/types";
+import Button from "./Button.astro";
+import { nextId } from "./markup.ts";
+import "../../css/tokens.css";
+import "../../css/base.css";
+import "../../css/breadcrumb.css";
+import "../../css/button.css";
+import "../../css/popover.css";
+import "../../css/menu.css";
+
+type Text = string | number;
+
+/** A page in the trail. Any other key is an attribute of its `<a>`, such as `id`. */
+interface Link extends Omit<HTMLAttributes<"a">, "content"> {
+  /** The page's name, as text. */
+  content: Text;
+}
+
+/** Pages left out of the trail, listed in a menu behind a "…" button. */
+interface Collapsed {
+  /** The pages in the menu, in order. Each one needs an `href`. */
+  collapsed: readonly (Link & { href: string })[];
+  /** The name of the "…" button. Defaults to "More pages". */
+  "aria-label"?: string | undefined;
+}
+
+interface Props extends HTMLAttributes<"nav"> {
+  /** inert-ui: The trail of pages, from the top of the site to this page. The last item is the current page. Takes the place of the children. */
+  inItems?: readonly (string | Link | Collapsed)[] | undefined;
+}
+
+const { inItems, class: className, ...rest } = Astro.props;
+const attrs: HTMLAttributes<"nav"> = { "aria-label": "Breadcrumb", ...rest };
+// An id is not state. It only ties the "…" button to its menu.
+const base = inItems?.some((entry) => typeof entry === "object" && "collapsed" in entry)
+  ? (rest.id ?? nextId(Astro.locals))
+  : undefined;
+let menus = 0;
+const items = (inItems ?? []).map((entry, index, all) => {
+  const current = index === all.length - 1 ? ("page" as const) : undefined;
+  if (typeof entry === "string") {
+    return { kind: "text" as const, content: entry, attrs: { "aria-current": current } };
+  }
+  if ("collapsed" in entry) {
+    const menu = `${base}-more${menus++ ? `-${menus}` : ""}`;
+    return {
+      kind: "menu" as const,
+      menu,
+      label: entry["aria-label"] ?? "More pages",
+      links: entry.collapsed.map(({ content, class: own, ...link }) => ({ content, own, link })),
+    };
+  }
+  const { content, ...link } = entry;
+  const own: HTMLAttributes<"a"> = { "aria-current": current, ...link };
+  return link.href === undefined
+    ? { kind: "text" as const, content, attrs: own as HTMLAttributes<"span"> }
+    : { kind: "link" as const, content, attrs: own };
+});
+---
+
+<nav {...attrs} class:list={["in-breadcrumb", className]}><ol>{inItems ? items.map((item) => item.kind === "menu" ? <li><Button inVariant="ghost" inSize="sm" aria-label={item.label} commandfor={item.menu} command="toggle-popover">…</Button><div class="in-popover in-menu" popover="" id={item.menu}>{item.links.map(({ content, own, link }) => <a {...link} class:list={["in-menu-item", own]}>{content}</a>)}</div></li> : item.kind === "link" ? <li><a {...item.attrs}>{item.content}</a></li> : <li><span {...item.attrs}>{item.content}</span></li>) : <slot />}</ol></nav>

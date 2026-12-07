@@ -1,0 +1,37 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  One row of a list: what it is at the start, what can be done with it at the
+  end. Several in a row are divided by a line.
+*/
+@layer inert.components {
+  :where(.in-item) {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--in-space) * 3);
+    padding-block: calc(var(--in-space) * 3 * var(--in-density));
+    color: var(--in-fg);
+    font-family: var(--in-font);
+    font-size: var(--in-text);
+    line-height: var(--in-leading);
+  }
+
+  :where(.in-item + .in-item) {
+    border-block-start: var(--in-border-width) solid var(--in-border);
+  }
+
+  :where(.in-item-content) {
+    display: grid;
+    flex: 1 1 0;
+    min-inline-size: 0;
+  }
+
+  :where(.in-item-content > strong) {
+    font-weight: var(--in-weight-strong);
+  }
+
+  :where(.in-item-content > span) {
+    color: var(--in-fg-muted);
+    font-size: var(--in-text-sm);
+  }
+}

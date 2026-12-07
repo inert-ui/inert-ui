@@ -1,0 +1,14 @@
+<section>
+  <h2>Tooltip</h2>
+  <div class="row">
+    <span id="seats">Seats</span>
+    <button class="in-button" type="button" data-size="sm" data-variant="ghost" id="open-seats" aria-label="About seats" commandfor="seats-tip" command="show-popover" interestfor="seats-tip">?</button>
+    <span class="in-tooltip" id="seats-tip" popover role="tooltip">Everyone who can sign in counts as a seat, invited or not.</span>
+  </div>
+  <div class="row">
+    <button class="in-button" type="button" id="open-archive" commandfor="archive-tip" command="show-popover" interestfor="archive-tip">What does archiving do?</button>
+    <span class="in-tooltip" id="archive-tip" popover role="tooltip">An archived project is read-only. Nothing in it is deleted, and it can be restored.</span>
+  </div>
+</section>
+
+<div class="tall" aria-hidden="true"></div>

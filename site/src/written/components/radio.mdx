@@ -1,0 +1,81 @@
+One option of several. Radios that share a `name` form a group, and only one of them can be chosen. Put the group in a `Fieldset` whose `<legend>` asks the question.
+
+## Basic example
+
+```example Fieldset, Radio
+<Fieldset>
+  <legend>Plan</legend>
+  <Radio name="plan" value="free" inLabel="Free" />
+  <Radio name="plan" value="pro" inLabel="Pro" />
+  <Radio name="plan" value="team" inLabel="Team" />
+</Fieldset>
+```
+
+## Examples
+
+### Chosen at first
+
+Use `defaultChecked` in React and `checked` in Solid, Astro and Svelte.
+
+```example Fieldset, Radio
+<Fieldset>
+  <legend>Plan</legend>
+  <Radio name="plan" value="free" inLabel="Free" defaultChecked />
+  <Radio name="plan" value="pro" inLabel="Pro" />
+</Fieldset>
+--- solid
+<Fieldset>
+  <legend>Plan</legend>
+  <Radio name="plan" value="free" inLabel="Free" checked />
+  <Radio name="plan" value="pro" inLabel="Pro" />
+</Fieldset>
+--- astro
+<Fieldset>
+  <legend>Plan</legend>
+  <Radio name="plan" value="free" inLabel="Free" checked />
+  <Radio name="plan" value="pro" inLabel="Pro" />
+</Fieldset>
+--- svelte
+<Fieldset>
+  <legend>Plan</legend>
+  <Radio name="plan" value="free" inLabel="Free" checked />
+  <Radio name="plan" value="pro" inLabel="Pro" />
+</Fieldset>
+```
+
+### A label with markup
+
+`inLabel` takes text. For anything else, wrap the Radio and its label content in a `Choice`.
+
+```example Choice, Fieldset, Radio
+<Fieldset>
+  <legend>Plan</legend>
+  <Choice>
+    <Radio name="plan" value="free" /> Free
+  </Choice>
+  <Choice>
+    <Radio name="plan" value="pro" /> Pro <small>For teams</small>
+  </Choice>
+</Fieldset>
+```
+
+### A required choice
+
+Set `required` on one radio of the group. The browser then blocks the submit until one of them is chosen.
+
+```tsx
+<Radio name="plan" value="free" inLabel="Free" required />
+```
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Tab | Moves focus into the group: to the chosen radio, or to the first one when none is chosen. Tab again leaves the group. |
+| Arrow keys | Move to the previous or next radio and choose it. |
+| Space | Chooses the focused radio. |
+
+## Accessibility
+
+- The `<legend>` is read together with each option. Write it as the question the options answer.
+- A radio cannot be cleared once one is chosen. If "none" is a valid answer, add an option for it.

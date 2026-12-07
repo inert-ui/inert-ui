@@ -1,0 +1,51 @@
+---
+title: Agents
+description: Skills, a cheatsheet and llms.txt files for coding agents.
+---
+
+The package includes instructions written for coding agents: skills, a one-page cheatsheet, and `llms.txt` files on this site.
+
+## Skills
+
+Install the skills into your project:
+
+```
+npx -y skills add inert-ui/inert-ui
+```
+
+There are eight. Each covers one subject, so an agent loads only what the task needs.
+
+| Skill | Covers |
+|---|---|
+| `inert-ui` | The rules for any work with the library: naming, how components connect to each other, forms, theming. |
+| `inert-ui-forms` | Forms: fields, validation in the browser and on the server, forms inside dialogs. |
+| `inert-ui-theme` | Styling, or matching a `DESIGN.md`. It writes one `:root` block of variables. |
+| `inert-ui-solid` | Solid 2 apps. |
+| `inert-ui-astro` | Astro projects. |
+| `inert-ui-svelte` | Svelte 5 and SvelteKit apps. |
+| `inert-ui-htmx` | Using the library with htmx. |
+| `inert-ui-web-components` | Using the library inside a shadow root. |
+
+## Cheatsheet
+
+`CHEATSHEET.md` lists every component on one page: what it prints, its props, and its plain HTML. It is in the package:
+
+```
+node_modules/inert-ui/CHEATSHEET.md
+```
+
+It is also available as [a page of this site](/docs/cheatsheet/).
+
+## llms.txt
+
+This site publishes its pages as plain text for language models.
+
+| File | Contents |
+|---|---|
+| [`/llms.txt`](/llms.txt) | An index: every page of the docs with a link and a one-line description, in the sidebar's order. |
+| [`/llms-full.txt`](/llms-full.txt) | Every page in one file. |
+| [`/llms-small.txt`](/llms-small.txt) | A shorter version of the full file. |
+
+## Checking an agent's output
+
+Load `inert-ui/debug.css` while developing. It outlines markup mistakes and lists their codes, `IN001` to `IN011`, in a corner of the page. A correct page shows nothing.

@@ -1,0 +1,100 @@
+---
+// Part of inert-ui. Written by hand, once per framework: with `inMultiple` a
+// Select prints other markup altogether, so it is not generated. It is held to
+// html/select.html and html/multi-select.html like the rest.
+//
+// A select whose picker and options are styled where the browser allows, and native elsewhere. Its options are `Option`s and may hold markup. Prints `<select class="in-select">`.
+// With `inMultiple` it takes several values. HTML has no dropdown for that, so it is composed: a button, a popover and a checkbox for each option. Prints `<div class="in-multiselect">`.
+// Options given as data in `inOptions` are text. For markup in an option, write `Option`s as children.
+import type { HTMLAttributes } from "astro/types";
+import { nextId, options, rows } from "./markup.ts";
+import "../../css/tokens.css";
+import "../../css/base.css";
+import "../../css/select.css";
+import "../../css/button.css";
+import "../../css/popover.css";
+import "../../css/checkbox.css";
+import "../../css/choice.css";
+import "../../css/multiselect.css";
+
+/** An option given as data. Any other key is an attribute of the option, such as `disabled`. */
+interface SelectOption extends Omit<HTMLAttributes<"option">, "value" | "content"> {
+  value: string;
+  /** The content of the option, as text. Defaults to the value. */
+  content?: string | number | undefined;
+}
+
+interface Sized {
+  /** inert-ui: The height: `sm` or `lg`. Defaults to the height shared by Button, Input and Select. Sets `data-size`. */
+  inSize?: "sm" | "lg" | undefined;
+  /** inert-ui: The options, as text, in place of the children. Each is a string, used as both value and text, or `{ value, content }`; any other key, such as `disabled`, is an attribute of the `<option>`. */
+  inOptions?: readonly (string | SelectOption)[] | undefined;
+}
+
+/** A Select that takes one value: every attribute of `<select>`. */
+interface Single extends HTMLAttributes<"select">, Sized {
+  inMultiple?: false | undefined;
+  inLabel?: undefined;
+}
+
+/**
+ * A Select that takes several values. Every attribute of `<button>` goes to
+ * the closed control, `name` goes to the checkboxes and `class` to the box
+ * around both.
+ */
+interface Multiple extends Omit<HTMLAttributes<"button">, "name" | "value" | "type">, Sized {
+  /** inert-ui: Whether several options can be chosen. The form gets one value for each ticked option, under the same `name`. */
+  inMultiple: true;
+  /** inert-ui: The text on the closed multi-select, followed by a count of the ticked options. Required with `inMultiple`. */
+  inLabel: string;
+  /** The name every ticked value is submitted under, one entry per value. */
+  name?: string | undefined;
+}
+
+type Props = Single | Multiple;
+
+// The closed control of a single select shows a copy of the chosen option.
+const INNER = "<button><selectedcontent></selectedcontent></button>";
+
+const { inMultiple, inLabel, inSize, inOptions, class: className, ...rest } = Astro.props;
+const slot = inOptions
+  ? options(inOptions)
+  : Astro.slots.has("default")
+    ? await Astro.slots.render("default")
+    : "";
+
+const select = { ...rest, "data-size": inSize } as HTMLAttributes<"select">;
+
+// With `inMultiple`. An id is not state: it only ties the parts together.
+const { name, ...given } = rest as Omit<
+  Multiple,
+  "inMultiple" | "inLabel" | "inSize" | "inOptions" | "class"
+>;
+const control = inMultiple ? (given.id ?? nextId(Astro.locals)) : "";
+const button: Record<string, unknown> = {
+  ...given,
+  class: "in-button",
+  type: "button",
+  id: control,
+  "data-size": inSize,
+  commandfor: `${control}-options`,
+  command: "toggle-popover",
+};
+// A fieldset is a group, named here by the button, and disabling it disables
+// every checkbox in it.
+const list: HTMLAttributes<"fieldset"> = {
+  class: "in-popover in-multiselect-options",
+  id: `${control}-options`,
+  popover: "",
+  "aria-labelledby": control,
+  disabled: given.disabled,
+};
+---
+
+{
+  inMultiple ? (
+    <div class:list={["in-multiselect", className]}><button {...button}>{inLabel}</button><fieldset {...list}><Fragment set:html={rows(slot, name)} /></fieldset><span class="in-multiselect-count" aria-hidden="true"></span></div>
+  ) : (
+    <select {...select} class:list={["in-select", className]}><Fragment set:html={INNER} /><Fragment set:html={slot} /></select>
+  )
+}

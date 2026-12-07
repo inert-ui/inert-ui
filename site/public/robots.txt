@@ -1,0 +1,5 @@
+# Everyone is welcome, agents included.
+User-agent: *
+Allow: /
+
+Sitemap: https://inertui.dev/sitemap-index.xml

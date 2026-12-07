@@ -1,0 +1,9 @@
+---
+import CityField from "../../components/CityField.astro";
+
+export const partial = true;
+
+const country = Astro.url.searchParams.get("country") ?? "";
+---
+
+<CityField country={country} />

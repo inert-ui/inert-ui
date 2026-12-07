@@ -1,0 +1,37 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  The native progress bar, drawn with the library's colours. The two engines
+  name its parts differently, so each is styled by its own name.
+*/
+@layer inert.components {
+  :where(.in-progress) {
+    display: block;
+    inline-size: 100%;
+    max-inline-size: var(--in-measure);
+    block-size: calc(var(--in-space) * 2);
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--in-radius);
+    background-color: var(--in-fill);
+    appearance: none;
+  }
+
+  :where(.in-progress)::-webkit-progress-bar {
+    background-color: var(--in-fill);
+  }
+
+  :where(.in-progress)::-webkit-progress-value {
+    background-color: var(--in-accent);
+  }
+
+  :where(.in-progress)::-moz-progress-bar {
+    background-color: var(--in-accent);
+  }
+
+  @media (forced-colors: active) {
+    :where(.in-progress) {
+      appearance: auto;
+    }
+  }
+}

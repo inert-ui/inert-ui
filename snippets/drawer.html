@@ -1,0 +1,16 @@
+<button class="in-button" type="button" commandfor="filters" command="show-modal">Filters</button>
+
+<!-- From the end edge. data-side="start" or "bottom" for the others. -->
+<dialog class="in-dialog in-drawer" id="filters" aria-labelledby="filters-title" closedby="any">
+  <header class="in-dialog-header">
+    <h2 id="filters-title">Filters</h2>
+    <p>Narrow the list.</p>
+  </header>
+  <div class="in-dialog-body">
+    <label class="in-choice"><input class="in-checkbox" type="checkbox" name="active"> Active only</label>
+  </div>
+  <footer class="in-dialog-footer">
+    <form method="dialog"><button class="in-button" type="submit">Close</button></form>
+  </footer>
+  <button class="in-dialog-close" type="button" commandfor="filters" command="close" aria-label="Close"></button>
+</dialog>

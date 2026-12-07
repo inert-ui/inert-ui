@@ -1,0 +1,30 @@
+---
+// The bulk form posts here. htmx is answered with the message and, if a row
+// changed, an event: the table hears it and asks for itself again. A plain
+// form is sent back to the list it came from.
+import Flash from "../../components/Flash.astro";
+import { setActive } from "../../data.ts";
+import { Bulk, read } from "../../forms.ts";
+import { tell, viaHtmx } from "../../hx.ts";
+
+export const partial = true;
+
+const form = await read(Astro.request, Bulk);
+const changed = form?.ok ? setActive(form.values.ids, form.values.active) : 0;
+
+if (!viaHtmx(Astro.request)) {
+  // Back to the list the form was sent from, with its filter. Only the path
+  // and the query are taken, so the answer cannot lead to another site.
+  const from = new URL(Astro.request.headers.get("Referer") ?? "/", Astro.url);
+  return Astro.redirect(from.pathname.replace(/^\/+/, "/") + from.search, 303);
+}
+if (changed) tell(Astro.response, { trigger: "subscribers-changed" });
+
+const message = !form?.ok
+  ? "Nothing was changed."
+  : form.values.ids.length === 0
+    ? "Tick at least one subscriber."
+    : `${changed} ${form.values.active ? "resumed" : "paused"}.`;
+---
+
+<Flash message={message} oob />

@@ -1,0 +1,118 @@
+// Every string of the frame and the home page that a person wrote, in one
+// place. The rules they are written by are in site/README.md.
+export const site = {
+  name: "inert-ui",
+  // Where the site is served from. No slash at its end.
+  home: "https://inertui.dev",
+  licence: "MIT",
+  repository: "https://github.com/inert-ui/inert-ui",
+  npm: "https://www.npmjs.com/package/inert-ui",
+  kitchenSink: "https://github.com/inert-ui/inert-ui/tree/main/examples/kitchen-sink",
+};
+
+export const nav = [
+  { text: "Docs", href: "/docs/installation/" },
+  { text: "Components", href: "/docs/components/" },
+  { text: "Recipes", href: "/docs/recipes/" },
+  { text: "Kitchen sink", href: site.kitchenSink },
+];
+
+export const hero = {
+  headline: "An HTML-first interactive UI library",
+  // The end of the headline, in a quieter colour.
+  tagline: "for server-rendered apps.",
+  sentence:
+    "Interactivity where you thought you needed JS. Dialogs, menus and selects run on modern HTML and stay server components. Styled with 40 CSS variables, built with humans and agents in mind.",
+  // The title of the table beside it.
+  facts: "In short",
+  install: "npm i inert-ui",
+  start: { text: "Get started", href: "/docs/installation/" },
+  docs: { text: "Docs", href: "/docs/" },
+};
+
+export const cards = [
+  {
+    label: "Installation",
+    line: "One package - nothing to configure.",
+    href: "/docs/installation/",
+  },
+  { label: "Docs", line: "The why, the 40 variables, every component.", href: "/docs/" },
+];
+
+// Under the sheet of components: how little it takes to restyle them.
+export const styling = {
+  label: "Styling",
+  line: "Change a few variables and every component follows.",
+  sentence:
+    "The whole look comes from 40 CSS variables. The Ledger theme in the sheet above is one :root block that sets some of them, and nothing else.",
+  code: `:root {
+  --in-accent: oklch(0.55 0.17 150);
+  --in-radius: 0;
+  --in-font: "Inter", sans-serif;
+}`,
+  more: { text: "How styling works", href: "/docs/styling/" },
+};
+
+export const footer = {
+  owner: "Vlad Shulha",
+  line: "MIT-licensed.",
+  contribute: { text: "Contribute on GitHub", href: site.repository },
+};
+
+export const faq = [
+  {
+    summary: "Does it work in a server component?",
+    content: "Yes. If a component is in the library, it's server-safe by default.",
+    open: true,
+  },
+  {
+    summary: "Do I need Tailwind?",
+    content: "No. It ships its own styles, and 40 CSS variables change them.",
+  },
+  {
+    summary: "What if I need JS?",
+    content: "It's opt-in and built in. Add a callback and handle the value in the browser.",
+  },
+];
+
+// The top and the end of llms.txt: what a model should know before it follows
+// a link, and where the rest is. The pages between come from the sidebar.
+export const llms = {
+  title: site.name,
+  summary:
+    "An HTML-first interactive UI library for server-rendered apps. Dialogs, menus and selects run on modern HTML and stay server components, and 40 CSS variables set the look.",
+  notes: [
+    "It has components for React, Solid, Astro and Svelte. As plain HTML and one stylesheet it also works in a web component and with htmx.",
+    "A prop that starts with `in` is the library's own. Every other prop is a native HTML attribute and keeps its meaning.",
+    "No component holds state. A form submits the value, or a callback such as `onInValueChange` reads it in the browser.",
+    "Install it with `npm install inert-ui`. The skills for coding agents come with `npx -y skills add inert-ui/inert-ui`.",
+  ],
+  full: {
+    label: "Full text",
+    items: [
+      {
+        label: "llms-full.txt",
+        path: "/llms-full.txt",
+        line: "Every page of the docs in one file.",
+      },
+      {
+        label: "llms-small.txt",
+        path: "/llms-small.txt",
+        line: "The same pages, shortened: no notes, no tips and less white space.",
+      },
+    ],
+  },
+  optional: [
+    {
+      label: "Repository",
+      href: site.repository,
+      line: "The source, the issues and the changelog.",
+    },
+    {
+      label: "Kitchen sink",
+      href: site.kitchenSink,
+      line: "A Next.js app that uses every component, with no client component.",
+    },
+    { label: "npm", href: site.npm, line: "The package." },
+  ],
+};

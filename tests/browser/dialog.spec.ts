@@ -1,0 +1,163 @@
+import { expect, test } from "@playwright/test";
+import { withCss } from "./support.ts";
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("/dialog");
+});
+
+test("the trigger opens it as a modal, with no script", async ({ page }) => {
+  const dialog = page.locator("#edit");
+  await expect(dialog).toBeHidden();
+  await page.locator("#open-edit").click();
+  await expect(dialog).toBeVisible();
+  expect(await dialog.evaluate((el) => el.matches(":modal"))).toBe(true);
+});
+
+test("focus moves inside, Esc closes it, and focus returns to the trigger", async ({ page }) => {
+  const trigger = page.locator("#open-edit");
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  const dialog = page.locator("#edit");
+  await expect(dialog).toBeVisible();
+  expect(await dialog.evaluate((el) => el.contains(document.activeElement))).toBe(true);
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
+
+test("a button in a method=dialog form closes it", async ({ page }) => {
+  await page.locator("#open-edit").click();
+  await page.locator("#edit-cancel").click();
+  await expect(page.locator("#edit")).toBeHidden();
+  expect(page.url(), "nothing was submitted").not.toContain("?");
+});
+
+test("a button with command=close closes it", async ({ page }) => {
+  await page.locator("#open-terms").click();
+  await page.locator("#terms-close").click();
+  await expect(page.locator("#terms")).toBeHidden();
+});
+
+test("a click outside closes it where the dialog asks for that", async ({ page }) => {
+  await page.locator("#open-edit").click();
+  const supported = await page.evaluate(() => "closedBy" in HTMLDialogElement.prototype);
+  test.skip(!supported, "closedby is not in this engine; Esc and the buttons still close it");
+  await page.mouse.click(8, 8);
+  await expect(page.locator("#edit")).toBeHidden();
+});
+
+test("a click outside does not close a dialog that did not ask", async ({ page }) => {
+  await page.locator("#open-delete").click();
+  await page.mouse.click(8, 8);
+  await expect(page.locator("#delete")).toBeVisible();
+});
+
+test("the page behind does not scroll while it is open", async ({ page }) => {
+  const root = page.locator("html");
+  await expect(root).not.toHaveCSS("overflow-y", "hidden");
+  await page.locator("#open-edit").click();
+  await expect(root).toHaveCSS("overflow-y", "hidden");
+  await page.keyboard.press("Escape");
+  await expect(root).not.toHaveCSS("overflow-y", "hidden");
+});
+
+test("long content scrolls inside the body, and the footer stays in view", async ({ page }) => {
+  await page.locator("#open-terms").click();
+  const body = page.locator("#terms-body");
+  const scrolls = await body.evaluate((el) => el.scrollHeight > el.clientHeight);
+  expect(scrolls).toBe(true);
+
+  const dialog = await page.locator("#terms").boundingBox();
+  const viewport = page.viewportSize();
+  expect(dialog?.height).toBeLessThan(viewport?.height ?? 0);
+  await expect(page.locator("#terms-close")).toBeInViewport();
+  await expect(page.locator("#terms-title")).toBeInViewport();
+});
+
+test("a form inside submits from a button in the footer", async ({ page }) => {
+  await page.locator("#open-edit").click();
+  await page.locator("#display-name").fill("Vlad S");
+  await page.locator("#edit-save").click();
+  await page.waitForURL(/\?/);
+  expect(new URL(page.url()).searchParams.get("name")).toBe("Vlad S");
+});
+
+test("free content is padded with no parts at all", async ({ page }) => {
+  await page.locator("#open-delete").click();
+  const dialog = await page.locator("#delete").boundingBox();
+  const title = await page.locator("#delete-title").boundingBox();
+  const inset = (title?.x ?? 0) - (dialog?.x ?? 0);
+  expect(inset).toBeGreaterThan(16);
+  // The first child sits one padding from the top: no extra heading margin on top of it.
+  expect((title?.y ?? 0) - (dialog?.y ?? 0)).toBeCloseTo(inset, 0);
+});
+
+test("the width and the corners follow tokens", async ({ page }) => {
+  const css = ":root { --in-dialog-width: 20rem; --in-radius-lg: 2px; }";
+  await page.goto(withCss("dialog", css));
+  await page.locator("#open-delete").click();
+  const dialog = page.locator("#delete");
+  await expect(dialog).toHaveCSS("border-top-left-radius", "2px");
+  expect((await dialog.boundingBox())?.width).toBe(320);
+});
+
+test("data-backdrop=blur swaps the dark veil for a blurred one", async ({ page }) => {
+  const backdrop = (id: string, property: string) =>
+    page
+      .locator(id)
+      .evaluate((el, name) => getComputedStyle(el, "::backdrop").getPropertyValue(name), property);
+
+  await page.locator("#open-delete").click();
+  const dark = await backdrop("#delete", "background-color");
+  expect(await backdrop("#delete", "backdrop-filter")).toBe("none");
+  await page.keyboard.press("Escape");
+
+  await page.locator("#open-blur").click();
+  expect(await backdrop("#blur", "backdrop-filter")).toContain("blur(");
+  expect(await backdrop("#blur", "background-color")).not.toBe(dark);
+});
+
+test("the close button sits in the top corner, closes the dialog, and is not what takes focus", async ({
+  page,
+}) => {
+  await page.locator("#open-edit").click();
+  const dialog = page.locator("#edit");
+  const close = dialog.getByRole("button", { name: "Close" });
+  await expect(
+    page.locator("#display-name"),
+    "the first field has focus, not the cross",
+  ).toBeFocused();
+
+  const [outer, inner, title] = await Promise.all([
+    dialog.boundingBox(),
+    close.boundingBox(),
+    page.locator("#edit-title").boundingBox(),
+  ]);
+  if (!outer || !inner || !title) throw new Error("not rendered");
+  expect(inner.x + inner.width, "at the end edge").toBeGreaterThan(outer.x + outer.width - 48);
+  expect(
+    Math.abs(inner.y + inner.height / 2 - (title.y + title.height / 2)),
+    "level with the title",
+  ).toBeLessThan(3);
+
+  // Hovered, it gets a darker ground, as a ghost Button does.
+  await expect(close).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await close.hover();
+  await expect(close).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+
+  await close.click();
+  await expect(dialog).toBeHidden();
+});
+
+test("a closing form written straight into a dialog puts its buttons at the end", async ({
+  page,
+}) => {
+  await page.locator("#open-delete").click();
+  const [outer, last] = await Promise.all([
+    page.locator("#delete").boundingBox(),
+    page.locator("#delete button").last().boundingBox(),
+  ]);
+  if (!outer || !last) throw new Error("not rendered");
+  expect(outer.x + outer.width - (last.x + last.width)).toBeLessThan(40);
+});

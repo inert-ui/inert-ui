@@ -1,0 +1,42 @@
+---
+// The body of the Subscriber dialog: asked for as the dialog opens, and
+// posted back to when the name is changed.
+import { Button, DialogFooter, Field, Input } from "inert-ui/astro";
+import Flash from "../../components/Flash.astro";
+import { get, rename } from "../../data.ts";
+import { read, Rename } from "../../forms.ts";
+import { tell } from "../../hx.ts";
+
+export const partial = true;
+
+const person = get(Number(Astro.params.id));
+if (!person) return new Response("Not found", { status: 404 });
+
+const form = await read(Astro.request, Rename(person.id));
+if (form?.ok) {
+  rename(person.id, form.values.name);
+  // One event: the dialog closes on it, and the table asks for itself again.
+  tell(Astro.response, { trigger: "subscribers-changed" });
+} else if (form) {
+  Astro.response.status = 422;
+}
+const rejected = form?.ok ? undefined : form;
+---
+
+<p>
+  {person.city}, {person.country}
+</p>
+<form hx-post={`/subscribers/${person.id}`} hx-target="#subscriber-body">
+  <Field inLabel="Name" inInvalid="Enter a name." inError={rejected?.errors.name}>
+    <Input id="rename-name" name="name" required value={rejected?.sent.name ?? person.name} />
+  </Field>
+  <DialogFooter>
+    <Button commandfor="subscriber" command="close">
+      Close
+    </Button>
+    <Button type="submit" inVariant="primary">
+      Rename
+    </Button>
+  </DialogFooter>
+</form>
+{form?.ok && <Flash message={`Renamed to ${form.values.name}.`} oob />}

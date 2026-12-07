@@ -1,0 +1,68 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  A popover that is a list of actions: links and buttons, reached with Tab.
+  It takes no menu role, because without script the browser gives a menu no
+  arrow-key model, and a role that promises one would mislead.
+*/
+@layer inert.components {
+  :where(.in-menu) {
+    min-inline-size: calc(var(--in-control) * 4);
+  }
+
+  :where(.in-menu-item) {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--in-space) * 2);
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-block-size: calc(var(--in-control) * 0.85);
+    margin: 0;
+    padding-block: 0;
+    padding-inline: calc(var(--in-space) * 2 * var(--in-density));
+    border: 0;
+    border-radius: calc(var(--in-radius) - var(--in-space));
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  :where(.in-menu-item:is(:hover, :focus-visible):not(:disabled, [aria-disabled="true"])) {
+    background-color: var(--in-fill);
+  }
+
+  :where(.in-menu-item:focus-visible) {
+    outline: var(--in-ring-width) solid var(--in-ring);
+    outline-offset: calc(var(--in-ring-width) * -1);
+  }
+
+  :where(.in-menu-item[data-variant="danger"]) {
+    color: var(--in-danger);
+  }
+
+  :where(.in-menu-item:is(:disabled, [aria-disabled="true"])) {
+    opacity: var(--in-disabled-opacity);
+    cursor: not-allowed;
+  }
+
+  @media (pointer: coarse) {
+    :where(.in-menu-item) {
+      min-block-size: var(--in-hit);
+    }
+  }
+}
+
+/* A menu is a popover with tighter padding, and its separators run edge to edge. */
+@layer inert.context {
+  :where(.in-popover.in-menu) {
+    padding: var(--in-space);
+  }
+
+  :where(.in-menu > .in-separator) {
+    margin-inline: calc(var(--in-space) * -1);
+  }
+}

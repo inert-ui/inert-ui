@@ -1,0 +1,100 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  A range input. The browser owns the behaviour: dragging, clicking the track,
+  the arrow keys, Page Up and Down, Home and End, and the value it submits.
+
+  The fill before the thumb has no standard part in Chromium or WebKit, so the
+  thumb draws the whole track: a border image that reaches a screen's width to
+  each side, filled to its left and plain to its right, cut off at the edges
+  of the input. It moves with the thumb, so no script is needed.
+
+  In forced colours all of it is left out, and the browser draws its own.
+*/
+@layer inert.components {
+  :where(.in-slider) {
+    display: inline-block;
+    inline-size: var(--in-slider-width, calc(var(--in-measure) / 2));
+    max-inline-size: 100%;
+    margin: 0;
+    cursor: pointer;
+    vertical-align: middle;
+  }
+
+  /* Left and right of the thumb: the filled part comes first in reading order. */
+  :where(.in-slider:dir(rtl)) {
+    --in-slider-left: var(--in-fill);
+    --in-slider-right: var(--in-fg);
+  }
+
+  :where(.in-slider:disabled) {
+    opacity: var(--in-disabled-opacity);
+    cursor: not-allowed;
+  }
+
+  :where(.in-slider:focus-visible) {
+    outline: var(--in-ring-width) solid var(--in-ring);
+    outline-offset: var(--in-ring-offset);
+  }
+
+  @media (forced-colors: none) {
+    :where(.in-slider) {
+      appearance: none;
+      block-size: var(--in-slider-thumb, calc(var(--in-space) * 4));
+      overflow: hidden;
+      border-radius: calc(var(--in-slider-thumb, calc(var(--in-space) * 4)) / 2);
+      background: none;
+    }
+
+    /* The track is as tall as the thumb, so the thumb is centred on it without a margin. */
+    :where(.in-slider)::-webkit-slider-runnable-track {
+      block-size: 100%;
+      background: none;
+    }
+
+    :where(.in-slider)::-moz-range-track {
+      block-size: 100%;
+      background: none;
+    }
+
+    :where(.in-slider)::-webkit-slider-thumb {
+      appearance: none;
+      box-sizing: border-box;
+      inline-size: var(--in-slider-thumb, calc(var(--in-space) * 4));
+      block-size: var(--in-slider-thumb, calc(var(--in-space) * 4));
+      border-radius: 50%;
+      background-color: var(--in-surface);
+      box-shadow:
+        inset 0 0 0 var(--in-border-width) var(--in-fg-muted),
+        var(--in-shadow-sm);
+      border-image-source: linear-gradient(
+        to right,
+        var(--in-slider-left, var(--in-fg)) 50%,
+        var(--in-slider-right, var(--in-fill)) 50%
+      );
+      border-image-slice: 0 1;
+      border-image-width: calc(50% - var(--in-slider-track, var(--in-space)) / 2) 100vi;
+      border-image-outset: 0 100vi;
+    }
+
+    :where(.in-slider)::-moz-range-thumb {
+      box-sizing: border-box;
+      inline-size: var(--in-slider-thumb, calc(var(--in-space) * 4));
+      block-size: var(--in-slider-thumb, calc(var(--in-space) * 4));
+      border: 0;
+      border-radius: 50%;
+      background-color: var(--in-surface);
+      box-shadow:
+        inset 0 0 0 var(--in-border-width) var(--in-fg-muted),
+        var(--in-shadow-sm);
+      border-image-source: linear-gradient(
+        to right,
+        var(--in-slider-left, var(--in-fg)) 50%,
+        var(--in-slider-right, var(--in-fill)) 50%
+      );
+      border-image-slice: 0 1;
+      border-image-width: calc(50% - var(--in-slider-track, var(--in-space)) / 2) 100vi;
+      border-image-outset: 0 100vi;
+    }
+  }
+}

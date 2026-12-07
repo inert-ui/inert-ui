@@ -1,0 +1,173 @@
+// The descriptions are the single source for every framework. They are checked
+// before anything is generated from them.
+import fs from "node:fs";
+import path from "node:path";
+import { expect, test } from "vitest";
+import { component, dataAttribute } from "../../components/describe.ts";
+import { descriptions } from "../../components/index.ts";
+import { validate } from "../../components/validate.ts";
+import { cheatsheet, cheatsheetFile } from "../../generator/cheatsheet.ts";
+import { snippets } from "../../scripts/page.ts";
+import { root } from "../../scripts/paths.ts";
+
+test("every description is valid", () => {
+  expect(validate(descriptions)).toEqual([]);
+});
+
+test("a prefixed prop maps to a data attribute", () => {
+  expect(dataAttribute("inVariant")).toBe("data-variant");
+  expect(dataAttribute("inSize")).toBe("data-size");
+  expect(dataAttribute("inLabelSide")).toBe("data-label-side");
+});
+
+test("the checks catch a wrong description", () => {
+  const wrong = component({
+    name: "button",
+    kind: "native",
+    summary: "",
+    element: "button",
+    class: "in-button",
+    css: "button.css",
+    variants: { inVariant: { values: ["primary", "loud"], doc: "" } },
+    wires: { inTrigger: { place: "before", attrs: { command: "show-modal" }, doc: "" } },
+  });
+  const problems = validate([wrong]);
+  expect(problems).toHaveLength(3);
+  expect(problems.join("\n")).toMatch(/PascalCase/);
+  expect(problems.join("\n")).toMatch(/inVariant="loud" has no rule/);
+  expect(problems.join("\n")).toMatch(/never uses "\$id"/);
+
+  const missing = validate([{ ...wrong, name: "Chart", css: "chart.css", class: "in-chart" }]);
+  expect(missing).toEqual(["Chart: css/chart.css does not exist"]);
+});
+
+test("the checks catch a wrong standard", () => {
+  const base = component({
+    name: "Thing",
+    kind: "native",
+    summary: "",
+    element: "button",
+    class: "in-button",
+    css: "button.css",
+  });
+  const problems = validate([
+    {
+      ...base,
+      standards: [
+        {
+          url: "https://www.w3.org/WAI/ARIA/apg/patterns/menu-button/",
+          title: "",
+          relation: "differs",
+        },
+        { url: "https://example.com/button", title: "", relation: "reference", why: "Because." },
+      ],
+    },
+  ]);
+  expect(problems).toHaveLength(4);
+  expect(problems.join("\n")).toMatch(/differs and does not say why/);
+  expect(problems.join("\n")).toMatch(/example\.com\/button is not on an allowed site/);
+  expect(problems.join("\n")).toMatch(/gives a reason but does not differ/);
+  expect(problems.join("\n")).toMatch(/first standard is the spec/);
+});
+
+/** Parts of another component: their page is that component's, so they link to nothing of their own. */
+const PARTS = new Set([
+  "DialogHeader",
+  "DialogBody",
+  "DialogFooter",
+  "DetailsContent",
+  "TableScroll",
+]);
+
+test("every component but a part links to the spec of what it prints", () => {
+  for (const d of descriptions) {
+    if (PARTS.has(d.name)) expect(d.standards, d.name).toBeUndefined();
+    else expect(d.standards?.[0]?.relation, d.name).toBe("spec");
+  }
+});
+
+test("CHEATSHEET.md is up to date and lists every component", () => {
+  const onDisk = fs.readFileSync(cheatsheetFile, "utf8");
+  expect(onDisk === cheatsheet(), "run `pnpm generate` and commit CHEATSHEET.md").toBe(true);
+  for (const d of descriptions) expect(onDisk, d.name).toContain(`| \`${d.name}\` |`);
+});
+
+/**
+ * Components an example may use that are the framework's, not ours: Solid's
+ * control flow, and Astro's Fragment for a slot that holds several elements.
+ */
+const FRAMEWORK = new Set(["Show", "For", "Loading", "Fragment"]);
+
+// The skills are instructions an agent will follow, so what they name must exist.
+test("every skill has a name and a description, and names only real components and props", () => {
+  const dir = path.join(root, "skills");
+  const names = new Set(descriptions.map((d) => d.name));
+  const props = new Set(
+    descriptions.flatMap((d) => [
+      ...Object.keys(d.variants ?? {}),
+      ...Object.keys(d.callbacks ?? {}),
+      ...(d.opens ? [d.opens.prop] : []),
+      ...Object.keys(d.wires ?? {}),
+      ...Object.keys(d.parts ?? {}),
+      ...(d.label ? [d.label.prop] : []),
+      ...Object.keys(d.head?.parts ?? {}),
+      ...Object.keys(d.composed?.props ?? {}),
+    ]),
+  );
+  const skills = fs.readdirSync(dir);
+  expect(skills.sort()).toEqual([
+    "inert-ui",
+    "inert-ui-astro",
+    "inert-ui-forms",
+    "inert-ui-htmx",
+    "inert-ui-solid",
+    "inert-ui-svelte",
+    "inert-ui-theme",
+    "inert-ui-web-components",
+  ]);
+  for (const skill of skills) {
+    const text = fs.readFileSync(path.join(dir, skill, "SKILL.md"), "utf8");
+    expect(text, skill).toMatch(new RegExp(`^---\\nname: ${skill}\\ndescription: .{40,}\\n---\\n`));
+    // Every example, whatever framework it is written for.
+    const code = [...text.matchAll(/```(?:tsx|astro|svelte)\n([\s\S]*?)```/g)]
+      .map((m) => m[1] ?? "")
+      .join("\n");
+    const used = [...code.matchAll(/<([A-Z][A-Za-z]+)/g)].flatMap((m) => (m[1] ? [m[1]] : []));
+    expect(
+      [...new Set(used)].filter((name) => !names.has(name) && !FRAMEWORK.has(name)),
+      `${skill}: components`,
+    ).toEqual([]);
+    const usedProps = [...code.matchAll(/\b((?:onIn|in)[A-Z][A-Za-z]+)=/g)].flatMap((m) =>
+      m[1] ? [m[1]] : [],
+    );
+    expect(
+      [...new Set(usedProps)].filter((name) => !props.has(name)),
+      `${skill}: props`,
+    ).toEqual([]);
+  }
+});
+
+// The plain HTML someone copies has to be whole: every component is in a
+// snippet, and everything a snippet points at is in that snippet.
+test("every component has plain HTML to copy, and each snippet points only at itself", () => {
+  const all = snippets();
+  const text = all.map((s) => s.html).join("\n");
+  for (const d of descriptions) {
+    expect(text, `${d.name}: no snippet in snippets/ has class="${d.class}"`).toContain(d.class);
+  }
+  for (const { name, html } of all) {
+    const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+    const pointers = [
+      ...html.matchAll(
+        /\s(?:for|form|commandfor|interestfor|aria-labelledby|aria-describedby)="([^"]+)"/g,
+      ),
+    ].flatMap((m) => (m[1] ?? "").split(" "));
+    expect(
+      pointers.filter((id) => !ids.has(id)),
+      `${name}: points at an id it does not hold`,
+    ).toEqual([]);
+    expect(html, `${name}: a <button> without a type`).not.toMatch(
+      /<button(?![^>]*\stype=)[^>]*class="in-/,
+    );
+  }
+});

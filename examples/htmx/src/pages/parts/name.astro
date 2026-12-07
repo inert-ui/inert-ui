@@ -1,0 +1,11 @@
+---
+// The Name field, checked. Asked for when the field is left with a new value.
+import NameField from "../../components/NameField.astro";
+import { check, name } from "../../forms.ts";
+
+export const partial = true;
+
+const value = Astro.url.searchParams.get("name") ?? "";
+---
+
+<NameField value={value} error={check(name(), value)} checked />

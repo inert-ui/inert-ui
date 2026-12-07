@@ -1,0 +1,139 @@
+---
+title: Pages of a table without a page load
+description: Pagination links are plain links. htmx swaps in the table of the page they lead to, and the address, the Back button and focus keep working.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+import Level from "../../../../components/docs/Level.astro";
+
+<Level name="HTML first" line="Works without script. htmx improves it." />
+
+A table shows one page of its rows, with a Pagination under it. Each link leads to the same address with another `?page=`. With htmx only the table and its links are replaced. The address still changes, so a reload, the Back button and a shared link show the same page of rows.
+
+htmx's own examples load more rows into the same list, with [Click To Load](https://htmx.org/examples/click-to-load/) and [Infinite Scroll](https://htmx.org/examples/infinite-scroll/). This recipe keeps pages, because each page then has an address.
+
+## The recipe
+
+<Tabs syncKey="markup">
+<TabItem label="Astro">
+
+```astro
+---
+// components/History.astro
+import { Pagination, Table } from "inert-ui/astro";
+import { history } from "../data.ts";
+
+const { rows, page, pages } = history(Number(Astro.url.searchParams.get("page")));
+const numbers = Array.from({ length: pages }, (_, index) => index + 1);
+---
+
+<div
+  id="history"
+  hx-boost="true"
+  hx-target="this"
+  hx-select="#history"
+  hx-swap="outerHTML"
+>
+  <Table>
+    <Fragment slot="head">
+      <th scope="col">Subject</th>
+      <th scope="col">Sent to</th>
+    </Fragment>
+    {rows.map((row) => (
+      <tr>
+        <th scope="row">{row.subject}</th>
+        <td>{row.recipients}</td>
+      </tr>
+    ))}
+  </Table>
+  <Pagination>
+    {page > 1 && <a id="history-previous" href={`?page=${page - 1}`}>Previous</a>}
+    {numbers.map((number) => (
+      <a
+        id={`history-${number}`}
+        href={`?page=${number}`}
+        aria-current={number === page ? "page" : undefined}
+      >
+        {number}
+      </a>
+    ))}
+    {page < pages && <a id="history-next" href={`?page=${page + 1}`}>Next</a>}
+  </Pagination>
+</div>
+```
+
+</TabItem>
+<TabItem label="Plain HTML">
+
+```html
+<div id="history" hx-boost="true" hx-target="this" hx-select="#history" hx-swap="outerHTML">
+  <table class="in-table">
+    <thead>
+      <tr>
+        <th scope="col">Subject</th>
+        <th scope="col">Sent to</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">The autumn sale starts today</th>
+        <td>4</td>
+      </tr>
+    </tbody>
+  </table>
+  <nav class="in-pagination" aria-label="Pagination">
+    <a id="history-previous" href="?page=1">Previous</a>
+    <a id="history-1" href="?page=1">1</a>
+    <a id="history-2" href="?page=2" aria-current="page">2</a>
+    <a id="history-3" href="?page=3">3</a>
+    <a id="history-next" href="?page=3">Next</a>
+  </nav>
+</div>
+```
+
+</TabItem>
+</Tabs>
+
+## How it works
+
+1. The links are plain links. The server reads `page` from the address and prints that page of rows.
+2. `hx-boost="true"` makes htmx follow the links inside the element in the background. `hx-select="#history"` takes the element out of the page that comes back, and `hx-target="this"` with `hx-swap="outerHTML"` puts it in place of the one in the page.
+3. A boosted link puts its address in the address bar and in the browser's history. A reload asks the server for that address and gets the whole page, on the same page of rows. The Back button returns to the page of rows before.
+4. Each link has an `id`. The link that was pressed is replaced by the swap, and htmx then gives focus to the element with the same id. A keyboard user stays on Next and can press it again.
+
+In the example app the same element also reloads itself when a message has been sent. It has two more attributes for that, `hx-get=""` and `hx-trigger="messages-changed from:body"`. See [Content that loads after the page and keeps up](/docs/recipes/lazy-loading/).
+
+## Without htmx
+
+Each link loads the page it leads to.
+
+## What will catch you
+
+- Give every link an `id`. Without one, focus is lost when the links are replaced.
+- On the last page there is no Next link, so focus cannot return to it there. The same holds for Previous on the first page.
+- `href="?page=2"` replaces the whole query of the address. If the page has other parameters, such as a filter, write them into each link.
+- The server must answer `?page=2` with the whole page. A reload and a shared link ask for exactly that.
+- A page number can be out of range, in a link that was saved before rows were removed. In the example the server shows the nearest page that exists.
+- Every link inside the element is boosted. Keep links that lead elsewhere outside it.
+
+## Recipe API
+
+### Attributes
+
+| Attribute | On | Purpose |
+|---|---|---|
+| `href="?page=2"` | Each link | Native HTML. The address of that page of rows. |
+| `id` | Each link | htmx returns focus to the element with the same id after the swap. |
+| `aria-current="page"` | The link of the page shown | Marks the current page for assistive technology and for the look. |
+| [`hx-boost="true"`](https://htmx.org/attributes/hx-boost/) | The element around the table and its links | Follows the links inside it with htmx, and updates the address. |
+| [`hx-target="this"`](https://htmx.org/attributes/hx-target/) | The same element | The element itself is replaced. |
+| [`hx-select="#history"`](https://htmx.org/attributes/hx-select/) | The same element | Takes the element with this id out of the answer, which is a whole page. |
+| [`hx-swap="outerHTML"`](https://htmx.org/attributes/hx-swap/) | The same element | Replaces the element, not only its content. |
+
+### Server responses
+
+| Request | Status | Headers | Body |
+|---|---|---|---|
+| `GET /messages?page=2` | 200 | None | The whole page, with that page of rows. |
+
+The response is the same with and without htmx.

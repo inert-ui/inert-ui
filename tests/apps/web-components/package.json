@@ -1,0 +1,16 @@
+{
+  "name": "@inert-ui/app-web-components",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc -p .",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "inert-ui": "workspace:*",
+    "lit": "^3.3.3"
+  },
+  "devDependencies": {
+    "vite": "^8.4.0"
+  }
+}

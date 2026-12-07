@@ -1,0 +1,138 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+@import "./control.css";
+
+/*
+  A select that takes several values. HTML has none that opens as a dropdown,
+  so this one is composed: a button, a popover, and a checkbox per option. The
+  form gets real values and the browser does all of the opening and closing.
+
+  Composed, not native: it is announced as a button and a group of checkboxes,
+  which is what it is, not as a listbox.
+
+  The closed control cannot list what is ticked without script. It shows how
+  many are, with a CSS counter.
+*/
+@layer inert.components {
+  :where(.in-multiselect) {
+    position: relative;
+    display: inline-grid;
+    counter-reset: in-picked;
+  }
+
+  /* The count sits inside the button's box, before the chevron. Clicks go through it. */
+  :where(.in-multiselect-count) {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: calc(var(--in-space) * (3 * var(--in-density) + 2) + var(--in-text) * 0.85);
+    display: none;
+    align-items: center;
+    pointer-events: none;
+  }
+
+  :where(.in-multiselect-count)::after {
+    content: counter(in-picked);
+    box-sizing: border-box;
+    min-inline-size: calc(var(--in-text-sm) * 2);
+    border-radius: var(--in-radius-lg);
+    background-color: var(--in-accent);
+    color: var(--in-accent-fg);
+    font-family: var(--in-font);
+    font-size: var(--in-text-sm);
+    font-weight: var(--in-weight-strong);
+    line-height: var(--in-leading);
+    text-align: center;
+  }
+}
+
+/*
+  One component adjusting another inside it. These sit in a later layer so they
+  hold whatever order the two component files were loaded in.
+*/
+@layer inert.context {
+  /* Every ticked box adds one to the count, and the count shows once there is one. */
+  :where(.in-multiselect-options .in-checkbox:checked) {
+    counter-increment: in-picked;
+  }
+
+  :where(.in-multiselect:has(.in-checkbox:checked) > .in-multiselect-count) {
+    display: flex;
+  }
+
+  /* The list is a popover, set out as rows. */
+  :where(.in-multiselect-options) {
+    display: grid;
+    gap: calc(var(--in-space) * 0.5);
+    min-inline-size: anchor-size(inline);
+    padding: var(--in-space);
+    transition:
+      opacity var(--in-duration) var(--in-ease),
+      translate var(--in-duration) var(--in-ease),
+      visibility var(--in-duration),
+      overlay var(--in-duration) allow-discrete;
+  }
+
+  /*
+    A counter only counts what is rendered, so the closed list stays rendered
+    and is hidden another way. Nothing in it can be seen, reached or read out.
+    Because it is always rendered, it fades both ways as an ordinary transition.
+  */
+  :where(.in-multiselect-options:not(:popover-open)) {
+    display: grid;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  /* The button reads as a select: text at the start, a chevron at the end. */
+  :where(.in-multiselect > .in-button) {
+    justify-content: space-between;
+    font-weight: inherit;
+  }
+
+  :where(.in-multiselect > .in-button:hover:not(:disabled, :focus-visible)) {
+    border-color: color-mix(in oklab, var(--in-border), var(--in-fg) calc(var(--in-hover-mix) * 2));
+    background-color: var(--in-surface);
+  }
+
+  /* Room for the count, only while there is one. */
+  :where(.in-multiselect:has(.in-checkbox:checked) > .in-button) {
+    gap: calc(var(--in-space) * 4 + var(--in-text-sm) * 2);
+  }
+
+  /* The same chevron the styled select draws. */
+  :where(.in-multiselect > .in-button)::after {
+    content: "";
+    flex: none;
+    inline-size: 0.45em;
+    block-size: 0.45em;
+    margin-inline: 0.2em;
+    border: solid var(--in-fg-muted);
+    border-width: 0 calc(var(--in-border-width) * 1.5) calc(var(--in-border-width) * 1.5) 0;
+    translate: 0 -25%;
+    rotate: 45deg;
+    transition:
+      rotate var(--in-duration) var(--in-ease),
+      translate var(--in-duration) var(--in-ease);
+  }
+
+  :where(.in-multiselect:has(.in-multiselect-options:popover-open) > .in-button)::after {
+    translate: 0 25%;
+    rotate: 225deg;
+  }
+
+  /* A row is a Choice, given the box of a menu row so the whole row is the target. */
+  :where(.in-multiselect-options > .in-choice) {
+    align-items: center;
+    min-block-size: calc(var(--in-control) * 0.85);
+    padding-inline: calc(var(--in-space) * 2 * var(--in-density));
+    border-radius: calc(var(--in-radius) - var(--in-space));
+    white-space: nowrap;
+  }
+
+  :where(.in-multiselect-options > .in-choice:hover:not(:has(:disabled))) {
+    background-color: var(--in-fill);
+  }
+
+  :where(.in-multiselect-options > .in-choice > .in-checkbox) {
+    margin-block-start: 0;
+  }
+}

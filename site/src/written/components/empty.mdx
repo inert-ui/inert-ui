@@ -1,0 +1,32 @@
+What a list or a page shows when there is nothing in it yet: a title, a line of explanation, and the next action.
+
+## Basic example
+
+```example Button, Empty
+<Empty inTitle="No subscribers yet" inDescription="Add the first one, or import a list you already have.">
+  <Button inVariant="primary">Add subscriber</Button>
+</Empty>
+```
+
+## Examples
+
+### Two actions
+
+Everything written inside the Empty is printed under the title and the description.
+
+```tsx
+<Empty inTitle="No subscribers yet" inDescription="Add the first one, or import a list you already have.">
+  <Button inVariant="primary">Add subscriber</Button>
+  <Button>Import a list</Button>
+</Empty>
+```
+
+### Without an action
+
+```tsx
+<Empty inTitle="No results" inDescription="Try a shorter search." />
+```
+
+## Accessibility
+
+- The title is an `<h3>`. If that does not fit the heading order of your page, leave out `inTitle` and write your own heading inside an element with the class `in-empty-header`.

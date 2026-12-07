@@ -1,0 +1,75 @@
+A label, a hint and error messages for one form control. Pass the control as its child. The Field writes the ids that connect the label and the messages to the control.
+
+## Basic example
+
+```example Field, Input
+<Field inLabel="Email" inHint="We only use it to sign you in.">
+  <Input type="email" name="email" required />
+</Field>
+```
+
+## Examples
+
+### A message for the browser's validation
+
+`inInvalid` is the message shown when the browser rejects the value. It appears after the user leaves the control with an invalid value, and when a submit is blocked. It works without script.
+
+The rules are HTML attributes on the control: `required`, `type="email"`, `minLength`, `pattern`, `min` and `max`.
+
+```tsx
+<Field inLabel="Email" inInvalid="Enter a valid email address.">
+  <Input type="email" name="email" required />
+</Field>
+```
+
+### An error from the server
+
+`inError` is an error to show now, usually one the server returned. It marks the control as invalid for assistive technology. Pass `undefined` when there is no error.
+
+```tsx
+<Field inLabel="Username" inError={errors.username}>
+  <Input name="username" required />
+</Field>
+```
+
+### Both together
+
+A field can have a hint, a message for the browser's validation and a server error at the same time.
+
+```tsx
+<Field
+  inLabel="Email"
+  inHint="We only use it to sign you in."
+  inInvalid="Enter a valid email address."
+  inError={errors.email}
+>
+  <Input type="email" name="email" required />
+</Field>
+```
+
+### Other controls
+
+A Field takes any single control: an Input, a Textarea, a Select, a Date picker or a Slider.
+
+```tsx
+<Field inLabel="Plan">
+  <Select name="plan" inOptions={["Free", "Pro"]} />
+</Field>
+
+<Field inLabel="Bio" inHint="A sentence or two.">
+  <Textarea name="bio" />
+</Field>
+```
+
+### Limits
+
+- A Field wraps exactly one control. Do not put two controls in it, or wrap the control in another element.
+- `inInvalid` is one message for the field, whichever rule failed.
+- When a submit is blocked, the browser also shows its own message bubble next to the field. It cannot be turned off without script.
+- In Astro and Svelte, `inLabel`, `inHint`, `inInvalid` and `inError` take text. In React and Solid they can also be elements.
+
+## Accessibility
+
+- The label is connected to the control with `for` and `id`, so a click on the label focuses the control.
+- The hint and the error messages are connected with `aria-describedby` and are read after the label.
+- `inError` sets `aria-invalid="true"` on the control.

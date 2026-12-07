@@ -1,0 +1,126 @@
+<section>
+  <h2>Subscribers</h2>
+  <p>Everything on this page works with no script: the dialog, the menu, the select, the filters, the table and the questions.</p>
+
+  <div class="row">
+    <button class="in-button" type="button" data-variant="primary" id="demo-add" commandfor="demo-new" command="show-modal">Add subscriber</button>
+    <button class="in-button" type="button" id="demo-options" commandfor="demo-menu" command="toggle-popover">Options</button>
+    <div class="in-popover in-menu" id="demo-menu" popover>
+      <a class="in-menu-item" href="#import">Import a list</a>
+      <a class="in-menu-item" href="#export">Export as CSV</a>
+      <hr class="in-separator">
+      <button class="in-menu-item" type="button" data-variant="danger" commandfor="demo-clear" command="show-modal">Remove everyone</button>
+    </div>
+  </div>
+
+  <form class="row" action="/demo" id="demo-filters">
+    <input class="in-input" type="search" name="q" placeholder="Search by name" aria-label="Search by name">
+    <select class="in-select" name="plan" aria-label="Plan">
+      <button><selectedcontent></selectedcontent></button>
+      <option value="">Any plan</option>
+      <option value="free">Free</option>
+      <option value="pro">Pro <small>For teams</small></option>
+      <option value="team">Team <span class="in-badge">Popular</span></option>
+    </select>
+    <label class="in-choice">
+      <input class="in-switch" type="checkbox" switch role="switch" name="active" value="1" checked>
+      Active only
+    </label>
+    <button class="in-button" type="submit">Filter</button>
+  </form>
+
+  <div class="in-table-scroll" tabindex="0" role="region" aria-label="Subscribers">
+    <table class="in-table">
+      <thead>
+        <tr>
+          <th scope="col" aria-label="Select"></th>
+          <th scope="col" aria-sort="ascending"><a href="?sort=name&amp;dir=desc">Name</a></th>
+          <th scope="col">Plan</th>
+          <th scope="col" data-align="end">Messages</th>
+          <th scope="col">Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><input class="in-checkbox" type="checkbox" name="ids" value="812" form="demo-filters" aria-label="Select Anna Kowalska" checked></td>
+          <th scope="row">Anna Kowalska</th>
+          <td>Pro</td>
+          <td data-align="end">1,204</td>
+          <td><span class="in-badge">Active</span></td>
+        </tr>
+        <tr>
+          <td><input class="in-checkbox" type="checkbox" name="ids" value="813" form="demo-filters" aria-label="Select Jan Nowak"></td>
+          <th scope="row">Jan Nowak</th>
+          <td>Free</td>
+          <td data-align="end">87</td>
+          <td><span class="in-badge">Active</span></td>
+        </tr>
+        <tr>
+          <td><input class="in-checkbox" type="checkbox" name="ids" value="814" form="demo-filters" aria-label="Select Ola Zielińska"></td>
+          <th scope="row">Ola Zielińska</th>
+          <td>Team</td>
+          <td data-align="end">15,930</td>
+          <td><span class="in-badge">Paused</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>Questions</h2>
+  <div class="in-accordion">
+    <details class="in-details" name="demo-faq" open>
+      <summary>How much JavaScript does this page load?</summary>
+      <div class="in-details-content"><p>None. There is no script element on it.</p></div>
+    </details>
+    <details class="in-details" name="demo-faq">
+      <summary>What happens when I press Add subscriber?</summary>
+      <div class="in-details-content"><p>The browser opens a modal dialog, moves focus into it and gives it back when you close it.</p></div>
+    </details>
+  </div>
+</section>
+
+<dialog class="in-dialog" id="demo-new" aria-labelledby="demo-new-title" closedby="any">
+  <header class="in-dialog-header">
+    <h2 id="demo-new-title">Add subscriber</h2>
+    <p>They get a confirmation message first.</p>
+  </header>
+  <div class="in-dialog-body">
+    <form class="gap" id="demo-new-form" action="/demo">
+      <div class="in-field">
+        <label class="in-label" for="demo-name">Name</label>
+        <input class="in-input" id="demo-name" name="name" required>
+        <p class="in-error">Enter a name.</p>
+      </div>
+      <div class="in-field">
+        <label class="in-label" for="demo-email">Email</label>
+        <input class="in-input" id="demo-email" name="email" type="email" required aria-describedby="demo-email-hint">
+        <p class="in-hint" id="demo-email-hint">Used for the confirmation only.</p>
+        <p class="in-error">Enter a valid email address.</p>
+      </div>
+      <fieldset class="in-fieldset">
+        <legend>Plan</legend>
+        <label class="in-choice"><input class="in-radio" type="radio" name="plan" value="free" checked> Free</label>
+        <label class="in-choice"><input class="in-radio" type="radio" name="plan" value="pro"> Pro</label>
+      </fieldset>
+      <label class="in-choice">
+        <input class="in-checkbox" type="checkbox" name="consent" required>
+        They agreed to receive messages
+      </label>
+    </form>
+  </div>
+  <footer class="in-dialog-footer">
+    <form method="dialog"><button class="in-button" type="submit">Cancel</button></form>
+    <button class="in-button" type="submit" data-variant="primary" form="demo-new-form" id="demo-save">Add</button>
+  </footer>
+</dialog>
+
+<dialog class="in-dialog" id="demo-clear" aria-labelledby="demo-clear-title">
+  <h2 id="demo-clear-title">Remove everyone?</h2>
+  <p>All three subscribers are removed. This can't be undone.</p>
+  <footer class="in-dialog-footer">
+    <form method="dialog"><button class="in-button" type="submit">Cancel</button></form>
+    <button class="in-button" type="submit" data-variant="danger" form="demo-filters" name="clear" value="all">Remove</button>
+  </footer>
+</dialog>

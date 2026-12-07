@@ -1,0 +1,13 @@
+{
+  // Svelte files are checked by svelte-check. This is the project it reads.
+  "extends": "../../tsconfig.json",
+  "compilerOptions": { "types": ["node", "svelte"] },
+  "include": [
+    "**/*",
+    "../../generated/svelte/**/*",
+    "../unit/html.ts",
+    "../../types/css.d.ts",
+    "../../types/svelte.d.ts"
+  ],
+  "exclude": []
+}

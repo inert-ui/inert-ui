@@ -1,0 +1,47 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  For a shadow root: every file of index.css but tokens.css. Variables are
+  inherited into a shadow root from the page, so setting them again inside
+  would undo a theme the page has set. The build turns this into the
+  stylesheet that "inert-ui/shadow" hands out; a test keeps the list in step
+  with index.css.
+*/
+@import "./base.css";
+@import "./control.css";
+@import "./mark.css";
+@import "./accordion.css";
+@import "./alert.css";
+@import "./avatar.css";
+@import "./badge.css";
+@import "./breadcrumb.css";
+@import "./button.css";
+@import "./calendar.css";
+@import "./card.css";
+@import "./checkbox.css";
+@import "./choice.css";
+@import "./date-picker.css";
+@import "./details.css";
+@import "./dialog.css";
+@import "./drawer.css";
+@import "./empty.css";
+@import "./field.css";
+@import "./fieldset.css";
+@import "./hover-card.css";
+@import "./input.css";
+@import "./item.css";
+@import "./kbd.css";
+@import "./menu.css";
+@import "./multiselect.css";
+@import "./pagination.css";
+@import "./popover.css";
+@import "./progress.css";
+@import "./radio.css";
+@import "./select.css";
+@import "./separator.css";
+@import "./skeleton.css";
+@import "./slider.css";
+@import "./spinner.css";
+@import "./switch.css";
+@import "./table.css";
+@import "./tooltip.css";

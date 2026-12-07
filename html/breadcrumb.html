@@ -1,0 +1,39 @@
+<section>
+  <h2>Breadcrumb</h2>
+  <nav class="in-breadcrumb" aria-label="Breadcrumb" id="trail">
+    <ol>
+      <li><a href="/">Home</a></li>
+      <li><a href="/components">Components</a></li>
+      <li><span aria-current="page">Breadcrumb</span></li>
+    </ol>
+  </nav>
+</section>
+
+<section>
+  <h2>With pages left out</h2>
+  <p>The pages between are in a menu behind the "…" button.</p>
+  <nav class="in-breadcrumb" aria-label="Breadcrumb" id="docs">
+    <ol>
+      <li><a href="/">Home</a></li>
+      <li>
+        <button class="in-button" type="button" data-variant="ghost" data-size="sm" aria-label="More pages" commandfor="docs-more" command="toggle-popover">…</button>
+        <div class="in-popover in-menu" popover id="docs-more">
+          <a class="in-menu-item" href="/docs">Docs</a>
+          <a class="in-menu-item" href="/docs/guides">Guides</a>
+        </div>
+      </li>
+      <li><a href="/docs/guides/components">Components</a></li>
+      <li><span aria-current="page">Breadcrumb</span></li>
+    </ol>
+  </nav>
+</section>
+
+<section>
+  <h2>The current page as a link</h2>
+  <nav class="in-breadcrumb" aria-label="Breadcrumb" id="linked">
+    <ol>
+      <li><a href="/">Home</a></li>
+      <li><a href="/settings" aria-current="page">Settings</a></li>
+    </ol>
+  </nav>
+</section>

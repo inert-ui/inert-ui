@@ -1,0 +1,42 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  What a list shows when there is nothing in it: a title, a line, and what to
+  do next, centred.
+*/
+@layer inert.components {
+  :where(.in-empty) {
+    display: grid;
+    justify-items: center;
+    gap: calc(var(--in-space) * 4 * var(--in-density));
+    padding: calc(var(--in-space) * 10 * var(--in-density))
+      calc(var(--in-space) * 6 * var(--in-density));
+    border: var(--in-border-width) dashed var(--in-border);
+    border-radius: var(--in-empty-radius, var(--in-radius-lg));
+    color: var(--in-fg);
+    font-family: var(--in-font);
+    font-size: var(--in-text);
+    line-height: var(--in-leading);
+    text-align: center;
+  }
+
+  :where(.in-empty > *, .in-empty-header > *) {
+    margin-block: 0;
+  }
+
+  :where(.in-empty-header) {
+    display: grid;
+    gap: var(--in-space);
+    max-inline-size: var(--in-measure);
+  }
+
+  :where(.in-empty-header > :is(h1, h2, h3, h4)) {
+    font-size: var(--in-text-lg);
+    font-weight: var(--in-weight-strong);
+    line-height: 1.25;
+  }
+
+  :where(.in-empty-header > p) {
+    color: var(--in-fg-muted);
+  }
+}

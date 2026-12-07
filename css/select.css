@@ -1,0 +1,190 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+@import "./control.css";
+
+@layer inert.components {
+  /* Everywhere: only the closed control is styled, through the shared recipe. */
+  :where(.in-select:not(:disabled)) {
+    cursor: pointer;
+  }
+
+  :where(.in-select:hover:not(:disabled, :focus-visible)) {
+    border-color: color-mix(in oklab, var(--in-border), var(--in-fg) calc(var(--in-hover-mix) * 2));
+  }
+
+  /* The same invalid look as an Input: after the person has tried, or when the server says so. */
+  :where(.in-select:user-invalid, .in-select[aria-invalid="true"]) {
+    border-color: var(--in-danger);
+  }
+
+  /* Listbox mode: `multiple` or `size`. */
+  :where(.in-select:is([multiple], [size])) {
+    padding: var(--in-space);
+    overflow-block: auto;
+  }
+
+  /* Where the browser can style the picker and its options. */
+  @supports (appearance: base-select) {
+    :where(.in-select),
+    :where(.in-select)::picker(select) {
+      appearance: base-select;
+    }
+
+    :where(.in-select:not([multiple], [size])) {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: calc(var(--in-space) * 2);
+    }
+
+    :where(.in-select selectedcontent) {
+      display: inline-flex;
+      align-items: baseline;
+      gap: calc(var(--in-space) * 2);
+      min-inline-size: 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    /* A chevron drawn from two borders, sized from the text. */
+    :where(.in-select)::picker-icon {
+      content: "";
+      flex: none;
+      inline-size: 0.45em;
+      block-size: 0.45em;
+      margin-inline: 0.2em;
+      border: solid var(--in-fg-muted);
+      border-width: 0 calc(var(--in-border-width) * 1.5) calc(var(--in-border-width) * 1.5) 0;
+      translate: 0 -25%;
+      rotate: 45deg;
+      transition:
+        rotate var(--in-duration) var(--in-ease),
+        translate var(--in-duration) var(--in-ease);
+    }
+
+    :where(.in-select:open)::picker-icon {
+      translate: 0 25%;
+      rotate: 225deg;
+    }
+
+    /*
+      Open is the resting state. The closed look is a separate rule keyed on the
+      select, so an engine that does not know `:open` shows the picker with no
+      exit animation instead of leaving it invisible.
+    */
+    :where(.in-select)::picker(select) {
+      margin-block: var(--in-space);
+      padding: var(--in-space);
+      border: var(--in-border-width) solid var(--in-border);
+      border-radius: var(--in-radius);
+      background-color: var(--in-surface);
+      color: var(--in-fg);
+      box-shadow: var(--in-shadow);
+      opacity: 1;
+      translate: 0 0;
+      transition:
+        opacity var(--in-duration) var(--in-ease),
+        translate var(--in-duration) var(--in-ease),
+        display var(--in-duration) allow-discrete,
+        overlay var(--in-duration) allow-discrete;
+
+      @starting-style {
+        opacity: 0;
+        translate: 0 calc(var(--in-distance) * -0.5);
+      }
+    }
+
+    :where(.in-select:not(:open))::picker(select) {
+      opacity: 0;
+      translate: 0 calc(var(--in-distance) * -0.5);
+    }
+
+    /* Styled rows are taller than native ones, so the list sizes itself and scrolls past eight. */
+    :where(.in-select:is([multiple], [size])) {
+      block-size: auto;
+      max-block-size: calc(var(--in-control) * 0.85 * 8 + var(--in-space) * 2);
+    }
+
+    :where(.in-select option) {
+      display: flex;
+      align-items: center;
+      gap: calc(var(--in-space) * 2);
+      min-block-size: calc(var(--in-control) * 0.85);
+      padding-block: 0;
+      padding-inline: calc(var(--in-space) * 2 * var(--in-density));
+      border-radius: calc(var(--in-radius) - var(--in-space));
+      cursor: pointer;
+    }
+
+    :where(.in-select option:is(:hover, :focus-visible)) {
+      background-color: var(--in-fill);
+    }
+
+    :where(.in-select option:focus-visible) {
+      outline: var(--in-ring-width) solid var(--in-ring);
+      outline-offset: calc(var(--in-ring-width) * -1);
+    }
+
+    :where(.in-select option:checked) {
+      font-weight: var(--in-weight-strong);
+    }
+
+    :where(.in-select option:disabled) {
+      opacity: var(--in-disabled-opacity);
+      cursor: not-allowed;
+    }
+
+    /* The check mark sits at the end of the row. */
+    :where(.in-select option)::checkmark {
+      order: 1;
+      margin-inline-start: auto;
+      color: var(--in-fg-muted);
+    }
+
+    :where(.in-select option small) {
+      color: var(--in-fg-muted);
+      font-size: var(--in-text-sm);
+      font-weight: normal;
+    }
+
+    :where(.in-select optgroup) {
+      font-weight: normal;
+    }
+
+    :where(.in-select optgroup legend) {
+      padding-block: calc(var(--in-space) * 1.5);
+      padding-inline: calc(var(--in-space) * 2 * var(--in-density));
+      color: var(--in-fg-muted);
+      font-size: var(--in-text-sm);
+      font-weight: var(--in-weight-strong);
+    }
+
+    :where(.in-select hr) {
+      margin-block: var(--in-space);
+      border: 0;
+      border-block-start: var(--in-border-width) solid var(--in-border);
+    }
+  }
+
+  @media (forced-colors: active) {
+    :where(.in-select option:checked) {
+      text-decoration: underline;
+    }
+
+    :where(.in-select:user-invalid, .in-select[aria-invalid="true"]) {
+      border-style: dashed;
+    }
+  }
+}
+
+/*
+  One component adjusting another inside it. These sit in a later layer so they
+  hold whatever order the two component files were loaded in.
+*/
+@layer inert.context {
+  @supports (appearance: base-select) {
+    /* The closed control shows a clone of the chosen option. Keep it compact. */
+    :where(.in-select selectedcontent .in-badge) {
+      display: none;
+    }
+  }
+}

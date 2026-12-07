@@ -1,0 +1,109 @@
+A select for one value. In browsers that support customizable selects (Chrome 135 and later), the picker and its options are styled and an option can hold markup. In other browsers it is the native select.
+
+For several values, see [Multi-select](/docs/components/multi-select/).
+
+## Basic example
+
+```example Field, Option, Select
+<Field inLabel="Plan">
+  <Select name="plan">
+    <Option value="free">Free</Option>
+    <Option value="pro">Pro</Option>
+  </Select>
+</Field>
+```
+
+## Examples
+
+### Options from data
+
+Pass the options as `inOptions` instead of writing them inside. A string is used as both the value and the text. An object is `{ value, content }`, and any other key, such as `disabled`, is an attribute of the `<option>`.
+
+```tsx
+<Select name="size" inOptions={["S", "M", { value: "L", content: "Large", disabled: true }]} />
+```
+
+### Options with markup
+
+An Option can hold markup, such as a `<small>` or a Badge. Browsers without customizable selects show only the text, so write an option that still reads correctly as plain text.
+
+```tsx
+<Select name="plan">
+  <Option value="free">Free</Option>
+  <Option value="pro">
+    Pro <small>For teams</small> <Badge>Popular</Badge>
+  </Option>
+</Select>
+```
+
+### A placeholder option
+
+Add an option with an empty `value` first. With `required`, the browser blocks the submit until another option is chosen.
+
+```tsx
+<Select name="plan" required>
+  <Option value="">Choose a plan</Option>
+  <Option value="free">Free</Option>
+  <Option value="pro">Pro</Option>
+</Select>
+```
+
+### Selected at first
+
+In React, pass the value as `defaultValue` on the Select. In Solid, Astro and Svelte, set `selected` on the Option.
+
+```example Option, Select
+<Select name="plan" defaultValue="pro">
+  <Option value="free">Free</Option>
+  <Option value="pro">Pro</Option>
+</Select>
+--- solid
+<Select name="plan">
+  <Option value="free">Free</Option>
+  <Option value="pro" selected>Pro</Option>
+</Select>
+--- astro
+<Select name="plan">
+  <Option value="free">Free</Option>
+  <Option value="pro" selected>Pro</Option>
+</Select>
+--- svelte
+<Select name="plan">
+  <Option value="free">Free</Option>
+  <Option value="pro" selected>Pro</Option>
+</Select>
+```
+
+### Sizes
+
+`inSize` takes `sm` or `lg`. The default height is the same as a Button and an Input.
+
+```tsx
+<Select name="plan" inSize="sm" inOptions={["Free", "Pro"]} />
+<Select name="plan" inSize="lg" inOptions={["Free", "Pro"]} />
+```
+
+### Reading the value in the browser
+
+`onInValueChange` is called with the chosen value, a string. It is available in React, Solid and Svelte. In React it needs a client component.
+
+```tsx
+<Select name="plan" onInValueChange={setPlan} inOptions={["Free", "Pro"]} />
+```
+
+## Keyboard
+
+The browser handles the keyboard for a `<select>`. The usual keys are:
+
+| Key | Action |
+|---|---|
+| Space, Enter | Opens the picker. |
+| Up, Down | Move between options. |
+| Enter | Chooses the focused option and closes the picker. |
+| Esc | Closes the picker without changing the value. |
+| A letter | Moves to the next option that starts with it. |
+
+## Accessibility
+
+- The select needs a label. Put it in a [Field](/docs/components/field/), or add `aria-label`.
+- Every Option needs a `value`.

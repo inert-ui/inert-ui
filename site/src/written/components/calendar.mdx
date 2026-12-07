@@ -1,0 +1,72 @@
+A month to pick a day from, rendered on the server. Each day is a radio button, so the chosen date is submitted with the form as `YYYY-MM-DD` and picking a day needs no script.
+
+For a single field with the browser's own picker, use [Date picker](/docs/components/date-picker/).
+
+## Basic example
+
+```example Calendar
+<Calendar name="date" inMonth="2026-11" />
+```
+
+`name` is the name the date is submitted under. `inMonth` is the month shown, as `YYYY-MM`. Without it the Calendar shows the month of `value`, or the current month.
+
+## Examples
+
+### Moving between months
+
+Pass `inMonthHref`, a function that returns the address for a month. The Calendar then prints previous and next arrows and menus for the month and the year. All of them are links. The page at that address reads the month and passes it back as `inMonth`.
+
+```tsx
+// `month` comes from the query string, for example ?month=2026-12
+<Calendar name="date" inMonth={month} inMonthHref={(month) => `?month=${month}`} />
+```
+
+Without `inMonthHref` the Calendar shows one month and has no arrows.
+
+### A chosen date and limits
+
+`value`, `min`, `max` and `required` work as on a date input. Days outside `min` and `max` are disabled.
+
+```tsx
+<Calendar name="date" value="2026-11-18" min="2026-11-05" max="2026-12-24" required />
+```
+
+### Weeks that start on Monday
+
+The week starts on Sunday by default.
+
+```tsx
+<Calendar name="date" inWeekStart="monday" />
+```
+
+### Another language
+
+`lang` sets the language of the month and weekday names.
+
+```tsx
+<Calendar name="date" lang="pl" />
+```
+
+### Reading the date in the browser
+
+`onInValueChange` is called with the chosen date as `YYYY-MM-DD`. It is available in React, Solid and Svelte. In React it needs a client component.
+
+```tsx
+<Calendar name="date" onInValueChange={setDate} />
+```
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Tab | Moves focus to the chosen day, or to the first day when none is chosen. Tab again leaves the days. |
+| Arrow keys | Move to the previous or next day and choose it. |
+| Space | Chooses the focused day. |
+
+The days are one native radio group. Up and Down move by one day, not by one week.
+
+## Accessibility
+
+- Each day is a radio button named with its full date, for example "Wednesday, November 18, 2026".
+- The weekday headings show one letter and are named in full for screen readers.
+- The table is named by the month in its caption.

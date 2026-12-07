@@ -1,0 +1,59 @@
+---
+import { Button, DialogFooter, Field, Option, Select } from "inert-ui/astro";
+import { COUNTRIES } from "../data.ts";
+import type { Rejected, Subscriber } from "../forms.ts";
+import CityField from "./CityField.astro";
+import NameField from "./NameField.astro";
+
+interface Props {
+  /** The form as it was turned down, to print it again with what was typed. */
+  rejected?: Rejected<typeof Subscriber> | undefined;
+}
+const { sent = {}, errors = {} } = Astro.props.rejected ?? {};
+const country = sent.country ?? COUNTRIES[0];
+---
+
+<!--
+  With htmx the form is posted in place and swaps itself for the server's
+  answer. Without it, it is an ordinary form and the page answers.
+  htmx hands a parent's attributes down to its children. hx-disinherit keeps
+  these to the form, or the Country select would pick "#add-form" out of its
+  own answer and find nothing.
+-->
+<form
+  id="add-form"
+  action="/"
+  method="post"
+  hx-post="/"
+  hx-target="this"
+  hx-select="#add-form"
+  hx-select-oob="#flash:innerHTML"
+  hx-swap="outerHTML"
+  hx-disinherit="*"
+>
+  <NameField value={sent.name} error={errors.name} />
+  <Field inLabel="Country" inError={errors.country}>
+    <Select
+      id="add-country"
+      name="country"
+      hx-get="/parts/cities"
+      hx-target="#city-field"
+      hx-swap="outerHTML"
+    >
+      {COUNTRIES.map((name) => (
+        <Option value={name} selected={name === country}>
+          {name}
+        </Option>
+      ))}
+    </Select>
+  </Field>
+  <CityField country={country} city={sent.city} error={errors.city} />
+  <DialogFooter>
+    <Button commandfor="add" command="close">
+      Cancel
+    </Button>
+    <Button type="submit" inVariant="primary">
+      Add
+    </Button>
+  </DialogFooter>
+</form>

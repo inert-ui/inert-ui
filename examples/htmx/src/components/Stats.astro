@@ -1,0 +1,52 @@
+---
+// The numbers above the list. The page prints a placeholder and htmx fetches
+// the numbers once it has loaded. After that they are fetched again each time
+// the list changes.
+//
+// The element stays and only what is inside it is swapped. A change can arrive
+// while the first request is out, and htmx keeps that event until the request
+// is done. It asks again only if the element is still there to ask.
+import { Skeleton } from "inert-ui/astro";
+import { numbers } from "../data.ts";
+
+interface Props {
+  /** Whether to print the numbers. Without it, the placeholder that asks for them. */
+  loaded?: boolean;
+}
+const { loaded = false } = Astro.props;
+const { subscribers, active, messages } = loaded
+  ? numbers()
+  : { subscribers: 0, active: 0, messages: 0 };
+---
+
+<div
+  id="stats"
+  hx-get="/stats"
+  hx-trigger={`${loaded ? "" : "load, "}subscribers-changed from:body`}
+  hx-select="#stats > *"
+  hx-swap="innerHTML"
+>
+  {loaded ? (
+    <dl>
+      <div>
+        <dt>Subscribers</dt>
+        <dd>{subscribers}</dd>
+      </div>
+      <div>
+        <dt>Active</dt>
+        <dd>{active}</dd>
+      </div>
+      <div>
+        <dt>Messages sent</dt>
+        <dd>{messages}</dd>
+      </div>
+    </dl>
+  ) : (
+    <>
+      <Skeleton />
+      <noscript>
+        <a href="/stats">See the numbers</a>
+      </noscript>
+    </>
+  )}
+</div>

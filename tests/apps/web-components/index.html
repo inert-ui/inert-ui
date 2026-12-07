@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>inert-ui in a web component</title>
+    <!-- The page's own theme: one variable, set where a page sets it. -->
+    <style>
+      :root {
+        --in-accent: rgb(0, 128, 0);
+      }
+    </style>
+    <script type="module" src="/src/page.ts"></script>
+  </head>
+  <body>
+    <main>
+      <demo-panel></demo-panel>
+    </main>
+
+    <!-- What the component puts in its shadow root: the plain HTML from the docs. -->
+    <template id="demo-panel">
+      <button
+        class="in-button"
+        type="button"
+        data-variant="primary"
+        commandfor="edit"
+        command="show-modal"
+      >
+        Edit profile
+      </button>
+
+      <dialog class="in-dialog" id="edit" aria-labelledby="edit-title">
+        <header class="in-dialog-header">
+          <h2 id="edit-title">Edit profile</h2>
+        </header>
+        <div class="in-field">
+          <label class="in-label" for="name">Display name</label>
+          <input class="in-input" id="name" name="name" />
+        </div>
+        <form method="dialog"><button class="in-button" type="submit">Cancel</button></form>
+        <button
+          class="in-dialog-close"
+          type="button"
+          commandfor="edit"
+          command="close"
+          aria-label="Close"
+        ></button>
+      </dialog>
+
+      <button class="in-button" type="button" commandfor="more" command="toggle-popover">
+        Options
+      </button>
+      <div class="in-popover in-menu" id="more" popover>
+        <a class="in-menu-item" href="#settings">Settings</a>
+        <button class="in-menu-item" type="button">Duplicate</button>
+      </div>
+
+      <div class="in-field">
+        <label class="in-label" for="plan">Plan</label>
+        <select class="in-select" id="plan" name="plan">
+          <button><selectedcontent></selectedcontent></button>
+          <option value="free">Free</option>
+          <option value="pro">Pro</option>
+        </select>
+      </div>
+
+      <label class="in-choice">
+        <input class="in-switch" type="checkbox" switch role="switch" name="alerts" />
+        Email alerts
+      </label>
+    </template>
+  </body>
+</html>

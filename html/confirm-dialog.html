@@ -1,0 +1,32 @@
+<section>
+  <h2>ConfirmDialog</h2>
+  <p>One question, two buttons. Composed from the Dialog, its header and footer, and two Buttons.</p>
+
+  <div class="row">
+    <button class="in-button" type="button" data-variant="danger" id="open-remove" commandfor="remove" command="show-modal">Delete project</button>
+    <button class="in-button" type="button" id="open-archive" commandfor="archive" command="show-modal">Archive project</button>
+  </div>
+
+  <!-- Confirming sends a form. -->
+  <dialog class="in-dialog" id="remove" role="alertdialog" aria-labelledby="remove-title" aria-describedby="remove-description">
+    <header class="in-dialog-header">
+      <h2 id="remove-title">Delete this project?</h2>
+      <p id="remove-description">This can't be undone.</p>
+    </header>
+    <footer class="in-dialog-footer">
+      <form method="dialog"><button class="in-button" type="submit">Cancel</button></form>
+      <form method="post" action="/confirm-dialog?removed=1"><button class="in-button" type="submit" data-variant="danger">Delete</button></form>
+    </footer>
+  </dialog>
+
+  <!-- Confirming closes the dialog. In a framework, a callback hears it. -->
+  <dialog class="in-dialog" id="archive" role="alertdialog" aria-labelledby="archive-title">
+    <header class="in-dialog-header">
+      <h2 id="archive-title">Archive this project?</h2>
+    </header>
+    <footer class="in-dialog-footer">
+      <form method="dialog"><button class="in-button" type="submit">Not now</button></form>
+      <form method="dialog"><button class="in-button" type="submit" data-variant="primary">Archive</button></form>
+    </footer>
+  </dialog>
+</section>

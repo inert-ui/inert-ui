@@ -1,0 +1,79 @@
+A surface that opens next to its button and holds any content. It closes on Esc, on a click outside, and when another popover opens.
+
+## Basic example
+
+Pass the button that opens the popover as `inTrigger`. The Popover generates an `id` and connects the button to it.
+
+```example Button, Popover
+<Popover inTrigger={<Button>What is this?</Button>}>
+  <p>It opens next to its button.</p>
+</Popover>
+--- astro
+<Popover>
+  <Button slot="trigger">What is this?</Button>
+  <p>It opens next to its button.</p>
+</Popover>
+--- svelte
+<Popover>
+  {#snippet inTrigger()}
+    <Button>What is this?</Button>
+  {/snippet}
+  <p>It opens next to its button.</p>
+</Popover>
+```
+
+## Examples
+
+### With controls inside
+
+A Popover can hold form controls. It stays open while the user works inside it.
+
+```tsx
+<Popover inTrigger={<Button>Filters</Button>}>
+  <Checkbox name="active" inLabel="Active only" />
+  <Checkbox name="paid" inLabel="Paid plans" />
+</Popover>
+```
+
+### Opening it from another button
+
+Give the Popover an `id` and set `commandfor` and `command="toggle-popover"` on the button.
+
+```tsx
+<Popover id="info">
+  <p>It opens next to its button.</p>
+</Popover>
+
+<Button commandfor="info" command="toggle-popover">What is this?</Button>
+```
+
+### A plain element as the trigger in Svelte
+
+In Svelte, a Button in the `inTrigger` snippet is connected automatically. A plain element takes the snippet's argument.
+
+```svelte
+<Popover>
+  {#snippet inTrigger(attrs)}
+    <button {...attrs} class="in-button" type="button">Info</button>
+  {/snippet}
+  Hello
+</Popover>
+```
+
+### Position
+
+The Popover is placed next to its trigger with CSS anchor positioning, and moves to another side when there is no room. All supported browsers have anchor positioning. In a browser without it, the popover opens in the middle of the screen.
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Enter, Space | On the trigger: opens or closes the popover. |
+| Tab | Moves into the popover, then on to the rest of the page. |
+| Esc | Closes the popover. Focus returns to the trigger. |
+
+## Accessibility
+
+- A Popover is not modal. The rest of the page stays usable while it is open.
+- Focus stays on the trigger when the popover opens. The content of the popover is next in the Tab order.
+- For a list of actions, use a [Menu](/docs/components/menu/). For a short note, use a [Tooltip](/docs/components/tooltip/).

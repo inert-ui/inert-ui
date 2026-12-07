@@ -1,0 +1,24 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/* A grey shape that stands where content is still to come. It pulses gently. */
+@layer inert.components {
+  :where(.in-skeleton) {
+    display: block;
+    min-block-size: var(--in-icon);
+    border-radius: var(--in-radius);
+    background-color: var(--in-fill);
+    animation: in-skeleton calc(var(--in-duration) * 10) var(--in-ease) infinite alternate;
+  }
+
+  @keyframes in-skeleton {
+    to {
+      opacity: var(--in-disabled-opacity);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(.in-skeleton) {
+      animation: none;
+    }
+  }
+}

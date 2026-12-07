@@ -1,0 +1,57 @@
+A grey placeholder shown where content will appear. It fills the width of its container and has a small default height. Set its size with your own CSS.
+
+## Basic example
+
+```example Skeleton
+<Skeleton style={{ inlineSize: "12rem" }} />
+--- solid
+<Skeleton style={{ "inline-size": "12rem" }} />
+--- astro
+<Skeleton style="inline-size: 12rem" />
+--- svelte
+<Skeleton style="inline-size: 12rem" />
+```
+
+## Examples
+
+### Lines of text
+
+Use one Skeleton for each line, with a shorter last line.
+
+```example Skeleton
+<Skeleton />
+<Skeleton />
+<Skeleton style={{ inlineSize: "60%" }} />
+--- solid
+<Skeleton />
+<Skeleton />
+<Skeleton style={{ "inline-size": "60%" }} />
+--- astro
+<Skeleton />
+<Skeleton />
+<Skeleton style="inline-size: 60%" />
+--- svelte
+<Skeleton />
+<Skeleton />
+<Skeleton style="inline-size: 60%" />
+```
+
+### Another shape
+
+Set `block-size` and `border-radius` for a picture or an avatar.
+
+```example Skeleton
+<Skeleton style={{ inlineSize: "3rem", blockSize: "3rem", borderRadius: "50%" }} />
+--- solid
+<Skeleton style={{ "inline-size": "3rem", "block-size": "3rem", "border-radius": "50%" }} />
+--- astro
+<Skeleton style="inline-size: 3rem; block-size: 3rem; border-radius: 50%" />
+--- svelte
+<Skeleton style="inline-size: 3rem; block-size: 3rem; border-radius: 50%" />
+```
+
+## Accessibility
+
+- A Skeleton has `aria-hidden="true"`, so screen readers skip it.
+- To tell a screen reader user that content is loading, set `aria-busy="true"` on the region that is loading, or show a [Spinner](/docs/components/spinner/) as well.
+- The pulse animation stops when the user has asked for reduced motion.

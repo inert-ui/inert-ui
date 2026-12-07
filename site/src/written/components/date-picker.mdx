@@ -1,0 +1,69 @@
+A date input with the browser's own calendar. The picker works with a keyboard, with a screen reader and on a phone. Its look belongs to the browser and cannot be styled.
+
+To show a month in the page instead, use [Calendar](/docs/components/calendar/).
+
+## Basic example
+
+```example DatePicker, Field
+<Field inLabel="Start date">
+  <DatePicker name="start" />
+</Field>
+```
+
+The value is submitted as `YYYY-MM-DD`, whatever format the browser shows to the user.
+
+## Examples
+
+### Limits
+
+`min` and `max` limit the dates that can be chosen. Both are `YYYY-MM-DD`.
+
+```tsx
+<DatePicker name="start" min="2026-11-05" max="2026-12-24" required />
+```
+
+### A starting date
+
+Use `defaultValue` in React and `value` in Solid, Astro and Svelte.
+
+```example DatePicker
+<DatePicker name="start" defaultValue="2026-11-18" />
+--- solid
+<DatePicker name="start" value="2026-11-18" />
+--- astro
+<DatePicker name="start" value="2026-11-18" />
+--- svelte
+<DatePicker name="start" value="2026-11-18" />
+```
+
+### Sizes
+
+`inSize` takes `sm` or `lg`. The default height is the same as an Input.
+
+```tsx
+<DatePicker name="start" inSize="sm" />
+<DatePicker name="start" inSize="lg" />
+```
+
+### Reading the date in the browser
+
+`onInValueChange` is called with the date as `YYYY-MM-DD`, or with an empty string when the field is cleared. It is available in React, Solid and Svelte. In React it needs a client component.
+
+```tsx
+<DatePicker name="start" onInValueChange={setStart} />
+```
+
+## Keyboard
+
+The browser handles the keyboard for a date field, and the keys differ between browsers. In most of them:
+
+| Key | Action |
+|---|---|
+| Tab | Moves between the day, month and year parts of the field. |
+| Up, Down | Change the focused part. |
+| Space, Enter | Open the calendar. In some browsers this is Alt and Down, or F4. |
+
+## Accessibility
+
+- The field needs a label. Put it in a [Field](/docs/components/field/), or add `aria-label`.
+- The date format shown in the field follows the user's locale, so do not describe a format in the hint.

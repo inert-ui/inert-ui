@@ -1,0 +1,70 @@
+A checkbox. `inLabel` prints it inside a label with its text. For a label with links or other markup, put the Checkbox in a `Choice`. Group several under one question with a `Fieldset`.
+
+## Basic example
+
+```example Checkbox
+<Checkbox name="terms" required inLabel="I accept the terms" />
+```
+
+## Examples
+
+### A label with markup
+
+`inLabel` takes text. For anything else, wrap the Checkbox and its label content in a `Choice`. A click on the content ticks the box, and no `id` is needed.
+
+```example Checkbox, Choice
+<Choice>
+  <Checkbox name="terms" required /> I accept the <a href="/terms">terms</a>
+</Choice>
+```
+
+### A group of checkboxes
+
+Put related checkboxes in a `Fieldset`. Its `<legend>` is the question. Checkboxes with the same `name` send one value for each ticked box.
+
+```example Checkbox, Fieldset
+<Fieldset>
+  <legend>Notify me about</legend>
+  <Checkbox name="notify" value="replies" inLabel="Replies" />
+  <Checkbox name="notify" value="mentions" inLabel="Mentions" />
+</Fieldset>
+```
+
+### Ticked at first
+
+Use `defaultChecked` in React and `checked` in Solid, Astro and Svelte.
+
+```example Checkbox
+<Checkbox name="newsletter" defaultChecked inLabel="Send me the newsletter" />
+--- solid
+<Checkbox name="newsletter" checked inLabel="Send me the newsletter" />
+--- astro
+<Checkbox name="newsletter" checked inLabel="Send me the newsletter" />
+--- svelte
+<Checkbox name="newsletter" checked inLabel="Send me the newsletter" />
+```
+
+### Reading the value in the browser
+
+`onInCheckedChange` is called with `true` or `false` when the box is ticked or cleared. It is available in React, Solid and Svelte. In React it needs a client component.
+
+```tsx
+<Checkbox name="terms" inLabel="I accept the terms" onInCheckedChange={setAccepted} />
+```
+
+### The indeterminate state
+
+HTML has no attribute for the indeterminate state. Set it from script on the element: `checkbox.indeterminate = true`. The state is styled, and its selector is listed under States below.
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Tab | Moves focus to the checkbox. |
+| Space | Ticks or clears it. |
+
+## Accessibility
+
+- The label text is the accessible name of the checkbox. Use `inLabel` or a `Choice`, so that every checkbox has one.
+- With `required`, the browser blocks the submit until the box is ticked and shows its own message.
+- In a group, the `<legend>` is read together with each option. Write it as the question the options answer.

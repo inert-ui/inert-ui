@@ -1,0 +1,110 @@
+---
+// Part of inert-ui. Written by hand, once per framework: with a head or a body
+// given as data it prints them itself, which one description cannot say. It is
+// held to html/table.html like the rest.
+//
+// A data table. Give `inHead` the headings and `inBody` the rows, or the headings in `slot="head"` and the rows as children, or write the whole table inside it. Column settings on a heading, such as `align`, apply to the cells below it. A prop holds no markup in Astro: cells given as data are text, and markup goes in the slot or the children. Prints `<table class="in-table">`.
+import type { HTMLAttributes } from "astro/types";
+import "../../css/tokens.css";
+import "../../css/base.css";
+import "../../css/table.css";
+
+type Text = string | number;
+
+interface Column {
+  /** The alignment of the content: `end` for numbers. On a heading it applies to the whole column; `start` on a cell undoes that. */
+  align?: "start" | "end" | undefined;
+}
+
+/** A heading with settings. Any other key is an attribute of the `<th>`. */
+interface Heading extends Column, Omit<HTMLAttributes<"th">, "align" | "content"> {
+  content: Text;
+  /** The order the column is sorted in, if any: `ascending` or `descending`. Shows an arrow and sets `aria-sort`. */
+  sort?: "ascending" | "descending" | undefined;
+  /** The address the heading links to, such as the one that sorts by this column. */
+  href?: string | undefined;
+  /** Whether the heading is hidden and only names the column for screen readers, as for a column of checkboxes. */
+  hideLabel?: boolean | undefined;
+  /** Whether the cells of this column name their rows, as the first column of names usually does. */
+  rowHeader?: boolean | undefined;
+  /**
+   * The content of this column's cell for one row, as text. Called with each
+   * item of `inBody`; write the item's type on the parameter, as in
+   * `cell: (plan: Plan) => plan.name`, since Astro does not infer it.
+   */
+  cell?: ((row: never) => Text) | undefined;
+}
+
+/** A body cell with settings. Any other key is an attribute of the cell. */
+interface Cell extends Column, Omit<HTMLAttributes<"td">, "align" | "content"> {
+  content: Text;
+}
+
+/** A row with attributes: its cells, and anything a `<tr>` takes. */
+interface Row extends HTMLAttributes<"tr"> {
+  cells: readonly (Text | Cell)[];
+}
+
+interface Props extends HTMLAttributes<"table"> {
+  /** inert-ui: The look of the table: `zebra` shades every other row. Sets `data-variant`. */
+  inVariant?: "zebra" | undefined;
+  /** inert-ui: The height of the rows: `sm` for tighter rows. Sets `data-size`. */
+  inSize?: "sm" | undefined;
+  /** inert-ui: The column headings, as text or headings with settings such as `align` and `sort`. For markup, write the `<th>`s in `slot="head"`. */
+  inHead?: readonly (Text | Heading)[] | undefined;
+  /**
+   * inert-ui: The rows, in place of children: your own items when every heading
+   * has a `cell`, otherwise a list of cells per row.
+   */
+  inBody?: readonly (readonly (Text | Cell)[] | Row)[] | readonly unknown[] | undefined;
+}
+
+const { inVariant, inSize, inHead = [], inBody, class: className, ...rest } = Astro.props;
+const attrs: HTMLAttributes<"table"> = { ...rest, "data-variant": inVariant, "data-size": inSize };
+const slotted = Astro.slots.has("head") ? await Astro.slots.render("head") : "";
+
+/** An object with settings, as opposed to text. */
+const settings = <T extends object>(value: unknown): value is T => typeof value === "object" && value !== null;
+/** Start is where a cell sits anyway, so only `end` is written. */
+const end = (align: Column["align"]) => (align === "end" ? align : undefined);
+
+/** A column that makes its cells, as opposed to a heading alone. */
+const makes = (value: unknown): value is Heading & { cell: (row: unknown) => Text } =>
+  settings<Heading>(value) && typeof value.cell === "function";
+// When the columns make their cells, each row is one of the consumer's items.
+const made = inHead.some(makes);
+
+const headings = inHead.map((cell) => {
+  if (!settings<Heading>(cell)) return { attrs: { scope: "col" }, content: cell, href: undefined, hidden: false };
+  const { content, align, sort, href, hideLabel, rowHeader, cell: makesCells, ...own } = cell;
+  void [rowHeader, makesCells];
+  const label = hideLabel ? { "aria-label": String(content) } : {};
+  return {
+    attrs: { scope: "col", "data-align": end(align), "aria-sort": sort, ...label, ...own },
+    content,
+    href,
+    hidden: !!hideLabel,
+  };
+});
+// What each column asks of the cells below its heading.
+const columns = inHead.map((cell) => (settings<Heading>(cell) ? cell : undefined));
+const rows = inBody?.map((row) => {
+  const { cells, ...own } = made
+    ? { cells: inHead.map((column) => (makes(column) ? column.cell(row) : "")) }
+    : Array.isArray(row)
+      ? { cells: row as readonly (Text | Cell)[] }
+      : (row as Row);
+  return {
+    attrs: own,
+    cells: cells.map((cell, c) => {
+      const column = columns[c];
+      const { content, align = column?.align, ...given } = settings<Cell>(cell) ? cell : { content: cell };
+      const header = !!column?.rowHeader;
+      return { header, content, attrs: { ...(header ? { scope: "row" } : {}), "data-align": end(align), ...given } };
+    }),
+  };
+});
+const headed = headings.length > 0 || slotted.trim() !== "";
+---
+
+<table {...attrs} class:list={["in-table", className]}>{headed || rows ? <Fragment>{headed ? <thead><tr>{headings.map((h) => <th {...h.attrs}>{h.hidden ? null : h.href ? <a href={h.href}>{h.content}</a> : h.content}</th>)}<Fragment set:html={slotted} /></tr></thead> : null}<tbody>{rows ? rows.map((row) => <tr {...row.attrs}>{row.cells.map((cell) => cell.header ? <th {...cell.attrs}>{cell.content}</th> : <td {...cell.attrs}>{cell.content}</td>)}</tr>) : <slot />}</tbody></Fragment> : <slot />}</table>

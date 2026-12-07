@@ -1,0 +1,32 @@
+A ring that turns while something loads. A screen reader announces it as "Loading".
+
+## Basic example
+
+```example Spinner
+<Spinner />
+```
+
+## Examples
+
+### Another label
+
+Change what a screen reader says with `aria-label`.
+
+```tsx
+<Spinner aria-label="Saving" />
+```
+
+### Next to text
+
+When text next to the Spinner already says what is happening, hide the Spinner from screen readers so that it is not read twice.
+
+```tsx
+<Button disabled>
+  <Spinner aria-hidden="true" /> Saving
+</Button>
+```
+
+## Accessibility
+
+- The Spinner has `role="status"`. When it is added to the page, a screen reader announces its label after it finishes what it is reading.
+- The ring stops turning when the user has asked for reduced motion. It stays visible.

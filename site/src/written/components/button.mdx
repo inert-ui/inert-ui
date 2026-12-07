@@ -1,0 +1,101 @@
+A button. It accepts every attribute of a native `<button>`. Unlike a native button, it does not submit a form unless you set `type="submit"`.
+
+## Basic example
+
+```example Button
+<Button inVariant="primary">Save</Button>
+```
+
+## Examples
+
+### Variants
+
+`inVariant` sets the look. Without it the Button has a border and no fill.
+
+```tsx
+<Button>Cancel</Button>
+<Button inVariant="primary">Save</Button>
+<Button inVariant="secondary">Save draft</Button>
+<Button inVariant="outline">Preview</Button>
+<Button inVariant="danger">Delete</Button>
+<Button inVariant="ghost">Skip</Button>
+<Button inVariant="link">Learn more</Button>
+```
+
+| Variant | Use it for |
+|---|---|
+| `primary` | The main action of a screen or a form. |
+| `secondary` | An action next to the main one. A tint of the accent colour. |
+| `outline` | An accent border with no fill. |
+| `danger` | A destructive action, such as deleting. |
+| `ghost` | A low-emphasis action. No border or fill until hovered. |
+| `link` | An action that should read as a link. |
+
+### Sizes
+
+`inSize` takes `sm` or `lg`. The default height is the same as an Input and a Select, so they line up in a row.
+
+```tsx
+<Button inSize="sm">Small</Button>
+<Button>Default</Button>
+<Button inSize="lg">Large</Button>
+```
+
+### Submitting a form
+
+The Button prints `type="button"`. Set `type="submit"` on the button that submits a form.
+
+```tsx
+<form action="/subscribers" method="post">
+  <Input name="email" type="email" required />
+  <Button type="submit" inVariant="primary">Subscribe</Button>
+</form>
+```
+
+Inside a Dialog's `<form method="dialog">` the Button gets `type="submit"` automatically. See [Dialog](/docs/components/dialog/).
+
+### With a React server action
+
+Native props pass through, including React's `formAction`.
+
+```tsx
+<form>
+  <Button type="submit" formAction={saveDraft}>Save draft</Button>
+  <Button type="submit" formAction={publish} inVariant="primary">Publish</Button>
+</form>
+```
+
+### Opening a dialog or a popover
+
+A Dialog, Popover or Menu takes its button as `inTrigger` and connects it. To connect a button yourself, use the native `commandfor` and `command` attributes.
+
+```tsx
+<Button commandfor="filters" command="show-modal">Filters</Button>
+```
+
+### A link that looks like a button
+
+The Button always prints a `<button>`. For a link, put the class on an `<a>`. Variants and sizes are `data-variant` and `data-size`.
+
+```example
+<a className="in-button" data-variant="primary" href="/docs">Get started</a>
+--- solid
+<a class="in-button" data-variant="primary" href="/docs">Get started</a>
+--- astro
+<a class="in-button" data-variant="primary" href="/docs">Get started</a>
+--- svelte
+<a class="in-button" data-variant="primary" href="/docs">Get started</a>
+```
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Enter, Space | Activates the button. |
+| Tab | Moves focus to the next focusable element. A disabled button is skipped. |
+
+## Accessibility
+
+- A button that shows only an icon needs a name. Add `aria-label`, for example `aria-label="Close"`.
+- The focus ring is shown for keyboard focus and not for a click. It uses `:focus-visible`.
+- `disabled` removes the button from the Tab order. To keep it focusable, so that a screen reader user can find out why it is unavailable, use `aria-disabled="true"` instead. It is styled the same way, but it does not block the click: ignore the action in your handler.

@@ -1,0 +1,22 @@
+---
+// The sender's form, as a page of its own. It answers its own form. With htmx
+// the card on the Messages page fetches this page and shows its #sender in place.
+import SenderCard from "../components/SenderCard.astro";
+import { setSender } from "../data.ts";
+import { read, Sender } from "../forms.ts";
+import Page from "../layouts/Page.astro";
+
+const form = await read(Astro.request, Sender);
+if (form?.ok) {
+  setSender(form.values);
+  return Astro.redirect("/messages", 303);
+}
+if (form) Astro.response.status = 422;
+---
+
+<Page title="Sender">
+  <header class="page-head">
+    <h1>Sender</h1>
+  </header>
+  <SenderCard edit rejected={form} />
+</Page>

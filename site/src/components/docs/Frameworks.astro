@@ -1,0 +1,9 @@
+---
+// Where the library runs, as cards: each links to how it is used there.
+import { also, frameworks } from "../../data/frameworks.ts";
+import Marks from "../Marks.astro";
+---
+
+<div class="not-content">
+  <Marks marks={[...frameworks, ...also]} links />
+</div>

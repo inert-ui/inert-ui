@@ -1,0 +1,69 @@
+# The site
+
+inertui.dev: a home page, the docs, a page per component and the recipes. Static files built by Astro and Starlight. It uses the library the way a consumer does.
+
+## Run it
+
+```
+pnpm build             at the repository's root: the site imports the built library
+pnpm --dir site dev
+pnpm apps site         builds the site as CI does
+```
+
+`tests/apps/site.spec.ts` tests the built files, in three engines.
+
+## Where things are
+
+| Path | What it is |
+|---|---|
+| `src/content/docs/index.mdx` | The home page. |
+| `src/content/docs/docs/` | The written docs pages and the recipes. Their addresses start with `/docs`. |
+| `src/written/components/<name>.mdx` | What a person writes for a component page: an opening, Basic example, Examples, Keyboard, Accessibility. |
+| `src/generate/` | Writes one page per component before Starlight reads its content, from `components/`, `snippets/` and `css/`. Those pages are not in git. |
+| `src/generate/pages.ts` | Which components each page documents. A new component is added here. |
+| `src/generate/sidebar.ts` | The sidebar's groups and pages. Starlight and `llms.txt` both read it. |
+| `src/data/copy.ts` | Every string of the frame and the home page. |
+| `src/data/facts.ts`, `stars.ts` | The facts in the hero's table, and the star count, asked for at build with no token. |
+| `src/data/frameworks.ts` | The frameworks and what else the library works with, each with its mark from the `simple-icons` package. |
+| `src/components/frame/` | The parts of Starlight the site replaces. |
+| `src/styles/` | `layers.css` declares the layer order first; `site.css` is the site's stylesheet. |
+
+The site reads four things outside its own folder: `components/`, `snippets/`, `css/` and `CHEATSHEET.md`. Never `docs/`.
+
+## A component page
+
+Top to bottom: the title, the summary and the level; the component, working; Basic example with a tab per framework; Plain HTML from `snippets/`; Styling; Examples; Keyboard; Accessibility; Component API; Standards.
+
+The API tables (Props, Markup, States) and the Standards are generated from the description, so a page cannot disagree with the package. A test fails if a description has a prop that no page shows.
+
+An example that differs between frameworks is one code block marked `example`, with a part for each framework that differs. `src/generate/examples.ts` turns it into tabs and writes the import line.
+
+## How the docs pages are written
+
+They are developer documentation, not a landing page.
+
+1. Full sentences that say what a thing does and how to use it. Start with what the reader does: pass, set, add, use. "Pass the button that opens the dialog as `inTrigger`."
+2. No slogans and no rhythm. Say the fact.
+3. Say the detail a developer needs: the default, the accepted values, which browsers support it, and what happens in a browser that does not.
+4. No line that only restates its heading. No introduction to a table or a code block unless it adds something.
+5. Standard terms: prop, attribute, default, selector, element. The library's own word "prints" stays.
+6. Where frameworks differ, say how in one sentence and show the code per framework.
+7. Every claim can be checked in the repository or in a browser. A claim about focus or the keyboard is tested or tried before it is written.
+
+Words: say "server-safe" or "stays a server component", not "no-JS" or "zero JavaScript". Say "client-side JavaScript" when the browser is what is meant, "opt-in JS", "plain HTML", "40 CSS variables", "composed". The pitch is never "no JavaScript": a server component can run plenty of it.
+
+It does not say "works in Safari" for anything that was only run in Playwright's WebKit.
+
+## The look
+
+- Colour comes from the library's variables only. The site sets none of its own, so it is also the proof that the default can be restyled.
+- Ink draws the structure. The accent marks what can be pressed and where you are. No grey text for labels.
+- Live examples sit in an element with Starlight's `not-content` class, so the docs' styles do not reach into them.
+- Every live example works with scripting off, and a test says so. The pages carry Starlight's script; the components do not need it.
+
+## Public as it is
+
+- Static files only. No server code, no environment variable, no secret. `wrangler.jsonc` names an assets directory and nothing else.
+- It is deployed from Cloudflare's side, which builds from its own connection to the repository. There is no deploy workflow here and no Cloudflare token in GitHub.
+- No page asks another host for anything: the typefaces are served by the site, and there is no analytics script, badge image or CDN. A test checks the built files for requests to another host, for key shapes and for people's addresses.
+- `robots.txt` allows everything. `llms.txt`, `llms-full.txt` and `llms-small.txt` are written at build and are not files in the repository. `src/generate/llms.ts` writes `llms.txt` in the shape of llmstxt.org: a summary, then every page of the sidebar with a link and its description. The `starlight-llms-txt` plugin writes the other two from the pages' text.

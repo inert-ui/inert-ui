@@ -1,0 +1,249 @@
+---
+// One sheet of working components. Nothing here needs script: the theme switch
+// is two radios and one :has() rule, whose values are read from the Ledger
+// theme at build so they cannot drift from it.
+import {
+  Accordion,
+  Badge,
+  Breadcrumb,
+  Button,
+  Calendar,
+  Checkbox,
+  Dialog,
+  Drawer,
+  DialogBody,
+  DialogFooter,
+  Field,
+  Fieldset,
+  Input,
+  Menu,
+  MenuItem,
+  MenuLink,
+  Option,
+  Popover,
+  Radio,
+  Select,
+  Separator,
+  Slider,
+  Switch,
+  Table,
+  Tooltip,
+} from "inert-ui/astro";
+import ledger from "inert-ui/themes/ledger.css?raw";
+import { faq } from "../../data/copy.ts";
+
+// The rule itself, not the word in the file's comment.
+const themed = ledger.replace(/^:root(?=\s*\{)/m, ".demo:has(#theme-ledger:checked)");
+if (themed === ledger) throw new Error("themes/ledger.css has no :root rule to move");
+
+const people = [
+  { name: "Anna Kowalska", plan: "Pro", messages: "1,204", status: "Active", picked: true },
+  { name: "Jan Nowak", plan: "Free", messages: "87", status: "Active", picked: false },
+  { name: "Ola Zielińska", plan: "Team", messages: "15,930", status: "Paused", picked: false },
+  { name: "Piotr Wiśniewski", plan: "Pro", messages: "642", status: "Active", picked: false },
+];
+---
+
+<style is:inline set:html={themed}></style>
+
+<section class="demo not-content" aria-label="Components">
+  <div class="demo-bar">
+    <span class="site-label demo-name">Components</span>
+    <div class="demo-theme" role="radiogroup" aria-labelledby="theme-label">
+      <span class="site-label" id="theme-label">
+        Theme
+      </span>
+      <Radio name="theme" id="theme-default" checked inLabel="Default" />
+      <Radio name="theme" id="theme-ledger" inLabel="Ledger" />
+    </div>
+  </div>
+
+  <div class="demo-cells">
+    <div class="demo-cell">
+      <div class="site-label demo-name">Button</div>
+      <div class="demo-row">
+        <Button inVariant="primary">Save</Button>
+        <Button inVariant="secondary">Save draft</Button>
+        <Button inVariant="outline">Preview</Button>
+        <Button>Cancel</Button>
+        <Button inVariant="danger">Delete</Button>
+        <Button inVariant="ghost">Skip</Button>
+        <Button inVariant="link">Learn more</Button>
+      </div>
+    </div>
+
+    <div class="demo-cell">
+      <div class="site-label demo-name">Field</div>
+      <Field inLabel="Email" inHint="We only use it to sign you in.">
+        <Input type="email" name="email" placeholder="you@example.com" />
+      </Field>
+      <Field inLabel="Messages a month">
+        <Slider name="volume" value="40" />
+      </Field>
+    </div>
+
+    <div class="demo-cell">
+      <div class="site-label demo-name">Dialog</div>
+      <div class="demo-row">
+        <Dialog
+          inTitle="Edit profile"
+          inDescription="Shown on your public page."
+          inBackdrop="blur"
+          closedby="any"
+        >
+          <Button slot="trigger">Edit profile</Button>
+          <Field inLabel="Display name">
+            <Input name="name" value="Vlad" />
+          </Field>
+          <DialogFooter>
+            <form method="dialog">
+              <Button>Cancel</Button>
+            </form>
+            <form method="dialog">
+              <Button inVariant="primary">Save</Button>
+            </form>
+          </DialogFooter>
+        </Dialog>
+        <Drawer inTitle="Filters" inDescription="Narrow the list." closedby="any">
+          <Button slot="trigger">Filters</Button>
+          <DialogBody>
+            <Checkbox name="active" inLabel="Active only" />
+          </DialogBody>
+          <DialogFooter>
+            <form method="dialog">
+              <Button>Close</Button>
+            </form>
+          </DialogFooter>
+        </Drawer>
+        <Dialog>
+          <Button slot="trigger" inVariant="danger">
+            Delete project
+          </Button>
+          <h2>Delete this project?</h2>
+          <p>This can't be undone.</p>
+          <form method="dialog">
+            <Button>Cancel</Button>
+            <Button inVariant="danger">Delete</Button>
+          </form>
+        </Dialog>
+      </div>
+    </div>
+
+    <div class="demo-cell">
+      <div class="site-label demo-name">Menu</div>
+      <Breadcrumb
+        inItems={[{ content: "Home", href: "/" }, { content: "Lists", href: "/" }, "Subscribers"]}
+      />
+      <div class="demo-row">
+        <Menu>
+          <Button slot="trigger">Options</Button>
+          <MenuLink href="/docs/">Settings</MenuLink>
+          <MenuItem>Duplicate</MenuItem>
+          <Separator />
+          <MenuItem inVariant="danger">Delete</MenuItem>
+        </Menu>
+      </div>
+    </div>
+
+    <div class="demo-cell">
+      <div class="site-label demo-name">Popover</div>
+      <div class="demo-row">
+        <Popover>
+          <Button slot="trigger">What is this?</Button>
+          <p>
+            <strong>A popover holds anything.</strong>
+          </p>
+          <p>It opens next to its button, and closes on Esc or a click outside.</p>
+        </Popover>
+      </div>
+    </div>
+
+    <div class="demo-cell">
+      <div class="site-label demo-name">Tooltip</div>
+      <div class="demo-row">
+        <span>Seats</span>
+        <Tooltip inTrigger="?" inTriggerLabel="About seats">
+          Everyone who can sign in counts as a seat.
+        </Tooltip>
+      </div>
+      <div class="demo-row">
+        <Tooltip>
+          <Button slot="trigger">What does archiving do?</Button>
+          An archived project is read-only. Nothing in it is deleted.
+        </Tooltip>
+      </div>
+    </div>
+
+    <div class="demo-cell demo-cell-wide">
+      <div class="site-label demo-name">Table</div>
+      <Table>
+        <Fragment slot="head">
+          <th scope="col" aria-label="Select"></th>
+          <th scope="col" aria-sort="ascending">
+            <a href="/">Name</a>
+          </th>
+          <th scope="col">Plan</th>
+          <th scope="col" data-align="end">
+            Messages
+          </th>
+          <th scope="col">Status</th>
+        </Fragment>
+        {people.map((person) => (
+          <tr>
+            <td>
+              <Checkbox name="ids" aria-label={`Select ${person.name}`} checked={person.picked} />
+            </td>
+            <th scope="row">{person.name}</th>
+            <td>{person.plan}</td>
+            <td data-align="end">{person.messages}</td>
+            <td>
+              <Badge>{person.status}</Badge>
+            </td>
+          </tr>
+        ))}
+      </Table>
+    </div>
+
+    <div class="demo-cell">
+      <div class="site-label demo-name">Calendar</div>
+      <Calendar name="due" value="2026-11-29" />
+    </div>
+
+    <div class="demo-cell">
+      <div class="site-label demo-name">Select</div>
+      <Field inLabel="Plan">
+        <Select name="plan">
+          <Option value="free">Free plan</Option>
+          <Option value="pro">Pro plan</Option>
+          <Option value="team">Team plan</Option>
+        </Select>
+      </Field>
+      <Field inLabel="Tags">
+        <Select name="tags" inMultiple inLabel="Choose tags">
+          <Option value="css">CSS</Option>
+          <Option value="html" selected>
+            HTML
+          </Option>
+          <Option value="js">JavaScript</Option>
+        </Select>
+      </Field>
+    </div>
+
+    <div class="demo-cell">
+      <div class="site-label demo-name">Switch</div>
+      <Switch name="alerts" checked inLabel="Email alerts" />
+      <Switch name="digest" inLabel="Weekly digest" />
+      <Fieldset>
+        <legend>Plan</legend>
+        <Radio name="plan-radio" value="free" checked inLabel="Free" />
+        <Radio name="plan-radio" value="pro" inLabel="Pro" />
+        <Radio name="plan-radio" value="team" inLabel="Team" />
+      </Fieldset>
+    </div>
+
+    <div class="demo-cell demo-cell-wide">
+      <div class="site-label demo-name">Accordion</div>
+      <Accordion inExclusive inItems={faq} />
+    </div>
+  </div>
+</section>

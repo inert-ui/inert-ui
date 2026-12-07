@@ -1,0 +1,25 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+@layer inert.base {
+  :where([class^="in-"], [class*=" in-"]) {
+    box-sizing: border-box;
+  }
+
+  /*
+    Reduced motion must hold whatever a theme does. A theme sets the motion
+    tokens on :root, which would undo the reduced values in tokens.css. Here
+    they are set on each component itself, and a value on the element beats
+    one it inherits.
+  */
+  @media (prefers-reduced-motion: reduce) {
+    :where([class^="in-"], [class*=" in-"]) {
+      --in-duration: 0.01ms;
+      --in-distance: 0rem;
+    }
+  }
+
+  /* A page behind a modal dialog should not scroll. */
+  :where(:root:has(.in-dialog:modal)) {
+    overflow: hidden;
+  }
+}

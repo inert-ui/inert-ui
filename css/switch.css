@@ -1,0 +1,69 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+@import "./mark.css";
+
+/* A checkbox drawn as a track and a thumb. The markup adds role="switch". */
+@layer inert.components {
+  :where(.in-switch) {
+    justify-content: start;
+    inline-size: calc(var(--in-icon) * 2.25);
+    block-size: calc(var(--in-icon) * 1.25);
+    padding-inline: var(--in-border-width);
+    border-color: transparent;
+    border-radius: var(--in-icon);
+    background-color: color-mix(
+      in oklab,
+      var(--in-border),
+      var(--in-fg) calc(var(--in-hover-mix) * 4)
+    );
+  }
+
+  :where(.in-switch:hover:not(:disabled, :checked)) {
+    border-color: transparent;
+    background-color: color-mix(
+      in oklab,
+      var(--in-border),
+      var(--in-fg) calc(var(--in-hover-mix) * 6)
+    );
+  }
+
+  /* This file set the track's colour, so it sets the checked one too. */
+  :where(.in-switch:checked) {
+    background-color: var(--in-accent);
+  }
+
+  /* The thumb. It moves by a margin, so it follows the writing direction. */
+  :where(.in-switch)::before {
+    content: "";
+    inline-size: calc(var(--in-icon) * 1.25 - var(--in-border-width) * 4);
+    block-size: calc(var(--in-icon) * 1.25 - var(--in-border-width) * 4);
+    border-radius: 50%;
+    background-color: var(--in-surface);
+    box-shadow: var(--in-shadow-sm);
+    transition: margin-inline-start var(--in-duration) var(--in-ease);
+  }
+
+  :where(.in-switch:checked)::before {
+    margin-inline-start: var(--in-icon);
+    background-color: currentColor;
+  }
+
+  @media (forced-colors: active) {
+    :where(.in-switch) {
+      border-color: ButtonText;
+      background-color: Canvas;
+    }
+
+    :where(.in-switch:checked) {
+      border-color: Highlight;
+      background-color: Highlight;
+    }
+
+    :where(.in-switch)::before {
+      background-color: ButtonText;
+    }
+
+    :where(.in-switch:checked)::before {
+      background-color: HighlightText;
+    }
+  }
+}

@@ -1,0 +1,24 @@
+---
+// Star and npm, in place of Starlight's row of icons.
+import { site } from "../../data/copy.ts";
+import { stars } from "../../data/stars.ts";
+---
+
+<a class="in-button" data-size="sm" data-variant="outline" href={site.repository}>
+  <svg
+    aria-hidden="true"
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linejoin="round"
+  >
+    <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"></path>
+  </svg>
+  Star{stars && <span class="site-stars">{stars}</span>}
+</a>
+<a class="in-button" data-size="sm" href={site.npm}>
+  npm
+</a>

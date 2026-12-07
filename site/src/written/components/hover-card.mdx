@@ -1,0 +1,52 @@
+A card with more about a link, shown while the pointer rests on the link or the link has keyboard focus.
+
+It depends on interest invokers (the `interestfor` attribute), which only Chrome 142 and later support. In other browsers the link is a plain link and the card is never shown. Do not put anything in the card that the user needs.
+
+## Basic example
+
+```example HoverCard
+<HoverCard
+  inTrigger={<a href="/people/anna">Anna Kowalska</a>}
+  inTitle="Anna Kowalska"
+  inSubtitle="Joined March 2024"
+>
+  Writes the weekly digest.
+</HoverCard>
+--- astro
+<HoverCard inTitle="Anna Kowalska" inSubtitle="Joined March 2024">
+  <a slot="trigger" href="/people/anna">Anna Kowalska</a>
+  Writes the weekly digest.
+</HoverCard>
+--- svelte
+<HoverCard inTitle="Anna Kowalska" inSubtitle="Joined March 2024">
+  {#snippet inTrigger(attrs)}
+    <a {...attrs} href="/people/anna">Anna Kowalska</a>
+  {/snippet}
+  Writes the weekly digest.
+</HoverCard>
+```
+
+## Examples
+
+### Content only
+
+`inTitle` and `inSubtitle` are optional. Without them the card prints only its content.
+
+```tsx
+<HoverCard inTrigger={<a href="/docs/styling">40 variables</a>}>
+  Colours, sizes, radius, shadows and motion.
+</HoverCard>
+```
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Tab | Moves focus to the link. In a browser with interest invokers, the card is shown. |
+| Enter | Follows the link. |
+| Esc | Hides the card. |
+
+## Accessibility
+
+- The card is extra information. It is not available on touch screens or in browsers without interest invokers, so the page must work without it.
+- Do not put links or buttons in the card. It closes when the pointer or focus leaves the link.

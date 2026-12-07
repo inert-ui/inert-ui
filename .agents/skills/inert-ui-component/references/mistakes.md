@@ -1,0 +1,41 @@
+# Mistakes made once
+
+Each of these cost a red build or a wrong component. Read before you repeat one.
+
+## CSS
+
+- **Load order.** A recipe imported by two component files applied at its last position and undid a component. Never rely on source order between files. Check with `?reverse`.
+- **A component overriding a recipe must restate the states it broke.** Switch set its own track colour and lost the checked colour.
+- **`cursor: pointer` only where not disabled.** A later file undid the shared disabled rule.
+- **A scroll container clips focus rings.** Give it block padding for the ring.
+- **A part named too generally.** `.in-options` failed the ownership test; a part carries its component's name, `.in-multiselect-options`.
+- **Rules that touch another component's class** (`.in-checkbox` or `.in-popover` from the multi-select) failed in the components layer. They belong in `inert.context`.
+- **A CSS counter counts only what is rendered.** The multi-select's closed list is hidden with `visibility`, not `display`.
+- **A theme setting `--in-duration`** brought motion back under reduced motion.
+
+## Generator and frameworks
+
+- **A walk over children must keep a single child single**, or a Field inside a Dialog receives an array.
+- **Do not change a shared reader for one component.** Changing what `value` hands back for the multi-select changed Input and Textarea too, and was reverted.
+- **Do not count who took a context value.** In Svelte a new component mounts before the old one is destroyed, so "the first one takes it" left a swapped trigger unwired. Offer and take, with no bookkeeping.
+- **Calling a component as a function in a test** breaks once it returns other components. Render it.
+- **A test that lists files in `dist/`** must filter to the described components, or a helper such as `Trigger.svelte` trips it.
+- **Code kept inside a template string** is not type-checked, linted or formatted. Make it a file in `generator/runtime/`.
+- **Two shipped files that differ only in case** (`calendar.js` and `Calendar.js`) cannot both exist on macOS and Windows. A test fails them.
+- **A file the linter cannot resolve.** A SvelteKit app's `tsconfig` exists only after its own sync, so ESLint skips that app and `svelte-check` covers it.
+
+## Tests and engines
+
+- **Engines differ in native behaviour.** Test what all engines share.
+- **The debug stylesheet's first run found the fixtures wrong:** options with no value. Run `?debug` on every new fixture.
+- **A chain of commands that does not stop** pushed a commit with a formatting failure. Gate the push on `pnpm check`.
+
+## Judgement
+
+- **Adding a small script to make something nicer.** No. The markup has to work without it.
+- **Adding `role="menu"`, `role="tablist"` and friends.** Only if the browser supplies the full keyboard model without script.
+- **A friendly unprefixed prop name.** The naming test fails it, and it hides what is native.
+- **A new token.** 40 is a budget. Ask.
+- **A polyfill for what Safari lacks.** No. Make it an enhancement with a fallback and record it in `docs/platform.md`.
+- **Tailwind, Sass or CSS-in-JS.** No. Plain CSS with nesting, layers and `:where()`.
+- **Reopening a recorded decision in code.** Raise it in an issue instead.

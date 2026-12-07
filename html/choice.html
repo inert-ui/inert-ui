@@ -1,0 +1,46 @@
+<section>
+  <h2>Checkbox</h2>
+  <form class="stack" action="/choice">
+    <label class="in-choice">
+      <input class="in-checkbox" type="checkbox" name="terms" id="terms" required>
+      I accept the terms
+    </label>
+    <label class="in-choice">
+      <input class="in-checkbox" type="checkbox" name="news" id="news" value="yes" checked>
+      Send me the newsletter, which goes out about once a month and can be stopped from any issue
+    </label>
+    <label class="in-choice">
+      <input class="in-checkbox" type="checkbox" disabled>
+      Not available
+    </label>
+    <label class="in-choice">
+      <input class="in-checkbox" type="checkbox" checked disabled>
+      Always on
+    </label>
+
+    <fieldset class="in-fieldset" id="plan-group">
+      <legend>Plan</legend>
+      <label class="in-choice"><input class="in-radio" type="radio" name="plan" id="plan-free" value="free" checked> Free</label>
+      <label class="in-choice"><input class="in-radio" type="radio" name="plan" id="plan-pro" value="pro"> Pro</label>
+      <label class="in-choice"><input class="in-radio" type="radio" name="plan" id="plan-team" value="team"> Team</label>
+      <label class="in-choice"><input class="in-radio" type="radio" name="plan" value="gov" disabled> Government</label>
+    </fieldset>
+
+    <label class="in-choice">
+      <input class="in-switch" type="checkbox" switch role="switch" name="alerts" id="alerts" value="on">
+      Email alerts
+    </label>
+    <label class="in-choice">
+      <input class="in-switch" type="checkbox" switch role="switch" name="digest" id="digest" value="on" checked>
+      Weekly digest
+    </label>
+    <label class="in-choice">
+      <input class="in-switch" type="checkbox" switch role="switch" disabled>
+      Not available
+    </label>
+
+    <div class="row">
+      <button class="in-button" type="submit" data-variant="primary" id="save">Save</button>
+    </div>
+  </form>
+</section>

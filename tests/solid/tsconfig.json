@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": { "jsx": "preserve", "jsxImportSource": "@solidjs/web" },
+  "include": [
+    "**/*",
+    "../../generated/solid/**/*",
+    "../../types/css.d.ts",
+    "../../types/solid.d.ts"
+  ],
+  "exclude": []
+}

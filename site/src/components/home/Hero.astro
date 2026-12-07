@@ -1,0 +1,38 @@
+---
+import { hero } from "../../data/copy.ts";
+import { facts, version } from "../../data/facts.ts";
+import Marks from "../Marks.astro";
+---
+
+<section class="home-hero">
+  <div class="home-hero-text">
+    <h1>
+      {hero.headline} <span class="home-hero-quiet">{hero.tagline}</span>
+    </h1>
+    <p>{hero.sentence}</p>
+    <div class="home-hero-row">
+      <code class="home-install">
+        <span aria-hidden="true">$</span>
+        {hero.install}
+      </code>
+      <a class="in-button" data-variant="primary" data-size="lg" href={hero.start.href}>
+        {hero.start.text}
+      </a>
+      <a class="in-button" data-variant="outline" data-size="lg" href={hero.docs.href}>
+        {hero.docs.text}
+      </a>
+    </div>
+  </div>
+  <dl class="home-facts">
+    <div class="home-facts-title site-label">
+      <span>{hero.facts}</span>
+      <span>{version}</span>
+    </div>
+    {facts.map(([label, value]) => (
+      <div class="home-facts-row">
+        <dt class="site-label">{label}</dt>
+        <dd>{typeof value === "string" ? value : <Marks marks={value} />}</dd>
+      </div>
+    ))}
+  </dl>
+</section>

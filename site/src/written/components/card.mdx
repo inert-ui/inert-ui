@@ -1,0 +1,68 @@
+A bordered surface that groups related content. `inTitle` and `inDescription` print a header. A `<footer>` inside the Card aligns its buttons to the end.
+
+## Basic example
+
+```example Button, Card
+<Card inTitle="Pro plan" inDescription="For teams that send every day.">
+  <p>5 seats, 20,000 messages a month.</p>
+  <footer>
+    <Button>Compare</Button>
+    <Button inVariant="primary">Upgrade</Button>
+  </footer>
+</Card>
+```
+
+## Examples
+
+### Content only
+
+All props are optional. Without `inTitle` and `inDescription` the Card prints no header.
+
+```tsx
+<Card>
+  <p>Invoices are sent on the first day of each month.</p>
+</Card>
+```
+
+### Another heading level
+
+`inTitle` prints an `<h3>`. For another level, write the header yourself with the class `in-card-header`.
+
+```example Card
+<Card>
+  <header className="in-card-header">
+    <h2>Billing</h2>
+    <p>Your plan and payment method.</p>
+  </header>
+  <p>Pro plan, renews on 1 January.</p>
+</Card>
+--- solid
+<Card>
+  <header class="in-card-header">
+    <h2>Billing</h2>
+    <p>Your plan and payment method.</p>
+  </header>
+  <p>Pro plan, renews on 1 January.</p>
+</Card>
+--- astro
+<Card>
+  <header class="in-card-header">
+    <h2>Billing</h2>
+    <p>Your plan and payment method.</p>
+  </header>
+  <p>Pro plan, renews on 1 January.</p>
+</Card>
+--- svelte
+<Card>
+  <header class="in-card-header">
+    <h2>Billing</h2>
+    <p>Your plan and payment method.</p>
+  </header>
+  <p>Pro plan, renews on 1 January.</p>
+</Card>
+```
+
+## Accessibility
+
+- The title is an `<h3>`. If that does not fit the heading order of your page, write the header yourself as shown above.
+- A Card is a `<div>` with no role. It groups content visually only.

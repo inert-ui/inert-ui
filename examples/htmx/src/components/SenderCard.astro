@@ -1,0 +1,79 @@
+---
+// Who the messages are from: a card that turns into its form and back.
+import { Button, Card, Field, Input } from "inert-ui/astro";
+import { sender } from "../data.ts";
+import type { Rejected, Sender } from "../forms.ts";
+import { into } from "../hx.ts";
+
+interface Props {
+  /** Whether to print the form. Without it, the card. */
+  edit?: boolean;
+  rejected?: Rejected<typeof Sender> | undefined;
+}
+const { edit = false, rejected } = Astro.props;
+const from = sender();
+const { sent = from, errors = {} } = rejected ?? {};
+// Focus follows the change: into the form, on the field to correct, and back
+// to the link when the card takes the form's place.
+const wrong = errors.name || !errors.replyTo ? "name" : "replyTo";
+const swapped = into(Astro.request, "sender");
+---
+
+<!--
+  Inside are plain links and a plain form: each leads to a page that has a
+  #sender of its own. These attributes make htmx fetch that page and put its
+  #sender here, so the card changes in place.
+-->
+<div
+  id="sender"
+  hx-boost="true"
+  hx-target="this"
+  hx-select="#sender"
+  hx-swap="outerHTML"
+  hx-push-url="false"
+>
+  {edit ? (
+    <Card>
+      <form id="sender-form" action="/sender" method="post">
+        <Field inLabel="From" inInvalid="Enter who the messages are from." inError={errors.name}>
+          <Input
+            id="sender-name"
+            name="name"
+            required
+            autofocus={wrong === "name"}
+            value={sent.name}
+          />
+        </Field>
+        <Field inLabel="Replies go to" inInvalid="Enter an email address." inError={errors.replyTo}>
+          <Input
+            id="sender-reply"
+            type="email"
+            name="replyTo"
+            required
+            autofocus={wrong === "replyTo"}
+            value={sent.replyTo}
+          />
+        </Field>
+      </form>
+      <footer>
+        <a class="in-button" href="/messages">
+          Cancel
+        </a>
+        <Button type="submit" form="sender-form" inVariant="primary">
+          Save
+        </Button>
+      </footer>
+    </Card>
+  ) : (
+    <Card>
+      <p>
+        {from.name}, replies to {from.replyTo}
+      </p>
+      <footer>
+        <a class="in-button" href="/sender" autofocus={swapped}>
+          Edit
+        </a>
+      </footer>
+    </Card>
+  )}
+</div>

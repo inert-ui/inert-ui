@@ -1,0 +1,102 @@
+---
+title: Introduction
+description: What inert-ui is, the five ideas it is built on, and when it is the wrong choice.
+---
+
+**inert-ui** is an HTML-first interactive UI library for server-rendered apps.
+
+The world probably didn't need another UI library, but this one has a good reason to exist (I hope).
+
+Frameworks like Next, Astro and Solid render on the server, which is fast. But most UI libraries hold their state in client-side JavaScript: a `useState` for a modal, a listener for Esc. Use one, and the benefit of a server component is lost.
+
+The modern web has changed. HTML standards made it possible to use dialogs, tooltips and selects without client-side JavaScript. **inert-ui** places a bet on that: modern HTML standards and first-principles UI and UX. It brings interactive UI to server-rendered apps, and you can still style it.
+
+At its core:
+
+- 🛡️ **Server-first and safe.** If it's in the library, it's interactive without leaving the server.
+- ⚡ **Opt-in JS behavior** when you need more interactivity. It's built in.
+- 🧩 **Use it with your favourite framework:** React, Solid, Astro, Svelte. Also in a web component, and with htmx.
+- 🎨 **Adapts to your DESIGN.md** with 40 CSS variables.
+- 🤖 **Built with both humans and agents in mind.**
+
+## Server-first and safe
+
+_If a component is in the library, it's server-safe by default._
+
+```tsx
+import { Button, Dialog } from "inert-ui/react";
+
+// A Server Component.
+export default function DeleteProject() {
+  return (
+    <Dialog inTrigger={<Button inVariant="danger">Delete project</Button>}>
+      <h2>Delete this project?</h2>
+      <p>This can't be undone.</p>
+      <form method="dialog">
+        <Button>Cancel</Button>
+      </form>
+    </Dialog>
+  );
+}
+```
+
+Modern HTML does the magic: it opens the modal, moves focus in, closes on Esc and hands focus back.
+
+## Opt-in JS
+
+A component works without a callback: a form submits its value. When you need the value in the browser, pass a callback.
+
+```tsx
+// Submits with the form.
+<Select name="plan" />
+
+// Or handle the value in the browser.
+<Select name="plan" onInValueChange={setPlan} />
+```
+
+## Your favourite framework
+
+The components have the same names and the same props in React, Solid, Astro and Svelte.
+
+```tsx
+// Or from "inert-ui/solid", "inert-ui/astro" or "inert-ui/svelte".
+import { Button, Dialog } from "inert-ui/react";
+```
+
+No framework? One stylesheet, then plain HTML. The same HTML works in a web component and with htmx. [Frameworks](/docs/frameworks/) has each of them, and the [recipes](/docs/recipes/) are for htmx.
+
+## Style it as you want
+
+40 CSS variables that set the look; everything else is derived. Set them by hand, or let an agent map your `DESIGN.md` onto them.
+
+```css
+:root {
+  --in-accent: #0b5fff;
+  --in-radius: 0;
+  --in-control: 2rem;
+}
+```
+
+[Styling](/docs/styling/) lists the variables.
+
+## Humans and agents
+
+Native HTML props keep their names. `in` is the prefix for the library's own, UI or optional JS. The prefix is a trade-off: it reads a bit weird, but neither you nor your agent has to guess what's native.
+
+Skills and recipes come with it. Bring the skills in with one command:
+
+```
+npx -y skills add inert-ui/inert-ui
+```
+
+[Agents](/docs/agents/) says what each skill covers.
+
+## When it's the wrong choice
+
+It's an opinionated library. On purpose, it doesn't try to do many things at once.
+
+It would be a wrong choice for a heavy client-side app, where the UX and the product spec depend on `document`, `window` or `localStorage`.
+
+It's built for mostly server-rendered web apps that rely on forms and web standards and need little client-side interactivity. When you need more, the client-side enhancements are built in.
+
+Next: [Installation](/docs/installation/)

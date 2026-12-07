@@ -1,0 +1,91 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  The path to the current page: a list of links in a nav. The chevrons between
+  the items are drawn by CSS, so nothing is read out between the pages. The
+  current page is the item marked `aria-current="page"`.
+*/
+@layer inert.components {
+  :where(.in-breadcrumb) {
+    font-family: var(--in-font);
+    font-size: var(--in-text);
+    line-height: var(--in-leading);
+    color: var(--in-fg-muted);
+  }
+
+  :where(.in-breadcrumb > ol) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--in-space) * 1.5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  :where(.in-breadcrumb li) {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--in-space) * 1.5);
+  }
+
+  /* A chevron drawn from two borders, sized from the text, pointing to the next page. */
+  :where(.in-breadcrumb li + li)::before {
+    content: "";
+    flex: none;
+    inline-size: 0.4em;
+    block-size: 0.4em;
+    border: solid currentcolor;
+    border-width: 0 calc(var(--in-border-width) * 1.5) calc(var(--in-border-width) * 1.5) 0;
+    /* Turned, the point of the square sits off its middle: moved back, it is halfway between the pages. */
+    translate: -30% 0;
+    rotate: -45deg;
+  }
+
+  /* The chevron points the other way where the text runs right to left. */
+  :where(.in-breadcrumb li + li:dir(rtl))::before {
+    translate: 30% 0;
+    rotate: 135deg;
+  }
+
+  :where(.in-breadcrumb a) {
+    border-radius: calc(var(--in-radius) / 2);
+    color: inherit;
+    text-decoration: none;
+    transition: color var(--in-duration) var(--in-ease);
+  }
+
+  :where(.in-breadcrumb a:hover) {
+    color: var(--in-fg);
+  }
+
+  :where(.in-breadcrumb a:focus-visible) {
+    outline: var(--in-ring-width) solid var(--in-ring);
+    outline-offset: var(--in-ring-offset);
+  }
+
+  :where(.in-breadcrumb [aria-current="page"]) {
+    color: var(--in-fg);
+  }
+
+  @media (forced-colors: active) {
+    :where(.in-breadcrumb [aria-current="page"]) {
+      font-weight: var(--in-weight-strong);
+    }
+  }
+}
+
+/*
+  The "…" button that opens the pages left out: a small ghost Button in the
+  colour of the links, narrow so it does not stand out, and a menu of links.
+*/
+@layer inert.context {
+  :where(.in-breadcrumb .in-button) {
+    padding-inline: calc(var(--in-space) * 1.5);
+    color: inherit;
+  }
+
+  :where(.in-breadcrumb .in-menu) {
+    color: var(--in-fg);
+  }
+}

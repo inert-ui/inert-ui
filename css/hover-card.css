@@ -1,0 +1,44 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  A card about a link: a Popover that the link opens by interest, with
+  `interestfor`, instead of by a click. Hovering or focusing the link opens it,
+  moving away closes it, and so do Esc and a click outside. Where the browser
+  has no interest invokers the link is a plain link and the card never opens.
+  The surface, the motion and the fallback position are the Popover's.
+*/
+@layer inert.components {
+  :where(.in-hover-card) {
+    inline-size: var(--in-hover-card-width, calc(var(--in-measure) * 0.625));
+  }
+
+  :where(.in-hover-card-header) {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--in-space) * 0.5);
+  }
+
+  :where(.in-hover-card-header:not(:last-child)) {
+    margin-block-end: calc(var(--in-space) * 2);
+  }
+
+  :where(.in-hover-card-header > strong) {
+    font-weight: var(--in-weight-strong);
+  }
+
+  :where(.in-hover-card-header > span) {
+    color: var(--in-fg-muted);
+    font-size: var(--in-text-sm);
+  }
+}
+
+/* Centred under the link, where a Popover sits under the start of its button. */
+@layer inert.context {
+  @supports (position-area: block-end) {
+    :where(.in-popover.in-hover-card) {
+      position-area: block-end;
+      position-try-fallbacks: flip-block;
+      margin-inline: calc(var(--in-space) * 2);
+    }
+  }
+}

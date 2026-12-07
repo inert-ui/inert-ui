@@ -1,0 +1,8 @@
+---
+// Starlight prints a page's title as its <h1>. The home page's hero prints its own.
+import Default from "@astrojs/starlight/components/PageTitle.astro";
+
+const home = Astro.locals.starlightRoute.id === "";
+---
+
+{!home && <Default />}

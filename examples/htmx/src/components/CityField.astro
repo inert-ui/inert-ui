@@ -1,0 +1,23 @@
+---
+// The second select. It is printed again by the server each time the first
+// one changes, so its options always belong to the chosen country.
+import { Field, Option, Select } from "inert-ui/astro";
+import { cities } from "../data.ts";
+
+interface Props {
+  country: string;
+  city?: string | undefined;
+  error?: string | undefined;
+}
+const { country, city, error } = Astro.props;
+---
+
+<Field id="city-field" inLabel="City" inError={error}>
+  <Select id="add-city" name="city">
+    {cities(country).map((name) => (
+      <Option value={name} selected={name === city}>
+        {name}
+      </Option>
+    ))}
+  </Select>
+</Field>

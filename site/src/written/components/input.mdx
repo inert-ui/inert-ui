@@ -1,0 +1,63 @@
+A one-line text input. It has the same height as a Button and a Select, so they line up in a row.
+
+## Basic example
+
+```example Field, Input
+<Field inLabel="Name">
+  <Input name="name" />
+</Field>
+```
+
+## Examples
+
+### Types
+
+`type` and every other attribute of `<input>` pass through.
+
+```tsx
+<Input type="email" name="email" autoComplete="email" />
+<Input type="password" name="password" autoComplete="current-password" />
+<Input type="search" name="q" placeholder="Search" />
+<Input type="number" name="seats" min={1} max={50} />
+```
+
+### Sizes
+
+`inSize` takes `sm` or `lg`.
+
+```tsx
+<Input name="city" inSize="sm" />
+<Input name="city" />
+<Input name="city" inSize="lg" />
+```
+
+### Validation
+
+Validation rules are HTML attributes. Put the Input in a [Field](/docs/components/field/) to show a message when the browser rejects the value.
+
+```tsx
+<Field inLabel="Username" inInvalid="Use 3 to 20 letters or numbers.">
+  <Input name="username" required minLength={3} maxLength={20} pattern="[A-Za-z0-9]+" />
+</Field>
+```
+
+### Reading the value in the browser
+
+`onInValueChange` is called with the value, a string, each time it changes. It is available in React, Solid and Svelte. In React it needs a client component.
+
+```tsx
+<Input name="q" onInValueChange={setQuery} />
+```
+
+### Without a visible label
+
+If the design has no visible label, name the Input with `aria-label`.
+
+```tsx
+<Input type="search" name="q" aria-label="Search subscribers" />
+```
+
+## Accessibility
+
+- Every input needs a label: a [Field](/docs/components/field/) with `inLabel`, or `aria-label`. A placeholder is not a label, because it disappears when the user types.
+- Set `autocomplete` (`autoComplete` in React) on inputs for personal data, such as name, email and address, so that the browser can fill them in.

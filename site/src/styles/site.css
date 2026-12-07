@@ -1,0 +1,704 @@
+/*
+  The site's own rules: the frame and the home page's layout. They are
+  unlayered, so they win over Starlight's and over the library's. Every colour
+  is one of the library's variables: ink draws the structure, the accent marks
+  what can be pressed and where you are.
+*/
+
+/* Starlight's variables take the library's, so colours are set once. */
+:root,
+:root[data-theme="light"],
+:root[data-theme="dark"] {
+  --site-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+  --sl-font: "Inter Variable", system-ui, sans-serif;
+  --sl-font-mono: var(--site-mono);
+  --sl-color-bg: var(--in-bg);
+  --sl-color-bg-nav: var(--in-bg);
+  --sl-color-bg-sidebar: var(--in-bg);
+  --sl-color-black: var(--in-bg);
+  --sl-color-white: var(--in-fg);
+  --sl-color-text: var(--in-fg);
+  --sl-color-gray-1: var(--in-fg);
+  --sl-color-gray-2: var(--in-fg);
+  --sl-color-gray-3: var(--in-fg);
+  --sl-color-gray-4: var(--in-fg-muted);
+  --sl-color-gray-5: var(--in-border);
+  --sl-color-gray-6: var(--in-fill);
+  --sl-color-gray-7: var(--in-fill);
+  --sl-color-hairline: var(--in-border);
+  --sl-color-hairline-light: var(--in-border);
+  --sl-color-hairline-shade: var(--in-fg);
+  --sl-color-accent: var(--in-accent);
+  --sl-color-accent-high: var(--in-accent);
+  --sl-color-accent-low: var(--in-fill);
+  --sl-color-text-accent: var(--in-accent);
+  --sl-color-text-invert: var(--in-accent-fg);
+  --sl-color-bg-inline-code: var(--in-fill);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+/* Labels: names, group titles, anything that is not for reading. Never grey. */
+.site-label {
+  color: var(--in-fg);
+  font: 700 0.6875rem / 1.2 var(--site-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* The top bar, under a strip of the library's eleven colours. */
+header.header {
+  border-block-end: 1px solid var(--in-fg);
+}
+
+header.header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  block-size: 6px;
+  background-image: linear-gradient(
+    to right,
+    var(--in-bg) 0 9.09%,
+    var(--in-surface) 0 18.18%,
+    var(--in-fill) 0 27.27%,
+    var(--in-border) 0 36.36%,
+    var(--in-fg-muted) 0 45.45%,
+    var(--in-fg) 0 54.54%,
+    var(--in-accent) 0 63.63%,
+    var(--in-danger) 0 72.72%,
+    var(--in-success) 0 81.81%,
+    var(--in-warning) 0 90.9%,
+    var(--in-ring) 0
+  );
+}
+
+.site-title {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-inline-size: 0;
+}
+
+.site-wordmark {
+  color: var(--in-fg);
+  font: 700 1.0625rem var(--site-mono);
+  text-decoration: none;
+}
+
+.site-nav {
+  display: flex;
+  gap: 1.375rem;
+  margin-inline-start: 1.125rem;
+  font: 0.8125rem var(--site-mono);
+}
+
+.site-nav a {
+  color: var(--in-fg);
+  text-decoration: none;
+}
+
+.site-nav a:hover {
+  color: var(--in-accent);
+}
+
+.site-stars {
+  font-family: var(--site-mono);
+}
+
+@media (width < 60rem) {
+  .site-nav {
+    display: none;
+  }
+}
+
+/* The sidebar: a tree, with the current page filled. */
+.sidebar-pane {
+  border-inline-end: 1px solid var(--in-fg);
+}
+
+.sidebar-content .large,
+.sidebar-content summary .large {
+  color: var(--in-fg);
+  font: 700 0.6875rem / 1.2 var(--site-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sidebar-content details > summary {
+  margin-block-end: 0.375rem;
+  padding-block-end: 0.5rem;
+  border-block-end: 1px solid var(--in-fg);
+}
+
+.sidebar-content ul ul a {
+  border-radius: 0;
+  color: var(--in-fg);
+  font: 0.8125rem / 1.6 var(--site-mono);
+}
+
+.sidebar-content ul ul li > a::before {
+  content: "├─ " / "";
+}
+
+.sidebar-content ul ul li:last-child > a::before {
+  content: "└─ " / "";
+}
+
+.sidebar-content a[aria-current="page"],
+.sidebar-content a[aria-current="page"]:hover {
+  background-color: var(--in-accent);
+  color: var(--in-accent-fg);
+  font-weight: 700;
+}
+
+/*
+  Headings on a docs page, a step smaller than Starlight's: a reference page
+  has many of them, and they should not outweigh the text.
+*/
+:root {
+  --sl-text-h1: 2rem;
+  --sl-text-h2: 1.5rem;
+  --sl-text-h3: 1.1875rem;
+  --sl-text-h4: 1rem;
+  --sl-text-h5: 0.9375rem;
+}
+
+/* A docs page: ink for headings and for "On this page". */
+.sl-markdown-content :is(h1, h2, h3, h4),
+#starlight__on-this-page,
+starlight-toc a {
+  color: var(--in-fg);
+}
+
+starlight-toc a[aria-current="true"] {
+  color: var(--in-accent);
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h2 {
+  display: block;
+  margin-block-start: 2.5rem;
+  padding-block-start: 1.5rem;
+  border-block-start: 1px solid var(--in-border);
+}
+
+/* A page that starts with a heading has the title's own line above it already. */
+.sl-markdown-content > .sl-heading-wrapper.level-h2:first-child {
+  margin-block-start: 0;
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h3 {
+  margin-block-start: 2rem;
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h4 {
+  margin-block-start: 1.5rem;
+}
+
+/* The copy button of a code block is always there, not only under the pointer. */
+.expressive-code .copy button,
+.expressive-code .frame:hover .copy button:not(:hover) {
+  opacity: 1;
+  border: 1px solid var(--in-border);
+  background: var(--in-surface);
+}
+
+.expressive-code .copy button::after {
+  background-color: var(--in-fg);
+}
+
+.expressive-code .copy button:hover {
+  border-color: var(--in-fg);
+}
+
+/* Links in prose only: a Button that is a link, and anything in a demo, keeps the library's colours. */
+.sl-markdown-content a:not([class]):not(.not-content a) {
+  color: var(--in-accent);
+}
+
+/* The bar that closes every page. */
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  margin-block-start: 3rem;
+  padding: 0.875rem 1.25rem;
+  background-color: var(--in-fg);
+  color: var(--in-bg);
+}
+
+.site-footer-line {
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.site-footer-line a {
+  color: inherit;
+  font-weight: 700;
+}
+
+/* The theme select is one small square with a half-filled circle. The select lies over it, unseen. */
+starlight-theme-select label {
+  justify-content: center;
+  inline-size: 2rem;
+  block-size: 2rem;
+  border: 1px solid var(--in-fg);
+  color: var(--in-fg);
+}
+
+starlight-theme-select label::before {
+  content: "";
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  background-image: linear-gradient(to right, transparent 50%, currentColor 50%);
+}
+
+starlight-theme-select label:hover {
+  background-color: var(--in-fill);
+}
+
+starlight-theme-select label:has(select:focus-visible) {
+  outline: var(--in-ring-width) solid var(--in-ring);
+  outline-offset: var(--in-ring-offset);
+}
+
+starlight-theme-select .icon {
+  display: none;
+}
+
+starlight-theme-select select {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+}
+
+/* The home page: the whole width, on a dot grid. */
+:root:has(.home) {
+  --sl-content-width: 77.5rem;
+}
+
+:root:has(.home) body {
+  background-image: radial-gradient(
+    color-mix(in oklab, var(--in-accent) 28%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 14px 14px;
+}
+
+:root:has(.home) .main-frame .content-panel {
+  padding: 0;
+  border: 0;
+}
+
+:root:has(.home) .main-frame .sl-container {
+  border-inline: 1px solid var(--in-fg);
+  background-color: var(--in-bg);
+}
+
+.home {
+  color: var(--in-fg);
+}
+
+.home-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 2.5rem 3.5rem;
+  padding: 4rem 2.5rem 3.5rem;
+}
+
+.home-hero-text {
+  display: flex;
+  flex: 999 1 30rem;
+  flex-direction: column;
+  gap: 1.375rem;
+  min-inline-size: 0;
+}
+
+.home-hero h1 {
+  max-inline-size: 13em;
+  margin: 0;
+  color: var(--in-fg);
+  font-size: clamp(2.125rem, 4.3vw, 3.375rem);
+  font-weight: 700;
+  line-height: 1.03;
+  letter-spacing: -0.035em;
+}
+
+.home-hero-quiet {
+  color: var(--in-fg-muted);
+}
+
+.home-hero p {
+  max-inline-size: 34em;
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.45;
+}
+
+.home-hero-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.home-install {
+  display: inline-flex;
+  align-items: center;
+  block-size: 2.75rem;
+  padding-inline: 1rem;
+  border: 1px solid var(--in-fg);
+  background-color: var(--in-fill);
+  color: var(--in-fg);
+  font: 0.875rem var(--site-mono);
+}
+
+.home-install span {
+  margin-inline-end: 0.625rem;
+  color: var(--in-accent);
+  font-weight: 700;
+}
+
+/* A narrow table: the labels share one column, as wide as the longest of them. */
+.home-facts {
+  display: grid;
+  flex: 0 1 auto;
+  grid-template-columns: max-content minmax(8rem, 15rem);
+  min-inline-size: 0;
+  margin: 0;
+  border: 1px solid var(--in-fg);
+  background-color: var(--in-bg);
+}
+
+.home-facts-title {
+  display: flex;
+  grid-column: 1 / -1;
+  justify-content: space-between;
+  padding: 0.5rem 0.625rem;
+  background-color: var(--in-fg);
+  color: var(--in-bg);
+}
+
+.home-facts-row {
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-column: 1 / -1;
+  border-block-start: 1px solid var(--in-fg);
+}
+
+.home-facts-row dt {
+  padding: 0.5rem 0.625rem;
+  border-inline-end: 1px solid var(--in-fg);
+  background-color: var(--in-fill);
+  font-size: 0.625rem;
+}
+
+.home-facts-row dd {
+  margin: 0;
+  padding: 0.375rem 0.625rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+/* Marks: a framework's logo in ink, then its name. Two to a line in the table. */
+.marks {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 0.125rem 0.875rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--in-fg);
+}
+
+.mark-icon svg {
+  display: block;
+  inline-size: 1em;
+  block-size: 1em;
+  fill: currentColor;
+}
+
+/* The sheet of components: cells divided by lines, each with its name. */
+.demo {
+  margin: 0 2.5rem 3.5rem;
+  border: 1px solid var(--in-fg);
+  background-color: var(--in-border);
+  color: var(--in-fg);
+}
+
+.demo-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.625rem 1.5rem;
+  padding: 0.625rem 1.25rem;
+  border-block-end: 1px solid var(--in-fg);
+  background-color: var(--in-bg);
+}
+
+.demo-theme {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 1.125rem;
+}
+
+.demo-name {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.demo-name::before {
+  content: "";
+  inline-size: 7px;
+  block-size: 7px;
+  background-color: var(--in-accent);
+}
+
+.demo-cells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+}
+
+.demo-cell {
+  display: flex;
+  flex: 1 1 16.25rem;
+  flex-direction: column;
+  gap: 0.875rem;
+  min-inline-size: 0;
+  padding: 1.25rem;
+  background-color: var(--in-bg);
+}
+
+.demo-cell-wide {
+  flex: 2 1 32.5rem;
+}
+
+.demo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Under the sheet: a few variables, and what they are for. */
+.home-styling {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.5rem 3rem;
+  margin: 0 2.5rem 3.5rem;
+  padding: 1.5rem;
+  border: 1px solid var(--in-fg);
+  background-color: var(--in-bg);
+}
+
+.home-styling-text {
+  display: flex;
+  flex: 1 1 22rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.home-styling .site-label {
+  color: var(--in-accent);
+}
+
+.home-styling p {
+  max-inline-size: 34em;
+  margin: 0;
+}
+
+.home-styling a {
+  color: var(--in-accent);
+  font-weight: 600;
+}
+
+.home-styling pre {
+  flex: 0 1 auto;
+  margin: 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--in-fg);
+  background-color: var(--in-fill);
+  font: 0.8125rem / 1.6 var(--site-mono);
+  overflow: auto;
+}
+
+/* Two cards to go on with. */
+.home-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 0 2.5rem 4rem;
+}
+
+.home-card {
+  display: flex;
+  flex: 1 1 20rem;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1.5rem;
+  border: 1px solid var(--in-fg);
+  background-color: var(--in-bg);
+  color: var(--in-fg);
+  text-decoration: none;
+}
+
+.home-card:hover {
+  background-color: var(--in-fill);
+}
+
+.home-card .site-label {
+  color: var(--in-accent);
+}
+
+.home-card-line {
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+
+.home-card-address {
+  font: 0.8125rem var(--site-mono);
+}
+
+.home .site-footer {
+  margin-block-start: 0;
+}
+
+/* A component page: its level under the title, and the component itself, working. */
+.level {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--in-fg);
+  font-size: var(--in-text-sm);
+}
+
+.example {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  border: 1px solid var(--in-fg);
+  padding: 1.5rem;
+  background-color: var(--in-bg);
+  background-image: radial-gradient(var(--in-border) 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+
+/* In the example box, a component that is a block takes the whole row. */
+.example
+  > :is(
+    .in-accordion,
+    .in-details,
+    .in-alert,
+    .in-card,
+    .in-empty,
+    .in-item,
+    .in-field,
+    .in-fieldset,
+    .in-table-scroll,
+    .in-breadcrumb,
+    .in-pagination
+  ) {
+  flex: 1 1 100%;
+}
+
+/* On the Installation page the marks are cards, each a link to how it is used. */
+.marks-links {
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.75rem;
+}
+
+.marks-links .mark {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 1.25rem 0.75rem;
+  border: 1px solid var(--in-fg);
+  background-color: var(--in-bg);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.marks-links .mark:hover {
+  background-color: var(--in-fill);
+}
+
+.marks-links .mark:focus-visible {
+  outline: var(--in-ring-width) solid var(--in-ring);
+  outline-offset: var(--in-ring-offset);
+}
+
+.marks-links .mark-icon svg {
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+}
+
+/*
+  The framework tabs of an example carry each framework's mark. The tabs come
+  in one order, FRAMEWORKS in src/generate/examples.ts, and a test holds it.
+*/
+starlight-tabs[data-sync-key="framework"] [role="tab"]::before {
+  content: "";
+  flex: none;
+  inline-size: 1em;
+  block-size: 1em;
+  background-color: currentColor;
+  mask: var(--mark) center / contain no-repeat;
+}
+
+starlight-tabs[data-sync-key="framework"] .tab:nth-child(1) {
+  --mark: url("simple-icons/icons/react.svg");
+}
+
+starlight-tabs[data-sync-key="framework"] .tab:nth-child(2) {
+  --mark: url("simple-icons/icons/solid.svg");
+}
+
+starlight-tabs[data-sync-key="framework"] .tab:nth-child(3) {
+  --mark: url("simple-icons/icons/astro.svg");
+}
+
+starlight-tabs[data-sync-key="framework"] .tab:nth-child(4) {
+  --mark: url("simple-icons/icons/svelte.svg");
+}
+
+/* Code is shown as typed: no ligature turns <!-- into an arrow. */
+code,
+.expressive-code pre {
+  font-variant-ligatures: none;
+}
+
+/* A name in the first column of a table stays on one line. */
+.sl-markdown-content td:first-child code {
+  white-space: nowrap;
+}

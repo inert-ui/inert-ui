@@ -1,0 +1,160 @@
+---
+title: Dependent selects and server suggestions
+description: A select whose options depend on another select, and an input with suggestions from the server.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+import Level from "../../../../components/docs/Level.astro";
+
+<Level name="HTML first" line="The selects work without script. The suggestions need htmx." />
+
+Two patterns for form controls that need data from the server while the user fills in a form: a second select that is filled from the first, and a text input that suggests values.
+
+## The recipe
+
+### A select filled from another select
+
+When the country changes, htmx requests the cities for it and replaces the whole city field.
+
+<Tabs syncKey="markup">
+<TabItem label="Astro">
+
+```astro
+<Field inLabel="Country">
+  <Select
+    id="add-country"
+    name="country"
+    hx-get="/parts/cities"
+    hx-target="#city-field"
+    hx-swap="outerHTML"
+    inOptions={countries}
+  />
+</Field>
+
+<Field id="city-field" inLabel="City">
+  <Select id="add-city" name="city" inOptions={cities} />
+</Field>
+```
+
+</TabItem>
+<TabItem label="Plain HTML">
+
+```html
+<div class="in-field">
+  <label class="in-label" for="add-country">Country</label>
+  <select
+    class="in-select"
+    id="add-country"
+    name="country"
+    hx-get="/parts/cities"
+    hx-target="#city-field"
+    hx-swap="outerHTML"
+  >
+    <button><selectedcontent></selectedcontent></button>
+    <option value="Poland">Poland</option>
+    <option value="Germany">Germany</option>
+  </select>
+</div>
+
+<div class="in-field" id="city-field">
+  <label class="in-label" for="add-city">City</label>
+  <select class="in-select" id="add-city" name="city">
+    <button><selectedcontent></selectedcontent></button>
+    <option value="Wrocław">Wrocław</option>
+    <option value="Kraków">Kraków</option>
+  </select>
+</div>
+```
+
+</TabItem>
+</Tabs>
+
+### An input with suggestions from the server
+
+The suggestions are a native `<datalist>`. htmx fills it while the user types. In the example app this is the search in the bar at the top of every page.
+
+<Tabs syncKey="markup">
+<TabItem label="Astro">
+
+```astro
+<form action="/" role="search">
+  <Input
+    id="find"
+    type="search"
+    name="q"
+    list="names"
+    autocomplete="off"
+    placeholder="Find a subscriber"
+    aria-label="Find a subscriber"
+    hx-get="/parts/names"
+    hx-trigger="input changed delay:200ms"
+    hx-target="#names"
+  />
+  <datalist id="names"></datalist>
+  <Button type="submit">Find</Button>
+</form>
+```
+
+</TabItem>
+<TabItem label="Plain HTML">
+
+```html
+<form action="/" role="search">
+  <input
+    class="in-input"
+    id="find"
+    type="search"
+    name="q"
+    list="names"
+    autocomplete="off"
+    placeholder="Find a subscriber"
+    aria-label="Find a subscriber"
+    hx-get="/parts/names"
+    hx-trigger="input changed delay:200ms"
+    hx-target="#names"
+  />
+  <datalist id="names"></datalist>
+  <button class="in-button" type="submit">Find</button>
+</form>
+```
+
+</TabItem>
+</Tabs>
+
+## How it works
+
+**The selects.** A `<select>` triggers an htmx request on `change` by default. The request includes the select's `name` and value, so the server receives `/parts/cities?country=Germany`. It answers with the city field for that country, and htmx replaces `#city-field` with it.
+
+**The suggestions.** `hx-trigger` sends a request 200 ms after the user stops typing, and only if the value changed. The server answers with `<option>` elements, and htmx puts them in the `<datalist>`. The browser shows them as suggestions under the input.
+
+## Without htmx
+
+The selects still work, but the city select keeps the options it was rendered with. The server must check that the city belongs to the country when the form is submitted, and it should do that in any case.
+
+The input works as a plain search field without suggestions. Sending its form shows the list, filtered by what was typed.
+
+## What will catch you
+
+- Replace the whole Field of the second select, not only its options. A Select prints the button for its closed state inside the `<select>`, next to the options, and replacing the options alone would remove it.
+- The look of the suggestions belongs to the browser. A `<datalist>` cannot be styled.
+- Set `autocomplete="off"` on the input, or the browser mixes its own remembered values into the suggestions.
+
+## Recipe API
+
+### Attributes
+
+| Attribute | On | Purpose |
+|---|---|---|
+| [`hx-get`](https://htmx.org/attributes/hx-get/) | The first select | Requests the second field when the value changes. |
+| [`hx-target`](https://htmx.org/attributes/hx-target/), [`hx-swap="outerHTML"`](https://htmx.org/attributes/hx-swap/) | The first select | Replace the second Field. |
+| `list` | The input | Native HTML. Connects the input to the `<datalist>`. |
+| [`hx-get`](https://htmx.org/attributes/hx-get/) | The input | Requests the suggestions. |
+| [`hx-trigger="input changed delay:200ms"`](https://htmx.org/attributes/hx-trigger/) | The input | Sends while typing, after a pause, and only when the value changed. |
+| [`hx-target`](https://htmx.org/attributes/hx-target/) | The input | Puts the options in the `<datalist>`. |
+
+### Server responses
+
+| Request | Status | Headers | Body |
+|---|---|---|---|
+| `GET /parts/cities?country=Germany` | 200 | None | The city Field: its label and select. |
+| `GET /parts/names?q=an` | 200 | None | `<option value="…">` elements, at most eight. |

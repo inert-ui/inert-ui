@@ -1,0 +1,243 @@
+---
+title: Types for htmx and forms
+description: Two files that type-check hx- attributes, the server's answers to htmx and the values of every form in an Astro project.
+---
+
+The recipes are written in TypeScript. Two files in the [example app](https://github.com/inert-ui/inert-ui/tree/main/examples/htmx) carry the types, and every recipe uses them. Neither needs a package beyond Astro and htmx. Copy them into a project and change the lists at the top.
+
+| File | What it types |
+|---|---|
+| [`src/hx.ts`](https://github.com/inert-ui/inert-ui/blob/main/examples/htmx/src/hx.ts) | The `hx-` attributes on every element and component, and what the server reads from htmx and tells it. |
+| [`src/forms.ts`](https://github.com/inert-ui/inert-ui/blob/main/examples/htmx/src/forms.ts) | Every form: its fields, its values, and the message for each field that is rejected. |
+
+Both are written for Astro. The `hx-` attributes themselves are the same in any framework.
+
+## Attributes
+
+Astro takes the attributes of every element from one interface. `hx.ts` adds htmx's attributes to it. They then apply to every HTML element, and to every inert-ui component, because a component accepts the attributes of its element.
+
+```ts
+// hx.ts
+export const ATTRIBUTES = ["hx-get", "hx-post", "hx-trigger", "hx-target", "hx-swap" /* … */] as const;
+
+type Attribute = (typeof ATTRIBUTES)[number];
+
+/** How an answer is put into the page. */
+export type Swap =
+  | "innerHTML"
+  | "outerHTML"
+  | "textContent"
+  | "beforebegin"
+  | "afterbegin"
+  | "beforeend"
+  | "afterend"
+  | "delete"
+  | "none";
+
+type Flag = "true" | "false";
+
+/** An attribute that is left out when its value is null or undefined, as in any Astro template. */
+type Maybe<Value> = Value | null | undefined;
+
+/** The attributes whose value is one of a few words. The rest take any text. */
+interface Checked {
+  "hx-swap"?: Maybe<Swap | `${Swap} ${string}`>;
+  "hx-swap-oob"?: Maybe<"true" | Swap | `${Swap}:${string}`>;
+  "hx-boost"?: Maybe<Flag>;
+  "hx-preserve"?: Maybe<Flag>;
+  "hx-validate"?: Maybe<Flag>;
+  "hx-history"?: Maybe<"false">;
+  "hx-encoding"?: Maybe<"multipart/form-data">;
+}
+
+type Attributes = Checked & Partial<Record<Exclude<Attribute, keyof Checked>, Maybe<string>>>;
+
+declare global {
+  namespace astroHTML.JSX {
+    interface HTMLAttributes extends Attributes {
+      [on: `hx-on:${string}`]: Maybe<string>;
+    }
+  }
+}
+```
+
+The file has to be part of the project that `astro check` reads. In the example the `tsconfig.json` includes every file, so nothing imports it for this.
+
+**What is checked.** The editor completes the attribute names. A value that htmx would ignore is an error from `astro check`, on an element and on a component alike:
+
+```astro
+<Button hx-swap="outerHTLM">Save</Button>
+<form hx-boost="yes"></form>
+```
+
+```
+error ts(2322): Type '"outerHTLM"' is not assignable to type 'Maybe<Swap | …>'. Did you mean '"outerHTML"'?
+error ts(2322): Type '"yes"' is not assignable to type 'Maybe<Flag>'.
+```
+
+**What is not checked.**
+
+- A misspelt name. TypeScript accepts any attribute that has a hyphen in its name, so `hx-traget` is not an error. The example app has a test for this instead: it reads every `hx-` attribute its pages print and compares them with `ATTRIBUTES`.
+- A value that is free text, such as a selector in `hx-target`, an event in `hx-trigger` or an address in `hx-get`.
+
+## Answers
+
+The server's half of htmx is a few headers. `hx.ts` gives each a name and a type.
+
+```ts
+// hx.ts
+/** Whether htmx made this request. A plain form or link did not. */
+export const viaHtmx = (request: Request): boolean => request.headers.has("HX-Request");
+
+/** Whether htmx will put the answer to this request in the element with this id. */
+export const into = (request: Request, id: string): boolean =>
+  request.headers.get("HX-Target") === id;
+
+/** The events this app's server sends. */
+export type Signal = "subscribers-changed" | "messages-changed";
+
+/** What an answer can tell htmx, beyond its HTML. Each is a response header. */
+export interface Tell {
+  trigger?: Signal | Signal[];
+  retarget?: string;
+  reselect?: string;
+  reswap?: Swap;
+}
+
+const HEADERS = {
+  trigger: "HX-Trigger",
+  retarget: "HX-Retarget",
+  reselect: "HX-Reselect",
+  reswap: "HX-Reswap",
+} as const satisfies Record<keyof Tell, string>;
+
+export function tell(response: { headers: Headers }, what: Tell): void {
+  for (const key of Object.keys(what) as (keyof Tell)[]) {
+    const value = what[key];
+    if (value !== undefined) response.headers.set(HEADERS[key], [value].flat().join(", "));
+  }
+}
+```
+
+In a page:
+
+```ts
+tell(Astro.response, { trigger: "subscribers-changed" });
+
+tell(Astro.response, {
+  retarget: "#add-subscriber",
+  reselect: "#add-subscriber",
+  reswap: "outerHTML",
+  trigger: "subscribers-changed",
+});
+```
+
+`Signal` is the list of events the app has. An event that is not in it, and a way to swap that htmx does not have, are type errors. The name of an event inside `hx-trigger` in the markup is text and is not checked.
+
+| Function | Header | Used in |
+|---|---|---|
+| `viaHtmx(request)` | [`HX-Request`](https://htmx.org/reference/#request_headers) | [A form in a dialog](/docs/recipes/form-in-dialog/), [One action for the ticked rows](/docs/recipes/bulk-action/) |
+| `into(request, id)` | [`HX-Target`](https://htmx.org/reference/#request_headers) | [A card that turns into its form](/docs/recipes/click-to-edit/) |
+| `tell(response, { trigger })` | [`HX-Trigger`](https://htmx.org/headers/hx-trigger/) | [Content that loads after the page and keeps up](/docs/recipes/lazy-loading/) |
+| `tell(response, { retarget, reselect, reswap })` | [`HX-Retarget`, `HX-Reselect`, `HX-Reswap`](https://htmx.org/reference/#response_headers) | [Closing a dialog from the server](/docs/recipes/closing-a-dialog/) |
+
+## Forms
+
+Each form has one schema, written with Zod, which Astro includes as `astro/zod`. The schema says what the form sends and what is wrong with it. No page reads a field by hand.
+
+```ts
+// forms.ts
+import { z } from "astro/zod";
+
+export const Sender = z.object({
+  name: z.string().trim().min(1, "Enter who the messages are from."),
+  replyTo: z.email("Enter an email address."),
+});
+```
+
+The page that answers the form reads it with `read()`:
+
+```astro
+---
+const form = await read(Astro.request, Sender);
+if (form?.ok) {
+  setSender(form.values); // { name: string; replyTo: string }
+  return Astro.redirect("/messages", 303);
+}
+if (form) Astro.response.status = 422;
+---
+
+<SenderCard edit rejected={form} />
+```
+
+`read()` has three results, and the page handles each on one line:
+
+| Result | Meaning |
+|---|---|
+| `undefined` | The request is not a POST. The page is being shown, and no form was sent. |
+| `{ ok: true, values }` | The form passed. `values` has the types the schema gives. |
+| `{ ok: false, sent, errors }` | The form was rejected. `sent` is what was typed, and `errors` has one message for each field that failed. |
+
+The component that prints the form takes the rejected form as one prop:
+
+```astro
+---
+import type { Rejected, Sender } from "../forms.ts";
+
+interface Props {
+  rejected?: Rejected<typeof Sender> | undefined;
+}
+const { sent = {}, errors = {} } = Astro.props.rejected ?? {};
+---
+
+<Field inLabel="From" inInvalid="Enter who the messages are from." inError={errors.name}>
+  <Input id="sender-name" name="name" required value={sent.name} />
+</Field>
+```
+
+The keys of `sent` and `errors` are the fields of the schema, so `errors.nmae` is a type error. `inError` prints the server's message and connects it to the input. `inInvalid` is the message the browser shows for its own check, before the form is sent.
+
+This is the whole of `read()`:
+
+```ts
+// forms.ts
+/** A form that was turned down: what was typed in each field, and one message for each field that failed. */
+export interface Rejected<S extends z.ZodType> {
+  ok: false;
+  sent: Partial<Record<keyof z.output<S>, string>>;
+  errors: Partial<Record<keyof z.output<S>, string>>;
+}
+
+/** A form, read: its values as the schema types them, or why it was turned down. */
+export type Read<S extends z.ZodType> = { ok: true; values: z.output<S> } | Rejected<S>;
+
+export async function read<S extends z.ZodType<object>>(
+  request: Request,
+  schema: S,
+): Promise<Read<S> | undefined> {
+  if (request.method !== "POST") return undefined;
+  const data = await request.formData();
+  const sent: Record<string, unknown> = {};
+  for (const field of new Set(data.keys())) {
+    const values = data.getAll(field);
+    sent[field] = values.length > 1 ? values : values[0];
+  }
+  const result = schema.safeParse(sent);
+  if (result.success) return { ok: true, values: result.data };
+
+  const errors: Record<string, string> = {};
+  for (const issue of result.error.issues) errors[String(issue.path[0])] ??= issue.message;
+  return { ok: false, sent: sent as Rejected<S>["sent"], errors: errors as Rejected<S>["errors"] };
+}
+
+/** What is wrong with one value, or nothing. For a field checked by itself. */
+export const check = (schema: z.ZodType, value: unknown): string | undefined =>
+  schema.safeParse(value).error?.issues[0]?.message;
+```
+
+A field that is sent several times, such as ticked checkboxes with one name, is read as a list. [One action for the ticked rows](/docs/recipes/bulk-action/) uses that. `check()` runs one schema on one value, and [A field checked when it is left](/docs/recipes/inline-validation/) uses it.
+
+## What the types do not cover
+
+- The connection between the markup and the server. A form's `action`, a field's `name` and an id in `hx-target` are text. The tests of the example app cover them, one test for each recipe.
+- Other frameworks. The attribute types are for Astro's templates.
