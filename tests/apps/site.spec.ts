@@ -14,7 +14,7 @@ test.describe("the home page, with scripting off", () => {
   test("the hero has its two links", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "An HTML-first interactive UI library for server-rendered apps.",
+      "An HTML-first interactive UI for server-rendered apps.",
     );
     await expect(page.getByRole("link", { name: "Get started" })).toHaveAttribute(
       "href",
@@ -430,15 +430,38 @@ test.describe("what is built can be public as it is", () => {
   });
 });
 
-test("the colour scheme select is one small square, and still sets the scheme", async ({
-  page,
-}) => {
+test("the theme button is one small square, and a press switches the scheme", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
-  const select = page.getByRole("combobox", { name: "Select theme" }).first();
-  const box = await select.boundingBox();
+  const root = page.locator("html");
+  const stored = () => page.evaluate(() => localStorage.getItem("starlight-theme"));
+  await expect(root).toHaveAttribute("data-theme", "light");
+  const toDark = page.getByRole("button", { name: "Switch to dark theme" }).first();
+  const box = await toDark.boundingBox();
   expect(box?.width ?? 99).toBeLessThanOrEqual(32);
-  await select.selectOption("dark");
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await select.selectOption("light");
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await toDark.click();
+  await expect(root).toHaveAttribute("data-theme", "dark");
+  expect(await stored()).toBe("dark");
+  // The choice outlives the page.
+  await page.reload();
+  await expect(root).toHaveAttribute("data-theme", "dark");
+  // Back to the reader's own setting: nothing is kept, and the system decides again.
+  await page.getByRole("button", { name: "Switch to light theme" }).first().click();
+  await expect(root).toHaveAttribute("data-theme", "light");
+  expect(await stored()).toBeNull();
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(root).toHaveAttribute("data-theme", "dark");
+});
+
+test("with scripting off there is no theme button, and the reader's setting decides", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, colorScheme: "dark" });
+  const page = await context.newPage();
+  await page.goto("/");
+  await expect(page.locator(".site-theme").first()).toBeHidden();
+  expect(await page.locator("html").evaluate((el) => getComputedStyle(el).colorScheme)).toBe(
+    "light dark",
+  );
+  await context.close();
 });
