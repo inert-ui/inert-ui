@@ -14,7 +14,7 @@ test.describe("the home page, with scripting off", () => {
   test("the hero has its two links", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "An HTML-first interactive UI library for server-rendered apps.",
+      "An HTML-first interactive UI for server-rendered apps.",
     );
     await expect(page.getByRole("link", { name: "Get started" })).toHaveAttribute(
       "href",

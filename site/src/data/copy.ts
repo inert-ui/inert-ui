@@ -24,7 +24,7 @@ export const theme = {
 };
 
 export const hero = {
-  headline: "An HTML-first interactive UI library",
+  headline: "An HTML-first interactive UI",
   // The end of the headline, in a quieter colour.
   tagline: "for server-rendered apps.",
   sentence:
