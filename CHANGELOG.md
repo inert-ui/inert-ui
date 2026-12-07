@@ -4,7 +4,7 @@ Until 1.0, a minor version may break. Each breaking change is marked.
 
 ## 0.1.0
 
-Not released yet. The first release.
+The first release.
 
 - **33 components** as plain HTML and CSS: Accordion, Alert, Avatar, Badge, Breadcrumb, Button, Calendar, Card, Checkbox, ConfirmDialog, DatePicker, Dialog, Drawer, Empty, Field, HoverCard, Input, Item, Kbd, Menu, the multi-select, Pagination, Popover, Progress, Radio, Select, Skeleton, Slider, Spinner, Switch, Table, Textarea, Tooltip. Each works with JavaScript disabled.
 - **Typed components for React 19, Solid 2, Astro 7 and Svelte 5**, generated from one description each. One import brings the component and its styles. No component holds state or is a client component.
