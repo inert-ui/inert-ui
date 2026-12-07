@@ -246,16 +246,21 @@ starlight-toc a[aria-current="true"] {
   font-weight: 700;
 }
 
-/* The theme select is one small square with a half-filled circle. The select lies over it, unseen. */
-starlight-theme-select label {
+/* The theme button is one small square with a half-filled circle. */
+.site-theme {
+  display: flex;
+  align-items: center;
   justify-content: center;
   inline-size: 2rem;
   block-size: 2rem;
+  padding: 0;
   border: 1px solid var(--in-fg);
+  background-color: transparent;
   color: var(--in-fg);
+  cursor: pointer;
 }
 
-starlight-theme-select label::before {
+.site-theme::before {
   content: "";
   inline-size: 0.75rem;
   block-size: 0.75rem;
@@ -264,26 +269,24 @@ starlight-theme-select label::before {
   background-image: linear-gradient(to right, transparent 50%, currentColor 50%);
 }
 
-starlight-theme-select label:hover {
+.site-theme:hover {
   background-color: var(--in-fill);
 }
 
-starlight-theme-select label:has(select:focus-visible) {
+.site-theme:focus-visible {
   outline: var(--in-ring-width) solid var(--in-ring);
   outline-offset: var(--in-ring-offset);
 }
 
-starlight-theme-select .icon {
+/* Its name is the scheme a press switches to. */
+:root[data-theme="dark"] .site-theme-to-dark,
+:root:not([data-theme="dark"]) .site-theme-to-light {
   display: none;
 }
 
-starlight-theme-select select {
-  position: absolute;
-  inset: 0;
-  inline-size: 100%;
-  margin: 0;
-  padding: 0;
-  opacity: 0;
+/* The script defines the element. Until it has, or if it never runs, there is no button to press. */
+site-theme-toggle:not(:defined) {
+  visibility: hidden;
 }
 
 /* The home page: the whole width, on a dot grid. */

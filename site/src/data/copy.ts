@@ -17,6 +17,12 @@ export const nav = [
   { text: "Kitchen sink", href: site.kitchenSink },
 ];
 
+// The theme button's name: the colour scheme a press switches to.
+export const theme = {
+  toDark: "Switch to dark theme",
+  toLight: "Switch to light theme",
+};
+
 export const hero = {
   headline: "An HTML-first interactive UI library",
   // The end of the headline, in a quieter colour.

@@ -1,0 +1,14 @@
+---
+// One button in place of Starlight's select. It switches to the colour scheme
+// that is not showing. Both names are printed and CSS shows the one that applies.
+import { theme } from "../../data/copy.ts";
+---
+
+<site-theme-toggle>
+  <button class="site-theme" type="button">
+    <span class="sr-only site-theme-to-dark">{theme.toDark}</span>
+    <span class="sr-only site-theme-to-light">{theme.toLight}</span>
+  </button>
+</site-theme-toggle>
+
+<script src="./theme-toggle.ts"></script>

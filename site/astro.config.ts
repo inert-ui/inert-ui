@@ -28,6 +28,7 @@ export default defineConfig({
       components: {
         SiteTitle: "./src/components/frame/SiteTitle.astro",
         SocialIcons: "./src/components/frame/Links.astro",
+        ThemeSelect: "./src/components/frame/ThemeToggle.astro",
         PageTitle: "./src/components/frame/PageTitle.astro",
         Footer: "./src/components/frame/Footer.astro",
       },
