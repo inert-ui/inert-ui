@@ -288,6 +288,9 @@ test("a card turns into its form and back, in place, and focus follows", async (
   await page.keyboard.press("Enter");
   await expect(replies).toHaveAccessibleDescription(/Enter an email address/);
   await expect(replies, "focus is on the field to correct").toBeFocused();
+  // Focus is back on the field as soon as the form is swapped in, a moment
+  // before htmx has the new form. Enter sent in that moment is a plain submit.
+  await settled(page);
   await expect(from, "what was typed is kept").toHaveValue(`Acme ${browserName}`);
 
   await replies.fill(`${browserName}@example.com`);
