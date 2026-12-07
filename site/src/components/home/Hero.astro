@@ -23,16 +23,18 @@ import Marks from "../Marks.astro";
       </a>
     </div>
   </div>
-  <dl class="home-facts">
+  <div class="home-facts">
     <div class="home-facts-title site-label">
       <span>{hero.facts}</span>
       <span>{version}</span>
     </div>
-    {facts.map(([label, value]) => (
-      <div class="home-facts-row">
-        <dt class="site-label">{label}</dt>
-        <dd>{typeof value === "string" ? value : <Marks marks={value} />}</dd>
-      </div>
-    ))}
-  </dl>
+    <dl>
+      {facts.map(([label, value]) => (
+        <div class="home-facts-row">
+          <dt class="site-label">{label}</dt>
+          <dd>{typeof value === "string" ? value : <Marks marks={value} />}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
 </section>
