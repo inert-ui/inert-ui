@@ -27,6 +27,7 @@ import {
   Slider,
   Switch,
   Table,
+  TableScroll,
   Tooltip,
 } from "inert-ui/astro";
 import ledger from "inert-ui/themes/ledger.css?raw";
@@ -176,32 +177,34 @@ const people = [
 
     <div class="demo-cell demo-cell-wide">
       <div class="site-label demo-name">Table</div>
-      <Table>
-        <Fragment slot="head">
-          <th scope="col" aria-label="Select"></th>
-          <th scope="col" aria-sort="ascending">
-            <a href="/">Name</a>
-          </th>
-          <th scope="col">Plan</th>
-          <th scope="col" data-align="end">
-            Messages
-          </th>
-          <th scope="col">Status</th>
-        </Fragment>
-        {people.map((person) => (
-          <tr>
-            <td>
-              <Checkbox name="ids" aria-label={`Select ${person.name}`} checked={person.picked} />
-            </td>
-            <th scope="row">{person.name}</th>
-            <td>{person.plan}</td>
-            <td data-align="end">{person.messages}</td>
-            <td>
-              <Badge>{person.status}</Badge>
-            </td>
-          </tr>
-        ))}
-      </Table>
+      <TableScroll tabindex="0" role="region" aria-label="Subscribers">
+        <Table>
+          <Fragment slot="head">
+            <th scope="col" aria-label="Select"></th>
+            <th scope="col" aria-sort="ascending">
+              <a href="/">Name</a>
+            </th>
+            <th scope="col">Plan</th>
+            <th scope="col" data-align="end">
+              Messages
+            </th>
+            <th scope="col">Status</th>
+          </Fragment>
+          {people.map((person) => (
+            <tr>
+              <td>
+                <Checkbox name="ids" aria-label={`Select ${person.name}`} checked={person.picked} />
+              </td>
+              <th scope="row">{person.name}</th>
+              <td>{person.plan}</td>
+              <td data-align="end">{person.messages}</td>
+              <td>
+                <Badge>{person.status}</Badge>
+              </td>
+            </tr>
+          ))}
+        </Table>
+      </TableScroll>
     </div>
 
     <div class="demo-cell">
