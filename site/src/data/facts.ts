@@ -17,7 +17,7 @@ export const facts: [string, string | Mark[]][] = [
     "Dependencies",
     String(Object.keys((manifest as { dependencies?: object }).dependencies ?? {}).length),
   ],
-  ["Variables", String(variables)],
+  ["CSS variables", String(variables)],
   ["Tested in", "Chromium, WebKit, Firefox"],
   ["TypeScript", "strict"],
   ["Licence", "MIT"],
