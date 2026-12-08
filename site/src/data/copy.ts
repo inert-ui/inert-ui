@@ -10,6 +10,9 @@ export const site = {
   kitchenSink: "https://github.com/inert-ui/inert-ui/tree/main/examples/kitchen-sink",
 };
 
+// The repository's link in the top bar of a narrow screen, where Star and npm are not shown.
+export const github = { text: "GitHub", href: site.repository };
+
 export const nav = [
   { text: "Docs", href: "/docs/installation/" },
   { text: "Components", href: "/docs/components/" },
@@ -60,7 +63,7 @@ export const styling = {
 };
 
 export const footer = {
-  owner: "Vlad Shulha",
+  owner: { text: "Vlad Shulha", href: "https://vladshulha.com" },
   line: "MIT-licensed.",
   contribute: { text: "Contribute on GitHub", href: site.repository },
 };

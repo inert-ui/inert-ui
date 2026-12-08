@@ -1,8 +1,12 @@
 ---
 // The wordmark, the version, and the links every page has.
 import { Badge } from "inert-ui/astro";
-import { nav, site } from "../../data/copy.ts";
+import mark from "simple-icons/icons/github.svg?raw";
+import { github, nav, site } from "../../data/copy.ts";
 import { version } from "../../data/facts.ts";
+
+// The link's name is its label, so the file's own title and role are dropped.
+const icon = mark.replace(/<title>[^<]*<\/title>/, "").replace(' role="img"', "");
 ---
 
 <div class="site-title">
@@ -15,4 +19,7 @@ import { version } from "../../data/facts.ts";
       <a href={link.href}>{link.text}</a>
     ))}
   </nav>
+  <a class="site-github" href={github.href} aria-label={github.text}>
+    <span aria-hidden="true" set:html={icon} />
+  </a>
 </div>

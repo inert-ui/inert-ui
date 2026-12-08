@@ -117,6 +117,39 @@ header.header::before {
   }
 }
 
+/* On a narrow screen Star and npm are not in the top bar. The repository's mark is, beside the search. */
+.site-github {
+  display: none;
+}
+
+@media (width < 50rem) {
+  .title-wrapper,
+  .site-title {
+    flex: 1;
+  }
+
+  .site-github {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    margin-inline-start: auto;
+    color: var(--in-fg);
+  }
+
+  .site-github:hover {
+    color: var(--in-accent);
+  }
+
+  .site-github svg {
+    display: block;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    fill: currentColor;
+  }
+}
+
 /* The sidebar: a tree, with the current page filled. */
 .sidebar-pane {
   border-inline-end: 1px solid var(--in-fg);
@@ -241,9 +274,24 @@ starlight-toc a[aria-current="true"] {
   text-transform: none;
 }
 
-.site-footer-line a {
+.site-footer a {
   color: inherit;
+}
+
+.site-footer-line a {
   font-weight: 700;
+}
+
+/* A narrow screen: less room around it, and no version or licence, which the line under it and the top bar say. */
+@media (width < 50rem) {
+  .site-footer {
+    gap: 0.25rem 1.5rem;
+    padding: 0.625rem 1rem;
+  }
+
+  .site-footer-wide {
+    display: none;
+  }
 }
 
 /* The theme button is one small square with a half-filled circle. */

@@ -64,6 +64,6 @@ It does not say "works in Safari" for anything that was only run in Playwright's
 ## Public as it is
 
 - Static files only. No server code, no environment variable, no secret. `wrangler.jsonc` names an assets directory and nothing else.
-- It is deployed from Cloudflare's side, which builds from its own connection to the repository. There is no deploy workflow here and no Cloudflare token in GitHub.
+- `.github/workflows/site.yml` builds it and deploys it to Cloudflare on every push to `main`. The token and the account are two secrets of the repository, never in a file.
 - No page asks another host for anything: the typefaces are served by the site, and there is no analytics script, badge image or CDN. A test checks the built files for requests to another host, for key shapes and for people's addresses.
 - `robots.txt` allows everything. `llms.txt`, `llms-full.txt` and `llms-small.txt` are written at build and are not files in the repository. `src/generate/llms.ts` writes `llms.txt` in the shape of llmstxt.org: a summary, then every page of the sidebar with a link and its description. The `starlight-llms-txt` plugin writes the other two from the pages' text.
