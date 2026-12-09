@@ -8,7 +8,7 @@ inert-ui opens, closes and submits things with modern HTML. It doesn't ask a ser
 
 None of the components change for this. Every recipe is a few `hx-` attributes on markup you already have, and most of them start from a link or a form that works with no script at all.
 
-It's an Astro app on a Node server. The data lives in memory.
+It's an Astro app on a Node server. The data lives in memory. Written for htmx 4, which npm has as `htmx.org@next`.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/htmx-dark.png">
@@ -85,10 +85,11 @@ TypeScript lets any attribute with a hyphen through, so a misspelt `hx-traget` i
 
 ## Two ways to answer
 
-**The page answers.** A part of the page has an id, with plain links and forms inside. htmx follows them and takes the same part out of the page that comes back. The server has no endpoint for htmx, and with no script the same request is a page load.
+**The page answers.** A part of the page has an id, with plain links and forms inside. `hx-boost` follows them, and its value says where the answer goes: the same part of the page that comes back, in place of this one. The server has no endpoint for htmx, and with no script the same request is a page load.
 
 ```astro
-<div id="sender" hx-boost="true" hx-target="this" hx-select="#sender" hx-swap="outerHTML" hx-push-url="false">
+<div id="sender" hx-boost:inherited="target:#sender select:#sender swap:outerHTML"
+     hx-push-url:inherited="false">
   <a class="in-button" href="/sender">Edit</a>
 </div>
 ```
@@ -98,8 +99,8 @@ Used by the card (6), the filter (7), the pages (8), the progress bar (12).
 **The server says what changed.** When one action shows in several places, its answer carries `HX-Trigger`. Every part that shows the data listens and fetches itself again. The form that changed the data doesn't know who is listening.
 
 ```astro
-<div id="subscribers" hx-get="" hx-trigger="subscribers-changed from:body"
-     hx-select="#subscribers" hx-swap="outerHTML" hx-disinherit="*">
+<div id="subscribers" hx-get="" hx-trigger="subscribers-changed from:document"
+     hx-select="#subscribers" hx-swap="outerHTML">
 ```
 
 Used by add and rename (3), the ticked rows (9), remove (10). The table and the numbers (11) listen.
@@ -128,8 +129,7 @@ Swap the body, not the dialog. A dialog that gets replaced is a closed dialog.
 The form posts itself and swaps itself for the answer. The server prints it again with `inError`, the same way it would for a plain form.
 
 ```astro
-<form id="add-form" action="/" method="post"
-      hx-post="/" hx-target="this" hx-select="#add-form" hx-swap="outerHTML" hx-disinherit="*">
+<form id="add-form" action="/" method="post" hx-post="/" hx-select="#add-form" hx-swap="outerHTML">
   <Field inLabel="Name" inInvalid="Enter a name." inError={errors.name}>
     <Input id="add-name" name="name" required value={sent.name} />
   </Field>
@@ -137,14 +137,14 @@ The form posts itself and swaps itself for the answer. The server prints it agai
 </form>
 ```
 
-The server answers a bad form with a 422. htmx ignores a 422 unless told otherwise, so `src/layouts/Page.astro` tells it otherwise in `htmx-config`.
+The server answers a bad form with a 422, and htmx swaps it in like any other answer.
 
 ### 3. Closing the dialog when it worked
 
 HTML can't close a dialog from a server's answer. Two ways around it, both in the app:
 
 - _No script._ On success the server changes where its answer goes, and sends the whole block back with the dialog closed. Used by "Add subscriber". The dialog leaves without its closing animation.
-- _One line of script._ The server sends an event and the dialog has `hx-on:subscribers-changed="this.close()"`. Used by "Rename". Keeps the animation. Stops working if your CSP turns `htmx.config.allowEval` off.
+- _One line of script._ The server sends an event and the dialog has `hx-on:subscribers-changed="this.close()"`. Used by "Rename". Keeps the animation. Under a CSP it needs `unsafe-eval`, or htmx's `hx-csp` extension.
 
 ```ts
 tell(Astro.response, { retarget: "#add-subscriber", reselect: "#add-subscriber", reswap: "outerHTML" });
@@ -181,7 +181,7 @@ Swap the whole Field of the second select, not its options: a Select keeps its c
 
 ### 6. A card that turns into its form
 
-Edit is a link to a page with the form. Save posts it and comes back. That's the whole feature, and it works anywhere. Five attributes around it make it happen in place.
+Edit is a link to a page with the form. Save posts it and comes back. That's the whole feature, and it works anywhere. Two attributes around it make it happen in place.
 
 Focus follows: into the form's first field, onto the field with an error, and back to Edit. That's `autofocus`, which htmx honours after a swap.
 
@@ -214,10 +214,10 @@ One form, not around the table. Every checkbox names it with `form="bulk"`, and 
 
 ### 10. A row removed after a ConfirmDialog
 
-The ConfirmDialog is untouched: it has an `action` and works as a plain form. Four attributes around it make htmx send that form and take the row out.
+The ConfirmDialog is untouched: it has an `action` and works as a plain form. Two attributes around it make htmx send that form and take the row out.
 
 ```astro
-<span hx-boost="true" hx-target="closest tr" hx-swap="delete" hx-push-url="false">
+<span hx-boost:inherited="target:'closest tr' swap:delete" hx-push-url:inherited="false">
   <ConfirmDialog inTitle={`Remove ${row.name}?`} inConfirmLabel="Remove" inVariant="danger"
                  action={`/subscribers/${row.id}/delete`}>
     <Button slot="trigger" inSize="sm" inVariant="ghost">Remove</Button>
@@ -233,11 +233,11 @@ The page ships a Skeleton. htmx fetches the numbers once it's there. After that 
 
 ```astro
 <div id="stats" hx-get="/stats"
-     hx-trigger={`${loaded ? "" : "load, "}subscribers-changed from:body`}
-     hx-select="#stats > *" hx-swap="innerHTML">
+     hx-trigger={`${loaded ? "" : "load, "}subscribers-changed from:document`}
+     hx-select="#stats > *" hx-swap="innerHTML ignoreTitle:true">
 ```
 
-The element stays and its inside is swapped. A change that lands while the first request is out is kept by htmx and asked for next, which only works if the element is still there.
+The element stays and its inside is swapped. A change that lands while the first request is out is kept by htmx and asked for next, which only works if the element is still there. `ignoreTitle:true` keeps the page's title: htmx would take it from `/stats`.
 
 ### 12. A progress bar that follows a job
 
@@ -253,12 +253,12 @@ While a message goes out, the page prints a `<progress>` where the form was, and
 
 ## What will catch you
 
-- **Inheritance.** htmx hands a parent's attributes down to everything inside it. A `hx-select` or `hx-swap` on a form or a table quietly applies to every button in it that makes a request of its own. It caught this example twice. `hx-disinherit="*"` on the parent stops it.
 - **Ids.** Give controls your own `id` in anything htmx swaps in. Ids the library makes up are counted per response, and two responses both start at `in-1`.
 - **State.** The browser keeps it in the element. Replace an open dialog and you get a closed one. Replace an input and what was typed is gone.
 - **Focus.** Replace the focused element and focus is lost, unless the new content has an element with the same id, or an `autofocus`.
 - **Redirects.** The browser follows a 303 by itself. htmx never sees its headers, so `HX-Trigger` goes on a 200.
-- **The first 20 ms.** htmx wires up swapped-in content a moment after it lands. A link clicked before that is just a link, and loads its page.
+- **Events.** htmx fires a server's event on the element that asked. If the swap removed that element, the event goes to `document`. Listen with `from:document`, not `from:body`.
+- **htmx 2.** npm's `latest` is still 2. [The recipes page](https://inertui.dev/docs/recipes/#still-on-htmx-2) has the three changes, and this app as it was for htmx 2 is at the `v0.1.0` tag.
 
 ## Where to look
 

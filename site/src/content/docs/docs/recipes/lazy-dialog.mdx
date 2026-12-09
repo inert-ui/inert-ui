@@ -8,7 +8,7 @@ import Level from "../../../../components/docs/Level.astro";
 
 <Level name="Needs htmx" line="Does nothing without htmx." />
 
-A table has a "View" button in each row, and one dialog shows the details of the row. The button opens the dialog with `commandfor`, and the same click makes htmx request the details and put them in the dialog's body.
+Each row of a table has a View button, and one dialog shows the row's details. The click does two things: the browser opens the dialog, and htmx requests the details and puts them in the dialog's body.
 
 ## The recipe
 
@@ -59,20 +59,21 @@ A table has a "View" button in each row, and one dialog shows the details of the
 
 ## How it works
 
-1. A click on the button does two things. The browser opens the dialog, because of `commandfor` and `command`. htmx sends a GET request, because of `hx-get`.
-2. The dialog opens at once and shows "Loading…".
-3. When the response arrives, htmx replaces the content of `#subscriber-body` with it.
+1. `commandfor` and `command` open the dialog at once. It shows "Loading…".
+2. `hx-get` on the same button requests the row's details.
+3. htmx puts the answer inside `#subscriber-body`.
 
-There is one dialog on the page, not one for each row. Each button points at the same dialog and requests a different address.
+The page has one dialog, not one for each row. Every button points at it and requests a different address.
 
 ## Without htmx
 
-The dialog opens and keeps showing "Loading…". If the details must be reachable without script, make the button a link to a page for the row instead.
+The dialog opens and keeps showing "Loading…". If the details must be reachable without script, make the button a link to a page for the row.
 
 ## What will catch you
 
-- Swap the body of the dialog, not the dialog. A dialog that htmx replaces is a new element, and a new dialog is closed.
-- The body keeps the previous row's content until the new response arrives. To avoid showing it, clear the body when the dialog closes, or have the server answer quickly.
+- Swap the dialog's body, not the dialog. A dialog that htmx replaces is a new element, and a new dialog is closed.
+- The body shows the previous row until the new answer arrives.
+- htmx 4 swaps a 404 in like any other answer. Answer it with something a person can read.
 
 ## Recipe API
 
@@ -81,12 +82,12 @@ The dialog opens and keeps showing "Loading…". If the details must be reachabl
 | Attribute | On | Purpose |
 |---|---|---|
 | `commandfor`, `command="show-modal"` | The button | Native HTML. Opens the dialog. |
-| [`hx-get`](https://htmx.org/attributes/hx-get/) | The button | Requests the details of the row. |
-| [`hx-target`](https://htmx.org/attributes/hx-target/) | The button | Puts the response in the dialog's body. |
+| [`hx-get`](https://four.htmx.org/reference/attributes/hx-get) | The button | Requests the details of the row. |
+| [`hx-target`](https://four.htmx.org/reference/attributes/hx-target) | The button | Puts the answer in the dialog's body. |
 
 ### Server responses
 
-| Request | Status | Headers | Body |
-|---|---|---|---|
-| `GET /subscribers/7` | 200 | None | The HTML for the dialog's body. Not a whole page. |
-| `GET /subscribers/999` | 404 | None | Not swapped. The dialog keeps its content. |
+| Request | Status | Body |
+|---|---|---|
+| `GET /subscribers/7` | 200 | The HTML for the dialog's body. Not a whole page. |
+| `GET /subscribers/999` | 404 | A short message. It is shown in the dialog's body. |

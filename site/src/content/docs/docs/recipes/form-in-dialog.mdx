@@ -8,7 +8,7 @@ import Level from "../../../../components/docs/Level.astro";
 
 <Level name="HTML first" line="Works without script. htmx improves it." />
 
-A form in a dialog is submitted to the server. When the server rejects it, the form should come back with its errors while the dialog stays open. A normal form submit reloads the page, and a reloaded page has no open dialog. With htmx the form is sent in the background and replaced by the server's answer.
+A plain form submit reloads the page, and a reloaded page has no open dialog. With htmx the form is sent in the background and replaced by the server's answer, so a rejected form comes back with its errors and the dialog stays open.
 
 ## The recipe
 
@@ -19,16 +19,7 @@ A form in a dialog is submitted to the server. When the server rejects it, the f
 <Dialog id="add" inTitle="Add subscriber">
   <Button slot="trigger" inVariant="primary">Add subscriber</Button>
 
-  <form
-    id="add-form"
-    action="/"
-    method="post"
-    hx-post="/"
-    hx-target="this"
-    hx-select="#add-form"
-    hx-swap="outerHTML"
-    hx-disinherit="*"
-  >
+  <form id="add-form" action="/" method="post" hx-post="/" hx-select="#add-form" hx-swap="outerHTML">
     <Field inLabel="Name" inInvalid="Enter a name." inError={errors.name}>
       <Input id="add-name" name="name" required value={sent.name} />
     </Field>
@@ -40,7 +31,7 @@ A form in a dialog is submitted to the server. When the server rejects it, the f
 </Dialog>
 ```
 
-The page answers its own form, and hands a rejected form to the component that prints it:
+The page answers its own form:
 
 ```astro
 ---
@@ -57,6 +48,8 @@ const rejected = form?.ok ? undefined : form;
 ---
 ```
 
+The component that prints the form takes the rejected one:
+
 ```astro
 ---
 // components/AddForm.astro
@@ -71,16 +64,7 @@ const { sent = {}, errors = {} } = Astro.props.rejected ?? {};
 <TabItem label="Plain HTML">
 
 ```html
-<form
-  id="add-form"
-  action="/"
-  method="post"
-  hx-post="/"
-  hx-target="this"
-  hx-select="#add-form"
-  hx-swap="outerHTML"
-  hx-disinherit="*"
->
+<form id="add-form" action="/" method="post" hx-post="/" hx-select="#add-form" hx-swap="outerHTML">
   <div class="in-field">
     <label class="in-label" for="add-name">Name</label>
     <input class="in-input" id="add-name" name="name" required aria-describedby="add-name-error" />
@@ -100,11 +84,11 @@ const { sent = {}, errors = {} } = Astro.props.rejected ?? {};
 
 ## How it works
 
-1. On submit, htmx posts the form to `/` in the background. The dialog stays open, because the page does not reload.
-2. The server validates the values. If one is rejected, it answers with status 422 and the page, which contains the form with the error in `inError`.
-3. `hx-select="#add-form"` takes the form out of that page, and `hx-target="this"` with `hx-swap="outerHTML"` replaces the open form with it.
+1. `hx-post` sends the form in the background. The page does not reload, so the dialog stays open.
+2. A rejected form is answered with status 422 and the page, which holds the form with its errors in `inError`.
+3. `hx-select="#add-form"` takes the form out of that page, and `hx-swap="outerHTML"` puts it in place of the open one.
 
-The server renders the form with its errors in the same way for htmx and for a normal submit. It does not need a second template.
+The server prints the form the same way for htmx and for a plain submit. It needs no second template.
 
 `read()` checks the form against a schema. It returns typed values, or what was typed and one message for each field that failed. See [Types for htmx and forms](/docs/recipes/types/#forms).
 
@@ -112,14 +96,12 @@ On success the server has to close the dialog. See [Closing a modal from the ser
 
 ## Without htmx
 
-The form has `action` and `method`, so it submits normally. On an error the server answers with the page, and the form is printed in the page with its errors instead of in the dialog, because a server cannot open a dialog. On success the server redirects to the list.
+The form has `action` and `method`, so it submits as usual. A rejected form comes back in the page with its errors, not in the dialog: a server cannot open a dialog. On success the server redirects to the list.
 
 ## What will catch you
 
-- htmx does not swap a 422 response by default. Allow it in the htmx configuration, as shown on the [Recipes](/docs/recipes/#swapping-a-422-response) page.
 - Give the controls your own `id`. Ids that the library generates are counted per response and can repeat in swapped content.
-- `hx-disinherit="*"` keeps `hx-select` and `hx-swap` on the form. Without it, an element inside the form that makes its own request would use them too.
-- The Cancel button uses `commandfor` and `command="close"` instead of a `<form method="dialog">`, because forms cannot be nested.
+- Cancel uses `commandfor` and `command="close"`, not a `<form method="dialog">`. Forms cannot be nested.
 
 ## Recipe API
 
@@ -128,11 +110,9 @@ The form has `action` and `method`, so it submits normally. On an error the serv
 | Attribute | On | Purpose |
 |---|---|---|
 | `action`, `method` | The form | Native HTML. Used when htmx is not loaded. |
-| [`hx-post`](https://htmx.org/attributes/hx-post/) | The form | Posts the form in the background. |
-| [`hx-target="this"`](https://htmx.org/attributes/hx-target/) | The form | The form itself is replaced. |
-| [`hx-select`](https://htmx.org/attributes/hx-select/) | The form | Takes the form out of the response, which is a whole page. |
-| [`hx-swap="outerHTML"`](https://htmx.org/attributes/hx-swap/) | The form | Replaces the element, not only its content. |
-| [`hx-disinherit="*"`](https://htmx.org/attributes/hx-disinherit/) | The form | Stops the attributes above from applying to elements inside the form. |
+| [`hx-post`](https://four.htmx.org/reference/attributes/hx-post) | The form | Sends the form in the background. |
+| [`hx-select`](https://four.htmx.org/reference/attributes/hx-select) | The form | Takes the form out of the answer, which is a whole page. |
+| [`hx-swap="outerHTML"`](https://four.htmx.org/reference/attributes/hx-swap) | The form | Replaces the form, not only its content. |
 
 ### Server responses
 
@@ -142,4 +122,4 @@ The form has `action` and `method`, so it submits normally. On an error the serv
 | `POST /`, values accepted, from htmx | 200 | See [Closing a modal from the server with htmx](/docs/recipes/closing-a-dialog/) | The page. |
 | `POST /`, values accepted, without htmx | 303 | `Location: /` | Empty. |
 
-The server tells the two kinds of request apart by the [`HX-Request`](https://htmx.org/reference/#request_headers) header. `viaHtmx()` reads it.
+`viaHtmx()` tells the two kinds of request apart by the [`HX-Request`](https://four.htmx.org/reference/headers/HX-Request) header.

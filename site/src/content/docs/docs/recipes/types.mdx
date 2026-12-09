@@ -3,18 +3,18 @@ title: Types for htmx and forms
 description: Two files that type-check hx- attributes, the server's answers to htmx and the values of every form in an Astro project.
 ---
 
-The recipes are written in TypeScript. Two files in the [example app](https://github.com/inert-ui/inert-ui/tree/main/examples/htmx) carry the types, and every recipe uses them. Neither needs a package beyond Astro and htmx. Copy them into a project and change the lists at the top.
+Two files in the [example app](https://github.com/inert-ui/inert-ui/tree/main/examples/htmx) carry the types, and every recipe uses them. They need no package beyond Astro and htmx. Copy them into a project and change the lists at the top.
 
 | File | What it types |
 |---|---|
 | [`src/hx.ts`](https://github.com/inert-ui/inert-ui/blob/main/examples/htmx/src/hx.ts) | The `hx-` attributes on every element and component, and what the server reads from htmx and tells it. |
 | [`src/forms.ts`](https://github.com/inert-ui/inert-ui/blob/main/examples/htmx/src/forms.ts) | Every form: its fields, its values, and the message for each field that is rejected. |
 
-Both are written for Astro. The `hx-` attributes themselves are the same in any framework.
+Both are written for Astro. The `hx-` attributes are the same in any framework.
 
 ## Attributes
 
-Astro takes the attributes of every element from one interface. `hx.ts` adds htmx's attributes to it. They then apply to every HTML element, and to every inert-ui component, because a component accepts the attributes of its element.
+Astro takes the attributes of every element from one interface. `hx.ts` adds htmx's attributes to it. They then apply to every HTML element and to every inert-ui component, because a component accepts the attributes of its element.
 
 ```ts
 // hx.ts
@@ -23,16 +23,7 @@ export const ATTRIBUTES = ["hx-get", "hx-post", "hx-trigger", "hx-target", "hx-s
 type Attribute = (typeof ATTRIBUTES)[number];
 
 /** How an answer is put into the page. */
-export type Swap =
-  | "innerHTML"
-  | "outerHTML"
-  | "textContent"
-  | "beforebegin"
-  | "afterbegin"
-  | "beforeend"
-  | "afterend"
-  | "delete"
-  | "none";
+export type Swap = "innerHTML" | "outerHTML" | "delete" | "none"; // and the rest
 
 type Flag = "true" | "false";
 
@@ -43,19 +34,22 @@ type Maybe<Value> = Value | null | undefined;
 interface Checked {
   "hx-swap"?: Maybe<Swap | `${Swap} ${string}`>;
   "hx-swap-oob"?: Maybe<"true" | Swap | `${Swap}:${string}`>;
-  "hx-boost"?: Maybe<Flag>;
+  "hx-boost"?: Maybe<Flag | `${"target" | "select" | "swap"}:${string}`>;
   "hx-preserve"?: Maybe<Flag>;
   "hx-validate"?: Maybe<Flag>;
-  "hx-history"?: Maybe<"false">;
   "hx-encoding"?: Maybe<"multipart/form-data">;
 }
 
-type Attributes = Checked & Partial<Record<Exclude<Attribute, keyof Checked>, Maybe<string>>>;
+type Own = Checked & Partial<Record<Exclude<Attribute, keyof Checked>, Maybe<string>>>;
+
+/** Each attribute, and the same one handed down to the elements inside: `hx-target:inherited`. */
+type Attributes = Own & { [Name in keyof Own as `${Name}:inherited`]?: Own[Name] };
 
 declare global {
   namespace astroHTML.JSX {
     interface HTMLAttributes extends Attributes {
       [on: `hx-on:${string}`]: Maybe<string>;
+      [status: `hx-status:${string}`]: Maybe<string>;
     }
   }
 }
@@ -67,18 +61,18 @@ The file has to be part of the project that `astro check` reads. In the example 
 
 ```astro
 <Button hx-swap="outerHTLM">Save</Button>
-<form hx-boost="yes"></form>
+<div hx-boost:inherited="tarrget:#card"></div>
 ```
 
 ```
 error ts(2322): Type '"outerHTLM"' is not assignable to type 'Maybe<Swap | …>'. Did you mean '"outerHTML"'?
-error ts(2322): Type '"yes"' is not assignable to type 'Maybe<Flag>'.
+error ts(2322): Type '"tarrget:#card"' is not assignable to type 'Maybe<Flag | `target:${string}` | …>'.
 ```
 
 **What is not checked.**
 
-- A misspelt name. TypeScript accepts any attribute that has a hyphen in its name, so `hx-traget` is not an error. The example app has a test for this instead: it reads every `hx-` attribute its pages print and compares them with `ATTRIBUTES`.
-- A value that is free text, such as a selector in `hx-target`, an event in `hx-trigger` or an address in `hx-get`.
+- A misspelt name. TypeScript accepts any attribute with a hyphen in its name, so `hx-traget` is not an error. The example app has a test instead: it reads every `hx-` attribute its pages print and compares them with `ATTRIBUTES`.
+- A value that is free text: a selector in `hx-target`, an event in `hx-trigger`, an address in `hx-get`.
 
 ## Answers
 
@@ -89,9 +83,9 @@ The server's half of htmx is a few headers. `hx.ts` gives each a name and a type
 /** Whether htmx made this request. A plain form or link did not. */
 export const viaHtmx = (request: Request): boolean => request.headers.has("HX-Request");
 
-/** Whether htmx will put the answer to this request in the element with this id. */
+/** Whether htmx will put the answer in the element with this id. htmx names it as `div#sender`. */
 export const into = (request: Request, id: string): boolean =>
-  request.headers.get("HX-Target") === id;
+  request.headers.get("HX-Target")?.split("#")[1] === id;
 
 /** The events this app's server sends. */
 export type Signal = "subscribers-changed" | "messages-changed";
@@ -132,14 +126,14 @@ tell(Astro.response, {
 });
 ```
 
-`Signal` is the list of events the app has. An event that is not in it, and a way to swap that htmx does not have, are type errors. The name of an event inside `hx-trigger` in the markup is text and is not checked.
+An event that is not in `Signal`, and a way to swap that htmx does not have, are type errors. The name of an event inside `hx-trigger` in the markup is text and is not checked.
 
 | Function | Header | Used in |
 |---|---|---|
-| `viaHtmx(request)` | [`HX-Request`](https://htmx.org/reference/#request_headers) | [A form in a dialog](/docs/recipes/form-in-dialog/), [Bulk update with htmx](/docs/recipes/bulk-action/) |
-| `into(request, id)` | [`HX-Target`](https://htmx.org/reference/#request_headers) | [Click to edit with htmx](/docs/recipes/click-to-edit/) |
-| `tell(response, { trigger })` | [`HX-Trigger`](https://htmx.org/headers/hx-trigger/) | [Lazy loading with htmx](/docs/recipes/lazy-loading/) |
-| `tell(response, { retarget, reselect, reswap })` | [`HX-Retarget`, `HX-Reselect`, `HX-Reswap`](https://htmx.org/reference/#response_headers) | [Closing a modal from the server with htmx](/docs/recipes/closing-a-dialog/) |
+| `viaHtmx(request)` | [`HX-Request`](https://four.htmx.org/reference/headers/HX-Request) | [A form in a dialog](/docs/recipes/form-in-dialog/), [One action for the ticked rows](/docs/recipes/bulk-action/) |
+| `into(request, id)` | [`HX-Target`](https://four.htmx.org/reference/headers/HX-Target) | [A card that turns into its form](/docs/recipes/click-to-edit/) |
+| `tell(response, { trigger })` | [`HX-Trigger`](https://four.htmx.org/reference/headers/HX-Trigger) | [Content that loads after the page and keeps up](/docs/recipes/lazy-loading/) |
+| `tell(response, { retarget, reselect, reswap })` | [`HX-Retarget`](https://four.htmx.org/reference/headers/HX-Retarget), [`HX-Reselect`](https://four.htmx.org/reference/headers/HX-Reselect), [`HX-Reswap`](https://four.htmx.org/reference/headers/HX-Reswap) | [Closing a dialog from the server](/docs/recipes/closing-a-dialog/) |
 
 ## Forms
 
@@ -170,11 +164,11 @@ if (form) Astro.response.status = 422;
 <SenderCard edit rejected={form} />
 ```
 
-`read()` has three results, and the page handles each on one line:
+`read()` has three results:
 
 | Result | Meaning |
 |---|---|
-| `undefined` | The request is not a POST. The page is being shown, and no form was sent. |
+| `undefined` | The request is not a POST. No form was sent. |
 | `{ ok: true, values }` | The form passed. `values` has the types the schema gives. |
 | `{ ok: false, sent, errors }` | The form was rejected. `sent` is what was typed, and `errors` has one message for each field that failed. |
 
@@ -195,7 +189,7 @@ const { sent = {}, errors = {} } = Astro.props.rejected ?? {};
 </Field>
 ```
 
-The keys of `sent` and `errors` are the fields of the schema, so `errors.nmae` is a type error. `inError` prints the server's message and connects it to the input. `inInvalid` is the message the browser shows for its own check, before the form is sent.
+The keys of `sent` and `errors` are the fields of the schema, so `errors.nmae` is a type error. `inError` prints the server's message and connects it to the input. `inInvalid` is the message for the browser's own check, before the form is sent.
 
 This is the whole of `read()`:
 
@@ -239,5 +233,5 @@ A field that is sent several times, such as ticked checkboxes with one name, is 
 
 ## What the types do not cover
 
-- The connection between the markup and the server. A form's `action`, a field's `name` and an id in `hx-target` are text. The tests of the example app cover them, one test for each recipe.
+- The connection between the markup and the server. A form's `action`, a field's `name` and an id in `hx-target` are text. The example app's tests cover them, one test for each recipe.
 - Other frameworks. The attribute types are for Astro's templates.

@@ -8,7 +8,7 @@ import Level from "../../../../components/docs/Level.astro";
 
 <Level name="HTML first" line="The selects work without script. The suggestions need htmx." />
 
-Two patterns for form controls that need data from the server while the user fills in a form: a second select that is filled from the first, and a text input that suggests values.
+Two controls that need data from the server while a form is filled in: a second select filled from the first, and a text input that suggests values.
 
 ## The recipe
 
@@ -71,7 +71,7 @@ When the country changes, htmx requests the cities for it and replaces the whole
 
 ### An input with suggestions from the server
 
-The suggestions are a native `<datalist>`. htmx fills it while the user types. In the example app this is the search in the bar at the top of every page.
+The suggestions are a native `<datalist>`, filled by htmx while the user types. In the example app this is the search in the bar at the top of every page.
 
 <Tabs syncKey="markup">
 <TabItem label="Astro">
@@ -123,20 +123,20 @@ The suggestions are a native `<datalist>`. htmx fills it while the user types. I
 
 ## How it works
 
-**The selects.** A `<select>` triggers an htmx request on `change` by default. The request includes the select's `name` and value, so the server receives `/parts/cities?country=Germany`. It answers with the city field for that country, and htmx replaces `#city-field` with it.
+**The selects.** A `<select>` with `hx-get` makes its request on `change` and sends its own name and value: `/parts/cities?country=Germany`. The server answers with the city field for that country, and htmx replaces `#city-field` with it.
 
-**The suggestions.** `hx-trigger` sends a request 200 ms after the user stops typing, and only if the value changed. The server answers with `<option>` elements, and htmx puts them in the `<datalist>`. The browser shows them as suggestions under the input.
+**The suggestions.** `hx-trigger` sends a request 200 ms after the user stops typing, and only if the value changed. The server answers with `<option>` elements, and htmx puts them in the `<datalist>`.
 
 ## Without htmx
 
-The selects still work, but the city select keeps the options it was rendered with. The server must check that the city belongs to the country when the form is submitted, and it should do that in any case.
+The selects work, but the city select keeps the options it was printed with. The server must check that the city belongs to the country when the form is sent. It should do that in any case.
 
-The input works as a plain search field without suggestions. Sending its form shows the list, filtered by what was typed.
+The input is a plain search field without suggestions. Sending its form shows the list, filtered.
 
 ## What will catch you
 
-- Replace the whole Field of the second select, not only its options. A Select prints the button for its closed state inside the `<select>`, next to the options, and replacing the options alone would remove it.
-- The look of the suggestions belongs to the browser. A `<datalist>` cannot be styled.
+- Replace the whole Field of the second select, not only its options. A Select prints the button for its closed state inside the `<select>`, next to the options.
+- A `<datalist>` cannot be styled. The look of the suggestions is the browser's.
 - Set `autocomplete="off"` on the input, or the browser mixes its own remembered values into the suggestions.
 
 ## Recipe API
@@ -145,16 +145,16 @@ The input works as a plain search field without suggestions. Sending its form sh
 
 | Attribute | On | Purpose |
 |---|---|---|
-| [`hx-get`](https://htmx.org/attributes/hx-get/) | The first select | Requests the second field when the value changes. |
-| [`hx-target`](https://htmx.org/attributes/hx-target/), [`hx-swap="outerHTML"`](https://htmx.org/attributes/hx-swap/) | The first select | Replace the second Field. |
+| [`hx-get`](https://four.htmx.org/reference/attributes/hx-get) | The first select | Requests the second field when the value changes. |
+| [`hx-target`](https://four.htmx.org/reference/attributes/hx-target), [`hx-swap="outerHTML"`](https://four.htmx.org/reference/attributes/hx-swap) | The first select | Replace the second Field. |
 | `list` | The input | Native HTML. Connects the input to the `<datalist>`. |
-| [`hx-get`](https://htmx.org/attributes/hx-get/) | The input | Requests the suggestions. |
-| [`hx-trigger="input changed delay:200ms"`](https://htmx.org/attributes/hx-trigger/) | The input | Sends while typing, after a pause, and only when the value changed. |
-| [`hx-target`](https://htmx.org/attributes/hx-target/) | The input | Puts the options in the `<datalist>`. |
+| [`hx-get`](https://four.htmx.org/reference/attributes/hx-get) | The input | Requests the suggestions. |
+| [`hx-trigger="input changed delay:200ms"`](https://four.htmx.org/reference/attributes/hx-trigger) | The input | Sends while typing, after a pause, and only for a new value. |
+| [`hx-target`](https://four.htmx.org/reference/attributes/hx-target) | The input | Puts the options in the `<datalist>`. |
 
 ### Server responses
 
-| Request | Status | Headers | Body |
-|---|---|---|---|
-| `GET /parts/cities?country=Germany` | 200 | None | The city Field: its label and select. |
-| `GET /parts/names?q=an` | 200 | None | `<option value="…">` elements, at most eight. |
+| Request | Status | Body |
+|---|---|---|
+| `GET /parts/cities?country=Germany` | 200 | The city Field: its label and select. |
+| `GET /parts/names?q=an` | 200 | `<option value="…">` elements, at most eight. |
