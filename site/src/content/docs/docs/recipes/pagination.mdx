@@ -6,7 +6,7 @@ description: Pagination links are plain links. htmx swaps in the table of the pa
 import { Tabs, TabItem } from "@astrojs/starlight/components";
 import Level from "../../../../components/docs/Level.astro";
 
-<Level name="HTML first" line="Works without script. htmx improves it." />
+<Level name="HTML first" line="Works without script. htmx improves it." htmx />
 
 A table shows one page of its rows, with a Pagination under it. Each link leads to the same address with another `?page=`. With htmx only the table and its links are replaced. The address still changes, so a reload, the Back button and a shared link show the same rows.
 

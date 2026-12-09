@@ -6,7 +6,7 @@ description: One form outside the table acts on every row whose checkbox is tick
 import { Tabs, TabItem } from "@astrojs/starlight/components";
 import Level from "../../../../components/docs/Level.astro";
 
-<Level name="HTML first" line="Works without script. htmx improves it." />
+<Level name="HTML first" line="Works without script. htmx improves it." htmx />
 
 A table has a checkbox in each row and buttons that act on the ticked rows. The checkboxes belong to one form that is not around the table, and the button that was pressed says what to do. With htmx the form is sent in the background and the table reloads itself.
 
