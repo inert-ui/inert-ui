@@ -8,9 +8,9 @@ import Level from "../../../../components/docs/Level.astro";
 
 <Level name="Needs htmx" line="The content loads only with htmx. Without script there is a link to it." />
 
-Some content is slow to produce, such as totals counted over a whole table. The page is sent without it, with a Skeleton in its place, and htmx requests it once the page has loaded. The same element requests itself again whenever another part of the page changes the data.
+Some content is slow to produce, such as totals counted over a whole table. The page is sent with a Skeleton in its place, and htmx requests the content once the page has loaded. The same element requests itself again whenever another part of the page changes the data.
 
-This joins two of htmx's examples: [Lazy Loading](https://htmx.org/examples/lazy-load/) and [Updating Other Content](https://htmx.org/examples/update-other-content/), with events.
+It joins two of htmx's examples: [Lazy Loading](https://htmx.org/examples/lazy-load/) and [Updating Other Content](https://htmx.org/examples/update-other-content/), with events.
 
 ## The recipe
 
@@ -151,12 +151,11 @@ HX-Trigger: subscribers-changed
 1. The page prints the element with a Skeleton inside and `load` in its `hx-trigger`. htmx makes the request as soon as it finds the element.
 2. `/stats` is a page that prints the same element with the numbers. `hx-select="#stats > *"` takes what is inside it, and `hx-swap="innerHTML"` puts that inside the element in this page. The element itself stays.
 3. `load` fires once. From then on the element waits for `subscribers-changed`.
-4. A form elsewhere on the page adds, renames, pauses or removes a subscriber. The server answers it with the header `HX-Trigger: subscribers-changed`, and htmx fires an event with that name.
-5. `from:document` hears the event wherever it was fired, and the element requests the numbers again.
+4. When a form elsewhere changes a subscriber, the server answers it with the header `HX-Trigger: subscribers-changed`. htmx fires that event, `from:document` hears it, and the element requests the numbers again.
 
 The part that changes the data does not know which parts show it. The table on the same page listens for the same event.
 
-The event's name is typed on the server. `tell()` takes a `Signal`, the list of this app's events, so a misspelt name there is a type error. See [Types for htmx and forms](/docs/recipes/types/#answers).
+`tell()` takes a `Signal`, the list of this app's events, so a misspelt name on the server is a type error. The name inside `hx-trigger` is text and is not checked. See [Types for htmx and forms](/docs/recipes/types/#answers).
 
 ## Without htmx
 
@@ -164,14 +163,10 @@ The placeholder stays. A `<noscript>` inside it holds a link to `/stats`, which 
 
 ## What will catch you
 
+- Swap what is inside the element, and keep the element. A change can arrive while the first request is out. htmx keeps that event and asks again afterwards, but only if the element that heard it is still in the page. With `outerHTML` it is not, and the numbers stay one change behind.
+- htmx takes the page's title from the answer. `ignoreTitle:true` keeps the title of the page the numbers are shown on.
 - Give the placeholder the size of the content, so the page does not move when the numbers arrive.
 - A Skeleton is hidden from assistive technology. Until the content arrives, that part of the page says nothing.
-- Swap what is inside the element, and keep the element. A change can arrive while the first request is out. htmx keeps that event and asks again after the request, but only if the element that heard it is still in the page. With `outerHTML` it is not, and the numbers stay one change behind.
-- htmx takes the page's title from the answer. `ignoreTitle:true` keeps the title of the page the numbers are shown on.
-- The page at `/stats` prints the element without `load`. Opened as a page, it has the numbers already.
-- `tell()` checks the event's name on the server. The name inside `hx-trigger` is text, and is not checked.
-- A 303 is followed by the browser, and its headers do not reach htmx. Send `HX-Trigger` on a response with status 200.
-- htmx fires the event on the element that made the request, or on `document` when the swap removed that element. `from:document` hears both.
 - Each listener makes its own request. Three parts that listen for one event are three requests.
 
 ## Recipe API

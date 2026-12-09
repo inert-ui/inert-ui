@@ -10,7 +10,7 @@ import Level from "../../../../components/docs/Level.astro";
 
 A table shows one page of its rows, with a Pagination under it. Each link leads to the same address with another `?page=`. With htmx only the table and its links are replaced. The address still changes, so a reload, the Back button and a shared link show the same rows.
 
-htmx's own examples load more rows into one list: [Click To Load](https://htmx.org/examples/click-to-load/) and [Infinite Scroll](https://htmx.org/examples/infinite-scroll/). This recipe keeps pages, because each page then has an address.
+htmx's own examples, [Click To Load](https://htmx.org/examples/click-to-load/) and [Infinite Scroll](https://htmx.org/examples/infinite-scroll/), add rows to one list. This recipe keeps pages, so each has an address.
 
 ## The recipe
 
@@ -103,11 +103,9 @@ Each link loads the page it leads to.
 
 ## What will catch you
 
-- Give every link an `id`. Without one, focus is lost when the links are replaced.
-- The last page has no Next link, so focus cannot return to it there. The same holds for Previous on the first page.
+- Give every link an `id`. Without one, focus is lost when the links are replaced. The last page has no Next link, so focus cannot return to it there.
 - `href="?page=2"` replaces the whole query. If the page has other parameters, such as a filter, write them into each link.
 - The server must answer `?page=2` with the whole page. A reload, Back and a shared link ask for exactly that.
-- A saved link can hold a page number that no longer exists. In the example the server shows the nearest page that does.
 - Every link inside the element is boosted. Keep links that lead elsewhere outside it.
 
 ## Recipe API

@@ -8,7 +8,7 @@ import Level from "../../../../components/docs/Level.astro";
 
 <Level name="HTML first" line="Works without script. htmx improves it." />
 
-A card shows a value and a link to the page that edits it. That is two pages, and it works anywhere. With htmx the card is replaced by the form in place, and the form by the card.
+A card shows a value and a link to the page that edits it. That is two pages, and it works anywhere. With htmx the card turns into the form in place, and back.
 
 This is htmx's [Click To Edit](https://htmx.org/examples/click-to-edit/) example, built with a Card and Fields. The server has no endpoint for htmx: htmx requests the same two pages and takes the card out of them.
 
@@ -157,11 +157,10 @@ The form, on `/sender`:
 
 ## How it works
 
-1. Inside the element are a plain link and a plain form. Edit leads to `/sender`. The form posts there, and a save redirects to `/messages`. Cancel leads to `/messages`.
-2. Both pages print an element with the id `sender`: one holds the card, the other the form.
-3. `hx-boost` makes htmx follow the links and send the form in the background. Its value says where the answer goes: take `#sender` out of the page that comes back, and put it in place of this one. `:inherited` hands the attribute to the link and the form.
-4. A save is answered with a 303. The browser follows it inside the same request, so htmx gets `/messages` and takes the card out of it.
-5. A rejected form comes back with status 422 and its errors, and replaces the form the same way.
+1. Both pages print an element with the id `sender`: `/messages` holds the card in it, `/sender` the form.
+2. `hx-boost` makes htmx follow the links and send the form. Its value says where the answer goes: take `#sender` out of the page that comes back, and put it in place of this one. `:inherited` hands the attribute to the links and the form.
+3. A save is answered with a 303 to `/messages`. The browser follows it inside the same request, so htmx gets the page with the card.
+4. A rejected form comes back with status 422 and its errors, and replaces the form the same way.
 
 **Focus.** The element that had focus is replaced, so focus has to be placed again. htmx gives focus to an element with `autofocus` in the content it swaps in.
 
@@ -172,16 +171,14 @@ That check is the only thing the server does for htmx in this recipe.
 
 ## Without htmx
 
-Edit loads the page with the form. Save posts it, and the server redirects to the page with the card. Cancel is a link to that page. `autofocus` on the form's first field works there too: it is a native attribute.
+Edit loads the page with the form. Save posts it, and the server redirects to the page with the card. Cancel is a link to that page.
 
 ## What will catch you
 
-- `hx-push-url="false"` leaves the address bar alone. A boosted link would put `/sender` there.
 - Print `autofocus` on the Edit link only for a swap. On a plain load of the page it would move focus to the card.
 - Every link and form inside the element is boosted and replaces the element. Keep links that lead elsewhere outside it.
 - htmx takes the page's title from the answer. While the form shows, the title is the form page's.
-- The Save button is in the card's footer, outside the form. `form="sender-form"` connects it, which is native HTML.
-- Text typed into the form is lost on Cancel, as when leaving a page with an unsent form.
+- Without `hx-push-url="false"` a boosted link puts `/sender` in the address bar.
 
 ## Recipe API
 

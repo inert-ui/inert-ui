@@ -189,7 +189,7 @@ const { sent = {}, errors = {} } = Astro.props.rejected ?? {};
 </Field>
 ```
 
-The keys of `sent` and `errors` are the fields of the schema, so `errors.nmae` is a type error. `inError` prints the server's message and connects it to the input. `inInvalid` is the message for the browser's own check, before the form is sent.
+The keys of `sent` and `errors` are the fields of the schema, so `errors.nmae` is a type error.
 
 This is the whole of `read()`:
 

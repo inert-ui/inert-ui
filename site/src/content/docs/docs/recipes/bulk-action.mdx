@@ -143,10 +143,10 @@ HX-Trigger: subscribers-changed
 
 ## How it works
 
-1. Each checkbox has `form="bulk"`. That is native HTML: the checkbox is sent with the form that has this id, wherever the checkbox is. The form does not have to wrap the table, which matters when rows hold forms of their own.
-2. A submit button sends its own `name` and `value`. Both buttons are named `active`, so the server reads which one was pressed from one field.
+1. `form="bulk"` on a checkbox is native HTML: it is sent with the form that has this id, wherever the checkbox is. The form does not have to wrap the table, which matters when rows hold forms of their own.
+2. A submit button sends its own `name` and `value`. Both are named `active`, so the server reads which one was pressed from one field.
 3. `hx-post` sends the form in the background, and `hx-swap="none"` puts nothing where the form is.
-4. The answer carries two things. The message has `hx-swap-oob`, so htmx puts its text in the page's status message. The `HX-Trigger` header makes htmx fire `subscribers-changed`.
+4. The answer's message has `hx-swap-oob`, so its text goes into the page's status message. Its `HX-Trigger` header fires `subscribers-changed`.
 5. The element around the table hears the event and requests the page again. An empty `hx-get` is the address the page is at, so a filter in it is kept.
 6. The buttons have ids, so focus is on the same button in the new table.
 
@@ -171,8 +171,7 @@ The form is a plain form. It posts to `/subscribers/bulk`, the server changes th
 
 ## What will catch you
 
-- A request can come without a `Referer`, for example under a strict referrer policy. The redirect then goes to the list without its filter.
-- Take only the path and the query from `Referer`. A redirect to the whole value could lead to another site.
+- Take only the path and the query from `Referer`: a redirect to the whole value could lead to another site. A request without the header goes to the list without its filter.
 - Label every checkbox. In the example each has an `aria-label` with the row's name.
 - The table comes back as the server prints it, so the ticks are gone after an action.
 - Send the event only when something changed.
