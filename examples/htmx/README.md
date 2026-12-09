@@ -8,7 +8,7 @@ inert-ui opens, closes and submits things with modern HTML. It doesn't ask a ser
 
 None of the components change for this. Every recipe is a few `hx-` attributes on markup you already have, and most of them start from a link or a form that works with no script at all.
 
-It's an Astro app on a Node server. The data lives in memory. Written for htmx 4, which npm has as `htmx.org@next`.
+It's an Astro app on a Cloudflare Worker. Each visitor's data lives in a cookie of their own. Written for htmx 4, which npm has as `htmx.org@next`.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/htmx-dark.png">

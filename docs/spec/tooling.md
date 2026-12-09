@@ -92,7 +92,7 @@ tests/
   apps/                 the test apps, and the Playwright tests for them, the examples and the site
 examples/
   kitchen-sink/         the Next.js app the README links to
-  htmx/                 the htmx recipes, an Astro app on a Node server
+  htmx/                 the htmx recipes, an Astro app on a Cloudflare Worker
 site/                   inertui.dev
 docs/
 ```

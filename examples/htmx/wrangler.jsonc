@@ -1,0 +1,7 @@
+// The Worker the example is deployed as. The adapter adds the rest when the
+// app is built (dist/server/wrangler.json): its entry and the built files.
+// The account, the domain and anything secret are set in Cloudflare, never here.
+{
+  "name": "inert-ui-htmx",
+  "compatibility_date": "2026-12-01",
+}
