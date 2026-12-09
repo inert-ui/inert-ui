@@ -1,0 +1,71 @@
+---
+title: Web components
+description: Use inert-ui inside a shadow root, in a custom element or in Lit. Write the plain HTML of a component and give the root the library's styles.
+head:
+  - tag: title
+    content: inert-ui in web components and Lit | inert-ui
+---
+
+The library has no custom elements. Inside a shadow root you write the plain HTML of a component, and it behaves as it does on a page. A shadow root does not see the page's stylesheets, so the one thing it needs is the library's styles. `adopt` gives them to it.
+
+## The page loads inert-ui
+
+Adopt the styles. The variables and any theme set on the page are inherited.
+
+```ts
+import { adopt } from "inert-ui/shadow";
+
+class ProfilePanel extends HTMLElement {
+  connectedCallback() {
+    const root = this.attachShadow({ mode: "open" });
+    root.innerHTML = `
+      <button class="in-button" type="button" commandfor="edit" command="show-modal">Edit profile</button>
+      <dialog class="in-dialog" id="edit" aria-labelledby="edit-title">
+        <h2 id="edit-title">Edit profile</h2>
+        <form method="dialog"><button class="in-button" type="submit">Close</button></form>
+      </dialog>`;
+    adopt(root);
+  }
+}
+```
+
+## The page does not load inert-ui
+
+A widget that is dropped into someone else's page brings the variables too. They are set on the component's own element, and nothing reaches the page.
+
+```ts
+adopt(root, { tokens: true });
+```
+
+Theme it from outside by setting variables on the element: `<profile-panel style="--in-accent: #0b5fff">`, or in the page's CSS.
+
+## Lit
+
+Use the exported stylesheets as `static styles`.
+
+```ts
+import { LitElement, html } from "lit";
+import { sheet, tokens } from "inert-ui/shadow";
+
+class ProfilePanel extends LitElement {
+  static styles = [tokens, sheet]; // or [sheet] when the page loads inert-ui
+
+  render() {
+    return html`<button class="in-button" type="button" data-variant="primary">Save</button>`;
+  }
+}
+```
+
+## What to know
+
+- Do not adopt the variables when the page sets them. A variable set on the component's element overrides the one it would inherit, so `{ tokens: true }` on a themed page shows the default colours.
+- An `id` is visible only inside its own shadow root. `commandfor`, `for`, `aria-labelledby` and `interestfor` find their target only in the same root. Keep a trigger and the element it opens together.
+- A dialog in a shadow root does not stop the page behind it from scrolling. The rule that does this looks for an open dialog from the page and cannot see into a shadow root.
+- On a server, `sheet` and `tokens` are `undefined`. For declarative shadow DOM, print `css` and `tokensCss`, which are text, in a `<style>` inside the template.
+- A component without a shadow root needs none of this. The page's stylesheet applies as usual.
+
+## Next steps
+
+- [Plain HTML](/docs/html/): the markup, the variants and how elements are connected.
+- [Components](/docs/components/): each page has the HTML to copy under "Plain HTML".
+- [Agents](/docs/agents/): the `inert-ui-web-components` skill has these rules for a coding agent.

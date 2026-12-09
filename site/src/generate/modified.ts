@@ -28,6 +28,7 @@ function sources(route: string): string[] {
     return ["site/src/content/docs/index.mdx", "site/src/components/home", "site/src/data"];
   }
   if (route === "docs/cheatsheet") return ["CHEATSHEET.md"];
+  if (route === "docs/faq") return ["site/src/data/questions.ts"];
   if (route === "docs/styling") {
     return ["site/src/written/styling.mdx", "DESIGN.md", "themes/ledger.css"];
   }

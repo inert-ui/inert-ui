@@ -1,0 +1,114 @@
+---
+title: React and Next.js
+description: Use inert-ui in React 19 and Next.js. Every component is a Server Component, and a file needs "use client" only when it passes a callback.
+head:
+  - tag: title
+    content: UI components for React Server Components and Next.js | inert-ui
+---
+
+Every component in `inert-ui/react` is a Server Component. It prints an HTML element and holds no state: the browser opens a dialog, ticks a checkbox and submits a form. A page built with these components needs no `"use client"`.
+
+The components support React 19 and later.
+
+## Set up
+
+```
+npm install inert-ui
+```
+
+```tsx
+import { Button, Dialog } from "inert-ui/react";
+```
+
+The import also loads the styles of the components you import. There is no stylesheet to add and nothing to configure.
+
+## A dialog in a Server Component
+
+```tsx
+import { Button, Dialog } from "inert-ui/react";
+
+// A Server Component.
+export default function DeleteProject() {
+  return (
+    <Dialog inTrigger={<Button inVariant="danger">Delete project</Button>}>
+      <h2>Delete this project?</h2>
+      <p>This can't be undone.</p>
+      <form method="dialog">
+        <Button>Cancel</Button>
+      </form>
+    </Dialog>
+  );
+}
+```
+
+Pass the button that opens the dialog as `inTrigger`. The Dialog connects the two, so there is no `id` to write. The browser opens the dialog, moves focus into it, closes it on Esc and returns focus to the button. A Button inside `<form method="dialog">` closes it.
+
+## In Next.js
+
+In the App Router a page is a Server Component, and so is everything you import from `inert-ui/react`. Pass a server action as the `action` of a form, a `MenuItem` or a `ConfirmDialog`.
+
+```tsx
+// app/page.tsx
+import { Button, ConfirmDialog } from "inert-ui/react";
+import { removeEveryone } from "./actions";
+
+export default function Page() {
+  return (
+    <ConfirmDialog
+      inTrigger={<Button inVariant="danger">Remove everyone</Button>}
+      inTitle="Remove everyone?"
+      inDescription="This can't be undone."
+      inConfirmLabel="Remove"
+      inVariant="danger"
+      action={removeEveryone}
+    />
+  );
+}
+```
+
+The [kitchen sink](/docs/kitchen-sink/) is a Next.js app that uses every component. Its page is a Server Component, its forms are server actions, and no file in it has `"use client"`.
+
+## When a file needs "use client"
+
+Two things need the browser: a callback and `inOpen`.
+
+- A callback, such as `onInValueChange`, `onInCheckedChange` or `onClick`, reads a value in the browser. Pass it from a client component. Without a callback, the component stays on the server and a form submits its value.
+- `inOpen` on a Dialog, a Drawer or a ConfirmDialog opens it when no click does, for example after a result comes back. Passed from a Server Component, it is an error that says to use a client component. See [Dialog](/docs/components/dialog/#opening-it-without-a-click).
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import { Option, Select } from "inert-ui/react";
+
+export function PlanPicker() {
+  const [plan, setPlan] = useState("free");
+  return (
+    <>
+      <Select name="plan" onInValueChange={setPlan}>
+        <Option value="free">Free</Option>
+        <Option value="pro">Pro</Option>
+      </Select>
+      <p>You chose {plan}.</p>
+    </>
+  );
+}
+```
+
+Only the file that passes the callback is a client component. The rest of the page stays on the server.
+
+## Attribute names
+
+Native attributes are passed to the element unchanged, under React's names: `className`, `htmlFor`, `tabIndex`, `defaultValue`.
+
+## What to know
+
+- A Dialog inspects only the elements written directly between its tags. If a Button or the heading is created inside another component of yours, write `type="submit"` on that Button and give the Dialog an `aria-label`. See [Dialog](/docs/components/dialog/#accessibility).
+- A Button prints `type="button"`. In your own form, the submit button needs `type="submit"`.
+- Do not add state to open or close something that a click opens. Use `inTrigger`, `<form method="dialog">` or the `popover` attribute.
+
+## Next steps
+
+- [Components](/docs/components/): every component with its examples and API.
+- [Styling](/docs/styling/): change the look with CSS variables.
+- [Agents](/docs/agents/): the `inert-ui` skill has these rules for a coding agent.

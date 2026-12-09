@@ -1,0 +1,111 @@
+---
+title: Astro
+description: Use inert-ui in Astro. The components render on the server and send no script, a trigger goes in a slot, and forms are answered by the server.
+head:
+  - tag: title
+    content: UI components for Astro without client-side JavaScript | inert-ui
+---
+
+An Astro component renders on the server and sends no script. The components in `inert-ui/astro` need none, so a page built with them stays that way: dialogs, menus, popovers and selects work without an island. The one exception is a page that prints a Dialog with `inOpen`.
+
+The components support Astro 7 and later.
+
+## Set up
+
+```
+npm install inert-ui
+```
+
+```astro
+---
+import { Button, Dialog } from "inert-ui/astro";
+---
+```
+
+There is nothing to add to `astro.config`. The import also loads the styles of the components you import.
+
+## A trigger goes in a slot
+
+A prop cannot hold an element in Astro. Where React takes an element as `inTrigger`, Astro takes a child with `slot="trigger"`.
+
+```astro
+---
+import { Button, Dialog } from "inert-ui/astro";
+---
+
+<Dialog>
+  <Button slot="trigger" inVariant="danger">Delete project</Button>
+  <h2>Delete this project?</h2>
+  <form method="dialog">
+    <Button>Cancel</Button>
+  </form>
+</Dialog>
+```
+
+A Menu, a Popover and a ConfirmDialog take their trigger the same way.
+
+```astro
+<Menu>
+  <Button slot="trigger">Options</Button>
+  <MenuLink href="/settings">Settings</MenuLink>
+  <MenuItem inVariant="danger" action="/projects/42/delete">Delete</MenuItem>
+</Menu>
+```
+
+## Text props take text
+
+Props that print content, such as `inLabel`, `inHint`, `inTitle` and `inSummary`, take a string. For markup, write the children instead: `Option`s inside a Select, or `Details` inside an Accordion.
+
+```astro
+<Select name="size" inOptions={["S", "M", { value: "L", content: "Large" }]} />
+
+<Accordion inExclusive inItems={[{ summary: "Is it free?", content: "Yes.", open: true }]} />
+```
+
+## Forms are answered by the server
+
+There are no callbacks in Astro: no `onInValueChange` and no `onInConfirm`. A form is sent, and the page that answers shows what the server found. `inInvalid` is the message for the browser's own check, which needs no script. `inError` is the message from the server.
+
+```astro
+---
+// A page rendered on demand: `export const prerender = false`, or `output: "server"`.
+import { Button, Field, Input } from "inert-ui/astro";
+
+const errors: { email?: string } = {};
+let email = "";
+if (Astro.request.method === "POST") {
+  const form = await Astro.request.formData();
+  email = String(form.get("email") ?? "");
+  // `taken` is yours: whatever only the server can know.
+  if (await taken(email)) errors.email = "That address is already registered.";
+  else return Astro.redirect("/welcome");
+}
+---
+
+<form method="post">
+  <Field inLabel="Email" inInvalid="Enter a valid email address." inError={errors.email}>
+    <Input type="email" name="email" required value={email} />
+  </Field>
+  <Button type="submit" inVariant="primary">Sign up</Button>
+</form>
+```
+
+To read a value in the browser, use the React or Solid component in an island.
+
+## What to know
+
+- Attributes have HTML's own names: `class`, not `className`.
+- A Dialog sees everything rendered inside it, including what your own components print.
+- `inOpen` on a Dialog is read once. The dialog is open when the page loads, and only that page loads a small script that opens it. Without JavaScript the dialog stays closed. See [Dialog](/docs/components/dialog/#opening-it-without-a-click).
+- A Table column's `cell` returns text, and the row's type is written on its parameter. See [Table](/docs/components/table/).
+- Ids that nobody wrote are `in-1`, `in-2`, counted per page. Give a component your own `id` when something else has to point at it.
+
+## With htmx
+
+The components pass `hx-` attributes to their element like any other attribute. The [htmx recipes](/docs/recipes/) are written as Astro components, with [types for the attributes and the forms](/docs/recipes/types/).
+
+## Next steps
+
+- [Components](/docs/components/): every component with its examples and API.
+- [Styling](/docs/styling/): change the look with CSS variables.
+- [Agents](/docs/agents/): the `inert-ui-astro` skill has these rules for a coding agent.

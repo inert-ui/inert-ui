@@ -1,5 +1,5 @@
 ---
-title: Pages of a table without a page load
+title: Table pagination with htmx
 description: Pagination links are plain links. htmx swaps in the table of the page they lead to, and the address, the Back button and focus keep working.
 ---
 
@@ -101,7 +101,7 @@ const numbers = Array.from({ length: pages }, (_, index) => index + 1);
 3. A boosted link puts its address in the address bar and in the browser's history. A reload asks the server for that address and gets the whole page, on the same page of rows. The Back button returns to the page of rows before.
 4. Each link has an `id`. The link that was pressed is replaced by the swap, and htmx then gives focus to the element with the same id. A keyboard user stays on Next and can press it again.
 
-In the example app the same element also reloads itself when a message has been sent. It has two more attributes for that, `hx-get=""` and `hx-trigger="messages-changed from:body"`. See [Content that loads after the page and keeps up](/docs/recipes/lazy-loading/).
+In the example app the same element also reloads itself when a message has been sent. It has two more attributes for that, `hx-get=""` and `hx-trigger="messages-changed from:body"`. See [Lazy loading with htmx](/docs/recipes/lazy-loading/).
 
 ## Without htmx
 

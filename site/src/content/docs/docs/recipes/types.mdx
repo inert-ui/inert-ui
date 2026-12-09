@@ -136,10 +136,10 @@ tell(Astro.response, {
 
 | Function | Header | Used in |
 |---|---|---|
-| `viaHtmx(request)` | [`HX-Request`](https://htmx.org/reference/#request_headers) | [A form in a dialog](/docs/recipes/form-in-dialog/), [One action for the ticked rows](/docs/recipes/bulk-action/) |
-| `into(request, id)` | [`HX-Target`](https://htmx.org/reference/#request_headers) | [A card that turns into its form](/docs/recipes/click-to-edit/) |
-| `tell(response, { trigger })` | [`HX-Trigger`](https://htmx.org/headers/hx-trigger/) | [Content that loads after the page and keeps up](/docs/recipes/lazy-loading/) |
-| `tell(response, { retarget, reselect, reswap })` | [`HX-Retarget`, `HX-Reselect`, `HX-Reswap`](https://htmx.org/reference/#response_headers) | [Closing a dialog from the server](/docs/recipes/closing-a-dialog/) |
+| `viaHtmx(request)` | [`HX-Request`](https://htmx.org/reference/#request_headers) | [A form in a dialog](/docs/recipes/form-in-dialog/), [Bulk update with htmx](/docs/recipes/bulk-action/) |
+| `into(request, id)` | [`HX-Target`](https://htmx.org/reference/#request_headers) | [Click to edit with htmx](/docs/recipes/click-to-edit/) |
+| `tell(response, { trigger })` | [`HX-Trigger`](https://htmx.org/headers/hx-trigger/) | [Lazy loading with htmx](/docs/recipes/lazy-loading/) |
+| `tell(response, { retarget, reselect, reswap })` | [`HX-Retarget`, `HX-Reselect`, `HX-Reswap`](https://htmx.org/reference/#response_headers) | [Closing a modal from the server with htmx](/docs/recipes/closing-a-dialog/) |
 
 ## Forms
 
@@ -235,7 +235,7 @@ export const check = (schema: z.ZodType, value: unknown): string | undefined =>
   schema.safeParse(value).error?.issues[0]?.message;
 ```
 
-A field that is sent several times, such as ticked checkboxes with one name, is read as a list. [One action for the ticked rows](/docs/recipes/bulk-action/) uses that. `check()` runs one schema on one value, and [A field checked when it is left](/docs/recipes/inline-validation/) uses it.
+A field that is sent several times, such as ticked checkboxes with one name, is read as a list. [Bulk update with htmx](/docs/recipes/bulk-action/) uses that. `check()` runs one schema on one value, and [Inline validation with htmx](/docs/recipes/inline-validation/) uses it.
 
 ## What the types do not cover
 

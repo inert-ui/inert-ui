@@ -6,6 +6,7 @@ import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { descriptions } from "../../components/index.ts";
 import { search, site } from "../../site/src/data/copy.ts";
+import { questions } from "../../site/src/data/questions.ts";
 import { pages } from "../../site/src/generate/pages.ts";
 
 test.describe("the home page, with scripting off", () => {
@@ -137,8 +138,9 @@ test("the docs have a sidebar with the current page marked", async ({ page }) =>
   await expect(page.locator('.sidebar-content a[aria-current="page"]')).toHaveText("Introduction");
 });
 
-test("Installation has the command for the skills, and a card for each framework that leads to its section", async ({
+test("Installation has the command for the skills, and a card for each framework that leads to its page", async ({
   page,
+  request,
 }) => {
   await page.goto("/docs/installation/");
   await expect(page.locator("main")).toContainText("npx -y skills add");
@@ -146,11 +148,78 @@ test("Installation has the command for the skills, and a card for each framework
   await expect(cards).toHaveCount(7);
   await expect(page.locator("main .marks-links svg")).toHaveCount(7);
   const addresses = await cards.evaluateAll((all) => all.map((a) => a.getAttribute("href") ?? ""));
-  for (const address of addresses) {
-    const [path = "", id = ""] = address.split("#");
-    await page.goto(path);
-    await expect(page.locator(`[id="${id}"]`), address).toBeAttached();
+  expect(new Set(addresses).size).toBe(7);
+  for (const address of addresses) expect((await request.get(address)).ok(), address).toBe(true);
+});
+
+test("each framework has a page of its own, with its import and a title that names it", async ({
+  page,
+}) => {
+  const frameworks = [
+    ["react", "React and Next.js", "inert-ui/react", /React Server Components and Next\.js/],
+    ["solid", "Solid", "inert-ui/solid", /Solid 2/],
+    ["astro", "Astro", "inert-ui/astro", /Astro/],
+    ["svelte", "Svelte", "inert-ui/svelte", /Svelte 5 and SvelteKit/],
+    ["web-components", "Web components", "inert-ui/shadow", /web components and Lit/],
+    ["html", "Plain HTML", "unpkg.com/inert-ui", /plain HTML/],
+  ] as const;
+  for (const [address, heading, text, title] of frameworks) {
+    await page.goto(`/docs/${address}/`);
+    await expect(page.getByRole("heading", { level: 1 }), address).toHaveText(heading);
+    await expect(page.locator("main"), address).toContainText(text);
+    await expect(page, address).toHaveTitle(title);
+    await expect(page.locator('.sidebar-content a[aria-current="page"]'), address).toHaveText(
+      heading,
+    );
   }
+  // The overview links to each of them.
+  await page.goto("/docs/frameworks/");
+  for (const [address] of frameworks) {
+    await expect(page.locator(`main a[href="/docs/${address}/"]`).first(), address).toBeVisible();
+  }
+});
+
+test("the FAQ's questions are its headings, and the same questions are in its head as data", async ({
+  page,
+}) => {
+  await page.goto("/docs/faq/");
+  const headings = await page.locator("main .sl-heading-wrapper h2").allInnerTexts();
+  expect(headings).toEqual(questions.map((q) => q.question));
+  const data = await page.locator('script[type="application/ld+json"]').textContent();
+  const { "@graph": graph } = JSON.parse(data ?? "") as {
+    "@graph": {
+      "@type": string;
+      mainEntity?: { name: string; acceptedAnswer: { text: string } }[];
+    }[];
+  };
+  const faq = graph.find((thing) => thing["@type"] === "FAQPage");
+  expect(faq?.mainEntity?.map((entity) => entity.name)).toEqual(headings);
+  // An answer in the data is text: no Markdown is left in it.
+  for (const entity of faq?.mainEntity ?? []) {
+    expect(entity.acceptedAnswer.text, entity.name).not.toMatch(/[`[\]]|\]\(/);
+    expect(entity.acceptedAnswer.text.length, entity.name).toBeGreaterThan(40);
+  }
+});
+
+test("the comparison names each library and links to it", async ({ page }) => {
+  await page.goto("/docs/compare/");
+  await expect(page).toHaveTitle(/inert-ui vs shadcn\/ui/);
+  const headings = await page.locator("main .sl-heading-wrapper h2").allInnerTexts();
+  expect(headings).toEqual([
+    "At a glance",
+    "shadcn/ui",
+    "Base UI and Radix",
+    "daisyUI",
+    "Pico CSS",
+    "When inert-ui fits",
+  ]);
+  await expect(page.locator("main table tbody tr td:first-child")).toHaveText([
+    "inert-ui",
+    "shadcn/ui",
+    "Base UI, Radix",
+    "daisyUI",
+    "Pico CSS",
+  ]);
 });
 
 test("robots.txt allows everything, and the files for agents exist", async ({ request }) => {
@@ -308,14 +377,18 @@ test("the top bar's links that stay on the site lead somewhere", async ({ page, 
   }
 });
 
-test("the recipes are twelve pages and a page that lists them", async ({ page }) => {
+test("the recipes are twelve pages and a page that lists them, each named for htmx", async ({
+  page,
+}) => {
   await page.goto("/docs/recipes/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("htmx recipes");
   const links = await page
     .locator("main table a[href^='/docs/recipes/']")
     .evaluateAll((all) => all.map((a) => a.getAttribute("href") ?? ""));
   expect(links).toHaveLength(12);
   for (const href of links) {
     await page.goto(href);
+    await expect(page.getByRole("heading", { level: 1 }), href).toContainText("htmx");
     await expect(page.locator("main .sl-heading-wrapper h2"), href).toContainText([
       "The recipe",
       "How it works",
@@ -328,7 +401,16 @@ test("the recipes are twelve pages and a page that lists them", async ({ page })
 
 test("no link inside the docs leads to a page that is not there", async ({ page, request }) => {
   const seen = new Set<string>();
-  for (const start of ["/docs/", "/docs/components/", "/docs/recipes/", "/docs/frameworks/"]) {
+  for (const start of [
+    "/docs/",
+    "/docs/components/",
+    "/docs/recipes/",
+    "/docs/frameworks/",
+    "/docs/react/",
+    "/docs/html/",
+    "/docs/compare/",
+    "/docs/faq/",
+  ]) {
     await page.goto(start);
     const links = await page
       .locator("main a[href^='/'], .sidebar-content a[href^='/']")
@@ -345,9 +427,10 @@ test("llms.txt has a title, a summary, and every page of the docs with a link an
   expect(text).toMatch(/^# inert-ui\n\n> .{40,}\n/);
   expect([...text.matchAll(/^## (.+)$/gm)].map((m) => m[1])).toEqual([
     "Getting started",
+    "Frameworks",
     "Components",
     "Forms",
-    "Recipes",
+    "htmx recipes",
     "Reference",
     "Full text",
     "Optional",
@@ -372,7 +455,7 @@ test("llms.txt has a title, a summary, and every page of the docs with a link an
 test("the file for agents names every component and every recipe", async ({ request }) => {
   const full = await (await request.get("/llms-full.txt")).text();
   for (const p of pages) expect(full, p.title).toContain(`\n# ${p.title}\n`);
-  expect(full).toContain("\n# A dialog filled as it opens\n");
+  expect(full).toContain("\n# A modal dialog loaded with htmx\n");
   // The examples for each framework are in it, not only the first tab.
   for (const framework of ["react", "solid", "astro", "svelte"]) {
     expect(full).toContain(`from "inert-ui/${framework}"`);
@@ -452,6 +535,9 @@ test.describe("what a search engine and a link preview read", () => {
     "docs/styling",
     "docs/recipes",
     "docs/recipes/click-to-edit",
+    "docs/react",
+    "docs/html",
+    "docs/compare",
     "docs/components",
     ...pages.map((p) => `docs/components/${p.name}`),
   ];
@@ -519,10 +605,11 @@ test.describe("what a search engine and a link preview read", () => {
     for (const address of addresses) {
       expect(sitemap, address).toContain(`<loc>${site.home}/${address ? `${address}/` : ""}</loc>`);
     }
-    // A checkout without its history has no dates; with it, every page has one.
+    // A checkout without its history has no dates. With it, every page that is
+    // committed has one: a page written since the last commit has none yet.
     const dates = [...sitemap.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((match) => match[1]);
     for (const date of dates) expect(Number.isNaN(Date.parse(date ?? ""))).toBe(false);
-    if (dates.length) expect(dates).toHaveLength([...sitemap.matchAll(/<loc>/g)].length);
+    if (dates.length) expect(sitemap).toContain(`<loc>${site.home}/</loc><lastmod>`);
   });
 
   test("the home page's sections are headings", async ({ page }) => {

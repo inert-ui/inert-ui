@@ -1,0 +1,83 @@
+---
+title: Solid
+description: Use inert-ui in Solid 2. The components are written as in React, with Solid's names for attributes, and a callback takes a signal's setter.
+head:
+  - tag: title
+    content: UI components for Solid 2 | inert-ui
+---
+
+The components in `inert-ui/solid` have the same names and the same props as in React. They hold no state, so they need no signal to open, close or tick anything. This page lists what is written differently in Solid.
+
+The components support Solid 2 and later.
+
+## Set up
+
+```
+npm install inert-ui
+```
+
+```tsx
+import { Button, Dialog } from "inert-ui/solid";
+```
+
+`inert-ui` must be listed in the app's own `package.json`. Solid's Vite plugin compiles a library only when the app depends on it directly. The import also loads the styles of the components you import.
+
+## A dialog
+
+```tsx
+import { Button, Dialog } from "inert-ui/solid";
+
+export function DeleteProject() {
+  return (
+    <Dialog inTrigger={<Button inVariant="danger">Delete project</Button>}>
+      <h2>Delete this project?</h2>
+      <form method="dialog">
+        <Button>Cancel</Button>
+      </form>
+    </Dialog>
+  );
+}
+```
+
+Pass the button that opens the dialog as `inTrigger`, as in React. Unlike in React, a Dialog in Solid sees everything rendered inside it, including what your own components create.
+
+## Values and signals
+
+A callback is called with the value, not the event. Pass a signal's setter directly.
+
+```tsx
+const [plan, setPlan] = createSignal("free");
+const [alerts, setAlerts] = createSignal(false);
+
+<Select name="plan" onInValueChange={setPlan}>
+  <Option value="free">Free</Option>
+  <Option value="pro">Pro</Option>
+</Select>
+
+<Switch name="alerts" onInCheckedChange={setAlerts} />
+```
+
+A component works without a callback: a form submits its value.
+
+## Attribute and event names
+
+| In React | In Solid |
+|---|---|
+| `className` | `class` |
+| `htmlFor`, `tabIndex` | `for`, `tabindex` |
+| `onChange` on an Input, to follow typing | `onInValueChange`, or the native `onInput` |
+
+In Solid, `onChange` is the browser's `change` event. On an Input it fires when the field loses focus. `onInValueChange` is called on every change.
+
+## What to know
+
+- Content that arrives later from the server is not connected. A Dialog or a Field reads what is there when it renders. For content that streams in inside a `<Loading>`, write `type="submit"` on a closing Button and the ids on a control by hand. Content that appears later in the browser, for example under a `<Show>`, is connected when it appears.
+- In a Dialog's `<form method="dialog">`, every Button with `type="button"` closes the dialog. Put a button that must not close it outside that form.
+- In a Select with `inMultiple`, write `Option`, not `<option>`.
+- To open a dialog when no click does, pass `inOpen` with `onInOpenChange`. See [Dialog](/docs/components/dialog/#opening-it-without-a-click).
+
+## Next steps
+
+- [Components](/docs/components/): every component with its examples and API.
+- [Styling](/docs/styling/): change the look with CSS variables.
+- [Agents](/docs/agents/): the `inert-ui-solid` skill has these rules for a coding agent.

@@ -1,5 +1,5 @@
 ---
-title: A progress bar that follows a job
+title: A progress bar with htmx
 description: A form starts work on the server. A Progress in its place asks the server how far the work is, and the form returns when it is done.
 ---
 
@@ -151,7 +151,7 @@ The page also holds the status message, which the last answer fills:
 4. When the work is done, the page prints the form again. The form's element has no `hx-trigger`, so nothing asks any more.
 5. The request that finds the work done reports it once. The page prints a status message, and `hx-select-oob="#flash:innerHTML"` puts its text in the status message that is already in the page. The server also sends `HX-Trigger: messages-changed`, and the table of sent messages reloads itself on that event.
 
-The form is sent with `hx-boost`, in the same way as in [A card that turns into its form](/docs/recipes/click-to-edit/). The progress comes back as the answer to the form, in place.
+The form is sent with `hx-boost`, in the same way as in [Click to edit with htmx](/docs/recipes/click-to-edit/). The progress comes back as the answer to the form, in place.
 
 ## Without htmx
 

@@ -5,6 +5,8 @@ import { defineRouteMiddleware, type StarlightRouteData } from "@astrojs/starlig
 import { footer, search, site } from "./data/copy.ts";
 import { version } from "./data/facts.ts";
 import { frameworks } from "./data/frameworks.ts";
+import { questions } from "./data/questions.ts";
+import { plain } from "./generate/plain.ts";
 
 type Head = StarlightRouteData["head"];
 
@@ -96,6 +98,16 @@ function page(id: string, name: string, description: string): object[] {
   ];
 }
 
+/** The FAQ's questions and answers, as a search engine reads them. */
+const answers = (): object => ({
+  "@type": "FAQPage",
+  mainEntity: questions.map(({ question, answer }) => ({
+    "@type": "Question",
+    name: question,
+    acceptedAnswer: { "@type": "Answer", text: plain(answer) },
+  })),
+});
+
 export const onRequest = defineRouteMiddleware((context) => {
   const { head, id, entry } = context.locals.starlightRoute;
   const component = /^docs\/components\/[^/]+$/.test(id);
@@ -123,5 +135,6 @@ export const onRequest = defineRouteMiddleware((context) => {
 
   // The page that says a page is missing describes nothing.
   if (id === "") data(head, home());
+  else if (id === "docs/faq") data(head, [...page(id, shown, description), answers()]);
   else if (id !== "404") data(head, page(id, shown, description));
 });

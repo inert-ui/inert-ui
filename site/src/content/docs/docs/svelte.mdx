@@ -1,0 +1,90 @@
+---
+title: Svelte
+description: Use inert-ui in Svelte 5 and SvelteKit. A trigger is a snippet, a callback is called with the value, and no state is needed to open a dialog.
+head:
+  - tag: title
+    content: UI components for Svelte 5 and SvelteKit | inert-ui
+---
+
+The components in `inert-ui/svelte` have the same names and the same props as in React. They hold no state, so they need no `$state` to open, close or tick anything. This page lists what is written differently in Svelte.
+
+The components support Svelte 5.20 and later.
+
+## Set up
+
+```
+npm install inert-ui
+```
+
+```svelte
+<script lang="ts">
+  import { Button, Dialog } from "inert-ui/svelte";
+</script>
+```
+
+Nothing goes in `vite.config`. The import also loads the styles of the components you import.
+
+## A trigger is a snippet
+
+Where React takes an element as `inTrigger`, Svelte takes a snippet named `inTrigger`.
+
+```svelte
+<script lang="ts">
+  import { Button, Dialog } from "inert-ui/svelte";
+</script>
+
+<Dialog aria-labelledby="delete-title">
+  {#snippet inTrigger()}
+    <Button inVariant="danger">Delete project</Button>
+  {/snippet}
+  <h2 id="delete-title">Delete this project?</h2>
+  <form method="dialog">
+    <Button type="submit">Cancel</Button>
+  </form>
+</Dialog>
+```
+
+A Button in the snippet is connected to the dialog automatically. The same applies to a Popover, a Menu and a ConfirmDialog. A plain element takes the snippet's argument:
+
+```svelte
+<Popover>
+  {#snippet inTrigger(attrs)}
+    <button {...attrs} class="in-button" type="button">Info</button>
+  {/snippet}
+  Hello
+</Popover>
+```
+
+## A Dialog cannot inspect its content
+
+In React, Solid and Astro, a Dialog turns the Button in its closing form into a submit button and takes its name from its heading. Svelte gives a component no way to look at what it holds. In Svelte:
+
+- Set `type="submit"` on a Button that closes the dialog. Without it the Button does nothing. `inert-ui/debug.css` outlines such a Button while you develop, as `IN011`.
+- Name the dialog. `inTitle` prints the heading and names the dialog with it. For a heading you write yourself, set `aria-labelledby` to the heading's `id`.
+
+A ConfirmDialog does both itself.
+
+## Callbacks and events
+
+A callback is called with the value: `onInValueChange={(value) => (plan = value)}`. Native events are lower-case, as in Svelte 5: `onchange`, `oninput`.
+
+To open a dialog when no click does, pass `inOpen`:
+
+```svelte
+<Dialog inOpen={saved} onInOpenChange={(open) => (saved = open)} inTitle="Saved">
+  <p>Your changes are saved.</p>
+</Dialog>
+```
+
+## What to know
+
+- A Field writes the `id` of its control and replaces one you wrote. A plain control takes the snippet's argument: `{#snippet children(control)}<input {...control}>`.
+- Props that print content take text. A Textarea takes its text as `value`.
+- A Table column's `cell` is a snippet that takes the row. See [Table](/docs/components/table/).
+- In a Select with `inMultiple`, write `Option`, not `<option>`.
+
+## Next steps
+
+- [Components](/docs/components/): every component with its examples and API.
+- [Styling](/docs/styling/): change the look with CSS variables.
+- [Agents](/docs/agents/): the `inert-ui-svelte` skill has these rules for a coding agent.

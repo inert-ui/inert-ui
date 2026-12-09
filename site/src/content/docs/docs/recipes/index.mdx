@@ -1,6 +1,6 @@
 ---
-title: Recipes
-description: Twelve patterns for using inert-ui with htmx, with typed attributes and typed forms.
+title: htmx recipes
+description: Twelve recipes for inert-ui with htmx, for modals, forms, tables and content that updates, with typed attributes and typed forms.
 ---
 
 import { Tabs, TabItem } from "@astrojs/starlight/components";
@@ -17,33 +17,33 @@ Each recipe is a page with the code to copy, as Astro components and as plain HT
 
 | Recipe | Level | htmx's example |
 |---|---|---|
-| [A dialog filled as it opens](/docs/recipes/lazy-dialog/) | Needs htmx | [Dialogs - Custom](https://htmx.org/examples/modal-custom/) |
-| [A form in a dialog that stays open on errors](/docs/recipes/form-in-dialog/) | HTML first | |
-| [Closing a dialog from the server](/docs/recipes/closing-a-dialog/) | Composed | |
+| [A modal dialog loaded with htmx](/docs/recipes/lazy-dialog/) | Needs htmx | [Dialogs - Custom](https://htmx.org/examples/modal-custom/) |
+| [A modal form with htmx that stays open on errors](/docs/recipes/form-in-dialog/) | HTML first | |
+| [Closing a modal from the server with htmx](/docs/recipes/closing-a-dialog/) | Composed | |
 
 ### Forms
 
 | Recipe | Level | htmx's example |
 |---|---|---|
-| [A field checked when it is left](/docs/recipes/inline-validation/) | HTML first | [Inline Validation](https://htmx.org/examples/inline-validation/) |
-| [Dependent selects and server suggestions](/docs/recipes/dependent-select/) | HTML first, Needs htmx | [Value Select](https://htmx.org/examples/value-select/) |
-| [A card that turns into its form](/docs/recipes/click-to-edit/) | HTML first | [Click To Edit](https://htmx.org/examples/click-to-edit/) |
+| [Inline validation with htmx](/docs/recipes/inline-validation/) | HTML first | [Inline Validation](https://htmx.org/examples/inline-validation/) |
+| [Cascading selects and server suggestions with htmx](/docs/recipes/dependent-select/) | HTML first, Needs htmx | [Value Select](https://htmx.org/examples/value-select/) |
+| [Click to edit with htmx](/docs/recipes/click-to-edit/) | HTML first | [Click To Edit](https://htmx.org/examples/click-to-edit/) |
 
 ### Tables
 
 | Recipe | Level | htmx's example |
 |---|---|---|
-| [A table filtered while typing](/docs/recipes/live-filter/) | HTML first | [Active Search](https://htmx.org/examples/active-search/) |
-| [Pages of a table without a page load](/docs/recipes/pagination/) | HTML first | [Click To Load](https://htmx.org/examples/click-to-load/) |
-| [One action for the ticked rows](/docs/recipes/bulk-action/) | HTML first | [Bulk Update](https://htmx.org/examples/bulk-update/) |
-| [Removing a row after a confirmation](/docs/recipes/removing-a-row/) | HTML first | [Delete Row](https://htmx.org/examples/delete-row/) |
+| [Active search with htmx](/docs/recipes/live-filter/) | HTML first | [Active Search](https://htmx.org/examples/active-search/) |
+| [Table pagination with htmx](/docs/recipes/pagination/) | HTML first | [Click To Load](https://htmx.org/examples/click-to-load/) |
+| [Bulk update with htmx](/docs/recipes/bulk-action/) | HTML first | [Bulk Update](https://htmx.org/examples/bulk-update/) |
+| [Delete a row with htmx](/docs/recipes/removing-a-row/) | HTML first | [Delete Row](https://htmx.org/examples/delete-row/) |
 
 ### Content that updates
 
 | Recipe | Level | htmx's example |
 |---|---|---|
-| [Content that loads after the page and keeps up](/docs/recipes/lazy-loading/) | Needs htmx | [Lazy Loading](https://htmx.org/examples/lazy-load/), [Updating Other Content](https://htmx.org/examples/update-other-content/) |
-| [A progress bar that follows a job](/docs/recipes/progress/) | HTML first | [Progress Bar](https://htmx.org/examples/progress-bar/) |
+| [Lazy loading with htmx](/docs/recipes/lazy-loading/) | Needs htmx | [Lazy Loading](https://htmx.org/examples/lazy-load/), [Updating Other Content](https://htmx.org/examples/update-other-content/) |
+| [A progress bar with htmx](/docs/recipes/progress/) | HTML first | [Progress Bar](https://htmx.org/examples/progress-bar/) |
 
 ## Levels
 
@@ -179,7 +179,7 @@ To change what an open dialog shows, swap an element inside it. To keep what the
 
 When htmx replaces the element that has focus, it gives focus to the element with the same `id` in the new content. Give an `id` to every control that is replaced and may be in use at that time, such as pagination links and the buttons of a form.
 
-When the new content has no such element, put `autofocus` where focus belongs. htmx gives focus to it after the swap. [A card that turns into its form](/docs/recipes/click-to-edit/) does both directions this way.
+When the new content has no such element, put `autofocus` where focus belongs. htmx gives focus to it after the swap. [Click to edit with htmx](/docs/recipes/click-to-edit/) does both directions this way.
 
 ### New content takes a moment to work
 
