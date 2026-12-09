@@ -102,8 +102,8 @@ importers:
         specifier: ^7.4.13
         version: 7.4.13(@types/node@22.20.7)(jiti@2.7.0)(yaml@2.9.1)
       htmx.org:
-        specifier: 2.0.11
-        version: 2.0.11
+        specifier: 4.0.2
+        version: 4.0.2
       inert-ui:
         specifier: workspace:*
         version: link:../..
@@ -2143,8 +2143,9 @@ packages:
   html-whitespace-sensitive-tag-names@3.0.1:
     resolution: {integrity: sha512-q+310vW8zmymYHALr1da4HyXUQ0zgiIwIicEfotYPWGN0OJVEN/58IJ3A4GBYcEq3LGAZqKb+ugvP0GNB9CEAA==}
 
-  htmx.org@2.0.11:
-    resolution: {integrity: sha512-Thx/WtpeOQqSrqBCw/A1cwGJGg4UrVa3+sW0GmrM3p4gJgO89ecH4qtbnyzDDWFvBTqjnIMCgELTNt636dtamA==}
+  htmx.org@4.0.2:
+    resolution: {integrity: sha512-rt+yUQwgQXLhpMZQZmT97vP9wiThqfTyxsPy60WntlQHKyS0o4uBCbcdNWOTh6n5LCCPuI8WYSQedP1K7xaQlQ==}
+    hasBin: true
 
   http-cache-semantics@4.3.0:
     resolution: {integrity: sha512-M5t5LlJpS1UHMjvwRQVdFHvPISGeLAxNcrWuJkeGh0KxsqCHZ1O3NXZU/8x7cD0BDcGW8kapxMKTvwlqrNkHkA==}
@@ -5352,7 +5353,7 @@ snapshots:
 
   html-whitespace-sensitive-tag-names@3.0.1: {}
 
-  htmx.org@2.0.11: {}
+  htmx.org@4.0.2: {}
 
   http-cache-semantics@4.3.0: {}
 

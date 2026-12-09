@@ -8,19 +8,18 @@ const numbers = Array.from({ length: pages }, (_, index) => index + 1);
 ---
 
 <!--
-  The links are plain links to ?page=2. These attributes make htmx fetch the
-  page they lead to and put its #history here. The address changes with them,
-  so a reload, the Back button and a shared link all show the same page.
-  It also asks for itself again when a message has gone out.
+  The links are plain links to ?page=2. hx-boost makes htmx fetch the page
+  they lead to and put its #history here. The address changes with them, so a
+  reload, the Back button and a shared link all show the same page.
+  The last three make it ask for itself again when a message has gone out.
 -->
 <div
   id="history"
-  hx-boost="true"
-  hx-target="this"
+  hx-boost:inherited="target:#history select:#history swap:outerHTML"
+  hx-get=""
+  hx-trigger="messages-changed from:document"
   hx-select="#history"
   hx-swap="outerHTML"
-  hx-get=""
-  hx-trigger="messages-changed from:body"
 >
   <div class="panel">
     <Table>

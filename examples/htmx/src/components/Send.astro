@@ -34,11 +34,8 @@ const job = sending();
 ) : (
   <div
     id="send"
-    hx-boost="true"
-    hx-target="this"
-    hx-select="#send"
-    hx-swap="outerHTML"
-    hx-push-url="false"
+    hx-boost:inherited="target:#send select:#send swap:outerHTML"
+    hx-push-url:inherited="false"
   >
     <form class="row" action="/messages" method="post">
       <Field inLabel="Subject" inInvalid="Enter a subject." inError={errors.subject}>

@@ -21,16 +21,13 @@ const swapped = into(Astro.request, "sender");
 
 <!--
   Inside are plain links and a plain form: each leads to a page that has a
-  #sender of its own. These attributes make htmx fetch that page and put its
-  #sender here, so the card changes in place.
+  #sender of its own. hx-boost makes htmx fetch that page and put its #sender
+  here, so the card changes in place.
 -->
 <div
   id="sender"
-  hx-boost="true"
-  hx-target="this"
-  hx-select="#sender"
-  hx-swap="outerHTML"
-  hx-push-url="false"
+  hx-boost:inherited="target:#sender select:#sender swap:outerHTML"
+  hx-push-url:inherited="false"
 >
   {edit ? (
     <Card>

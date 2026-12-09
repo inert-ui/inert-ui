@@ -22,9 +22,9 @@ const { subscribers, active, messages } = loaded
 <div
   id="stats"
   hx-get="/stats"
-  hx-trigger={`${loaded ? "" : "load, "}subscribers-changed from:body`}
+  hx-trigger={`${loaded ? "" : "load, "}subscribers-changed from:document`}
   hx-select="#stats > *"
-  hx-swap="innerHTML"
+  hx-swap="innerHTML ignoreTitle:true"
 >
   {loaded ? (
     <dl>

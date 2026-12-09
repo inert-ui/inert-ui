@@ -11,7 +11,7 @@
   "dependencies": {
     "@astrojs/node": "^11.1.14",
     "astro": "^7.4.13",
-    "htmx.org": "2.0.11",
+    "htmx.org": "4.0.2",
     "inert-ui": "workspace:*"
   }
 }

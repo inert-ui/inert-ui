@@ -5,21 +5,22 @@ description: Use when inert-ui is used with htmx (hx- attributes on inert-ui mar
 
 # inert-ui with htmx
 
-Read the `inert-ui` skill first. Nothing in the library changes for htmx: components pass `hx-` attributes through to their element, like any other attribute. A working app with every recipe here is in `examples/htmx` of the repository, and each has a page at https://inertui.dev/docs/recipes/. Written against htmx 2.0.11.
+Read the `inert-ui` skill first. Nothing in the library changes for htmx: components pass `hx-` attributes through to their element, like any other attribute. A working app with every recipe here is in `examples/htmx` of the repository, and each has a page at https://inertui.dev/docs/recipes/. Written for htmx 4 (`htmx.org@next` on npm). On htmx 2, read https://inertui.dev/docs/recipes/#still-on-htmx-2 first.
 
 The examples are Astro. In plain HTML use the same attributes on the markup the cheatsheet shows.
 
 ## Rules
 
 1. **Never swap an open Dialog, Popover or Details.** Replacing the element closes it. Target something inside it.
-2. **Stop inheritance on a parent that makes requests.** htmx applies a parent's `hx-select`, `hx-swap` and `hx-target` to every child that makes its own request. Put `hx-disinherit="*"` on a form or table that carries them.
+2. **Hand an attribute down with `:inherited`.** htmx 4 keeps an attribute on its own element. A wrapper that sets something for the links and forms inside writes `hx-boost:inherited`, `hx-push-url:inherited`.
 3. **Give controls your own `id` in a fragment.** Ids the library makes up restart at `in-1` in every response and collide with the page's.
-4. **Answer a rejected form with 422 and its HTML,** and let htmx swap it: in `<meta name="htmx-config">`, add `{ "code": "422", "swap": true }` to `responseHandling` before the `[45]..` entry.
+4. **Answer a rejected form with 422 and its HTML.** htmx 4 swaps it in like any other answer.
 5. **Keep the plain form working.** Leave `action` and `method` on a form next to `hx-post`, so it works with no script.
 6. **Start from a link or a form that works as a page.** Then make its container an island (below). The server needs no endpoint for htmx.
 7. **Put focus back.** htmx returns focus to the element with the same `id` after a swap, and gives focus to `autofocus` in swapped content. Give an `id` to every control that is replaced while in use.
 8. **Fill a status message, do not replace it.** Keep `<output id="flash" role="status">` in the page and answer with `hx-swap-oob="innerHTML"`, so the live region itself stays.
 9. **Send `HX-Trigger` on a 200.** The browser follows a 303 by itself and htmx never sees its headers.
+10. **Listen with `from:document`.** htmx fires a server's event on the element that asked, or on `document` when the swap removed it. `from:body` misses the second.
 
 ## Types, in Astro
 
@@ -27,10 +28,11 @@ Copy `examples/htmx/src/hx.ts` and `examples/htmx/src/forms.ts` from the reposit
 
 ## The island: the page answers
 
-A container with an `id`, plain links and forms inside. htmx follows them and takes the same container out of the page that comes back.
+A container with an `id`, plain links and forms inside. `hx-boost` follows them, and its value says where the answer goes: the same container from the page that comes back, in place of this one.
 
 ```astro
-<div id="sender" hx-boost="true" hx-target="this" hx-select="#sender" hx-swap="outerHTML" hx-push-url="false">
+<div id="sender" hx-boost:inherited="target:#sender select:#sender swap:outerHTML"
+     hx-push-url:inherited="false">
   <Card>
     <p>Acme Letters, replies to hello@example.com</p>
     <footer><a class="in-button" href="/sender">Edit</a></footer>
@@ -38,15 +40,15 @@ A container with an `id`, plain links and forms inside. htmx follows them and ta
 </div>
 ```
 
-Leave `hx-push-url="false"` out when the address should change, as for pages of a table.
+Leave `hx-push-url` out when the address should change, as for pages of a table. htmx takes the page's title from the answer; add `ignoreTitle:true` to the swap where it should stay.
 
 ## The event: the server says what changed
 
 When one action shows in several places, answer it with the header `HX-Trigger: subscribers-changed`. Each part that shows the data listens and requests itself.
 
 ```astro
-<div id="subscribers" hx-get="" hx-trigger="subscribers-changed from:body"
-     hx-select="#subscribers" hx-swap="outerHTML" hx-disinherit="*">
+<div id="subscribers" hx-get="" hx-trigger="subscribers-changed from:document"
+     hx-select="#subscribers" hx-swap="outerHTML">
   <Table>…</Table>
 </div>
 ```
@@ -65,8 +67,7 @@ When one action shows in several places, answer it with the header `HX-Trigger: 
 ## A form in a dialog that shows the server's errors
 
 ```astro
-<form id="add-form" action="/" method="post"
-      hx-post="/" hx-target="this" hx-select="#add-form" hx-swap="outerHTML" hx-disinherit="*">
+<form id="add-form" action="/" method="post" hx-post="/" hx-select="#add-form" hx-swap="outerHTML">
   <Field inLabel="Name" inInvalid="Enter a name." inError={errors.name}>
     <Input id="add-name" name="name" required value={sent.name} />
   </Field>
@@ -82,7 +83,7 @@ Cancel uses `command="close"`: a `<form method="dialog">` cannot sit inside anot
 HTML cannot close a dialog from a response. Pick one:
 
 - **No script.** Wrap the trigger and the Dialog in an element with an id. On success answer with the headers `HX-Retarget: #that-id`, `HX-Reselect: #that-id`, `HX-Reswap: outerHTML` and the block rendered fresh, which is closed. No closing animation.
-- **One line.** Answer with the header `HX-Trigger: saved` and write the listener on the Dialog. Needs `htmx.config.allowEval`, so it fails under a CSP that forbids eval.
+- **One line.** Answer with the header `HX-Trigger: saved` and write the listener on the Dialog. `hx-on:` evaluates script: under a CSP it needs `unsafe-eval`, or htmx's `hx-csp` extension.
 
 ```astro
 <Dialog id="subscriber" inTitle="Subscriber" hx-on:saved="this.close()">…</Dialog>
@@ -93,7 +94,7 @@ HTML cannot close a dialog from a response. Pick one:
 Do not use `hx-confirm`: it shows the browser's own box. Wrap the ConfirmDialog; its form is sent by `hx-boost`.
 
 ```astro
-<span hx-boost="true" hx-target="closest tr" hx-swap="delete" hx-push-url="false">
+<span hx-boost:inherited="target:'closest tr' swap:delete" hx-push-url:inherited="false">
   <ConfirmDialog inTitle="Remove Anna?" inConfirmLabel="Remove" inVariant="danger"
                  action="/subscribers/1/delete">
     <Button slot="trigger" inVariant="ghost">Remove</Button>
@@ -139,10 +140,11 @@ The input asks on `change`, and the server prints the whole Field again with `in
 
 ## Editing in place
 
-The island above, with the form on a page of its own: Edit links to `/sender`, the form posts there, a save redirects (303) to the page with the card, Cancel links to it. Put `autofocus` on the form's first field. Put it on the Edit link only when the card is being swapped in: the request header `HX-Target` is then the container's id.
+The island above, with the form on a page of its own: Edit links to `/sender`, the form posts there, a save redirects (303) to the page with the card, Cancel links to it. Put `autofocus` on the form's first field. Put it on the Edit link only when the card is being swapped in: the request header `HX-Target` then names the container, as `div#sender`.
 
 ```astro
-<div id="sender" hx-boost="true" hx-target="this" hx-select="#sender" hx-swap="outerHTML" hx-push-url="false">
+<div id="sender" hx-boost:inherited="target:#sender select:#sender swap:outerHTML"
+     hx-push-url:inherited="false">
   <Card>
     <form id="sender-form" action="/sender" method="post">
       <Field inLabel="From" inInvalid="Enter a name." inError={errors.name}>
@@ -179,7 +181,7 @@ One form outside the table. Each Checkbox names it with `form`, and the button t
 An island whose links are `?page=n`. Leave the address to change, so a reload and the Back button work. Give each link an `id`, or focus is lost when the links are replaced.
 
 ```astro
-<div id="history" hx-boost="true" hx-target="this" hx-select="#history" hx-swap="outerHTML">
+<div id="history" hx-boost:inherited="target:#history select:#history swap:outerHTML">
   <Table>…</Table>
   <Pagination>
     <a id="history-1" href="?page=1" aria-current="page">1</a>
@@ -207,8 +209,8 @@ While the job runs, the page prints this in place of the form. It asks for the p
 The page prints the placeholder. The page at `/stats` prints the same element with the content. Swap what is inside and keep the element: an event that arrives while the first request is out is then asked for after it.
 
 ```astro
-<div id="stats" hx-get="/stats" hx-trigger="load, subscribers-changed from:body"
-     hx-select="#stats > *" hx-swap="innerHTML">
+<div id="stats" hx-get="/stats" hx-trigger="load, subscribers-changed from:document"
+     hx-select="#stats > *" hx-swap="innerHTML ignoreTitle:true">
   <Skeleton />
   <noscript><a href="/stats">See the numbers</a></noscript>
 </div>

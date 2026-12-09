@@ -8,7 +8,7 @@ import Level from "../../../../components/docs/Level.astro";
 
 <Level name="HTML first" line="Works without script. htmx improves it." />
 
-A search field and a select filter a table. The form uses GET, so the filter is in the address and the page can be reloaded or shared. With htmx the table also updates while the user types.
+A search field filters a table. The form uses GET, so the filter is in the address and the page can be reloaded or shared. With htmx the table also updates while the user types.
 
 ## The recipe
 
@@ -68,20 +68,20 @@ A search field and a select filter a table. The form uses GET, so the filter is 
 
 ## How it works
 
-1. `hx-trigger` sends the form 300 ms after the user stops typing, and when the form is submitted.
-2. htmx requests the same page with the form's values in the query string. There is no separate endpoint for the table.
-3. `hx-select="#subscribers"` takes the table's wrapper out of the response, and `hx-target` with `hx-swap="outerHTML"` replaces the one in the page.
-4. `hx-push-url="true"` puts the request's address in the address bar, so a reload or a shared link shows the same filtered list.
-5. `hx-sync="this:replace"` cancels a request that is still running when a newer one starts, so an older response cannot overwrite a newer one.
+1. `hx-trigger` sends the form 300 ms after the user stops typing, and on submit.
+2. htmx requests the same page with the form's values in the query. The table has no endpoint of its own.
+3. `hx-select` takes `#subscribers` out of the answer, and `hx-target` with `hx-swap="outerHTML"` replaces the one in the page. The form is not swapped, so the field keeps focus.
+4. `hx-push-url="true"` puts the request's address in the address bar. A reload or a shared link shows the same list.
+5. `hx-sync="this:replace"` drops a request that is still out when a newer one starts, so an older answer cannot overwrite a newer one.
 
 ## Without htmx
 
-The form is a normal GET form. The user types, presses the Filter button or Enter, and the server answers with the filtered page.
+The form is a plain GET form. The user types, presses Filter or Enter, and the server answers with the filtered page.
 
 ## What will catch you
 
-- If the element that is swapped also has `hx-` attributes of its own, add `hx-disinherit="*"` to it, so that buttons inside do not inherit them.
-- Every keystroke that passes the delay requests the whole page. If the page is expensive to render, check for the [`HX-Request`](https://htmx.org/reference/#request_headers) header on the server and render only the table.
+- Every keystroke that passes the delay requests the whole page. If the page is expensive to render, read the [`HX-Request`](https://four.htmx.org/reference/headers/HX-Request) header on the server and render only the table.
+- The pushed address must answer with the whole page. A reload asks for exactly that.
 
 ## Recipe API
 
@@ -90,14 +90,14 @@ The form is a normal GET form. The user types, presses the Filter button or Ente
 | Attribute | On | Purpose |
 |---|---|---|
 | `action` | The form | Native HTML. Used when htmx is not loaded. |
-| [`hx-get`](https://htmx.org/attributes/hx-get/) | The form | Requests the page with the form's values. |
-| [`hx-trigger="input delay:300ms, submit"`](https://htmx.org/attributes/hx-trigger/) | The form | Sends while typing, after a pause, and on submit. |
-| [`hx-target`](https://htmx.org/attributes/hx-target/), [`hx-select`](https://htmx.org/attributes/hx-select/), [`hx-swap`](https://htmx.org/attributes/hx-swap/) | The form | Replace the table's wrapper with the one in the response. |
-| [`hx-push-url="true"`](https://htmx.org/attributes/hx-push-url/) | The form | Keeps the address bar in step with the filter. |
-| [`hx-sync="this:replace"`](https://htmx.org/attributes/hx-sync/) | The form | Cancels the previous request when a new one starts. |
+| [`hx-get`](https://four.htmx.org/reference/attributes/hx-get) | The form | Requests the page with the form's values. |
+| [`hx-trigger="input delay:300ms, submit"`](https://four.htmx.org/reference/attributes/hx-trigger) | The form | Sends while typing, after a pause, and on submit. |
+| [`hx-target`](https://four.htmx.org/reference/attributes/hx-target), [`hx-select`](https://four.htmx.org/reference/attributes/hx-select), [`hx-swap`](https://four.htmx.org/reference/attributes/hx-swap) | The form | Replace the table's wrapper with the one in the answer. |
+| [`hx-push-url="true"`](https://four.htmx.org/reference/attributes/hx-push-url) | The form | Keeps the address bar in step with the filter. |
+| [`hx-sync="this:replace"`](https://four.htmx.org/reference/attributes/hx-sync) | The form | Drops the previous request when a new one starts. |
 
 ### Server responses
 
-| Request | Status | Headers | Body |
-|---|---|---|---|
-| `GET /?q=an` | 200 | None | The whole page, filtered. htmx uses `#subscribers` from it. |
+| Request | Status | Body |
+|---|---|---|
+| `GET /?q=an` | 200 | The whole page, filtered. htmx uses `#subscribers` from it. |

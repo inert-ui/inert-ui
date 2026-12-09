@@ -3,15 +3,15 @@ title: htmx recipes
 description: Twelve recipes for inert-ui with htmx, for modals, forms, tables and content that updates, with typed attributes and typed forms.
 ---
 
-import { Tabs, TabItem } from "@astrojs/starlight/components";
+inert-ui opens, closes and submits with HTML alone. It never asks a server for anything. htmx does only that: it requests HTML and puts it in the page. The recipes use the two together.
 
-inert-ui opens, closes and submits things with HTML alone, and never requests anything from a server. htmx does only that: it requests HTML and puts it in the page. The recipes on these pages combine the two.
+No component changes for htmx. A component passes `hx-` attributes to its element, like any other attribute. Each recipe is a few attributes on markup you already have, and most start from a link or a form that works before htmx loads.
 
-No component changes for htmx. A component passes `hx-` attributes to its element, like any other attribute. Each recipe is a few attributes on markup you already have, and most of them start from a link or a form that works before htmx is loaded.
+The recipes are written for htmx 4, which npm has as `htmx.org@next`. [Still on htmx 2](#still-on-htmx-2) lists what to change.
 
 ## The recipes
 
-Each recipe is a page with the code to copy, as Astro components and as plain HTML. Where htmx has an [example](https://htmx.org/examples/) of the same pattern, the table names it.
+Each recipe has the code to copy, as Astro components and as plain HTML. Where htmx has an [example](https://htmx.org/examples/) of the same pattern, the table names it.
 
 ### Dialogs
 
@@ -47,24 +47,13 @@ Each recipe is a page with the code to copy, as Astro components and as plain HT
 
 ## Levels
 
-Each recipe says what it needs:
-
 - **HTML first.** Works without script. htmx improves it.
 - **Needs htmx.** Does nothing without htmx.
 - **Composed.** Combines HTML and htmx to do something neither has a feature for.
 
 ## The example app
 
-All twelve recipes are in one app in the repository, [`examples/htmx`](https://github.com/inert-ui/inert-ui/tree/main/examples/htmx). It is an Astro app on a Node server that keeps its data in memory. This site is static, so the recipes do not run here.
-
-The app has two pages:
-
-- **Subscribers.** Numbers that load after the page, a form in a dialog, a filter, a table with a checkbox, a details dialog and a Remove button in each row.
-- **Messages.** A card that turns into its form, a form that starts a job with a progress bar, and a table with pages.
-
-Both are laid out as an app: a bar across the top with the pages and a search that suggests names, a title with the page's action, and the table in a panel with its actions.
-
-To run it, from the root of the repository:
+All twelve run in one app, [`examples/htmx`](https://github.com/inert-ui/inert-ui/tree/main/examples/htmx): Astro on a Node server, with its data in memory. The code on these pages is taken from it, and each recipe has a test. This site is static, so the recipes do not run here.
 
 ```
 pnpm install
@@ -72,11 +61,9 @@ pnpm build
 pnpm --filter @inert-ui/example-htmx dev
 ```
 
-The code samples on these pages are taken from that app. Each recipe has a test in `tests/apps/htmx.spec.ts`, and two more tests use the app with scripting turned off.
-
 ## Types
 
-The app is type-checked, including the `hx-` attributes. Two files do this, and they are short enough to copy: one types the attributes and the server's answers to htmx, the other reads every form through a schema. See [Types for htmx and forms](/docs/recipes/types/).
+The app is type-checked, `hx-` attributes included. Two short files do it, and you can copy both. See [Types for htmx and forms](/docs/recipes/types/).
 
 ```astro
 <Button hx-swap="outerHTLM">Save</Button>
@@ -85,38 +72,41 @@ The app is type-checked, including the `hx-` attributes. Two files do this, and 
 
 ## Two ways to answer htmx
 
-The recipes use two patterns for what the server sends back. Most of them use the first.
+Most recipes use the first.
 
 ### The page answers
 
-A part of the page has an `id`, and the links and forms inside it are plain. htmx follows them in the background, and takes the same part out of the page that comes back.
+Give a part of the page an `id` and leave the links and forms inside it plain. `hx-boost` makes htmx follow them, and its value says where the answer goes: take the same part out of the page that comes back, and put it in place of this one.
 
 ```astro
-<div id="sender" hx-boost="true" hx-target="this" hx-select="#sender" hx-swap="outerHTML" hx-push-url="false">
+<div
+  id="sender"
+  hx-boost:inherited="target:#sender select:#sender swap:outerHTML"
+  hx-push-url:inherited="false"
+>
   <a class="in-button" href="/sender">Edit</a>
 </div>
 ```
 
-The server has one page for each address and nothing that is only for htmx. The same request works as a page load, which is what happens without script. Use this when a part of the page changes only itself: [a card that turns into its form](/docs/recipes/click-to-edit/), [the pages of a table](/docs/recipes/pagination/), [a filter](/docs/recipes/live-filter/).
+`:inherited` hands an attribute to the elements inside. `hx-push-url="false"` leaves the address bar alone; leave it out when the address should change.
+
+The server has nothing that is only for htmx, and without script the same request is a page load. Use this when a part of the page changes only itself: [a card that turns into its form](/docs/recipes/click-to-edit/), [the pages of a table](/docs/recipes/pagination/), [a progress bar](/docs/recipes/progress/).
 
 ### The server says what changed
 
-When a change shows in other parts of the page, the answer names it in the `HX-Trigger` header. htmx fires an event with that name, and each part that shows the data listens for it and requests itself again.
+When a change shows in other parts of the page, name it in the answer's `HX-Trigger` header. htmx fires an event with that name, and each part that shows the data listens for it and requests itself again.
 
 ```ts
-// The answer to the form that changed the data:
 tell(Astro.response, { trigger: "subscribers-changed" });
 ```
 
 ```astro
-<!-- Each part that shows the data: -->
 <div
   id="subscribers"
   hx-get=""
-  hx-trigger="subscribers-changed from:body"
+  hx-trigger="subscribers-changed from:document"
   hx-select="#subscribers"
   hx-swap="outerHTML"
-  hx-disinherit="*"
 >
 ```
 
@@ -124,67 +114,32 @@ The form that changes the data does not know which parts show it. Use this when 
 
 ## What applies to every recipe
 
-### Attributes are inherited
-
-htmx passes most attributes of an element down to the elements inside it. An `hx-select` or `hx-swap` on a form or a table therefore also applies to every button inside that makes a request of its own. Add [`hx-disinherit="*"`](https://htmx.org/attributes/hx-disinherit/) to the parent to stop this.
-
 ### Write your own ids in swapped content
 
-The library generates ids such as `in-1` and counts them per response. Two responses both start at `in-1`, so content that htmx swaps into a page can repeat an id that is already there. Give your own `id` to controls and dialogs in anything htmx swaps in.
-
-### Swapping a 422 response
-
-A form that fails validation on the server is usually answered with status 422. By default htmx does not swap a 4xx response into the page. Allow 422 in the htmx configuration:
-
-<Tabs syncKey="markup">
-<TabItem label="Astro">
-
-```astro
----
-import type htmx from "htmx.org";
-
-const config: Partial<typeof htmx.config> = {
-  responseHandling: [
-    { code: "204", swap: false },
-    { code: "[23]..", swap: true },
-    { code: "422", swap: true },
-    { code: "[45]..", swap: false, error: true },
-  ],
-};
----
-
-<meta name="htmx-config" content={JSON.stringify(config)} />
-```
-
-</TabItem>
-<TabItem label="Plain HTML">
-
-```html
-<meta
-  name="htmx-config"
-  content='{"responseHandling":[{"code":"204","swap":false},{"code":"[23]..","swap":true},{"code":"422","swap":true},{"code":"[45]..","swap":false,"error":true}]}'
-/>
-```
-
-</TabItem>
-</Tabs>
+The library counts the ids it generates, such as `in-1`, per response. Swapped content can then repeat an id that is already in the page. Give your own `id` to controls and dialogs in anything htmx swaps in.
 
 ### What the browser holds is lost with its element
 
-The browser keeps the state of a component in its element: whether a dialog is open, what was typed, which box is ticked. An element that htmx replaces is a new element in its first state. A `<dialog>` that is replaced is a closed dialog.
+The browser keeps a component's state in its element: an open dialog, typed text, a ticked box. An element that htmx replaces starts again, so a replaced `<dialog>` is a closed one.
 
-To change what an open dialog shows, swap an element inside it. To keep what the user typed, swap around the control, or have the server print the value again.
+Swap an element inside the dialog, not the dialog. To keep what was typed, swap around the control, or have the server print the value again.
 
 ### Focus after a swap
 
-When htmx replaces the element that has focus, it gives focus to the element with the same `id` in the new content. Give an `id` to every control that is replaced and may be in use at that time, such as pagination links and the buttons of a form.
+When htmx replaces the element that has focus, it gives focus to the element with the same `id` in the new content. Give an `id` to every control that can be replaced while in use, such as pagination links and a form's buttons. Where the new content has no such element, put `autofocus` where focus belongs.
 
-When the new content has no such element, put `autofocus` where focus belongs. htmx gives focus to it after the swap. [Click to edit with htmx](/docs/recipes/click-to-edit/) does both directions this way.
+### Listen on `document`
 
-### New content takes a moment to work
-
-htmx attaches itself to content it swapped in after a short delay, which is 20 ms by default ([`htmx.config.defaultSettleDelay`](https://htmx.org/reference/#config)). A link or a form that is used within that time is handled by the browser. In a recipe marked HTML first the result is the same, with a page load.
+htmx fires a server's event on the element that made the request. When the swap removed that element, it fires the event on `document`. `from:document` hears both. `from:body` misses the second.
 
 ### A redirect's headers do not reach htmx
 
-The browser follows a 303 response by itself, and htmx sees only the page at the end. Headers such as `HX-Trigger` have to be on a response with status 200. The recipes that redirect for a plain form answer htmx directly for this reason.
+The browser follows a 303 by itself, and htmx sees only the page at the end. Send `HX-Trigger` on a response with status 200.
+
+## Still on htmx 2
+
+npm's `latest` is still htmx 2. The recipes work there with three changes. The example as it was for htmx 2 is at the [`v0.1.0` tag](https://github.com/inert-ui/inert-ui/tree/v0.1.0/examples/htmx).
+
+- **No `:inherited`.** htmx 2 hands most attributes down by itself, and its `hx-boost` takes only `true`. Write the wrapper as `hx-boost="true" hx-target="this" hx-select="#sender" hx-swap="outerHTML"`. Add `hx-disinherit="*"` to a form or a table that has `hx-select`, `hx-swap` or `hx-target` and holds elements that make requests of their own.
+- **A 422 is not swapped.** Allow it in [`htmx.config.responseHandling`](https://htmx.org/docs/#response-handling), before the entry for `[45]..`.
+- **`HX-Target` is the bare id.** htmx 4 sends `div#sender`, htmx 2 sends `sender`. Change `into()` in `hx.ts` to compare the whole header.

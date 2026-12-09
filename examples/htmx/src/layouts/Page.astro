@@ -1,22 +1,10 @@
 ---
 import { Button, Input } from "inert-ui/astro";
-import type htmx from "htmx.org";
 
 interface Props {
   title: string;
 }
 const { title } = Astro.props;
-
-// htmx leaves a 4xx answer out of the page unless told otherwise. A form sent
-// back with its errors is a 422, and that one is wanted.
-const config: Partial<typeof htmx.config> = {
-  responseHandling: [
-    { code: "204", swap: false },
-    { code: "[23]..", swap: true },
-    { code: "422", swap: true },
-    { code: "[45]..", swap: false, error: true },
-  ],
-};
 
 const pages = [
   { href: "/", text: "Subscribers" },
@@ -29,7 +17,6 @@ const pages = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="htmx-config" content={JSON.stringify(config)} />
     <title>{title} · inert-ui with htmx</title>
   </head>
   <body>

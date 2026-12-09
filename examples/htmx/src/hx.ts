@@ -4,7 +4,8 @@
 //
 // TypeScript lets any attribute with a hyphen through, so a misspelt name is
 // not an error. ATTRIBUTES is the whole list, and a test reads it to find one.
-// Written against htmx 2.0, from https://htmx.org/reference/.
+// Written against htmx 4.0, from https://four.htmx.org/reference/. An
+// extension adds attributes of its own; add those here when you load one.
 
 export const ATTRIBUTES = [
   "hx-get",
@@ -12,33 +13,31 @@ export const ATTRIBUTES = [
   "hx-put",
   "hx-patch",
   "hx-delete",
+  "hx-query",
+  "hx-action",
+  "hx-method",
   "hx-trigger",
   "hx-target",
   "hx-swap",
   "hx-swap-oob",
   "hx-select",
   "hx-select-oob",
-  "hx-partial",
   "hx-push-url",
   "hx-replace-url",
   "hx-vals",
+  "hx-include",
+  "hx-headers",
   "hx-boost",
   "hx-confirm",
+  "hx-config",
   "hx-disable",
-  "hx-disabled-elt",
-  "hx-disinherit",
-  "hx-inherit",
   "hx-encoding",
-  "hx-ext",
-  "hx-headers",
-  "hx-history",
   "hx-history-elt",
-  "hx-include",
+  "hx-ignore",
   "hx-indicator",
-  "hx-params",
+  "hx-morph-skip",
+  "hx-morph-skip-children",
   "hx-preserve",
-  "hx-prompt",
-  "hx-request",
   "hx-sync",
   "hx-validate",
 ] as const;
@@ -49,11 +48,18 @@ type Attribute = (typeof ATTRIBUTES)[number];
 export type Swap =
   | "innerHTML"
   | "outerHTML"
+  | "outerSync"
+  | "innerMorph"
+  | "outerMorph"
   | "textContent"
   | "beforebegin"
   | "afterbegin"
   | "beforeend"
   | "afterend"
+  | "before"
+  | "prepend"
+  | "append"
+  | "after"
   | "delete"
   | "none";
 
@@ -68,14 +74,17 @@ interface Checked {
   "hx-swap"?: Maybe<Swap | `${Swap} ${string}`>;
   /** `"true"`, a way to swap, or a way and a selector: `"beforeend:#log"`. */
   "hx-swap-oob"?: Maybe<"true" | Swap | `${Swap}:${string}`>;
-  "hx-boost"?: Maybe<Flag>;
+  /** `"true"`, or where the answer goes: `"target:#card select:#card swap:outerHTML"`. */
+  "hx-boost"?: Maybe<Flag | `${"target" | "select" | "swap"}:${string}`>;
   "hx-preserve"?: Maybe<Flag>;
   "hx-validate"?: Maybe<Flag>;
-  "hx-history"?: Maybe<"false">;
   "hx-encoding"?: Maybe<"multipart/form-data">;
 }
 
-type Attributes = Checked & Partial<Record<Exclude<Attribute, keyof Checked>, Maybe<string>>>;
+type Own = Checked & Partial<Record<Exclude<Attribute, keyof Checked>, Maybe<string>>>;
+
+/** Each attribute, and the same one handed down to the elements inside: `hx-target:inherited`. */
+type Attributes = Own & { [Name in keyof Own as `${Name}:inherited`]?: Own[Name] };
 
 declare global {
   // eslint-disable-next-line @typescript-eslint/no-namespace -- Astro keeps its attribute types in this namespace.
@@ -83,6 +92,8 @@ declare global {
     interface HTMLAttributes extends Attributes {
       /** Script for an event, such as `hx-on:saved="this.close()"`. */
       [on: `hx-on:${string}`]: Maybe<string>;
+      /** Another target, selector or swap for one status: `hx-status:422="target:#errors"`. */
+      [status: `hx-status:${string}`]: Maybe<string>;
     }
   }
 }
@@ -95,9 +106,10 @@ export const viaHtmx = (request: Request): boolean => request.headers.has("HX-Re
 /**
  * Whether htmx will put the answer to this request in the element with this
  * id. A part uses it to put `autofocus` where focus belongs after the swap.
+ * htmx names the element as its tag and id: `div#sender`.
  */
 export const into = (request: Request, id: string): boolean =>
-  request.headers.get("HX-Target") === id;
+  request.headers.get("HX-Target")?.split("#")[1] === id;
 
 /** The events this app's server sends. Each part of a page that shows the data listens for one. */
 export type Signal = "subscribers-changed" | "messages-changed";

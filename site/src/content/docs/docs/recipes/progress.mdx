@@ -8,13 +8,13 @@ import Level from "../../../../components/docs/Level.astro";
 
 <Level name="HTML first" line="The work starts without script. The bar moves only with htmx." />
 
-A form starts something that takes a while, such as sending a message to every subscriber. While it runs, the page shows a Progress where the form was. With htmx that part of the page asks the server again twice a second, so the bar moves. When the work is done the form is back and the asking stops.
+A form starts something that takes a while, such as sending a message to every subscriber. While it runs, the page shows a Progress where the form was. With htmx that part of the page asks the server again twice a second, so the bar moves.
 
-This is htmx's [Progress Bar](https://htmx.org/examples/progress-bar/) example, built with a native `<progress>`. Nothing has to tell htmx to stop: the element that asks is replaced by one that does not.
+This is htmx's [Progress Bar](https://htmx.org/examples/progress-bar/) example, built with a native `<progress>`. Nothing tells htmx to stop: the element that asks is replaced by one that does not.
 
 ## The recipe
 
-One component prints the form or the progress, depending on whether work is going on.
+One component prints the form or the progress.
 
 <Tabs syncKey="markup">
 <TabItem label="Astro">
@@ -53,11 +53,8 @@ const job = sending();
 ) : (
   <div
     id="send"
-    hx-boost="true"
-    hx-target="this"
-    hx-select="#send"
-    hx-swap="outerHTML"
-    hx-push-url="false"
+    hx-boost:inherited="target:#send select:#send swap:outerHTML"
+    hx-push-url:inherited="false"
   >
     <form class="row" action="/messages" method="post">
       <Field inLabel="Subject" inInvalid="Enter a subject." inError={errors.subject}>
@@ -122,7 +119,11 @@ While the work is going on:
 Before and after:
 
 ```html
-<div id="send" hx-boost="true" hx-target="this" hx-select="#send" hx-swap="outerHTML" hx-push-url="false">
+<div
+  id="send"
+  hx-boost:inherited="target:#send select:#send swap:outerHTML"
+  hx-push-url:inherited="false"
+>
   <form action="/messages" method="post">
     <div class="in-field">
       <label class="in-label" for="send-subject">Subject</label>
@@ -145,13 +146,11 @@ The page also holds the status message, which the last answer fills:
 
 ## How it works
 
-1. The form posts to the page. The server starts the work and redirects to the page with a 303.
-2. While work is going on, the page prints the progress where the form was: a paragraph that says how far it is, and a `<progress>` named by that paragraph.
-3. That element has `hx-trigger="every 500ms"`. htmx requests the page twice a second, and `hx-select="#send"` takes the element's new state out of the answer.
-4. When the work is done, the page prints the form again. The form's element has no `hx-trigger`, so nothing asks any more.
-5. The request that finds the work done reports it once. The page prints a status message, and `hx-select-oob="#flash:innerHTML"` puts its text in the status message that is already in the page. The server also sends `HX-Trigger: messages-changed`, and the table of sent messages reloads itself on that event.
-
-The form is sent with `hx-boost`, in the same way as in [Click to edit with htmx](/docs/recipes/click-to-edit/). The progress comes back as the answer to the form, in place.
+1. The form posts to the page. The server starts the work and answers with a 303 to the same page. `hx-boost` sends the form, as in [Click to edit with htmx](/docs/recipes/click-to-edit/), so the progress comes back in place.
+2. While the work runs, the page prints a paragraph that says how far it is, and a `<progress>` named by that paragraph.
+3. `hx-trigger="every 500ms"` requests the page twice a second, and `hx-select="#send"` takes the element's new state out of the answer.
+4. When the work is done, the page prints the form again. Its element has no `hx-trigger`, so nothing asks any more.
+5. The request that finds the work done reports it once. `hx-select-oob="#flash:innerHTML"` puts the page's new status message into the one that is already there, and `HX-Trigger: messages-changed` makes the table of sent messages reload itself.
 
 ## Without htmx
 
@@ -162,10 +161,8 @@ The form posts, the server starts the work, and the page shows how far it is at 
 - Each answer replaces the whole element. Put nothing inside it that the user types into or that holds focus.
 - A `<progress>` needs a name. Here `aria-labelledby` points at the paragraph, which also says the numbers in words.
 - The paragraph is not a live region, so it is not announced twice a second. The result is reported once, through the status message.
-- Fill the status message that is in the page, and leave the element itself in place. `#flash:innerHTML` does that. A live region is meant to be in the page before its text changes.
+- Fill the status message that is in the page, and leave the element in place: `#flash:innerHTML` does that. A live region has to be in the page before its text changes.
 - The server reports that the work is done once. A second tab that asks later gets the form without the message.
-- `hx-push-url="false"` on the form's element keeps the address bar unchanged when the form is sent.
-- A 303 response is followed by the browser, and its headers do not reach htmx. Send `HX-Trigger` on the response with status 200.
 
 ## Recipe API
 
@@ -173,12 +170,13 @@ The form posts, the server starts the work, and the page shows how far it is at 
 
 | Attribute | On | Purpose |
 |---|---|---|
-| [`hx-get="/messages"`](https://htmx.org/attributes/hx-get/) | The progress element | The page that prints the current state. |
-| [`hx-trigger="every 500ms"`](https://htmx.org/attributes/hx-trigger/) | The progress element | Requests the page again every 500 ms, for as long as the element is in the page. |
-| [`hx-select="#send"`](https://htmx.org/attributes/hx-select/) | Both elements | Takes the element with this id out of the answer, which is a whole page. |
-| [`hx-select-oob="#flash:innerHTML"`](https://htmx.org/attributes/hx-select-oob/) | The progress element | Also takes the status message out of the answer and puts its text in the page's one. |
-| [`hx-swap="outerHTML"`](https://htmx.org/attributes/hx-swap/) | Both elements | Replaces the element, not only its content. |
-| [`hx-boost="true"`](https://htmx.org/attributes/hx-boost/) | The form's element | Sends the form inside it with htmx. |
+| [`hx-get="/messages"`](https://four.htmx.org/reference/attributes/hx-get) | The progress element | The page that prints the current state. |
+| [`hx-trigger="every 500ms"`](https://four.htmx.org/reference/attributes/hx-trigger) | The progress element | Requests the page again every 500 ms, for as long as the element is in the page. |
+| [`hx-select="#send"`](https://four.htmx.org/reference/attributes/hx-select) | The progress element | Takes the element with this id out of the answer, which is a whole page. |
+| [`hx-select-oob="#flash:innerHTML"`](https://four.htmx.org/reference/attributes/hx-select-oob) | The progress element | Also takes the status message out of the answer and puts its text in the page's one. |
+| [`hx-swap="outerHTML"`](https://four.htmx.org/reference/attributes/hx-swap) | The progress element | Replaces the element, not only its content. |
+| [`hx-boost:inherited`](https://four.htmx.org/reference/attributes/hx-boost) | The form's element | Sends the form inside it with htmx, and puts `#send` from the answer in its place. |
+| [`hx-push-url:inherited="false"`](https://four.htmx.org/reference/attributes/hx-push-url) | The form's element | Leaves the address bar alone. |
 | `value`, `max` | The `<progress>` | Native HTML. How far the work is. |
 
 ### Server responses
@@ -188,4 +186,4 @@ The form posts, the server starts the work, and the page shows how far it is at 
 | `POST /messages`, subject rejected | 422 | None | The page, with the form and its error. |
 | `POST /messages`, subject accepted | 303 | `Location: /messages` | Empty. |
 | `GET /messages`, work going on | 200 | None | The page, with the progress. |
-| `GET /messages`, work just done | 200 | [`HX-Trigger: messages-changed`](https://htmx.org/headers/hx-trigger/) | The page, with the form and the message. |
+| `GET /messages`, work just done | 200 | [`HX-Trigger: messages-changed`](https://four.htmx.org/reference/headers/HX-Trigger) | The page, with the form and the message. |

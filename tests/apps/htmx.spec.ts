@@ -34,10 +34,23 @@ const badge = (page: Page, name: string): Locator =>
   page.getByRole("row", { name }).locator(".in-badge");
 
 /**
+ * A mark on the document, and whether it is still there. It is gone when the
+ * page is loaded again. An address in the history is no sign of a load: htmx
+ * writes the page's own address there before its first swap, and asks the
+ * server for the page on Back.
+ */
+const mark = (page: Page): Promise<void> =>
+  page.evaluate(() => {
+    (window as { same?: true }).same = true;
+  });
+
+const marked = (page: Page): Promise<boolean> =>
+  page.evaluate(() => (window as { same?: true }).same === true);
+
+/**
  * htmx is at rest: no request is out, and the last answer is in and working.
- * For 20 ms after a swap the new content is still plain HTML, and a link or a
- * form in it would load a page. That is the fallback, and the last test checks
- * it; the others wait for htmx before they use what was swapped in.
+ * Where new content repeats an id, htmx waits a millisecond before it takes
+ * the content over. No person is that fast; a test is.
  */
 const settled = (page: Page): Promise<void> =>
   expect(page.locator(".htmx-request, .htmx-swapping, .htmx-settling, .htmx-added")).toHaveCount(0);
@@ -141,8 +154,7 @@ test("a row is removed after its ConfirmDialog, with no reload", async ({ page, 
   await page.goto("/");
   const name = fresh(browserName);
   await addSubscriber(page, name);
-  const loads: string[] = [];
-  page.on("framenavigated", (frame) => loads.push(frame.url()));
+  await mark(page);
 
   await page.getByRole("button", { name: `Remove ${name}` }).click();
   const confirm = page.getByRole("alertdialog", { name: `Remove ${name}?` });
@@ -156,7 +168,7 @@ test("a row is removed after its ConfirmDialog, with no reload", async ({ page, 
   await confirm.getByRole("button", { name: "Remove", exact: true }).click();
   await expect(page.getByRole("rowheader", { name })).toHaveCount(0);
   await expect(page).toHaveURL(/\/$/);
-  expect(loads, "the page was not loaded again").toEqual([]);
+  expect(await marked(page), "the page was not loaded again").toBe(true);
 });
 
 test("the input's suggestions come from the server", async ({ page }) => {
@@ -191,6 +203,9 @@ test("the numbers arrive after the page and keep up with the list", async ({
 }) => {
   await page.goto("/");
   const [total = 0, active = 0] = await readNumbers(page);
+  await expect(page, "the numbers come from another page, and its title stays there").toHaveTitle(
+    /^Subscribers/,
+  );
   const name = fresh(browserName);
   await addSubscriber(page, name);
   await expect(numbers(page).nth(0)).toHaveText(String(total + 1));
@@ -265,8 +280,7 @@ test("a card turns into its form and back, in place, and focus follows", async (
   browserName,
 }) => {
   await page.goto("/messages");
-  const loads: string[] = [];
-  page.on("framenavigated", (frame) => loads.push(frame.url()));
+  await mark(page);
   const card = page.locator("#sender");
   const edit = card.getByRole("link", { name: "Edit" });
   const from = card.getByLabel("From");
@@ -288,8 +302,8 @@ test("a card turns into its form and back, in place, and focus follows", async (
   await page.keyboard.press("Enter");
   await expect(replies).toHaveAccessibleDescription(/Enter an email address/);
   await expect(replies, "focus is on the field to correct").toBeFocused();
-  // Focus is back on the field as soon as the form is swapped in, a moment
-  // before htmx has the new form. Enter sent in that moment is a plain submit.
+  // Focus is back on the field a millisecond before htmx has the new form.
+  // Enter sent in that time is a plain submit.
   await settled(page);
   await expect(from, "what was typed is kept").toHaveValue(`Acme ${browserName}`);
 
@@ -298,15 +312,14 @@ test("a card turns into its form and back, in place, and focus follows", async (
   await expect(card).toContainText(`Acme ${browserName}, replies to ${browserName}@example.com`);
   await expect(edit).toBeFocused();
   await expect(page).toHaveURL(/\/messages$/);
-  expect(loads, "the page was not loaded again").toEqual([]);
+  expect(await marked(page), "the page was not loaded again").toBe(true);
 });
 
 test("the pages of a table are swapped in, the address keeps up and focus stays", async ({
   page,
 }) => {
   await page.goto("/messages");
-  // A mark on the document: it is gone if the page is loaded again.
-  await page.evaluate(() => document.body.setAttribute("data-same", ""));
+  await mark(page);
   const first = page.locator("#history tbody th").first();
   const onPageOne = await first.textContent();
   const current = page.locator("#history [aria-current=page]");
@@ -326,10 +339,7 @@ test("the pages of a table are swapped in, the address keeps up and focus stays"
   await page.goBack();
   await expect(page).toHaveURL(/page=2/);
   await expect(current).toHaveText("2");
-  await expect(page.locator("body"), "the page was not loaded again").toHaveAttribute(
-    "data-same",
-    "",
-  );
+  expect(await marked(page), "the page was not loaded again").toBe(true);
 
   // The address answers with the whole page, on page two.
   await page.reload();
@@ -389,7 +399,12 @@ test("no hx- attribute on any page is misspelt", async ({ page }) => {
   }
 
   expect(used.size).toBeGreaterThan(10);
-  expect([...used].filter((name) => !known.has(name) && !name.startsWith("hx-on:"))).toEqual([]);
+  // `hx-on:` and `hx-status:` end in a name of the page's own, and `:inherited`
+  // hands an attribute down to the elements inside.
+  const unknown = [...used].filter(
+    (name) => !known.has(name.replace(/:inherited$/, "")) && !/^hx-(on|status):/.test(name),
+  );
+  expect(unknown).toEqual([]);
 });
 
 test.describe("with scripting off", () => {

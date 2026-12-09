@@ -8,7 +8,7 @@ import Level from "../../../../components/docs/Level.astro";
 
 <Level name="HTML first" line="Works without script. htmx improves it." />
 
-A card shows a value and a link to a page where the value is edited. That is two pages and it works anywhere. With htmx the card is replaced by the form in place, and the form by the card, and the page around them is not loaded again.
+A card shows a value and a link to the page that edits it. That is two pages, and it works anywhere. With htmx the card turns into the form in place, and back.
 
 This is htmx's [Click To Edit](https://htmx.org/examples/click-to-edit/) example, built with a Card and Fields. The server has no endpoint for htmx: htmx requests the same two pages and takes the card out of them.
 
@@ -43,11 +43,8 @@ const swapped = into(Astro.request, "sender");
 
 <div
   id="sender"
-  hx-boost="true"
-  hx-target="this"
-  hx-select="#sender"
-  hx-swap="outerHTML"
-  hx-push-url="false"
+  hx-boost:inherited="target:#sender select:#sender swap:outerHTML"
+  hx-push-url:inherited="false"
 >
   {edit ? (
     <Card>
@@ -112,7 +109,11 @@ The other page, `/messages`, prints `<SenderCard />`.
 The card, on `/messages`:
 
 ```html
-<div id="sender" hx-boost="true" hx-target="this" hx-select="#sender" hx-swap="outerHTML" hx-push-url="false">
+<div
+  id="sender"
+  hx-boost:inherited="target:#sender select:#sender swap:outerHTML"
+  hx-push-url:inherited="false"
+>
   <div class="in-card">
     <p>Acme Letters, replies to hello@example.com</p>
     <footer>
@@ -125,7 +126,11 @@ The card, on `/messages`:
 The form, on `/sender`:
 
 ```html
-<div id="sender" hx-boost="true" hx-target="this" hx-select="#sender" hx-swap="outerHTML" hx-push-url="false">
+<div
+  id="sender"
+  hx-boost:inherited="target:#sender select:#sender swap:outerHTML"
+  hx-push-url:inherited="false"
+>
   <div class="in-card">
     <form id="sender-form" action="/sender" method="post">
       <div class="in-field">
@@ -152,31 +157,28 @@ The form, on `/sender`:
 
 ## How it works
 
-1. Inside the element are a plain link and a plain form. Edit leads to `/sender`. The form posts to `/sender`, which redirects to `/messages` when the values are accepted. Cancel leads to `/messages`.
-2. Both pages print an element with the id `sender`: one holds the card, the other the form.
-3. `hx-boost="true"` makes htmx follow the links and send the form in the background. `hx-select="#sender"` takes the element with that id out of the page that comes back, and `hx-target="this"` with `hx-swap="outerHTML"` puts it in place of the one in the page.
-4. After a save the server answers with a 303 redirect. The browser follows it inside the same request, so htmx receives `/messages` and takes the card out of it.
-5. A form that is rejected comes back with status 422 and its errors, and replaces the form in the same way.
+1. Both pages print an element with the id `sender`: `/messages` holds the card in it, `/sender` the form.
+2. `hx-boost` makes htmx follow the links and send the form. Its value says where the answer goes: take `#sender` out of the page that comes back, and put it in place of this one. `:inherited` hands the attribute to the links and the form.
+3. A save is answered with a 303 to `/messages`. The browser follows it inside the same request, so htmx gets the page with the card.
+4. A rejected form comes back with status 422 and its errors, and replaces the form the same way.
 
 **Focus.** The element that had focus is replaced, so focus has to be placed again. htmx gives focus to an element with `autofocus` in the content it swaps in.
 
-- The form puts `autofocus` on its first field, or on the field that has an error.
-- The card puts `autofocus` on the Edit link only when the card is being swapped in. The server reads that from the [`HX-Target`](https://htmx.org/reference/#request_headers) request header, which holds the id of the element htmx will replace. `into(Astro.request, "sender")` is that check.
+- The form puts `autofocus` on its first field, or on the field with an error.
+- The card puts `autofocus` on the Edit link only when the card is being swapped in. `into(Astro.request, "sender")` reads that from the [`HX-Target`](https://four.htmx.org/reference/headers/HX-Target) request header, which names the element htmx will replace: `div#sender`.
 
-This is the only thing the server does for htmx in this recipe.
+That check is the only thing the server does for htmx in this recipe.
 
 ## Without htmx
 
-Edit loads the page with the form. Save posts it and the server redirects to the page with the card. Cancel is a link to that page. `autofocus` on the form's first field works there too, because it is a native attribute.
+Edit loads the page with the form. Save posts it, and the server redirects to the page with the card. Cancel is a link to that page.
 
 ## What will catch you
 
-- `hx-push-url="false"` keeps the address bar unchanged. A boosted link would otherwise put `/sender` there.
-- Print `autofocus` on the Edit link only for a swap. On a normal load of the page it would move focus to the card.
+- Print `autofocus` on the Edit link only for a swap. On a plain load of the page it would move focus to the card.
 - Every link and form inside the element is boosted and replaces the element. Keep links that lead elsewhere outside it.
-- The Save button is in the card's footer, outside the form. It names its form with `form="sender-form"`, which is native HTML.
-- htmx does not swap a 422 response by default. Allow it in the htmx configuration, as shown on the [Recipes](/docs/recipes/#swapping-a-422-response) page.
-- Text typed into the form is lost on Cancel. That is the same as leaving a page with an unsent form.
+- htmx takes the page's title from the answer. While the form shows, the title is the form page's.
+- Without `hx-push-url="false"` a boosted link puts `/sender` in the address bar.
 
 ## Recipe API
 
@@ -184,11 +186,11 @@ Edit loads the page with the form. Save posts it and the server redirects to the
 
 | Attribute | On | Purpose |
 |---|---|---|
-| [`hx-boost="true"`](https://htmx.org/attributes/hx-boost/) | The element around the card | Sends the links and forms inside it with htmx. |
-| [`hx-target="this"`](https://htmx.org/attributes/hx-target/) | The same element | The element itself is replaced. |
-| [`hx-select="#sender"`](https://htmx.org/attributes/hx-select/) | The same element | Takes the element with this id out of the answer, which is a whole page. |
-| [`hx-swap="outerHTML"`](https://htmx.org/attributes/hx-swap/) | The same element | Replaces the element, not only its content. |
-| [`hx-push-url="false"`](https://htmx.org/attributes/hx-push-url/) | The same element | Leaves the address bar unchanged. |
+| [`hx-boost:inherited`](https://four.htmx.org/reference/attributes/hx-boost) | The element around the card | Sends the links and forms inside it with htmx. |
+| `target:#sender` | In its value | The element that is replaced. |
+| `select:#sender` | In its value | The part of the answer to use. The answer is a whole page. |
+| `swap:outerHTML` | In its value | Replaces the element, not only its content. |
+| [`hx-push-url:inherited="false"`](https://four.htmx.org/reference/attributes/hx-push-url) | The same element | Leaves the address bar alone. |
 | `autofocus` | A field of the form, and the Edit link after a swap | Native HTML. htmx gives focus to it after the swap. |
 | `form="sender-form"` | The Save button | Native HTML. Submits the form with this id. |
 

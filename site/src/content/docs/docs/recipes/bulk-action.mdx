@@ -8,7 +8,7 @@ import Level from "../../../../components/docs/Level.astro";
 
 <Level name="HTML first" line="Works without script. htmx improves it." />
 
-A table has a checkbox in each row and buttons that act on the ticked rows. The checkboxes belong to one form that is not around the table, and the button that was pressed says what to do. With htmx the form is sent in the background and the table refreshes itself.
+A table has a checkbox in each row and buttons that act on the ticked rows. The checkboxes belong to one form that is not around the table, and the button that was pressed says what to do. With htmx the form is sent in the background and the table reloads itself.
 
 This is htmx's [Bulk Update](https://htmx.org/examples/bulk-update/) example, built with a Table, Checkboxes and Badges.
 
@@ -21,18 +21,11 @@ This is htmx's [Bulk Update](https://htmx.org/examples/bulk-update/) example, bu
 <div
   id="subscribers"
   hx-get=""
-  hx-trigger="subscribers-changed from:body"
+  hx-trigger="subscribers-changed from:document"
   hx-select="#subscribers"
   hx-swap="outerHTML"
-  hx-disinherit="*"
 >
-  <form
-    id="bulk"
-    action="/subscribers/bulk"
-    method="post"
-    hx-post="/subscribers/bulk"
-    hx-swap="none"
-  >
+  <form id="bulk" action="/subscribers/bulk" method="post" hx-post="/subscribers/bulk" hx-swap="none">
     <span id="bulk-label">Ticked subscribers</span>
     <Button id="bulk-pause" type="submit" name="active" value="false" aria-describedby="bulk-label">
       Pause
@@ -101,10 +94,9 @@ const message = !form?.ok
 <div
   id="subscribers"
   hx-get=""
-  hx-trigger="subscribers-changed from:body"
+  hx-trigger="subscribers-changed from:document"
   hx-select="#subscribers"
   hx-swap="outerHTML"
-  hx-disinherit="*"
 >
   <form id="bulk" action="/subscribers/bulk" method="post" hx-post="/subscribers/bulk" hx-swap="none">
     <span id="bulk-label">Ticked subscribers</span>
@@ -151,14 +143,14 @@ HX-Trigger: subscribers-changed
 
 ## How it works
 
-1. Each checkbox has `form="bulk"`. That is native HTML: the checkbox is sent with the form that has this id, wherever the checkbox is. The form does not have to be around the table, which matters when rows hold forms of their own, because forms cannot be nested.
-2. A submit button sends its own `name` and `value` with the form. Both buttons are named `active`, so the server reads which one was pressed from one field.
-3. `hx-post` sends the form in the background. `hx-swap="none"` puts nothing from the answer where the form is.
-4. The answer carries two things. The message has `hx-swap-oob`, so htmx puts its text in the page's status message. The `HX-Trigger` header makes htmx fire `subscribers-changed` in the page.
-5. The element around the table listens for that event and requests the page again. `hx-select` takes the table out of the answer. An empty `hx-get` is the address the page is at, so a filter in it is kept.
-6. The two buttons have ids. After a swap, htmx gives focus to the element with the id of the one that had it, so focus is on the same button in the new table.
+1. `form="bulk"` on a checkbox is native HTML: it is sent with the form that has this id, wherever the checkbox is. The form does not have to wrap the table, which matters when rows hold forms of their own.
+2. A submit button sends its own `name` and `value`. Both are named `active`, so the server reads which one was pressed from one field.
+3. `hx-post` sends the form in the background, and `hx-swap="none"` puts nothing where the form is.
+4. The answer's message has `hx-swap-oob`, so its text goes into the page's status message. Its `HX-Trigger` header fires `subscribers-changed`.
+5. The element around the table hears the event and requests the page again. An empty `hx-get` is the address the page is at, so a filter in it is kept.
+6. The buttons have ids, so focus is on the same button in the new table.
 
-The server reads the form with a schema. No box ticked sends no `ids` field, one box sends one value, and several send a list. `many()` makes a list of all three:
+The server reads the form with a schema. No box ticked sends no `ids`, one box sends one value, several send a list. `many()` makes a list of all three:
 
 ```ts
 // forms.ts
@@ -175,16 +167,14 @@ export const Bulk = z.object({
 
 ## Without htmx
 
-The form is a plain form. It posts to `/subscribers/bulk`, the server changes the rows and redirects to the address the form was sent from, which it reads from the `Referer` header. A filter in that address is kept. The page then shows the new state. It does not show the message.
+The form is a plain form. It posts to `/subscribers/bulk`, the server changes the rows and redirects to the address in the `Referer` header, so a filter is kept. The page shows the new state, without the message.
 
 ## What will catch you
 
-- A request can be sent without a `Referer` header, for example under a strict referrer policy. The redirect then goes to the list without its filter.
-- Take only the path and the query from `Referer`. A redirect to the whole value could lead to another site.
+- Take only the path and the query from `Referer`: a redirect to the whole value could lead to another site. A request without the header goes to the list without its filter.
 - Label every checkbox. In the example each has an `aria-label` with the row's name.
 - The table comes back as the server prints it, so the ticks are gone after an action.
-- Send the event only when something changed. An answer that changes nothing has no reason to reload the table.
-- The element around the table has `hx-disinherit="*"`. Without it the form would inherit `hx-select` from it.
+- Send the event only when something changed.
 
 ## Recipe API
 
@@ -195,15 +185,15 @@ The form is a plain form. It posts to `/subscribers/bulk`, the server changes th
 | `form="bulk"` | Each checkbox | Native HTML. Sends the checkbox with the form that has this id. |
 | `name`, `value` | Each submit button | Native HTML. Tells the server which button was pressed. |
 | `action`, `method` | The form | Native HTML. Used when htmx is not loaded. |
-| [`hx-post`](https://htmx.org/attributes/hx-post/) | The form | Sends the form in the background. |
-| [`hx-swap="none"`](https://htmx.org/attributes/hx-swap/) | The form | Nothing is swapped at the form. Out-of-band content and events still apply. |
-| [`hx-trigger="subscribers-changed from:body"`](https://htmx.org/attributes/hx-trigger/) | The element around the table | Requests the table again when the event arrives. |
-| [`hx-swap-oob="innerHTML"`](https://htmx.org/attributes/hx-swap-oob/) | The message in the answer | Puts the text in the element with the same id in the page. |
+| [`hx-post`](https://four.htmx.org/reference/attributes/hx-post) | The form | Sends the form in the background. |
+| [`hx-swap="none"`](https://four.htmx.org/reference/attributes/hx-swap) | The form | Nothing is swapped at the form. Out-of-band content and events still apply. |
+| [`hx-trigger="subscribers-changed from:document"`](https://four.htmx.org/reference/attributes/hx-trigger) | The element around the table | Requests the table again when the event arrives. |
+| [`hx-swap-oob="innerHTML"`](https://four.htmx.org/reference/attributes/hx-swap-oob) | The message in the answer | Puts the text in the element with the same id in the page. |
 
 ### Server responses
 
 | Request | Status | Headers | Body |
 |---|---|---|---|
-| `POST /subscribers/bulk`, from htmx, rows changed | 200 | [`HX-Trigger: subscribers-changed`](https://htmx.org/headers/hx-trigger/) | The message. |
+| `POST /subscribers/bulk`, from htmx, rows changed | 200 | [`HX-Trigger: subscribers-changed`](https://four.htmx.org/reference/headers/HX-Trigger) | The message. |
 | `POST /subscribers/bulk`, from htmx, nothing ticked | 200 | None | The message. |
 | `POST /subscribers/bulk`, without htmx | 303 | `Location`: the list it came from | Empty. |

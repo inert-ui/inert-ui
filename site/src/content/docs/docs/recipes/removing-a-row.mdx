@@ -8,17 +8,17 @@ import Level from "../../../../components/docs/Level.astro";
 
 <Level name="HTML first" line="Works without script. htmx improves it." />
 
-Each row of a table has a "Remove" button that opens a [Confirm dialog](/docs/components/confirm-dialog/). Confirming posts a form. With htmx the form is sent in the background and the row is taken out of the page without a reload.
+Each row has a Remove button that opens a [Confirm dialog](/docs/components/confirm-dialog/). Confirming posts a form. With htmx the form is sent in the background and the row is taken out of the page.
 
 ## The recipe
 
-The ConfirmDialog is written as usual, with an `action`. The four `hx-` attributes go on an element around it.
+Write the ConfirmDialog as usual, with an `action`. Two `hx-` attributes go on an element around it.
 
 <Tabs syncKey="markup">
 <TabItem label="Astro">
 
 ```astro
-<span hx-boost="true" hx-target="closest tr" hx-swap="delete" hx-push-url="false">
+<span hx-boost:inherited="target:'closest tr' swap:delete" hx-push-url:inherited="false">
   <ConfirmDialog
     inTitle={`Remove ${row.name}?`}
     inDescription="They stop receiving messages at once."
@@ -35,7 +35,7 @@ The ConfirmDialog is written as usual, with an `action`. The four `hx-` attribut
 <TabItem label="Plain HTML">
 
 ```html
-<span hx-boost="true" hx-target="closest tr" hx-swap="delete" hx-push-url="false">
+<span hx-boost:inherited="target:'closest tr' swap:delete" hx-push-url:inherited="false">
   <button class="in-button" type="button" data-size="sm" data-variant="ghost" commandfor="remove-7" command="show-modal">
     Remove
   </button>
@@ -59,12 +59,11 @@ The ConfirmDialog is written as usual, with an `action`. The four `hx-` attribut
 
 ## How it works
 
-1. `hx-boost="true"` makes htmx send the forms inside the element in the background instead of letting the browser submit them. The form keeps its `action` and `method`.
-2. On a successful response, `hx-swap="delete"` removes the target, and `hx-target="closest tr"` makes the target the table row that contains the form.
-3. The dialog is inside the row, so it is removed together with the row.
-4. `hx-push-url="false"` keeps the address bar unchanged. A boosted form would otherwise put its address there.
+1. `hx-boost` makes htmx send the forms inside the element in the background. The form keeps its `action` and `method`.
+2. `target:'closest tr'` is the row that holds the form, and `swap:delete` removes it when the answer arrives.
+3. The dialog is inside the row, so it goes with the row.
 
-The Cancel button is in a `<form method="dialog">`. htmx does not boost forms with that method, so Cancel only closes the dialog.
+Cancel is in a `<form method="dialog">`. htmx does not boost a form with that method, so Cancel only closes the dialog.
 
 In the example app the answer also has the header `HX-Trigger: subscribers-changed`. The row is gone without it. The header is for the other parts of the page that show the list, such as the [numbers above it](/docs/recipes/lazy-loading/).
 
@@ -76,6 +75,8 @@ The ConfirmDialog works as a plain form. Confirming posts to the `action`, the s
 
 - Do not use `hx-confirm` for the question. It shows the browser's own confirmation box, which cannot be styled.
 - The dialog must be inside the row it removes. A dialog elsewhere on the page stays open after the row is gone.
+- Answer with status 200 and an empty body. htmx does nothing with a 204, so the row would stay.
+- The form is gone with the row, so htmx fires the answer's event on `document`. Listen with `from:document`.
 
 ## Recipe API
 
@@ -83,10 +84,10 @@ The ConfirmDialog works as a plain form. Confirming posts to the `action`, the s
 
 | Attribute | On | Purpose |
 |---|---|---|
-| [`hx-boost="true"`](https://htmx.org/attributes/hx-boost/) | The element around the dialog | Sends the forms inside it with htmx. |
-| [`hx-target="closest tr"`](https://htmx.org/attributes/hx-target/) | The same element | The row is the element that is changed. |
-| [`hx-swap="delete"`](https://htmx.org/attributes/hx-swap/) | The same element | Removes the row, whatever the response contains. |
-| [`hx-push-url="false"`](https://htmx.org/attributes/hx-push-url/) | The same element | Leaves the address bar unchanged. |
+| [`hx-boost:inherited`](https://four.htmx.org/reference/attributes/hx-boost) | The element around the dialog | Sends the forms inside it with htmx. |
+| `target:'closest tr'` | In its value | The row is what is changed. |
+| `swap:delete` | In its value | Removes the row, whatever the answer contains. |
+| [`hx-push-url:inherited="false"`](https://four.htmx.org/reference/attributes/hx-push-url) | The same element | Leaves the address bar alone. A boosted form would put its address there. |
 
 ### Server responses
 
