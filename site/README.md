@@ -22,7 +22,10 @@ pnpm apps site         builds the site as CI does
 | `src/generate/` | Writes one page per component before Starlight reads its content, from `components/`, `snippets/` and `css/`. Those pages are not in git. |
 | `src/generate/pages.ts` | Which components each page documents. A new component is added here. |
 | `src/generate/sidebar.ts` | The sidebar's groups and pages. Starlight and `llms.txt` both read it. |
-| `src/data/copy.ts` | Every string of the frame and the home page. |
+| `src/data/copy.ts` | Every string of the frame and the home page, and what the head of a page says to a search engine. |
+| `src/head.ts` | Changes the head Starlight writes, page by page. See "What a search engine reads". |
+| `src/generate/modified.ts` | When each page last changed, for the sitemap. |
+| `public/og.png` | The picture a link to the site is shown with. `pnpm og` makes it from the built home page. |
 | `src/data/facts.ts`, `stars.ts` | The facts in the hero's table, and the star count, asked for at build with no token. |
 | `src/data/frameworks.ts` | The frameworks and what else the library works with, each with its mark from the `simple-icons` package. |
 | `src/components/frame/` | The parts of Starlight the site replaces. |
@@ -53,6 +56,19 @@ They are developer documentation, not a landing page.
 Words: say "server-safe" or "stays a server component", not "no-JS" or "zero JavaScript". Say "client-side JavaScript" when the browser is what is meant, "opt-in JS", "plain HTML", "40 CSS variables", "composed". The pitch is never "no JavaScript": a server component can run plenty of it.
 
 It does not say "works in Safari" for anything that was only run in Playwright's WebKit.
+
+## What a search engine reads
+
+`src/head.ts` runs for every page and changes its head:
+
+- **Title.** The home page has its own. A component page is "Dialog component for React, Solid, Astro and Svelte". Every other page keeps "Title | inert-ui".
+- **Description.** A component page's description is the opening a person wrote for it, in whole sentences, and ends with "Works without client-side JavaScript in …". `llms.txt` has the same opening without that ending.
+- **Picture.** Every page has `og:image`, which is `public/og.png`. Run `pnpm og` after the hero changes.
+- **JSON-LD.** The home page describes the site and the library. A docs page describes itself and the pages above it.
+
+The pitch in the copy is still "server-safe". Titles and descriptions also say "without client-side JavaScript", because that is what people type into a search. They never say "no JavaScript".
+
+The sitemap has a date for each page: the last commit that touched the files the page is made from (`src/generate/modified.ts`). It needs the repository's history, so `site.yml` checks out all of it. A checkout of one commit builds a sitemap without dates.
 
 ## The look
 

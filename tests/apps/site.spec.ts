@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { descriptions } from "../../components/index.ts";
-import { site } from "../../site/src/data/copy.ts";
+import { search, site } from "../../site/src/data/copy.ts";
 import { pages } from "../../site/src/generate/pages.ts";
 
 test.describe("the home page, with scripting off", () => {
@@ -427,6 +427,109 @@ test.describe("what is built can be public as it is", () => {
         .filter((address) => !/@example\.com$/.test(address) && !/@\d/.test(address));
       expect(addresses, file).toEqual([]);
     }
+  });
+});
+
+test.describe("what a search engine and a link preview read", () => {
+  const dist = path.resolve(import.meta.dirname, "../../site/dist");
+  const built = (address: string): string =>
+    fs.readFileSync(
+      path.join(dist, address, address.endsWith(".html") ? "" : "index.html"),
+      "utf8",
+    );
+  /** The value of a tag in the head: the title's text, or a meta tag's content. */
+  const read = (html: string, tag: string): string | undefined =>
+    (tag === "title"
+      ? /<title>([^<]*)<\/title>/
+      : new RegExp(`<meta (?:name|property)="${tag}" content="([^"]*)"`)
+    )
+      .exec(html)?.[1]
+      ?.replaceAll("&#39;", "'");
+  const addresses = [
+    "",
+    "docs",
+    "docs/installation",
+    "docs/styling",
+    "docs/recipes",
+    "docs/recipes/click-to-edit",
+    "docs/components",
+    ...pages.map((p) => `docs/components/${p.name}`),
+  ];
+
+  test("the home page's title and description say what the library is, in the words people search with", () => {
+    const html = built("");
+    expect(read(html, "title")).toBe(search.title);
+    expect(read(html, "description")).toBe(search.description);
+    expect(search.description).toContain("without client-side JavaScript");
+    expect(read(html, "og:type")).toBe("website");
+  });
+
+  test("a component page's title names the frameworks, and its description is a full sentence", () => {
+    for (const p of pages) {
+      const html = built(`docs/components/${p.name}`);
+      expect(read(html, "title"), p.name).toBe(
+        `${p.title} component for React, Solid, Astro and Svelte | inert-ui`,
+      );
+      const description = read(html, "description") ?? "";
+      expect(description, p.name).toMatch(
+        /\. Works without client-side JavaScript in React, Solid, Astro, Svelte and plain HTML\.$/,
+      );
+      expect(description.length, p.name).toBeGreaterThan(110);
+      expect(read(html, "og:description"), p.name).toBe(description);
+    }
+  });
+
+  test("every page has a picture for a link preview, and the picture is there", () => {
+    const { path: file, width, height } = search.image;
+    for (const address of [...addresses, "404.html"]) {
+      const html = built(address);
+      expect(read(html, "og:image"), address).toBe(`${site.home}${file}`);
+      expect(read(html, "og:image:width"), address).toBe(String(width));
+      expect(read(html, "og:image:alt"), address).toBe(search.image.alt);
+    }
+    // A PNG says its own size, in the first chunk after its signature.
+    const png = fs.readFileSync(path.join(dist, file));
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([width, height]);
+  });
+
+  test("every page describes itself as data, and the trail in it leads to pages that exist", () => {
+    for (const address of addresses) {
+      const blocks = [
+        ...built(address).matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g),
+      ];
+      expect(blocks, address).toHaveLength(1);
+      const { "@graph": graph } = JSON.parse(blocks[0]?.[1] ?? "") as {
+        "@graph": { "@type": string; itemListElement?: { name: string; item: string }[] }[];
+      };
+      expect(
+        graph.map((thing) => thing["@type"]),
+        address,
+      ).toEqual(address ? ["BreadcrumbList", "TechArticle"] : ["WebSite", "SoftwareSourceCode"]);
+      for (const step of graph[0]?.itemListElement ?? []) {
+        expect(step.name, address).toBeTruthy();
+        const page = new URL(step.item).pathname;
+        expect(fs.existsSync(path.join(dist, page, "index.html")), step.item).toBe(true);
+      }
+    }
+    expect(built("404.html")).not.toContain("application/ld+json");
+  });
+
+  test("the sitemap lists every page, and a date in it is a date", () => {
+    const sitemap = fs.readFileSync(path.join(dist, "sitemap-0.xml"), "utf8");
+    for (const address of addresses) {
+      expect(sitemap, address).toContain(`<loc>${site.home}/${address ? `${address}/` : ""}</loc>`);
+    }
+    // A checkout without its history has no dates; with it, every page has one.
+    const dates = [...sitemap.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map((match) => match[1]);
+    for (const date of dates) expect(Number.isNaN(Date.parse(date ?? ""))).toBe(false);
+    if (dates.length) expect(dates).toHaveLength([...sitemap.matchAll(/<loc>/g)].length);
+  });
+
+  test("the home page's sections are headings", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 2, name: "Components" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2, name: "Styling" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 3 }).first()).toHaveText("Button");
   });
 });
 

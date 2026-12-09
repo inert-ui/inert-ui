@@ -1,0 +1,16 @@
+/* What scripts/og.ts adds to the home page before it takes the picture:
+   only the hero, in the middle, with no room kept for the top bar. */
+:root {
+  --sl-nav-height: 0rem;
+}
+
+header,
+footer,
+.home > :not(.home-hero) {
+  display: none;
+}
+
+.home-hero {
+  align-content: center;
+  min-block-size: 100vb;
+}
