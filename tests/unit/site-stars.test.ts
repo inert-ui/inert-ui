@@ -1,5 +1,6 @@
 // The star count on the site is asked for at build, with no token. Whatever
-// GitHub answers, the build goes on: the link then has no number.
+// GitHub answers, the build goes on: the link then has no number. The page's
+// script asks the same way in the browser (tests/apps/site.spec.ts).
 import { afterEach, expect, test, vi } from "vitest";
 
 async function stars(fetch: typeof globalThis.fetch): Promise<string | undefined> {
@@ -35,4 +36,14 @@ test("no token is sent with the question", async () => {
     return Promise.resolve(new Response("{}"));
   });
   expect(JSON.stringify(headers).toLowerCase()).not.toContain("authorization");
+});
+
+test("the question is one a browser sends without asking first: only the accept header", async () => {
+  let asked: { url: string; headers: Headers } | undefined;
+  await stars((url, init) => {
+    asked = { url: new Request(url).url, headers: new Headers(init?.headers) };
+    return Promise.resolve(new Response("{}"));
+  });
+  expect(asked?.url).toBe("https://api.github.com/repos/inert-ui/inert-ui");
+  expect([...(asked?.headers.keys() ?? [])]).toEqual(["accept"]);
 });

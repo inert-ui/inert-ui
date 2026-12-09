@@ -9,6 +9,15 @@ import { search, site } from "../../site/src/data/copy.ts";
 import { questions } from "../../site/src/data/questions.ts";
 import { pages } from "../../site/src/generate/pages.ts";
 
+/** The one address on another host that a page asks: GitHub's, for the star count. */
+const github = `https://api.github.com/repos${new URL(site.repository).pathname}`;
+
+// The tests do not ask GitHub: the request is stopped here. A test about the
+// star count answers it itself.
+test.beforeEach(async ({ page }) => {
+  await page.route("https://api.github.com/**", (route) => route.abort());
+});
+
 test.describe("the home page, with scripting off", () => {
   test.use({ javaScriptEnabled: false });
 
@@ -234,15 +243,20 @@ test("robots.txt allows everything, and the files for agents exist", async ({ re
   }
 });
 
-test("no page asks another host for anything", async ({ page }) => {
+test("no page asks another host for anything but the star count, and that once", async ({
+  page,
+}) => {
   const outside: string[] = [];
   page.on("request", (request) => {
     const host = new URL(request.url()).host;
     if (host !== "127.0.0.1:4308") outside.push(request.url());
   });
   await page.goto("/");
+  await expect.poll(() => outside).toEqual([github]);
+  // The answer is kept in the browser, so the next page does not ask again.
   await page.goto("/docs/");
-  expect(outside).toEqual([]);
+  await page.goto("/docs/components/dialog/");
+  expect(outside).toEqual([github]);
 });
 
 test.describe("a component page", () => {
@@ -654,4 +668,62 @@ test("with scripting off there is no theme button, and the reader's setting deci
     "light dark",
   );
   await context.close();
+});
+
+test.describe("the Star button", () => {
+  type Page = import("@playwright/test").Page;
+  const count = (page: Page) => page.locator(".site-stars").first();
+  /** GitHub's answer, and how many times it was asked. */
+  async function answers(page: Page, status: number, body: object): Promise<() => number> {
+    let asked = 0;
+    await page.route(github, (route) => {
+      asked += 1;
+      return route.fulfill({ status, json: body });
+    });
+    return () => asked;
+  }
+  /** The count the page was built with: what is there with scripting off. */
+  async function built(browser: import("@playwright/test").Browser): Promise<string> {
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const page = await context.newPage();
+    await page.goto("/");
+    const text = (await page.locator(".site-stars").first().textContent())?.trim() ?? "";
+    await context.close();
+    return text;
+  }
+
+  test("shows the count of the moment, asked of GitHub", async ({ page }) => {
+    await answers(page, 200, { stargazers_count: 4321 });
+    await page.goto("/");
+    await expect(count(page)).toHaveText("4.3k");
+    await expect(count(page)).toBeVisible();
+    // Every Star button on the page has it, the one in the narrow menu too.
+    for (const text of await page.locator(".site-stars").allInnerTexts()) expect(text).toBe("4.3k");
+  });
+
+  test("the next page shows the same count without asking again", async ({ page }) => {
+    const asked = await answers(page, 200, { stargazers_count: 87 });
+    await page.goto("/");
+    await expect(count(page)).toHaveText("87");
+    await page.goto("/docs/");
+    await expect(count(page)).toHaveText("87");
+    expect(asked()).toBe(1);
+  });
+
+  test("keeps the count it was built with when GitHub refuses, and waits before it asks again", async ({
+    page,
+    browser,
+  }) => {
+    const before = await built(browser);
+    // What GitHub answers a visitor who has asked 60 times in an hour.
+    const asked = await answers(page, 403, { message: "API rate limit exceeded" });
+    await page.goto("/");
+    await expect.poll(asked).toBe(1);
+    await expect(count(page)).toHaveText(before);
+    // Built without a count, the place for it stays hidden.
+    if (!before) await expect(count(page)).toBeHidden();
+    await page.goto("/docs/");
+    await expect(count(page)).toHaveText(before);
+    expect(asked()).toBe(1);
+  });
 });

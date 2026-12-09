@@ -1,25 +1,15 @@
-// The repository's star count, asked for once at build, with no token. It
-// never fails the build: a refusal, a timeout or a private repository gives
-// nothing, and the link then reads "Star" with no number.
+// The repository's star count as the page is built with it: asked for once,
+// with no token. It never fails the build: when GitHub gives nothing, the
+// link reads "Star" with no number. In a browser the page's script
+// (components/frame/stars.ts) replaces it with the count of the moment, so a
+// new star shows without a build.
 import { site } from "./copy.ts";
+import { ask, short } from "./stargazers.ts";
 
-async function ask(): Promise<number | undefined> {
-  const path = new URL(site.repository).pathname;
-  try {
-    const response = await fetch(`https://api.github.com/repos${path}`, {
-      headers: { accept: "application/vnd.github+json" },
-      signal: AbortSignal.timeout(3000),
-    });
-    if (!response.ok) return undefined;
-    const count = ((await response.json()) as { stargazers_count?: unknown }).stargazers_count;
-    return typeof count === "number" ? count : undefined;
-  } catch {
-    return undefined;
-  }
-}
+/** "/owner/name", as GitHub's API names the repository. */
+export const repository = new URL(site.repository).pathname;
 
-const count = await ask();
+const count = await ask(repository);
 
 /** "1.2k", "87", or nothing. */
-export const stars: string | undefined =
-  count === undefined ? undefined : count >= 1000 ? `${(count / 1000).toFixed(1)}k` : String(count);
+export const stars: string | undefined = count === undefined ? undefined : short(count);
