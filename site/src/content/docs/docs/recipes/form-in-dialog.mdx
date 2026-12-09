@@ -40,7 +40,7 @@ const form = await read(Astro.request, Subscriber);
 if (form?.ok) {
   add(form.values);
   if (!viaHtmx(Astro.request)) return Astro.redirect("/", 303);
-  // With htmx: close the dialog. See "Closing a dialog from the server".
+  // With htmx: close the dialog. See "Closing a modal from the server with htmx".
 } else if (form) {
   Astro.response.status = 422;
 }

@@ -146,7 +146,7 @@ The page also holds the status message, which the last answer fills:
 
 ## How it works
 
-1. The form posts to the page. The server starts the work and answers with a 303 to the same page. `hx-boost` sends the form, as in [A card that turns into its form](/docs/recipes/click-to-edit/), so the progress comes back in place.
+1. The form posts to the page. The server starts the work and answers with a 303 to the same page. `hx-boost` sends the form, as in [Click to edit with htmx](/docs/recipes/click-to-edit/), so the progress comes back in place.
 2. While the work runs, the page prints a paragraph that says how far it is, and a `<progress>` named by that paragraph.
 3. `hx-trigger="every 500ms"` requests the page twice a second, and `hx-select="#send"` takes the element's new state out of the answer.
 4. When the work is done, the page prints the form again. Its element has no `hx-trigger`, so nothing asks any more.
