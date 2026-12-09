@@ -28,6 +28,7 @@ pnpm apps site         builds the site as CI does
 | `src/generate/modified.ts` | When each page last changed, for the sitemap. |
 | `public/og.png` | The picture a link to the site is shown with. `pnpm og` makes it from the built home page. |
 | `src/data/facts.ts`, `stars.ts` | The facts in the hero's table, and the star count, asked for at build with no token. |
+| `src/data/stargazers.ts` | How GitHub is asked for the star count and how the count is written. The build and the page's script share it. |
 | `src/data/frameworks.ts` | The frameworks and what else the library works with, each with its mark from the `simple-icons` package. |
 | `src/components/frame/` | The parts of Starlight the site replaces. |
 | `src/styles/` | `layers.css` declares the layer order first; `site.css` is the site's stylesheet. |
@@ -82,9 +83,17 @@ The sitemap has a date for each page: the last commit that touched the files the
 - Live examples sit in an element with Starlight's `not-content` class, so the docs' styles do not reach into them.
 - Every live example works with scripting off, and a test says so. The pages carry Starlight's script; the components do not need it.
 
+## The star count
+
+The Star button shows the count the page was built with. In a browser, `src/components/frame/stars.ts` asks GitHub's public API for the count of the moment and writes it in its place, so a new star shows without a build. Without script, or when GitHub gives nothing, the built count stays.
+
+- No token is sent. The count is public, and GitHub answers each visitor 60 times an hour.
+- The answer is kept in the browser's `localStorage`: a count for five minutes, a refusal for one. A visitor who reads ten pages asks GitHub once.
+- It is the one request a page makes to another host, so GitHub sees that a visitor opened the site. A test names the address and allows no other.
+
 ## Public as it is
 
 - Static files only. No server code, no environment variable, no secret. `wrangler.jsonc` names an assets directory and nothing else.
 - `.github/workflows/site.yml` builds it and deploys it to Cloudflare on every push to `main`. The token and the account are two secrets of the repository, never in a file.
-- No page asks another host for anything: the typefaces are served by the site, and there is no analytics script, badge image or CDN. A test checks the built files for requests to another host, for key shapes and for people's addresses.
+- No page asks another host for anything but the star count (see above): the typefaces are served by the site, and there is no analytics script, badge image or CDN. A test checks the built files for requests to another host, for key shapes and for people's addresses.
 - `robots.txt` allows everything. `llms.txt`, `llms-full.txt` and `llms-small.txt` are written at build and are not files in the repository. `src/generate/llms.ts` writes `llms.txt` in the shape of llmstxt.org: a summary, then every page of the sidebar with a link and its description. The `starlight-llms-txt` plugin writes the other two from the pages' text.
