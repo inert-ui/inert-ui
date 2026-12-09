@@ -18,7 +18,7 @@ The library is TypeScript-first. Everything below is in the repository and runs 
 | Building the apps, running the tests | Vite | It is what Astro, Solid and Vitest are built on. It does not bundle the library: see below. |
 | Checking the package | publint | Reads `package.json` against what is actually packed. |
 | Site | Astro | Server-rendered, zero client JS by default. |
-| CI | GitHub Actions | Runs every test on each push. |
+| CI | GitHub Actions | Runs every test on each push. Keeps screenshots from a pull request for three days and traces from a failed job for seven. |
 
 Do not add: a CSS framework, a preprocessor, a component framework in the core, a runtime dependency of any kind. The published package has **zero runtime dependencies**. Framework packages are optional peer dependencies.
 
