@@ -47,9 +47,11 @@ const people = [
 
 <style is:inline set:html={themed}></style>
 
-<section class="demo not-content" aria-label="Components">
+<section class="demo not-content" aria-labelledby="home-components">
   <div class="demo-bar">
-    <span class="site-label demo-name">Components</span>
+    <h2 class="site-label demo-name" id="home-components">
+      Components
+    </h2>
     <div class="demo-theme" role="radiogroup" aria-labelledby="theme-label">
       <span class="site-label" id="theme-label">
         Theme
@@ -61,7 +63,7 @@ const people = [
 
   <div class="demo-cells">
     <div class="demo-cell">
-      <div class="site-label demo-name">Button</div>
+      <h3 class="site-label demo-name">Button</h3>
       <div class="demo-row">
         <Button inVariant="primary">Save</Button>
         <Button inVariant="secondary">Save draft</Button>
@@ -74,7 +76,7 @@ const people = [
     </div>
 
     <div class="demo-cell">
-      <div class="site-label demo-name">Field</div>
+      <h3 class="site-label demo-name">Field</h3>
       <Field inLabel="Email" inHint="We only use it to sign you in.">
         <Input type="email" name="email" placeholder="you@example.com" />
       </Field>
@@ -84,7 +86,7 @@ const people = [
     </div>
 
     <div class="demo-cell">
-      <div class="site-label demo-name">Dialog</div>
+      <h3 class="site-label demo-name">Dialog</h3>
       <div class="demo-row">
         <Dialog
           inTitle="Edit profile"
@@ -131,7 +133,7 @@ const people = [
     </div>
 
     <div class="demo-cell">
-      <div class="site-label demo-name">Menu</div>
+      <h3 class="site-label demo-name">Menu</h3>
       <Breadcrumb
         inItems={[{ content: "Home", href: "/" }, { content: "Lists", href: "/" }, "Subscribers"]}
       />
@@ -147,7 +149,7 @@ const people = [
     </div>
 
     <div class="demo-cell">
-      <div class="site-label demo-name">Popover</div>
+      <h3 class="site-label demo-name">Popover</h3>
       <div class="demo-row">
         <Popover>
           <Button slot="trigger">What is this?</Button>
@@ -160,7 +162,7 @@ const people = [
     </div>
 
     <div class="demo-cell">
-      <div class="site-label demo-name">Tooltip</div>
+      <h3 class="site-label demo-name">Tooltip</h3>
       <div class="demo-row">
         <span>Seats</span>
         <Tooltip inTrigger="?" inTriggerLabel="About seats">
@@ -176,7 +178,7 @@ const people = [
     </div>
 
     <div class="demo-cell demo-cell-wide">
-      <div class="site-label demo-name">Table</div>
+      <h3 class="site-label demo-name">Table</h3>
       <TableScroll tabindex="0" role="region" aria-label="Subscribers">
         <Table>
           <Fragment slot="head">
@@ -208,12 +210,12 @@ const people = [
     </div>
 
     <div class="demo-cell">
-      <div class="site-label demo-name">Calendar</div>
+      <h3 class="site-label demo-name">Calendar</h3>
       <Calendar name="due" value="2026-11-29" />
     </div>
 
     <div class="demo-cell">
-      <div class="site-label demo-name">Select</div>
+      <h3 class="site-label demo-name">Select</h3>
       <Field inLabel="Plan">
         <Select name="plan">
           <Option value="free">Free plan</Option>
@@ -233,7 +235,7 @@ const people = [
     </div>
 
     <div class="demo-cell">
-      <div class="site-label demo-name">Switch</div>
+      <h3 class="site-label demo-name">Switch</h3>
       <Switch name="alerts" checked inLabel="Email alerts" />
       <Switch name="digest" inLabel="Weekly digest" />
       <Fieldset>
@@ -245,7 +247,7 @@ const people = [
     </div>
 
     <div class="demo-cell demo-cell-wide">
-      <div class="site-label demo-name">Accordion</div>
+      <h3 class="site-label demo-name">Accordion</h3>
       <Accordion inExclusive inItems={faq} />
     </div>
   </div>

@@ -48,6 +48,30 @@ const table = (head: readonly string[], rows: readonly (readonly string[])[]): s
 export const oneLine = (summary: string): string =>
   (/^.*?[.:](?=\s|$)/.exec(summary)?.[0] ?? summary).replaceAll("`", "").replace(/:$/, ".");
 
+/** Markdown's marks taken out of a line: code marks, and a link down to its text. */
+const plain = (text: string): string =>
+  text.replaceAll("`", "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
+
+/**
+ * The page's description in a search result and in llms.txt: the opening a
+ * person wrote, in whole sentences, up to 200 characters. A search result
+ * shows about 160 and cuts the rest. A page without an opening has its
+ * summary's first sentence.
+ */
+export function inSearch(intro: string, summary: string): string {
+  const [first = ""] = intro.split(/\n\s*\n/);
+  const sentences = plain(first)
+    .replace(/\s+/g, " ")
+    .trim()
+    .split(/(?<=\.)\s+/);
+  let line = "";
+  for (const sentence of sentences) {
+    if (line && line.length + sentence.length + 1 > 200) break;
+    line = line ? `${line} ${sentence}` : sentence;
+  }
+  return line || oneLine(summary);
+}
+
 /** What a person wrote for a page: an introduction, then sections under `## ` headings. */
 interface Written {
   intro: string;
@@ -263,7 +287,7 @@ export function componentPage(page: Page, from: Sources): string {
   return [
     "---",
     `title: ${page.title}`,
-    `description: ${JSON.stringify(oneLine(page.summary ?? first.summary))}`,
+    `description: ${JSON.stringify(inSearch(intro, page.summary ?? first.summary))}`,
     "---",
     "{/* Made by site/src/generate from components/, snippets/ and css/. Not kept in the repository. */}",
     'import { Tabs, TabItem } from "@astrojs/starlight/components";',

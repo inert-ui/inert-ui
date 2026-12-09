@@ -68,6 +68,38 @@ export const footer = {
   contribute: { text: "Contribute on GitHub", href: site.repository },
 };
 
+// What a search engine and a link preview read: a page's title and
+// description in its head (src/head.ts). The pitch stays "server-safe". These
+// lines also say "without client-side JavaScript", which is what people search for.
+export const search = {
+  /** The home page's title. */
+  title: "inert-ui: UI components that need no client-side JavaScript",
+  /** The home page's description, and the one a page without its own gets. */
+  description:
+    "An HTML-first interactive UI library for server-rendered apps. Dialogs, menus and selects work without client-side JavaScript and stay server components.",
+  /** A component page's title. `frameworks` is "React, Solid, Astro and Svelte". */
+  component: (name: string, frameworks: string): string => `${name} component for ${frameworks}`,
+  /** The end of every component page's description. `where` also names plain HTML. */
+  everyComponent: (where: string): string => `Works without client-side JavaScript in ${where}.`,
+  plain: "plain HTML",
+  /** The picture a link to the site is shown with: the hero, 1200 by 630. `pnpm og` makes it. */
+  image: {
+    path: "/og.png",
+    width: 1200,
+    height: 630,
+    alt: "The top of inert-ui's home page: an HTML-first interactive UI for server-rendered apps.",
+  },
+  /** The pages above a page, as a trail of breadcrumbs shows them. */
+  trail: {
+    docs: "Docs",
+    "docs/components": "Components",
+    "docs/recipes": "Recipes",
+  } as Record<string, string>,
+  /** What the library is written in. */
+  languages: ["TypeScript", "CSS", "HTML"],
+  licence: "https://spdx.org/licenses/MIT",
+};
+
 export const faq = [
   {
     summary: "Does it work in a server component?",

@@ -127,6 +127,7 @@
     "apps": "node scripts/apps.ts --build",
     "test:apps": "pnpm apps && playwright test --config playwright.apps.config.ts",
     "shots": "node scripts/shots.ts",
+    "og": "node scripts/og.ts",
     "links": "node scripts/links.ts",
     "scout": "node scripts/scout.ts"
   },
