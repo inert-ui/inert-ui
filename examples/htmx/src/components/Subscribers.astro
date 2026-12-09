@@ -11,17 +11,14 @@ const { rows } = Astro.props;
 <!--
   The table asks for itself again when anything says the list changed.
   An empty hx-get is the address the page is at, so a filter in it is kept.
-  hx-disinherit keeps these to the table: the buttons inside make requests of
-  their own, and would otherwise take this hx-select and hx-swap with them.
 -->
 <div
   id="subscribers"
   class="panel"
   hx-get=""
-  hx-trigger="subscribers-changed from:body"
+  hx-trigger="subscribers-changed from:document"
   hx-select="#subscribers"
   hx-swap="outerHTML"
-  hx-disinherit="*"
 >
   <!--
     One form for every row. Each checkbox names it with `form`, so the form
@@ -93,8 +90,11 @@ const { rows } = Astro.props;
               >
                 View
               </Button>
-              {/* Four attributes around it: the ConfirmDialog itself is untouched. */}
-              <span hx-boost="true" hx-target="closest tr" hx-swap="delete" hx-push-url="false">
+              {/* Two attributes around it: the ConfirmDialog itself is untouched. */}
+              <span
+                hx-boost:inherited="target:'closest tr' swap:delete"
+                hx-push-url:inherited="false"
+              >
                 <ConfirmDialog
                   inTitle={`Remove ${row.name}?`}
                   inDescription="They stop receiving messages at once."
