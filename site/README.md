@@ -17,7 +17,8 @@ pnpm apps site         builds the site as CI does
 | Path | What it is |
 |---|---|
 | `src/content/docs/index.mdx` | The home page. |
-| `src/content/docs/docs/` | The written docs pages and the recipes. Their addresses start with `/docs`. |
+| `src/content/docs/docs/` | The written docs pages, a page for each framework, the comparison and the recipes. Their addresses start with `/docs`. |
+| `src/data/questions.ts` | The FAQ's questions and answers. The FAQ page and the `FAQPage` data in its head are both written from it. |
 | `src/written/components/<name>.mdx` | What a person writes for a component page: an opening, Basic example, Examples, Keyboard, Accessibility. |
 | `src/generate/` | Writes one page per component before Starlight reads its content, from `components/`, `snippets/` and `css/`. Those pages are not in git. |
 | `src/generate/pages.ts` | Which components each page documents. A new component is added here. |
@@ -64,7 +65,11 @@ It does not say "works in Safari" for anything that was only run in Playwright's
 - **Title.** The home page has its own. A component page is "Dialog component for React, Solid, Astro and Svelte". Every other page keeps "Title | inert-ui".
 - **Description.** A component page's description is the opening a person wrote for it, in whole sentences, and ends with "Works without client-side JavaScript in …". `llms.txt` has the same opening without that ending.
 - **Picture.** Every page has `og:image`, which is `public/og.png`. Run `pnpm og` after the hero changes.
-- **JSON-LD.** The home page describes the site and the library. A docs page describes itself and the pages above it.
+- **JSON-LD.** The home page describes the site and the library. A docs page describes itself and the pages above it. The FAQ also lists its questions and answers.
+
+A page is named for what people search for. A framework's page has its own `<title>` in its frontmatter (`head`), such as "UI components for React Server Components and Next.js". A recipe is named after htmx's example of the same pattern, with "with htmx": "Click to edit with htmx", not "A card that turns into its form". The sidebar's labels are shorter.
+
+The comparison states facts about other libraries. Check them against those libraries' documentation when you change it, and update the month it names.
 
 The pitch in the copy is still "server-safe". Titles and descriptions also say "without client-side JavaScript", because that is what people type into a search. They never say "no JavaScript".
 

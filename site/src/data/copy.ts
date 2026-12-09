@@ -93,7 +93,7 @@ export const search = {
   trail: {
     docs: "Docs",
     "docs/components": "Components",
-    "docs/recipes": "Recipes",
+    "docs/recipes": "htmx recipes",
   } as Record<string, string>,
   /** What the library is written in. */
   languages: ["TypeScript", "CSS", "HTML"],

@@ -1,5 +1,5 @@
 ---
-title: A field checked when it is left
+title: Inline validation with htmx
 description: The server checks one field when the user leaves it and prints the field again with its answer. The form is not sent.
 ---
 
@@ -138,7 +138,7 @@ export const Subscriber = z.object({ name: name(), /* … */ });
 
 ## Without htmx
 
-The input is an ordinary required field. The server checks the name when the form is sent, with the same schema, and the form comes back with the error. See [A form in a dialog that stays open on errors](/docs/recipes/form-in-dialog/).
+The input is an ordinary required field. The server checks the name when the form is sent, with the same schema, and the form comes back with the error. See [A modal form with htmx that stays open on errors](/docs/recipes/form-in-dialog/).
 
 ## What will catch you
 

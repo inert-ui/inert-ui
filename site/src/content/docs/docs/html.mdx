@@ -1,0 +1,73 @@
+---
+title: Plain HTML
+description: Use inert-ui without a framework or a build step. Load one stylesheet and write HTML with a class, from any server that prints HTML.
+head:
+  - tag: title
+    content: A CSS component library for plain HTML, with no build step | inert-ui
+---
+
+A component is its HTML element with a class. Without a framework you load one stylesheet and write that markup yourself. It works from any server that prints HTML, and it needs no build step and no script.
+
+## Set up
+
+Load the stylesheet from a CDN:
+
+```html
+<link rel="stylesheet" href="https://unpkg.com/inert-ui" />
+```
+
+With a bundler, install the package and import the stylesheet instead:
+
+```
+npm install inert-ui
+```
+
+```css
+@import "inert-ui";
+```
+
+## A dialog
+
+```html
+<button class="in-button" type="button" commandfor="confirm" command="show-modal">Delete</button>
+
+<dialog class="in-dialog" id="confirm" aria-labelledby="confirm-title">
+  <h2 id="confirm-title">Delete?</h2>
+  <form method="dialog">
+    <button class="in-button" type="submit">Cancel</button>
+  </form>
+</dialog>
+```
+
+`commandfor` and `command="show-modal"` open the dialog without script. The browser moves focus into it, closes it on Esc and returns focus to the button. The button in `<form method="dialog">` closes it.
+
+## Classes, variants and sizes
+
+- A component's class starts with `in-`: `in-button`, `in-dialog`, `in-input`.
+- A variant is a `data-variant` attribute: `<button class="in-button" data-variant="primary">`.
+- A size is a `data-size` attribute: `data-size="sm"` or `data-size="lg"`.
+- A state is read from the element with a pseudo-class, such as `:checked`, `:popover-open` or `:user-invalid`. No class is added for it.
+
+## Connections are written by hand
+
+The framework components write the ids that connect elements. In plain HTML you write them: `commandfor` and `id` for a button and the dialog or popover it opens, `for` and `id` for a label and its control, `aria-labelledby` for a dialog and its heading.
+
+Each [component page](/docs/components/) has the complete markup to copy, under "Plain HTML". The [Cheatsheet](/docs/cheatsheet/) lists what every component prints on one page.
+
+## Checking your markup
+
+While developing, load `inert-ui/debug.css`. It outlines markup mistakes, such as a dialog without a name, and lists their codes in a corner of the page. A correct page shows nothing.
+
+```html
+<link rel="stylesheet" href="https://unpkg.com/inert-ui/dist/css/debug.css" />
+```
+
+## With htmx
+
+The markup has no state of its own in script, so it works in pages that htmx updates. See the [htmx recipes](/docs/recipes/).
+
+## Next steps
+
+- [Components](/docs/components/): every component with its HTML.
+- [Styling](/docs/styling/): change the look with CSS variables.
+- [Browser support](/docs/browser-support/): what each feature needs from the browser.

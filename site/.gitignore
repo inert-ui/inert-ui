@@ -8,4 +8,5 @@ dist/
 # Written by src/generate before every build, from the library itself.
 src/content/docs/docs/components/
 src/content/docs/docs/cheatsheet.md
+src/content/docs/docs/faq.md
 src/content/docs/docs/styling.mdx

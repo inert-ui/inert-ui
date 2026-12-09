@@ -1,0 +1,90 @@
+// The questions people ask before they try the library, each with a short
+// answer. The FAQ page is written from them (src/generate), and so is the
+// description of that page as data in its head (src/head.ts).
+//
+// An answer is Markdown. Its first sentence answers the question, and the rest
+// says where to read more. Every claim can be checked in the repository.
+
+export interface Question {
+  question: string;
+  answer: string;
+}
+
+export const page = {
+  title: "Frequently asked questions",
+  description:
+    "Short answers about inert-ui: Server Components, JavaScript, Tailwind, frameworks, htmx, browsers, styling and accessibility.",
+};
+
+export const questions: Question[] = [
+  {
+    question: "What is inert-ui?",
+    answer:
+      "An HTML-first interactive UI library for server-rendered apps. A component is a native HTML element with a class and a look: a dialog is a `<dialog>`, a select is a `<select>`. The browser opens, closes and submits them, so they work without client-side JavaScript. See the [Introduction](/docs/).",
+  },
+  {
+    question: "Does it work in a React Server Component?",
+    answer:
+      'Yes. Every component in `inert-ui/react` is a Server Component. A file needs `"use client"` only when it passes a callback, such as `onInValueChange`, or `inOpen` to a Dialog. See [React and Next.js](/docs/react/).',
+  },
+  {
+    question: "Does it work with JavaScript turned off?",
+    answer:
+      "Yes. The library is tested with scripting turned off, in Chromium, WebKit and Firefox. Callbacks and `inOpen` are the only props that need JavaScript, and both are optional.",
+  },
+  {
+    question: "What if I need JavaScript?",
+    answer:
+      "It is opt-in. Pass a callback such as `onInValueChange` and read the value in the browser. Without a callback, a form submits the value. In React, only the file that passes the callback becomes a client component.",
+  },
+  {
+    question: "Do I need Tailwind?",
+    answer:
+      "No. The library ships its own styles as plain CSS and has no dependencies. 40 CSS variables change the look. See [Styling](/docs/styling/).",
+  },
+  {
+    question: "Which frameworks does it support?",
+    answer:
+      "React 19, Solid 2, Astro 7 and Svelte 5.20, and later versions of each. As plain HTML and one stylesheet it also works in web components and with htmx. There are no Vue or Angular components yet. See [Frameworks](/docs/frameworks/).",
+  },
+  {
+    question: "Can I use it with htmx?",
+    answer:
+      "Yes. The components are plain HTML with no state of their own in script, so `hx-` attributes go on them like any other attribute. The [htmx recipes](/docs/recipes/) show twelve patterns, from a modal form to a table with active search.",
+  },
+  {
+    question: "Can I use it without a framework or a build step?",
+    answer:
+      "Yes. Load one stylesheet and write the HTML of each component. See [Plain HTML](/docs/html/).",
+  },
+  {
+    question: "Which browsers does it support?",
+    answer:
+      "Chrome 135, Safari 26.2 and Firefox 147, and later versions. A newer feature is used as an enhancement: the component works without it and gains behaviour where the browser has it. See [Browser support](/docs/browser-support/).",
+  },
+  {
+    question: "How do I match my own design?",
+    answer:
+      "Set the CSS variables. 40 of them set the look of every component, and everything else is derived. Set them by hand in one `:root` block, or let a coding agent map your `DESIGN.md` onto them. See [Styling](/docs/styling/).",
+  },
+  {
+    question: "How is it different from shadcn/ui?",
+    answer:
+      "shadcn/ui copies React components into your project. They are styled with Tailwind CSS and built on Base UI or Radix, which keep their state in client-side JavaScript. inert-ui is a package of native HTML elements styled with CSS variables, with the same components in React, Solid, Astro, Svelte and plain HTML. See the [Comparison](/docs/compare/).",
+  },
+  {
+    question: "Is it accessible?",
+    answer:
+      "The components are native elements, so focus, the keyboard and what a screen reader announces come from the browser. Every component page has a Keyboard and an Accessibility section, which state the known limits. The library does not claim conformance to a standard such as WCAG.",
+  },
+  {
+    question: "When is it the wrong choice?",
+    answer:
+      "For a heavy client-side app, where the UX depends on `document`, `window` or `localStorage`. It also builds only what the browser can do without script, so it has no command palette and no toast. See the [Comparison](/docs/compare/).",
+  },
+  {
+    question: "Is it free?",
+    answer:
+      "Yes. It is MIT-licensed, and the source is on [GitHub](https://github.com/inert-ui/inert-ui).",
+  },
+];

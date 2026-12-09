@@ -1,5 +1,5 @@
 ---
-title: A form in a dialog that stays open on errors
+title: A modal form with htmx that stays open on errors
 description: The form posts in place and is replaced by the server's answer, so the dialog stays open while there are errors.
 ---
 
@@ -108,7 +108,7 @@ The server renders the form with its errors in the same way for htmx and for a n
 
 `read()` checks the form against a schema. It returns typed values, or what was typed and one message for each field that failed. See [Types for htmx and forms](/docs/recipes/types/#forms).
 
-On success the server has to close the dialog. See [Closing a dialog from the server](/docs/recipes/closing-a-dialog/).
+On success the server has to close the dialog. See [Closing a modal from the server with htmx](/docs/recipes/closing-a-dialog/).
 
 ## Without htmx
 
@@ -139,7 +139,7 @@ The form has `action` and `method`, so it submits normally. On an error the serv
 | Request | Status | Headers | Body |
 |---|---|---|---|
 | `POST /`, values rejected | 422 | None | The page, with the form and its errors. |
-| `POST /`, values accepted, from htmx | 200 | See [Closing a dialog from the server](/docs/recipes/closing-a-dialog/) | The page. |
+| `POST /`, values accepted, from htmx | 200 | See [Closing a modal from the server with htmx](/docs/recipes/closing-a-dialog/) | The page. |
 | `POST /`, values accepted, without htmx | 303 | `Location: /` | Empty. |
 
 The server tells the two kinds of request apart by the [`HX-Request`](https://htmx.org/reference/#request_headers) header. `viaHtmx()` reads it.

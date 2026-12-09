@@ -1,9 +1,9 @@
 ---
 title: Frameworks
-description: How inert-ui is used in React, Solid, Astro, Svelte, web components and plain HTML.
+description: What is the same in React, Solid, Astro and Svelte, what each one writes differently, and how to use inert-ui without a framework.
 ---
 
-The components have the same names and the same props in every framework. This page lists what is written differently in each one.
+The components have the same names and the same props in every framework. Each framework has a page with its setup and what is written differently there.
 
 ## Props
 
@@ -17,114 +17,19 @@ Props that the library adds start with `in`: `inVariant`, `inTrigger`, `onInValu
 
 A component works without any callback: a form submits its value. Callbacks are for reading a value in the browser.
 
-## React
+## What differs
 
-```tsx
-import { Button, Dialog } from "inert-ui/react";
+| Framework | Import from | An element as a prop | Callbacks | Attribute names |
+|---|---|---|---|---|
+| [React and Next.js](/docs/react/) | `inert-ui/react` | `inTrigger={<Button />}` | From a client component | `className`, `htmlFor` |
+| [Solid](/docs/solid/) | `inert-ui/solid` | `inTrigger={<Button />}` | Yes | `class`, `for` |
+| [Astro](/docs/astro/) | `inert-ui/astro` | A child with `slot="trigger"` | None: a form is sent to the server | `class`, `for` |
+| [Svelte](/docs/svelte/) | `inert-ui/svelte` | A snippet named `inTrigger` | Yes | `class`, `for` |
 
-<Dialog inTrigger={<Button>Delete</Button>}>
-  <h2>Delete this?</h2>
-  <form method="dialog">
-    <Button>Cancel</Button>
-  </form>
-</Dialog>
-```
+A Dialog finds its closing Button and its heading by itself in React, Solid and Astro. In React it inspects only the elements written directly between its tags. In Svelte it cannot inspect its content, so you set `type="submit"` on the closing Button and name the dialog. Each framework's page has the details.
 
-- Every component is a server component. A file needs `"use client"` only when it passes a callback such as `onInValueChange` or `onClick`, or `inOpen` to a Dialog.
-- Native attributes use React's names: `className`, `htmlFor`, `tabIndex`, `defaultValue`.
-- A Dialog inspects only the elements written directly between its tags. See [Dialog](/docs/components/dialog/#accessibility).
+## Without a framework
 
-## Solid
-
-```tsx
-import { Button, Dialog } from "inert-ui/solid";
-```
-
-Components are written as in React, with Solid's names for native attributes:
-
-- `class`, `for` and `tabindex` instead of `className`, `htmlFor` and `tabIndex`.
-- `onChange` is the browser's `change` event. On an Input it fires when the field loses focus. `onInValueChange` is called on every change.
-- A callback is called with the value, so a signal's setter can be passed directly: `onInValueChange={setPlan}`.
-- `inert-ui` must be listed in the app's own `package.json`. Solid's Vite plugin compiles a library only when the app depends on it directly.
-
-## Astro
-
-```astro
----
-import { Button, Dialog } from "inert-ui/astro";
----
-
-<Dialog>
-  <Button slot="trigger">Delete</Button>
-  <h2>Delete this?</h2>
-  <form method="dialog">
-    <Button>Cancel</Button>
-  </form>
-</Dialog>
-```
-
-- A prop cannot hold an element in Astro. Where React takes an element as `inTrigger`, Astro takes a child with `slot="trigger"`.
-- Props that print content, such as `inLabel`, `inHint`, `inTitle` and `inSummary`, take text.
-- There are no callbacks, because an Astro component renders on the server only. To read a value in the browser, use the React or Solid component in an island.
-- `inOpen` on a Dialog is read once: the dialog opens when the page loads, and only that page loads a script. See [Dialog](/docs/components/dialog/#opening-it-without-a-click).
-- A Table column's `cell` returns text, and the row type is written on its parameter. See [Table](/docs/components/table/).
-
-## Svelte
-
-```svelte
-<script>
-  import { Button, Dialog } from "inert-ui/svelte";
-</script>
-
-<Dialog aria-labelledby="delete-title">
-  {#snippet inTrigger()}
-    <Button>Delete</Button>
-  {/snippet}
-  <h2 id="delete-title">Delete this?</h2>
-  <form method="dialog">
-    <Button type="submit">Cancel</Button>
-  </form>
-</Dialog>
-```
-
-- Where React takes an element as `inTrigger`, Svelte takes a snippet named `inTrigger`. A Button in the snippet is connected automatically. A plain element takes the snippet's argument: `{#snippet inTrigger(attrs)}<button {...attrs}>`.
-- A Dialog cannot inspect its content. Set `type="submit"` on a Button that closes it, and name the dialog with `inTitle`, `aria-label` or `aria-labelledby`. A ConfirmDialog does both itself.
-- A Field writes the `id` of its control and replaces one you wrote. A plain control takes the snippet's argument: `{#snippet children(control)}<input {...control}>`.
-- Props that print content take text. A Textarea takes its text as `value`.
-- Native events are lower-case, as in Svelte 5: `onchange`, `oninput`. The library's callbacks keep their names: `onInValueChange`.
-- A Table column's `cell` is a snippet that takes the row. See [Table](/docs/components/table/).
-
-## Web components
-
-The library has no custom elements. Inside a shadow root, write the plain HTML of a component and give the root the library's styles with `adopt`.
-
-```ts
-import { adopt } from "inert-ui/shadow";
-
-// The page loads inert-ui: the variables and the theme are inherited.
-adopt(this.shadowRoot);
-
-// The page does not load inert-ui: add the variables as well.
-adopt(this.shadowRoot, { tokens: true });
-```
-
-In Lit, use the exported stylesheet: `static styles = [sheet]`, with `sheet` imported from `inert-ui/shadow`.
-
-An `id` is visible only inside its own shadow root. Keep a trigger and the element it opens in the same root.
-
-## Plain HTML
-
-Load the stylesheet and write the markup.
-
-```html
-<link rel="stylesheet" href="https://unpkg.com/inert-ui" />
-
-<button class="in-button" type="button" commandfor="hi" command="show-modal">Say hi</button>
-<dialog class="in-dialog" id="hi" aria-label="Greeting">Hi!</dialog>
-```
-
-A component is its HTML element with a class, such as `in-button`. A variant is a `data-variant` attribute and a size is `data-size`. Connections between elements, such as `commandfor` and `id`, are written by hand. Each [component page](/docs/components/) has the HTML to copy.
-
-## htmx
-
-The components are plain HTML with no state of their own in script, so they work in pages that htmx updates, and `hx-` attributes go on them like any other attribute. The [recipes](/docs/recipes/) show twelve patterns for using the two together, with [types for the attributes and the forms](/docs/recipes/types/).
+- [Plain HTML](/docs/html/): one stylesheet, then the markup of each component.
+- [Web components](/docs/web-components/): the same markup inside a shadow root, with the styles adopted.
+- [htmx](/docs/recipes/): twelve recipes for pages that htmx updates, with [types for the attributes and the forms](/docs/recipes/types/).

@@ -6,6 +6,7 @@ import path from "node:path";
 import { dataAttribute, type Description, type Kind } from "../../../components/describe.ts";
 import { expandExamples } from "./examples.ts";
 import { type Page, pages } from "./pages.ts";
+import { plain } from "./plain.ts";
 import { states } from "./states.ts";
 
 export const LEVEL: Record<Kind, { name: string; line: string }> = {
@@ -47,10 +48,6 @@ const table = (head: readonly string[], rows: readonly (readonly string[])[]): s
 /** The first sentence, without code marks: the line a search result shows. */
 export const oneLine = (summary: string): string =>
   (/^.*?[.:](?=\s|$)/.exec(summary)?.[0] ?? summary).replaceAll("`", "").replace(/:$/, ".");
-
-/** Markdown's marks taken out of a line: code marks, and a link down to its text. */
-const plain = (text: string): string =>
-  text.replaceAll("`", "").replace(/\[([^\]]+)\]\([^)]+\)/g, "$1");
 
 /**
  * The page's description in a search result and in llms.txt: the opening a

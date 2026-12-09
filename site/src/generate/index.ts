@@ -1,11 +1,13 @@
 // Writes the pages that are worked out from the library: one per component,
-// the list of them, the Cheatsheet and the variables on the Styling page.
+// the list of them, the Cheatsheet, the variables on the Styling page, and
+// the FAQ from its questions.
 // They are written before Starlight reads its content and are not kept in
 // the repository, so a page cannot disagree with the package.
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { descriptions } from "../../../components/index.ts";
+import { page as faq, questions } from "../data/questions.ts";
 import { componentPage, listPage, mdx } from "./component-page.ts";
 import { pages } from "./pages.ts";
 
@@ -52,6 +54,18 @@ function cheatsheet(): string {
   ].join("\n");
 }
 
+/** The FAQ: each question a heading, with its answer under it. */
+function questionsPage(): string {
+  return [
+    "---",
+    `title: ${faq.title}`,
+    `description: ${JSON.stringify(faq.description)}`,
+    "---",
+    ...questions.map(({ question, answer }) => `## ${question}\n\n${answer}`),
+    "",
+  ].join("\n\n");
+}
+
 export function generate(): void {
   const components = path.join(docs, "components");
   fs.rmSync(components, { recursive: true, force: true });
@@ -67,6 +81,7 @@ export function generate(): void {
   }
   fs.writeFileSync(path.join(components, "index.md"), listPage(descriptions));
   fs.writeFileSync(path.join(docs, "cheatsheet.md"), cheatsheet());
+  fs.writeFileSync(path.join(docs, "faq.md"), questionsPage());
   fs.writeFileSync(
     path.join(docs, "styling.mdx"),
     fill("styling.mdx", {

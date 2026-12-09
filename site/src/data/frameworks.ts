@@ -26,15 +26,15 @@ const bare = (svg: string): string =>
 
 /** The frameworks the library has components for. */
 export const frameworks: Mark[] = [
-  { name: "React", icon: bare(react), href: "/docs/frameworks/#react" },
-  { name: "Solid", icon: bare(solid), href: "/docs/frameworks/#solid" },
-  { name: "Astro", icon: bare(astro), href: "/docs/frameworks/#astro" },
-  { name: "Svelte", icon: bare(svelte), href: "/docs/frameworks/#svelte" },
+  { name: "React", icon: bare(react), href: "/docs/react/" },
+  { name: "Solid", icon: bare(solid), href: "/docs/solid/" },
+  { name: "Astro", icon: bare(astro), href: "/docs/astro/" },
+  { name: "Svelte", icon: bare(svelte), href: "/docs/svelte/" },
 ];
 
 /** What it works with as plain HTML and one stylesheet. */
 export const also: Mark[] = [
-  { name: "Web components", icon: bare(webComponents), href: "/docs/frameworks/#web-components" },
-  { name: "htmx", icon: bare(htmx), href: "/docs/frameworks/#htmx" },
-  { name: "Plain HTML", icon: bare(html), href: "/docs/frameworks/#plain-html" },
+  { name: "Web components", icon: bare(webComponents), href: "/docs/web-components/" },
+  { name: "htmx", icon: bare(htmx), href: "/docs/recipes/" },
+  { name: "Plain HTML", icon: bare(html), href: "/docs/html/" },
 ];
