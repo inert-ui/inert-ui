@@ -28,8 +28,18 @@
     transition: background-color var(--in-duration) var(--in-ease);
   }
 
-  :where(.in-pagination > a:hover) {
+  :where(.in-pagination > a:any-link:hover) {
     background-color: color-mix(in oklab, transparent, var(--in-fg) var(--in-hover-mix));
+  }
+
+  /*
+    A link without an address stands for a page that is not there: Previous on
+    the first page, Next on the last. It keeps its place, so the numbers do not
+    move from one page to the next.
+  */
+  :where(.in-pagination > a:not(:any-link)) {
+    opacity: var(--in-disabled-opacity);
+    cursor: not-allowed;
   }
 
   :where(.in-pagination > a:focus-visible) {

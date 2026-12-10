@@ -32,10 +32,13 @@ A `<span>` stands for pages that are not listed.
 
 ### First and last page
 
-On the first page, leave out the Previous link. On the last page, leave out the Next link.
+On the first page, write Previous without `href`. On the last page, write Next without `href`. A link without an address cannot be followed and is shown dimmed. It keeps its place, so the numbers do not move from one page to the next.
+
+`role="link"` and `aria-disabled="true"` make a screen reader announce it as a link that is not available.
 
 ```tsx
 <Pagination>
+  <a role="link" aria-disabled="true">Previous</a>
   <a href="?page=1" aria-current="page">1</a>
   <a href="?page=2">2</a>
   <a href="?page=3">3</a>
