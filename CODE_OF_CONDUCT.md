@@ -9,4 +9,4 @@ In short:
 - "We don't build that" is an answer about the library's limits, never about you. Take it that way, and give it that way.
 - No harassment, no insults, no personal attacks, in issues, pull requests, discussions or anywhere else the project lives.
 
-If someone's behaviour is a problem, tell the maintainer, [@shunezulad](https://github.com/shunezulad), privately. Reports are kept confidential. The maintainer may edit or remove comments, and may block someone who keeps at it.
+If someone's behaviour is a problem, tell the maintainer, [@vladshulha1](https://github.com/vladshulha1), privately. Reports are kept confidential. The maintainer may edit or remove comments, and may block someone who keeps at it.

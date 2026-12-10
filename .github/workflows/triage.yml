@@ -46,7 +46,7 @@ jobs:
       cancel-in-progress: true
     env:
       ISSUE: ${{ github.event.issue.number }}
-      MAINTAINER: ${{ vars.MAINTAINER || 'shunezulad' }}
+      MAINTAINER: ${{ vars.MAINTAINER || 'vladshulha1' }}
     steps:
       - name: Is there a key?
         id: key

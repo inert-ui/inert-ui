@@ -49,7 +49,7 @@ jobs:
       # Only to re-enable this workflow: see the last step.
       actions: write
     env:
-      MAINTAINER: ${{ vars.MAINTAINER || 'shunezulad' }}
+      MAINTAINER: ${{ vars.MAINTAINER || 'vladshulha1' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
