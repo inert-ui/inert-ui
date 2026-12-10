@@ -72,6 +72,24 @@
       exit animation instead of leaving it invisible.
     */
     :where(.in-select)::picker(select) {
+      /*
+        Below the select when the whole list fits there, as a native select
+        opens. The browser's own order picks the side with more room, which is
+        above for every select in the lower half of the window. In order: the
+        whole list below, the whole list above, then a list that scrolls, below
+        if eight rows fit there and above if not.
+      */
+      max-block-size: none;
+      position-try-order: normal;
+      position-try-fallbacks:
+        flip-block,
+        flip-inline,
+        flip-block flip-inline,
+        --in-select-scroll,
+        --in-select-scroll flip-block,
+        --in-select-scroll flip-inline,
+        --in-select-scroll flip-block flip-inline,
+        --in-select-squeeze;
       margin-block: var(--in-space);
       padding: var(--in-space);
       border: var(--in-border-width) solid var(--in-border);
@@ -96,6 +114,19 @@
     :where(.in-select:not(:open))::picker(select) {
       opacity: 0;
       translate: 0 calc(var(--in-distance) * -0.5);
+    }
+
+    /* A list too long for either side: as tall as the room, and at least eight rows. */
+    @position-try --in-select-scroll {
+      min-block-size: calc(
+        var(--in-control) * 0.85 * 8 + var(--in-space) * 2 + var(--in-border-width) * 2
+      );
+      max-block-size: stretch;
+    }
+
+    /* A window too short for that: below, in whatever room there is. */
+    @position-try --in-select-squeeze {
+      max-block-size: stretch;
     }
 
     /* Styled rows are taller than native ones, so the list sizes itself and scrolls past eight. */

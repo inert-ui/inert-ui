@@ -91,6 +91,10 @@ In React, pass the value as `defaultValue` on the Select. In Solid, Astro and Sv
 <Select name="plan" onInValueChange={setPlan} inOptions={["Free", "Pro"]} />
 ```
 
+### Where the list opens
+
+The list opens below the select when all of it fits there, and above when it fits only there. A list too long for either side scrolls: below if eight rows fit, above if not. In a browser that cannot style the list, the browser places it.
+
 ## Keyboard
 
 The browser handles the keyboard for a `<select>`. The usual keys are:

@@ -133,3 +133,12 @@ test("disabled, it cannot be opened and submits nothing", async ({ page }) => {
   await page.locator("#save-off").click();
   await expect(page).toHaveURL(/\/multi-select\?$|\/multi-select$/);
 });
+
+test("a closing list is hidden at once where it cannot fade in the top layer", async ({ page }) => {
+  // Without `overlay` a closing popover leaves the top layer at once. A list
+  // that went on fading would be drawn in the page, away from its button.
+  const keeps = await page.evaluate(() => CSS.supports("overlay: auto"));
+  test.skip(keeps, "this engine keeps a closing popover in the top layer");
+  const durations = await style(page.locator("#tags-options"), "transition-duration");
+  expect(durations.split(", ").every((duration) => duration === "0s")).toBe(true);
+});
