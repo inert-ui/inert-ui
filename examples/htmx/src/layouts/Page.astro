@@ -58,6 +58,7 @@ const pages = [
     </main>
     <script>
       import "htmx.org";
+      import "../caret.ts";
     </script>
   </body>
 </html>
@@ -70,7 +71,16 @@ const pages = [
   /* The library's colours have a light and a dark value. This lets the reader's setting pick. */
   :root {
     color-scheme: light dark;
+    /* The height of a field's message and the space above it, as the Field sets them. */
+    --message-line: calc(var(--in-text-sm) * var(--in-leading));
+    --field-gap: calc(var(--in-space) * 1.5 * var(--in-density));
   }
+
+  /*
+    Nothing moves when the server answers. A part that changes keeps its box, a
+    message has a line that is kept for it, and a control that cannot be used
+    is still there. The rules that do it are marked "Kept".
+  */
 
   body {
     margin: 0;
@@ -169,14 +179,37 @@ const pages = [
     padding: calc(var(--in-space) * 8) calc(var(--in-space) * 6) calc(var(--in-space) * 12);
   }
 
-  /* A page's title, with what the page is for at its end. */
+  /* A page's title, the message after an action, and what the page is for at its end. */
   .page-head {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    justify-content: space-between;
-    gap: calc(var(--in-space) * 3);
+    gap: calc(var(--in-space) * 1) calc(var(--in-space) * 4);
     min-block-size: var(--in-control);
+  }
+
+  /*
+    Kept: the message after an action has the room beside the title, empty or
+    not. It is one line, and a longer message is cut short.
+  */
+  .page-head output {
+    overflow: hidden;
+    color: var(--in-fg-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* On a narrow screen the message has a line of its own, which is kept too. */
+  @media (width < 40rem) {
+    .page-head {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .page-head output {
+      grid-row: 2;
+      grid-column: 1 / -1;
+      min-block-size: calc(var(--in-text) * var(--in-leading));
+    }
   }
 
   /* A column never grows past its place, so a wide table scrolls inside it. */
@@ -258,14 +291,54 @@ const pages = [
     color: var(--in-fg-muted);
   }
 
-  /* The subject takes the room the button leaves. */
+  /*
+    Kept: a field that can be wrong has a line for its message, so nothing
+    under it moves when the message comes or goes.
+  */
+  .in-field:has(> .in-input:required) {
+    grid-template-rows: auto auto minmax(var(--message-line), auto);
+  }
+
+  /*
+    Kept: the form that sends a message and the progress of one going out have
+    the same three rows. The field shares the form's rows, so the button stays
+    beside the input when a message appears under it.
+  */
+  #send form,
+  #send:has(> .in-progress) {
+    grid-template-rows: auto var(--in-control) minmax(var(--message-line), auto);
+    gap: var(--field-gap) calc(var(--in-space) * 3);
+  }
+
+  #send form {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
   #send .in-field {
-    flex: 1;
-    min-inline-size: 12rem;
+    grid-row: 1 / -1;
+    grid-template-rows: subgrid;
+  }
+
+  #send form > .in-button {
+    grid-row: 2;
+  }
+
+  #send:has(> .in-progress) {
+    align-items: center;
   }
 
   #send p {
     color: var(--in-fg-muted);
+  }
+
+  /* Kept: the Subscriber dialog is as tall while its body loads as it is with it, so it does not move. */
+  #subscriber-body {
+    min-block-size: 10.35rem;
+  }
+
+  /* Kept: the last page of the history is filled up with rows that are not shown. */
+  #history .blank {
+    visibility: hidden;
   }
 
   /* The numbers, and the grey shape that stands for them while they load. */
@@ -306,21 +379,6 @@ const pages = [
   /* The sender's form, when it is a page of its own. */
   main > #sender {
     max-inline-size: 28rem;
-  }
-
-  /* The message after an action. Empty, it takes no room in the layout, but
-     it stays in the page, so a change to it is a change to a live region. */
-  output {
-    padding: calc(var(--in-space) * 3) calc(var(--in-space) * 4);
-    border: var(--in-border-width) solid var(--in-border);
-    border-radius: var(--in-radius);
-    background: var(--in-fill);
-  }
-
-  output:empty {
-    position: absolute;
-    padding: 0;
-    border: 0;
   }
 
   /* While htmx waits for the server: the Button that asked, and the body being filled. */

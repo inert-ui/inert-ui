@@ -146,6 +146,21 @@ The form that changes the data does not know which parts show it. Use this when 
 
 ## What applies to every recipe
 
+### Nothing moves when the server answers
+
+A swap that changes the height of a part pushes everything under it, often while the reader is aiming at it. Keep the box of each part the same before and after:
+
+- **A message has a place that is kept.** The example prints the message after an action beside the page's title, in room that is there whether the message is or not. A field that the server checks keeps a line under it for the answer.
+- **A control that cannot be used is still there.** Previous on the first page is a link without an address, not a missing link. See [Table pagination with htmx](/docs/recipes/pagination/).
+- **Two states of one part have the same height.** The form that sends a message and the progress bar that takes its place have the same rows. A placeholder is as tall as what replaces it.
+- **A page of rows is as tall as any other.** The last page is filled up with empty rows.
+
+The example's tests measure it: they read where an element is before a request and after it, and fail when the two differ.
+
+### The caret after `autofocus`
+
+The browser puts the caret at the start of a field it focuses for `autofocus`, and htmx focuses the same way after a swap. In a field that already has a value, typing then goes before the value. HTML has no attribute for it. The example moves the caret to the end with a few lines of script, in [`caret.ts`](https://github.com/inert-ui/inert-ui/blob/main/examples/htmx/src/caret.ts). Without script the caret is at the start.
+
 ### Write your own ids in swapped content
 
 The library counts the ids it generates, such as `in-1`, per response. Swapped content can then repeat an id that is already in the page. Give your own `id` to controls and dialogs in anything htmx swaps in.

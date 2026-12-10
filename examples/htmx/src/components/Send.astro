@@ -37,7 +37,7 @@ const job = sending();
     hx-boost:inherited="target:#send select:#send swap:outerHTML"
     hx-push-url:inherited="false"
   >
-    <form class="row" action="/messages" method="post">
+    <form action="/messages" method="post">
       <Field inLabel="Subject" inInvalid="Enter a subject." inError={errors.subject}>
         <Input id="send-subject" name="subject" required value={sent.subject} />
       </Field>

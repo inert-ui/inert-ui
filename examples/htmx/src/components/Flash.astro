@@ -1,7 +1,9 @@
 ---
-// The message after an action. The page prints it once, empty or not. An
-// answer prints it again with `oob`, and htmx puts its text inside the page's
-// one. The element itself stays, which is how a live region is meant to change.
+// The message after an action. The page prints it once, empty or not, beside
+// its title, where a line is kept for it: nothing moves when a message
+// arrives. An answer prints it again with `oob`, and htmx puts its text inside
+// the page's one. The element itself stays, which is how a live region is
+// meant to change.
 interface Props {
   message?: string | false | undefined;
   oob?: boolean;

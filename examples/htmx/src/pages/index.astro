@@ -35,9 +35,9 @@ const rejected = form?.ok ? undefined : form;
 <Page title="Subscribers">
   <header class="page-head">
     <h1>Subscribers</h1>
+    <Flash message={form?.ok && `${form.values.name} was added.`} />
     {!rejected && <AddSubscriber />}
   </header>
-  <Flash message={form?.ok && `${form.values.name} was added.`} />
   <Stats />
 
   <!--

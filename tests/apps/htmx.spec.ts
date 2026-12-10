@@ -376,6 +376,125 @@ test("a progress bar follows a message going out, then the history has it", asyn
   await expect(page.locator("#history tbody th").first()).toHaveText(subject);
 });
 
+/** Where an element is on the page: its corner and its size, in whole pixels. */
+const place = (locator: Locator): Promise<number[]> =>
+  locator.evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    return [box.x + scrollX, box.y + scrollY, box.width, box.height].map(Math.round);
+  });
+
+test("nothing on the Messages page moves when the server answers", async ({
+  page,
+  browserName,
+}) => {
+  await page.goto("/messages");
+  const sent = page.getByRole("heading", { name: "Sent" });
+  const one = page.locator("#history-1");
+  const links = page.locator("#history nav");
+  const button = page.getByRole("button", { name: "Send to everyone active" });
+  const at = {
+    sent: await place(sent),
+    one: await place(one),
+    links: await place(links),
+    button: await place(button),
+  };
+
+  // The pages of the table: Previous and Next are always there, and the last
+  // page is as tall as the first.
+  await expect(page.locator("#history-previous")).toHaveAttribute("aria-disabled", "true");
+  const last = page.locator("#history nav a[href]").last();
+  await page.locator("#history-next").click();
+  await expect(page.locator("#history-previous")).toHaveAttribute("href", "?page=1");
+  expect(await place(one), "the numbers stay where they were").toEqual(at.one);
+  while ((await page.locator("#history-next").getAttribute("href")) !== null) {
+    await page.locator("#history-next").click();
+    await settled(page);
+  }
+  await expect(last).toHaveAttribute("aria-current", "page");
+  expect(await place(one), "on the last page too").toEqual(at.one);
+  expect(await place(links), "and the links are under a table of the same height").toEqual(
+    at.links,
+  );
+  // Focus goes to the link that was pressed, though it leads nowhere now.
+  const current = page.locator("#history [aria-current=page]");
+  await page.locator("#history-2").click();
+  await expect(current).toHaveText("2");
+  await settled(page);
+  await page.locator("#history-previous").focus();
+  await page.keyboard.press("Enter");
+  await expect(current).toHaveText("1");
+  await expect(page.locator("#history-previous")).toBeFocused();
+
+  // A subject the server turns down: its message has a line that was kept.
+  await page.getByLabel("Subject").fill("   ");
+  await button.click();
+  await expect(page.getByLabel("Subject")).toHaveAccessibleDescription(/Enter a subject/);
+  expect(await place(button), "the button stays beside the field").toEqual(at.button);
+  expect(await place(sent)).toEqual(at.sent);
+
+  // A message going out: the progress takes the form's box, and the message
+  // at the end has its place beside the title.
+  await page.getByLabel("Subject").fill(`Still ${browserName} ${String(Date.now())}`);
+  await button.click();
+  await expect(page.getByRole("progressbar")).toBeVisible();
+  expect(await place(sent), "while it goes out").toEqual(at.sent);
+  await expect(page.getByRole("status")).toContainText("went out to", { timeout: 15_000 });
+  await expect(page.getByRole("progressbar")).toHaveCount(0);
+  expect(await place(sent), "and after").toEqual(at.sent);
+  expect(await place(button)).toEqual(at.button);
+});
+
+test("nothing on the Subscribers page moves when the server answers", async ({
+  page,
+  browserName,
+}) => {
+  await page.goto("/");
+  await expect(numbers(page)).toHaveCount(3);
+  const stats = page.locator("#stats");
+  const at = await place(stats);
+
+  // The server's word on a name arrives under the field, in a line that was kept.
+  await page.getByRole("button", { name: "Add subscriber" }).click();
+  const add = page.getByRole("dialog", { name: "Add subscriber" });
+  const before = await place(add);
+  const name = fresh(browserName);
+  await add.getByLabel("Name").fill(name);
+  await add.getByLabel("Country").focus();
+  await expect(add.getByLabel("Name")).toHaveAccessibleDescription("Nobody has this name yet.");
+  expect(await place(add), "the dialog did not grow or move").toEqual(before);
+
+  // The message after an action has its place beside the title.
+  await add.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(page.getByRole("status")).toHaveText(`${name} was added.`);
+  expect(await place(stats), "nothing under the title moved").toEqual(at);
+
+  // A dialog that is filled after it opens is as tall before as after.
+  await page.route("**/subscribers/*", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    await route.continue();
+  });
+  await page.getByRole("button", { name: `View ${name}` }).click();
+  const view = page.getByRole("dialog", { name: "Subscriber" });
+  await expect(view).toContainText("Loading");
+  const loading = await place(view);
+  await expect(view.getByLabel("Name")).toHaveValue(name);
+  expect(await place(view), "the dialog did not grow or move").toEqual(loading);
+});
+
+test("a field that gets focus from the server has its caret at the end", async ({ page }) => {
+  await page.goto("/messages");
+  await page.locator("#sender").getByRole("link", { name: "Edit" }).click();
+  const from = page.locator("#sender").getByLabel("From");
+  await expect(from).toBeFocused();
+  const caret = await from.evaluate((input: HTMLInputElement) => [
+    input.selectionStart,
+    input.selectionEnd,
+    input.value.length,
+  ]);
+  expect(caret[0]).toBe(caret[2]);
+  expect(caret[1]).toBe(caret[2]);
+});
+
 test("no hx- attribute on any page is misspelt", async ({ page }) => {
   const known = new Set<string>(ATTRIBUTES);
   const used = new Set<string>();
