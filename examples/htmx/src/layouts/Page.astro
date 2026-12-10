@@ -56,8 +56,8 @@ const pages = [
         <!-- How each part is built, and a way back to the data of a first visit. -->
         <div class="about">
           <p>
-            A live example of inert-ui with htmx. What you change is yours alone, kept in a cookie
-            for a day.
+            htmx-powered Kitchen sink - no JS to track state, or imperatively re-fetch and update
+            data and DOM
           </p>
           <div class="row">
             <a class="in-button" data-variant="link" href={about.recipes}>
@@ -336,6 +336,25 @@ const pages = [
     white-space: nowrap;
   }
 
+  /*
+    A message that says the reader has to do something else: the colours of the
+    library's Alert for a danger, in a box low enough for the kept line.
+  */
+  .page-head .problem {
+    display: inline-block;
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    padding: var(--in-space) calc(var(--in-space) * 3);
+    border: var(--in-border-width) solid var(--in-danger);
+    border-radius: var(--in-radius);
+    overflow: hidden;
+    background: color-mix(in oklab, var(--in-surface), var(--in-danger) var(--in-hover-mix));
+    color: var(--in-danger);
+    font-weight: var(--in-weight-strong);
+    text-overflow: ellipsis;
+    vertical-align: bottom;
+  }
+
   /* On a narrow screen the message has a line of its own, which is kept too. */
   @media (width < 40rem) {
     .page-head {
@@ -345,7 +364,10 @@ const pages = [
     .page-head output {
       grid-row: 2;
       grid-column: 1 / -1;
-      min-block-size: calc(var(--in-text) * var(--in-leading));
+      /* As tall as a problem is, so one that arrives moves nothing. */
+      min-block-size: calc(
+        var(--in-text) * var(--in-leading) + var(--in-space) * 2 + var(--in-border-width) * 2
+      );
     }
   }
 

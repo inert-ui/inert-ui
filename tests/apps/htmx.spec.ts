@@ -257,12 +257,15 @@ test("one form pauses and resumes the rows that are ticked", async ({ page, brow
   // Nothing ticked: the server says so and changes nothing.
   await pause.click();
   await expect(status).toHaveText("Tick at least one subscriber.");
+  // It is the reader's to put right, and it is drawn that way.
+  await expect(status.locator(".problem")).toBeVisible();
   await expect(status, "the live region itself stays").toHaveAttribute("data-same", "");
 
   await page.getByLabel(`Tick ${name}`).check();
   await pause.focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("status")).toHaveText("1 paused.");
+  await expect(page.getByRole("status").locator(".problem")).toHaveCount(0);
   await expect(badge(page, name)).toHaveText("Paused");
   await expect(page.getByLabel(`Tick ${name}`), "the table came back fresh").not.toBeChecked();
   await expect(pause, "focus is on the button that was pressed, in the new table").toBeFocused();
@@ -452,6 +455,11 @@ test("nothing on the Subscribers page moves when the server answers", async ({
   await expect(numbers(page)).toHaveCount(3);
   const stats = page.locator("#stats");
   const at = await place(stats);
+
+  // A problem is drawn in a box, and the box fits the place kept for a message.
+  await page.getByRole("button", { name: "Pause" }).click();
+  await expect(page.getByRole("status")).toHaveText("Tick at least one subscriber.");
+  expect(await place(stats), "nothing under the title moved").toEqual(at);
 
   // The server's word on a name arrives under the field, in a line that was kept.
   await page.getByRole("button", { name: "Add subscriber" }).click();

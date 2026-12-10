@@ -20,6 +20,8 @@ if (!viaHtmx(Astro.request)) {
 }
 if (changed) tell(Astro.response, { trigger: "subscribers-changed" });
 
+// Nothing ticked is the reader's to put right, so the message says so as a problem.
+const problem = !form?.ok || form.values.ids.length === 0;
 const message = !form?.ok
   ? "Nothing was changed."
   : form.values.ids.length === 0
@@ -27,4 +29,4 @@ const message = !form?.ok
     : `${changed} ${form.values.active ? "resumed" : "paused"}.`;
 ---
 
-<Flash message={message} oob />
+<Flash message={message} problem={problem} oob />
