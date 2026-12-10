@@ -132,3 +132,46 @@ test("the month and year buttons sit between the arrows, on one line", async ({ 
   expect(year.x + year.width).toBeLessThanOrEqual(next.x);
   expect(Math.abs(month.y + month.height / 2 - (previous.y + previous.height / 2))).toBeLessThan(2);
 });
+
+test("in a box too narrow for seven days, the days shrink and nothing sticks out", async ({
+  page,
+}) => {
+  const calendar = page.locator(".in-calendar").first();
+  const natural = await calendar.boundingBox();
+  // Wide enough: seven days of the size a day is meant to be.
+  const day = await calendar.locator("td > label").first().boundingBox();
+  expect(day?.width).toBeCloseTo(day?.height ?? 0, 1);
+
+  // In a box that takes its width from what is in it, such as a popover, the
+  // Calendar is still as wide as seven days.
+  await calendar.evaluate((table) => {
+    const box = table.parentElement;
+    if (box) box.style.inlineSize = "max-content";
+  });
+  expect((await calendar.boundingBox())?.width).toBeCloseTo(natural?.width ?? 0, 0);
+
+  await calendar.evaluate((table) => {
+    const box = table.parentElement;
+    if (box) box.style.inlineSize = "220px";
+  });
+  const narrow = await calendar.boundingBox();
+  expect(narrow?.width, "it was wider than the box").toBeLessThan(natural?.width ?? 0);
+  expect(narrow?.width).toBeLessThanOrEqual(220);
+  const days = await calendar
+    .locator("tbody tr")
+    .first()
+    .locator("td > label")
+    .evaluateAll((labels) =>
+      labels.map((label) => {
+        const box = label.getBoundingClientRect();
+        return [Math.round(box.width * 10) / 10, Math.round(box.height * 10) / 10];
+      }),
+    );
+  expect(days).toHaveLength(7);
+  for (const [width, height] of days) {
+    // To half a pixel: the columns share a width that does not divide by seven.
+    expect(width, "a day is still a square").toBeCloseTo(height ?? 0, 0);
+    expect(width, "and every day is as wide as the first").toBeCloseTo(days[0]?.[0] ?? 0, 0);
+    expect(width).toBeLessThan(day?.width ?? 0);
+  }
+});
