@@ -12,3 +12,6 @@ playwright-report/
 .next/
 next-env.d.ts
 .svelte-kit/
+
+# Cloudflare's local state, where an example runs as a Worker.
+.wrangler/

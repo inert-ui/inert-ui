@@ -1,6 +1,6 @@
 // examples/htmx: the library with htmx, on an Astro server. One recipe per test.
-// The list is kept in memory and shared by every engine, so each test makes
-// the subscriber it needs under a name of its own and leaves the seeded ones be.
+// The list is kept in the visitor's cookie, so each test starts from the seeded
+// one. A test still makes the subscriber it needs under a name of its own.
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { ATTRIBUTES } from "../../examples/htmx/src/hx.ts";
 import { watch } from "./support.ts";

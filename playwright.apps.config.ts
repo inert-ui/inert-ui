@@ -77,8 +77,8 @@ const APPS: App[] = [
     name: "htmx",
     dir: "examples/htmx",
     port: 4306,
-    // Astro's Node server. It reads HOST and PORT, which are set below.
-    command: "node dist/server/entry.mjs",
+    // The Worker it is deployed as, in Cloudflare's runtime on this machine.
+    command: "pnpm exec wrangler dev --config dist/server/wrangler.json --ip 127.0.0.1 --port 4306",
     specs: ["htmx.spec.ts"],
   },
 ];
