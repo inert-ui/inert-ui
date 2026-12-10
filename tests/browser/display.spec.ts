@@ -64,3 +64,21 @@ test("pagination is a landmark, and the current page is filled", async ({ page }
     .evaluate((el) => getComputedStyle(el).backgroundColor);
   await expect(current).not.toHaveCSS("background-color", other);
 });
+
+test("a pagination link without an address keeps its place and is dimmed", async ({ page }) => {
+  const previous = page.locator("#pages a").first();
+  const one = page.locator("#pages").getByRole("link", { name: "1", exact: true });
+  const before = await one.boundingBox();
+  // Previous on the first page: the same link, without its address.
+  await previous.evaluate((link) => {
+    link.removeAttribute("href");
+  });
+  expect((await one.boundingBox())?.x, "the numbers do not move").toBe(before?.x);
+  await expect(previous).toHaveCSS("cursor", "not-allowed");
+  await expect(previous).not.toHaveCSS("opacity", "1");
+  await previous.hover();
+  await expect(previous, "it does not answer the pointer").toHaveCSS(
+    "background-color",
+    "rgba(0, 0, 0, 0)",
+  );
+});

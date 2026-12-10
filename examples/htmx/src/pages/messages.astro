@@ -26,8 +26,8 @@ if (done) tell(Astro.response, { trigger: "messages-changed" });
 <Page title="Messages">
   <header class="page-head">
     <h1>Messages</h1>
+    <Flash message={done && `“${done.subject}” went out to ${done.recipients}.`} />
   </header>
-  <Flash message={done && `“${done.subject}” went out to ${done.recipients}.`} />
 
   <div class="columns">
     <div class="stack">

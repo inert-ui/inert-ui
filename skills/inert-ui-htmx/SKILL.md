@@ -178,12 +178,13 @@ One form outside the table. Each Checkbox names it with `form`, and the button t
 
 ## Pages of a table
 
-An island whose links are `?page=n`. Leave the address to change, so a reload and the Back button work. Give each link an `id`, or focus is lost when the links are replaced.
+An island whose links are `?page=n`. Leave the address to change, so a reload and the Back button work. Give each link an `id`, or focus is lost when the links are replaced. Print Previous and Next on every page: where there is no page to go to, leave out `href`, so the numbers do not move.
 
 ```astro
 <div id="history" hx-boost:inherited="target:#history select:#history swap:outerHTML">
   <Table>…</Table>
   <Pagination>
+    <a id="history-previous" role="link" aria-disabled="true" tabindex="-1">Previous</a>
     <a id="history-1" href="?page=1" aria-current="page">1</a>
     <a id="history-2" href="?page=2">2</a>
     <a id="history-next" href="?page=2">Next</a>

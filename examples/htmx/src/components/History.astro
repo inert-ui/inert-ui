@@ -5,6 +5,16 @@ import { history } from "../data.ts";
 
 const { rows, page, pages } = history(Number(Astro.url.searchParams.get("page")));
 const numbers = Array.from({ length: pages }, (_, index) => index + 1);
+// Every page is as tall as the first: the last one is filled up with empty
+// rows, so the links under the table do not move.
+const blank = pages > 1 ? history(1).rows.length - rows.length : 0;
+// Previous and Next are always there. Where there is no page to go to, the
+// link has no address: it keeps its place and cannot be followed. It can still
+// take focus from htmx, so focus stays on the link that was pressed.
+const to = (number: number) =>
+  number >= 1 && number <= pages
+    ? { href: `?page=${number}` }
+    : ({ role: "link", "aria-disabled": "true", tabindex: -1 } as const);
 ---
 
 <!--
@@ -35,15 +45,19 @@ const numbers = Array.from({ length: pages }, (_, index) => index + 1);
           <td data-align="end">{row.recipients}</td>
         </tr>
       ))}
+      {Array.from({ length: blank }, () => (
+        <tr class="blank" aria-hidden="true">
+          <th>&nbsp;</th>
+          <td />
+        </tr>
+      ))}
     </Table>
   </div>
   <!-- Each link has an id, so htmx can put focus back on the one that was pressed. -->
   <Pagination>
-    {page > 1 && (
-      <a id="history-previous" href={`?page=${page - 1}`}>
-        Previous
-      </a>
-    )}
+    <a id="history-previous" {...to(page - 1)}>
+      Previous
+    </a>
     {numbers.map((number) => (
       <a
         id={`history-${number}`}
@@ -53,10 +67,8 @@ const numbers = Array.from({ length: pages }, (_, index) => index + 1);
         {number}
       </a>
     ))}
-    {page < pages && (
-      <a id="history-next" href={`?page=${page + 1}`}>
-        Next
-      </a>
-    )}
+    <a id="history-next" {...to(page + 1)}>
+      Next
+    </a>
   </Pagination>
 </div>

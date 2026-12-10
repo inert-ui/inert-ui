@@ -25,6 +25,11 @@ import { history } from "../data.ts";
 
 const { rows, page, pages } = history(Number(Astro.url.searchParams.get("page")));
 const numbers = Array.from({ length: pages }, (_, index) => index + 1);
+// Where there is no page to go to, the link has no address.
+const to = (number: number) =>
+  number >= 1 && number <= pages
+    ? { href: `?page=${number}` }
+    : ({ role: "link", "aria-disabled": "true", tabindex: -1 } as const);
 ---
 
 <div id="history" hx-boost:inherited="target:#history select:#history swap:outerHTML">
@@ -41,7 +46,7 @@ const numbers = Array.from({ length: pages }, (_, index) => index + 1);
     ))}
   </Table>
   <Pagination>
-    {page > 1 && <a id="history-previous" href={`?page=${page - 1}`}>Previous</a>}
+    <a id="history-previous" {...to(page - 1)}>Previous</a>
     {numbers.map((number) => (
       <a
         id={`history-${number}`}
@@ -51,7 +56,7 @@ const numbers = Array.from({ length: pages }, (_, index) => index + 1);
         {number}
       </a>
     ))}
-    {page < pages && <a id="history-next" href={`?page=${page + 1}`}>Next</a>}
+    <a id="history-next" {...to(page + 1)}>Next</a>
   </Pagination>
 </div>
 ```
@@ -76,11 +81,12 @@ const numbers = Array.from({ length: pages }, (_, index) => index + 1);
     </tbody>
   </table>
   <nav class="in-pagination" aria-label="Pagination">
-    <a id="history-previous" href="?page=1">Previous</a>
-    <a id="history-1" href="?page=1">1</a>
-    <a id="history-2" href="?page=2" aria-current="page">2</a>
+    <!-- The first page: Previous has no address. -->
+    <a id="history-previous" role="link" aria-disabled="true" tabindex="-1">Previous</a>
+    <a id="history-1" href="?page=1" aria-current="page">1</a>
+    <a id="history-2" href="?page=2">2</a>
     <a id="history-3" href="?page=3">3</a>
-    <a id="history-next" href="?page=3">Next</a>
+    <a id="history-next" href="?page=2">Next</a>
   </nav>
 </div>
 ```
@@ -94,6 +100,7 @@ const numbers = Array.from({ length: pages }, (_, index) => index + 1);
 2. `hx-boost` makes htmx follow the links inside the element. Its value says where the answer goes: take `#history` out of the page that comes back, and put it in place of this one.
 3. A boosted link puts its address in the address bar and in the history. A reload gets the whole page, on the same rows. On Back, htmx asks the server for the address before.
 4. Each link has an `id`. The link that was pressed is replaced, and htmx gives focus to the element with the same id. A keyboard user stays on Next and can press it again.
+5. Previous and Next are printed on every page. On the first page Previous has no `href`, and on the last page Next has none. The link keeps its place and is shown dimmed, so the numbers do not move under the pointer.
 
 In the example app the same element also reloads itself when a message has gone out. It has `hx-get=""`, `hx-trigger`, `hx-select` and `hx-swap` for that. See [Lazy loading with htmx](/docs/recipes/lazy-loading/).
 
@@ -103,7 +110,9 @@ Each link loads the page it leads to.
 
 ## What will catch you
 
-- Give every link an `id`. Without one, focus is lost when the links are replaced. The last page has no Next link, so focus cannot return to it there.
+- Give every link an `id`. Without one, focus is lost when the links are replaced.
+- Give a link without an address `tabindex="-1"`. htmx can then return focus to it on the last page, and the Tab key still skips it.
+- A last page with fewer rows is shorter, and the links under it move up. The example fills it up with empty rows that are not shown.
 - `href="?page=2"` replaces the whole query. If the page has other parameters, such as a filter, write them into each link.
 - The server must answer `?page=2` with the whole page. A reload, Back and a shared link ask for exactly that.
 - Every link inside the element is boosted. Keep links that lead elsewhere outside it.
@@ -117,6 +126,8 @@ Each link loads the page it leads to.
 | `href="?page=2"` | Each link | Native HTML. The address of that page of rows. |
 | `id` | Each link | htmx returns focus to the element with the same id after the swap. |
 | `aria-current="page"` | The link of the page shown | Marks the current page for assistive technology and for the look. |
+| `role="link"`, `aria-disabled="true"` | Previous or Next without `href` | Announces a link that is not available. See [Pagination](/docs/components/pagination/). |
+| `tabindex="-1"` | The same link | Lets htmx return focus to it. The Tab key skips it. |
 | [`hx-boost:inherited`](https://four.htmx.org/reference/attributes/hx-boost) | The element around the table and its links | Follows the links inside it with htmx, and updates the address. |
 | `target:#history` | In its value | The element that is replaced. |
 | `select:#history` | In its value | The part of the answer to use. The answer is a whole page. |
