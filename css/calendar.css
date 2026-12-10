@@ -10,8 +10,17 @@
 */
 @layer inert.components {
   :where(.in-calendar) {
-    /* As wide as the month, even where its box would stretch it, as a grid's does. */
-    inline-size: max-content;
+    /*
+      As wide as seven days, even where its box would stretch it, and narrower
+      where there is no room for that: the columns then share what there is,
+      and a day shrinks with its column. The width is written out, because a
+      table only shares its width evenly when it has one.
+    */
+    table-layout: fixed;
+    inline-size: calc(
+      7 * (var(--in-control) * 0.9 + var(--in-space)) + var(--in-space) * 6 * var(--in-density) +
+        var(--in-border-width) * 2
+    );
     max-inline-size: 100%;
     border-collapse: separate;
     border-spacing: 0;
@@ -124,8 +133,11 @@
     position: relative;
     display: grid;
     place-items: center;
-    inline-size: calc(var(--in-control) * 0.9);
-    block-size: calc(var(--in-control) * 0.9);
+    /* A square as wide as its column, and no wider than a day is meant to be. */
+    inline-size: 100%;
+    max-inline-size: calc(var(--in-control) * 0.9);
+    aspect-ratio: 1;
+    margin-inline: auto;
     border-radius: var(--in-radius);
     cursor: pointer;
     transition:
@@ -175,10 +187,17 @@
     font-weight: var(--in-weight-strong);
   }
 
+  /* Under a finger a day is as large as a target should be, where there is room for seven of them. */
   @media (pointer: coarse) {
+    :where(.in-calendar) {
+      inline-size: calc(
+        7 * (max(var(--in-control) * 0.9, var(--in-hit)) + var(--in-space)) + var(--in-space) * 6 *
+          var(--in-density) + var(--in-border-width) * 2
+      );
+    }
+
     :where(.in-calendar td > label) {
-      inline-size: max(calc(var(--in-control) * 0.9), var(--in-hit));
-      block-size: max(calc(var(--in-control) * 0.9), var(--in-hit));
+      max-inline-size: max(calc(var(--in-control) * 0.9), var(--in-hit));
     }
   }
 
