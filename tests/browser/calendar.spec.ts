@@ -142,6 +142,14 @@ test("in a box too narrow for seven days, the days shrink and nothing sticks out
   const day = await calendar.locator("td > label").first().boundingBox();
   expect(day?.width).toBeCloseTo(day?.height ?? 0, 1);
 
+  // In a box that takes its width from what is in it, such as a popover, the
+  // Calendar is still as wide as seven days.
+  await calendar.evaluate((table) => {
+    const box = table.parentElement;
+    if (box) box.style.inlineSize = "max-content";
+  });
+  expect((await calendar.boundingBox())?.width).toBeCloseTo(natural?.width ?? 0, 0);
+
   await calendar.evaluate((table) => {
     const box = table.parentElement;
     if (box) box.style.inlineSize = "220px";
