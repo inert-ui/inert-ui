@@ -1,6 +1,6 @@
 ---
 title: Kitchen sink
-description: An example app that uses every component in one screen.
+description: A Next.js example app that uses every component in one screen, with no client component. The htmx example runs live at htmx.inertui.dev.
 ---
 
 The kitchen sink is an example app in the repository that uses every component in one screen: a list of subscribers that can be filtered, added to and removed from.
@@ -8,6 +8,8 @@ The kitchen sink is an example app in the repository that uses every component i
 The screen is laid out as an app. It has a side with the pages and the plan, a bar across the top, the list in the middle, and a rail beside it with the next newsletter and the team. Every component has a job on it.
 
 It is a Next.js app with one page. The page is a server component, the forms are server actions, and no file in the app has `"use client"`. The dialogs, the menu, the selects and the accordion work before any script loads.
+
+There is a second example app, for htmx. It runs live at [htmx.inertui.dev](https://htmx.inertui.dev) and is described in the [htmx recipes](/docs/recipes/).
 
 ## Run it
 

@@ -1,0 +1,6 @@
+# Everyone is welcome, agents included. The parts and the forms of the app
+# say for themselves that they are not pages to list.
+User-agent: *
+Allow: /
+
+Sitemap: https://htmx.inertui.dev/sitemap.xml
