@@ -50,7 +50,7 @@ export const questions: Question[] = [
   {
     question: "Can I use it with htmx?",
     answer:
-      "Yes. The components are plain HTML with no state of their own in script, so `hx-` attributes go on them like any other attribute. The [htmx recipes](/docs/recipes/) show twelve patterns, from a modal form to a table with active search.",
+      "Yes. The components are plain HTML with no state of their own in script, so `hx-` attributes go on them like any other attribute. The [htmx recipes](/docs/recipes/) show twelve patterns, from a modal form to a table with active search, and they run live at [htmx.inertui.dev](https://htmx.inertui.dev).",
   },
   {
     question: "Which version of htmx does it support?",

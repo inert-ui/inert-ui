@@ -1,0 +1,8 @@
+---
+// Reset: the visitor's data goes back to what a first visit has. A plain form
+// posts here, and the answer sends the browser to the list.
+import { reset } from "../data.ts";
+
+if (Astro.request.method === "POST") reset();
+return Astro.redirect("/", 303);
+---

@@ -2,6 +2,8 @@
 
 The htmx kitchen sink. Twelve recipes in one small app, for the moments when a server-rendered app needs a bit more than HTML gives it.
 
+It runs at [htmx.inertui.dev](https://htmx.inertui.dev). What you change there is yours alone, kept in a cookie for a day. Reset puts it back.
+
 **The why**
 
 inert-ui opens, closes and submits things with modern HTML. It doesn't ask a server for anything, on purpose. htmx does exactly that and nothing else, so the two fit well: htmx fetches HTML, inert-ui makes that HTML look and behave.

@@ -15,9 +15,25 @@ const icon = mark.replace(/<title>[^<]*<\/title>/, "").replace(' role="img"', ""
   </a>
   <Badge>{version}</Badge>
   <nav class="site-nav" aria-label="Main">
-    {nav.map((link) => (
-      <a href={link.href}>{link.text}</a>
-    ))}
+    {nav.map((link) =>
+      "items" in link ? (
+        <>
+          {/* The library's Menu as plain HTML: the browser opens it and closes it. */}
+          <button type="button" commandfor={link.id} command="toggle-popover">
+            {link.text}
+          </button>
+          <div class="in-popover in-menu" id={link.id} popover>
+            {link.items.map((item) => (
+              <a class="in-menu-item" href={item.href}>
+                {item.text}
+              </a>
+            ))}
+          </div>
+        </>
+      ) : (
+        <a href={link.href}>{link.text}</a>
+      ),
+    )}
   </nav>
   <a class="site-github" href={github.href} aria-label={github.text}>
     <span aria-hidden="true" set:html={icon} />

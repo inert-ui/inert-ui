@@ -2,6 +2,7 @@
 // A component's level, under its title: Native, Enhancement or Composed. A
 // recipe also says which htmx it is written for.
 import { Badge } from "inert-ui/astro";
+import { site } from "../../data/copy.ts";
 import { htmx as version } from "../../data/htmx.ts";
 
 interface Props {
@@ -9,13 +10,16 @@ interface Props {
   line: string;
   /** On a recipe: adds the htmx it is written for. */
   htmx?: boolean;
+  /** On a recipe: the page of the live example it runs on, such as "/messages". */
+  live?: string;
 }
 
-const { name, line, htmx = false } = Astro.props;
+const { name, line, htmx = false, live } = Astro.props;
 ---
 
 <p class="level not-content">
   <Badge>{name}</Badge>
   {htmx && <Badge>htmx {version.major}</Badge>}
   {line}
+  {live && <a href={`${site.htmx}${live}`}>Try it in the live example</a>}
 </p>

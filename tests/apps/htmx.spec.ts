@@ -204,7 +204,7 @@ test("the numbers arrive after the page and keep up with the list", async ({
   await page.goto("/");
   const [total = 0, active = 0] = await readNumbers(page);
   await expect(page, "the numbers come from another page, and its title stays there").toHaveTitle(
-    /^Subscribers/,
+    /^Letters/,
   );
   const name = fresh(browserName);
   await addSubscriber(page, name);
@@ -493,6 +493,46 @@ test("a field that gets focus from the server has its caret at the end", async (
   ]);
   expect(caret[0]).toBe(caret[2]);
   expect(caret[1]).toBe(caret[2]);
+});
+
+test("a search engine is told what the app is, and which of its pages to list", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/?q=anna");
+  await expect(page).toHaveTitle("Letters: a live htmx example app built with inert-ui");
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    "content",
+    /twelve htmx recipes/,
+  );
+  // The page's own address, without the filter.
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "https://htmx.inertui.dev/",
+  );
+  await expect(page.getByRole("link", { name: "Recipes" })).toHaveAttribute(
+    "href",
+    "https://inertui.dev/docs/recipes/",
+  );
+
+  // The two pages of the app are listed. A part, or a form of its own, is not.
+  for (const address of ["/", "/messages"])
+    expect((await request.get(address)).headers()["x-robots-tag"], address).toBeUndefined();
+  for (const address of ["/sender", "/stats", "/parts/names?q=a", "/subscribers/1"])
+    expect((await request.get(address)).headers()["x-robots-tag"], address).toBe("noindex");
+});
+
+test("Reset puts the data back as it was on a first visit", async ({ page, browserName }) => {
+  await page.goto("/");
+  const name = fresh(browserName);
+  const dialog = await addSubscriber(page, name);
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("row", { name })).toBeVisible();
+
+  await page.getByRole("button", { name: "Reset" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("row", { name })).toHaveCount(0);
+  await expect(page.getByRole("row", { name: "Anna Kowalska" })).toBeVisible();
 });
 
 test("no hx- attribute on any page is misspelt", async ({ page }) => {

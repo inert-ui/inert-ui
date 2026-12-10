@@ -418,6 +418,40 @@ test("the recipes are twelve pages and a page that lists them, each named for ht
   }
 });
 
+test("Kitchen sink in the top bar opens a list of the two examples, with no script", async ({
+  page,
+}) => {
+  await page.goto("/docs/recipes/");
+  const list = page.locator("#kitchen-sinks");
+  await expect(list).toBeHidden();
+  await page.getByRole("button", { name: "Kitchen sink" }).click();
+  await expect(list.getByRole("link", { name: "htmx" })).toHaveAttribute(
+    "href",
+    "https://htmx.inertui.dev",
+  );
+  await expect(list.getByRole("link", { name: "Next.js" })).toHaveAttribute(
+    "href",
+    /examples\/kitchen-sink$/,
+  );
+  await page.keyboard.press("Escape");
+  await expect(list).toBeHidden();
+});
+
+test("every recipe links to the page of the live example it runs on", async ({ page }) => {
+  await page.goto("/docs/recipes/");
+  const recipes = await page
+    .locator("main table a[href^='/docs/recipes/']")
+    .evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""));
+  expect(recipes).toHaveLength(12);
+  for (const href of recipes) {
+    await page.goto(href);
+    await expect(
+      page.getByRole("link", { name: "Try it in the live example" }),
+      href,
+    ).toHaveAttribute("href", /^https:\/\/htmx\.inertui\.dev\/(messages)?$/);
+  }
+});
+
 test("no link inside the docs leads to a page that is not there", async ({ page, request }) => {
   const seen = new Set<string>();
   for (const start of [

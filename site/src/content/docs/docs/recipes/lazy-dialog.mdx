@@ -6,7 +6,7 @@ description: One dialog for a whole table. The browser opens it and htmx loads i
 import { Tabs, TabItem } from "@astrojs/starlight/components";
 import Level from "../../../../components/docs/Level.astro";
 
-<Level name="Needs htmx" line="Does nothing without htmx." htmx />
+<Level name="Needs htmx" line="Does nothing without htmx." htmx live="/" />
 
 Each row of a table has a View button, and one dialog shows the row's details. The click does two things: the browser opens the dialog, and htmx requests the details and puts them in the dialog's body.
 
