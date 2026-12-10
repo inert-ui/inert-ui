@@ -82,6 +82,13 @@
     pointer-events: none;
   }
 
+  /* Without `overlay` a closing list drops out of the top layer at once, and would fade somewhere else on the page. Hide it at once too. */
+  @supports not (overlay: auto) {
+    :where(.in-multiselect-options:not(:popover-open)) {
+      transition-duration: 0s;
+    }
+  }
+
   /* The button reads as a select: text at the start, a chevron at the end. */
   :where(.in-multiselect > .in-button) {
     justify-content: space-between;
