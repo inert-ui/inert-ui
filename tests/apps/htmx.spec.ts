@@ -515,6 +515,16 @@ test("a search engine is told what the app is, and which of its pages to list", 
     "https://inertui.dev/docs/recipes/",
   );
 
+  // A crawler is told where the two pages are.
+  expect(await (await request.get("/robots.txt")).text()).toContain(
+    "Sitemap: https://htmx.inertui.dev/sitemap.xml",
+  );
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  expect(sitemap.match(/<loc>[^<]+<\/loc>/g)).toEqual([
+    "<loc>https://htmx.inertui.dev/</loc>",
+    "<loc>https://htmx.inertui.dev/messages</loc>",
+  ]);
+
   // The two pages of the app are listed. A part, or a form of its own, is not.
   for (const address of ["/", "/messages"])
     expect((await request.get(address)).headers()["x-robots-tag"], address).toBeUndefined();
