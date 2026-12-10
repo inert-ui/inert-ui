@@ -4,13 +4,17 @@
 // arrives. An answer prints it again with `oob`, and htmx puts its text inside
 // the page's one. The element itself stays, which is how a live region is
 // meant to change.
+//
+// A message that says the reader has to do something else is a `problem`. It
+// is drawn in the colours of a danger, so it does not read as "done".
 interface Props {
   message?: string | false | undefined;
+  problem?: boolean;
   oob?: boolean;
 }
-const { message, oob = false } = Astro.props;
+const { message, problem = false, oob = false } = Astro.props;
 ---
 
 <output id="flash" role="status" hx-swap-oob={oob ? "innerHTML" : undefined}>
-  {message || ""}
+  {message && problem ? <strong class="problem">{message}</strong> : message || ""}
 </output>
