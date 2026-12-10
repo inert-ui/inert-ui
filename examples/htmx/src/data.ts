@@ -225,6 +225,13 @@ const visits = new AsyncLocalStorage<State>();
 const alone = fresh();
 const state = (): State => visits.getStore() ?? alone;
 
+/** Puts the visitor's data back as it was on a first visit. */
+export function reset(): void {
+  const now = state();
+  delete now.job;
+  Object.assign(now, fresh());
+}
+
 const COOKIE = "letters";
 const DAY = 60 * 60 * 24;
 
