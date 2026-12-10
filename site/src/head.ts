@@ -2,6 +2,10 @@
 // writes the head; this changes it, page by page: a title that says what the
 // page is for, a picture, and the page described as data (JSON-LD).
 import { defineRouteMiddleware, type StarlightRouteData } from "@astrojs/starlight/route-data";
+// The two files every page is drawn with: Latin letters of the text face and of
+// the mono face. The stylesheet names the same files, so these are their addresses.
+import text from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
+import mono from "@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url";
 import { footer, search, site } from "./data/copy.ts";
 import { version } from "./data/facts.ts";
 import { frameworks } from "./data/frameworks.ts";
@@ -108,8 +112,23 @@ const answers = (): object => ({
   })),
 });
 
+/**
+ * The typefaces are asked for with the page, before the stylesheet has been
+ * read. They are then there for the first paint, and the page is not drawn in
+ * a fallback face and drawn again, which showed most in the top bar.
+ */
+function faces(head: Head): void {
+  for (const href of [text, mono]) {
+    head.push({
+      tag: "link",
+      attrs: { rel: "preload", as: "font", type: "font/woff2", href, crossorigin: "anonymous" },
+    });
+  }
+}
+
 export const onRequest = defineRouteMiddleware((context) => {
   const { head, id, entry } = context.locals.starlightRoute;
+  faces(head);
   const component = /^docs\/components\/[^/]+$/.test(id);
   const shown = entry.data.title;
   let description = entry.data.description ?? search.description;

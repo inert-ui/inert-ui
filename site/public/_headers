@@ -1,0 +1,5 @@
+# A file under /_astro/ has a hash of its content in its name: the typefaces,
+# the stylesheets and the scripts. It never changes, so a browser keeps it and
+# does not ask again on the next page.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable

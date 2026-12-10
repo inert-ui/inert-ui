@@ -83,6 +83,12 @@ The sitemap has a date for each page: the last commit that touched the files the
 - Live examples sit in an element with Starlight's `not-content` class, so the docs' styles do not reach into them.
 - Every live example works with scripting off, and a test says so. The pages carry Starlight's script; the components do not need it.
 
+## The typefaces
+
+Every page asks for its two typefaces in its head (`<link rel="preload">`, written by `src/head.ts`), so they are there for the first paint. Without it the page is drawn in a fallback face and drawn again, and the top bar jumps on every page.
+
+`public/_headers` tells a browser to keep everything under `/_astro/` for a year. Those files have a hash of their content in their name, so a changed file has a new name. Cloudflare reads the file when it serves the site.
+
 ## The star count
 
 The Star button shows the count the page was built with. In a browser, `src/components/frame/stars.ts` asks GitHub's public API for the count of the moment and writes it in its place, so a new star shows without a build. Without script, or when GitHub gives nothing, the built count stays.
