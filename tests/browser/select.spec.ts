@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { keyboardFocus, stylesPicker } from "./support.ts";
+import { keyboardFocus, stylesPicker, withCss } from "./support.ts";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/select");
@@ -76,4 +76,38 @@ test("keyboard focus shows a ring", async ({ page }) => {
   await keyboardFocus(page, plan);
   await expect(plan).toBeFocused();
   await expect(plan).toHaveCSS("outline-style", "solid");
+});
+
+// Where the picker opens. The browser's own order puts it on the side with
+// more room, which is above for every select in the lower half of the window.
+const sides = async (page: import("@playwright/test").Page) =>
+  page.locator("#plan").evaluate((select) => {
+    const options = [...select.querySelectorAll("option")].map((o) => o.getBoundingClientRect());
+    const box = select.getBoundingClientRect();
+    return {
+      below: Math.min(...options.map((o) => o.top)) >= box.bottom,
+      above: Math.max(...options.map((o) => o.bottom)) <= box.top,
+    };
+  });
+
+test("the picker opens below a select in the lower half of the window, where it fits", async ({
+  page,
+}) => {
+  test.skip(!(await stylesPicker(page)), "this engine shows the native select");
+  await page.goto(withCss("select", "body { padding-block-start: 300px; }"));
+  const select = await page.locator("#plan").boundingBox();
+  // More room above the select than below it, and room enough below.
+  expect(select?.y).toBeGreaterThan(400);
+  expect(select?.y).toBeLessThan(500);
+  await page.locator("#plan").click();
+  await expect(page.locator("#plan option").first()).toBeVisible();
+  expect(await sides(page)).toEqual({ below: true, above: false });
+});
+
+test("the picker opens above a select that has no room below", async ({ page }) => {
+  test.skip(!(await stylesPicker(page)), "this engine shows the native select");
+  await page.goto(withCss("select", "body { padding-block-start: 420px; }"));
+  await page.locator("#plan").click();
+  await expect(page.locator("#plan option").first()).toBeVisible();
+  expect(await sides(page)).toEqual({ below: false, above: true });
 });
