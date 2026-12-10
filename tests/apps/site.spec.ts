@@ -418,36 +418,6 @@ test("the recipes are twelve pages and a page that lists them, each named for ht
   }
 });
 
-test("a page asks for its two typefaces at once, and the browser may keep them", async ({
-  page,
-  request,
-}) => {
-  // Without this the page is drawn in a fallback face and drawn again when
-  // the face arrives, on every page: the top bar jumps as it changes width.
-  for (const address of ["/", "/docs/recipes/"]) {
-    await page.goto(address);
-    const faces = await page
-      .locator('link[rel="preload"][as="font"]')
-      .evaluateAll((links) => links.map((link) => link.getAttribute("href") ?? ""));
-    expect(faces, address).toHaveLength(2);
-    const sheets = await page
-      .locator('link[rel="stylesheet"]')
-      .evaluateAll((links) => links.map((link) => link.getAttribute("href") ?? ""));
-    const css = (
-      await Promise.all(sheets.map(async (href) => (await request.get(href)).text()))
-    ).join("");
-    for (const face of faces) {
-      expect((await request.get(face)).ok(), face).toBe(true);
-      expect(css, `the stylesheet uses ${face}`).toContain(face);
-    }
-  }
-  // A file with a hash in its name never changes, so it is not asked for again.
-  const headers = await (await request.get("/_headers")).text();
-  expect(headers).toMatch(
-    /^\/_astro\/\*\n {2}Cache-Control: public, max-age=31536000, immutable$/m,
-  );
-});
-
 test("no link inside the docs leads to a page that is not there", async ({ page, request }) => {
   const seen = new Set<string>();
   for (const start of [
@@ -761,4 +731,34 @@ test.describe("the Star button", () => {
     await expect(count(page)).toHaveText(before);
     expect(asked()).toBe(1);
   });
+});
+
+test("a page asks for its two typefaces at once, and the browser may keep them", async ({
+  page,
+  request,
+}) => {
+  // Without this the page is drawn in a fallback face and drawn again when
+  // the face arrives, on every page: the top bar jumps as it changes width.
+  for (const address of ["/", "/docs/recipes/"]) {
+    await page.goto(address);
+    const faces = await page
+      .locator('link[rel="preload"][as="font"]')
+      .evaluateAll((links) => links.map((link) => link.getAttribute("href") ?? ""));
+    expect(faces, address).toHaveLength(2);
+    const sheets = await page
+      .locator('link[rel="stylesheet"]')
+      .evaluateAll((links) => links.map((link) => link.getAttribute("href") ?? ""));
+    const css = (
+      await Promise.all(sheets.map(async (href) => (await request.get(href)).text()))
+    ).join("");
+    for (const face of faces) {
+      expect((await request.get(face)).ok(), face).toBe(true);
+      expect(css, `the stylesheet uses ${face}`).toContain(face);
+    }
+  }
+  // A file with a hash in its name never changes, so it is not asked for again.
+  const headers = await (await request.get("/_headers")).text();
+  expect(headers).toMatch(
+    /^\/_astro\/\*\n {2}Cache-Control: public, max-age=31536000, immutable$/m,
+  );
 });
