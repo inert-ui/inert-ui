@@ -1,15 +1,21 @@
 ---
-// A component's level, under its title: Native, Enhancement or Composed.
+// A component's level, under its title: Native, Enhancement or Composed. A
+// recipe also says which htmx it is written for.
 import { Badge } from "inert-ui/astro";
+import { htmx as version } from "../../data/htmx.ts";
 
 interface Props {
   name: string;
   line: string;
+  /** On a recipe: adds the htmx it is written for. */
+  htmx?: boolean;
 }
 
-const { name, line } = Astro.props;
+const { name, line, htmx = false } = Astro.props;
 ---
 
 <p class="level not-content">
-  <Badge>{name}</Badge> {line}
+  <Badge>{name}</Badge>
+  {htmx && <Badge>htmx {version.major}</Badge>}
+  {line}
 </p>

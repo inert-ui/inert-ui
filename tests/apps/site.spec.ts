@@ -6,6 +6,7 @@ import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { descriptions } from "../../components/index.ts";
 import { search, site } from "../../site/src/data/copy.ts";
+import { htmx } from "../../site/src/data/htmx.ts";
 import { questions } from "../../site/src/data/questions.ts";
 import { pages } from "../../site/src/generate/pages.ts";
 
@@ -403,6 +404,10 @@ test("the recipes are twelve pages and a page that lists them, each named for ht
   for (const href of links) {
     await page.goto(href);
     await expect(page.getByRole("heading", { level: 1 }), href).toContainText("htmx");
+    // Under its title: its level, and the htmx it is written for.
+    await expect(page.locator("main .level .in-badge").nth(1), href).toHaveText(
+      `htmx ${htmx.major}`,
+    );
     await expect(page.locator("main .sl-heading-wrapper h2"), href).toContainText([
       "The recipe",
       "How it works",

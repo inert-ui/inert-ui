@@ -53,6 +53,11 @@ export const questions: Question[] = [
       "Yes. The components are plain HTML with no state of their own in script, so `hx-` attributes go on them like any other attribute. The [htmx recipes](/docs/recipes/) show twelve patterns, from a modal form to a table with active search.",
   },
   {
+    question: "Which version of htmx does it support?",
+    answer:
+      "Any version: a component only passes `hx-` attributes to its element. The recipes, their types and the example app are written for htmx 4.0 and tested with it. On htmx 2 they need three changes. See [Which htmx](/docs/recipes/#which-htmx).",
+  },
+  {
     question: "Can I use it without a framework or a build step?",
     answer:
       "Yes. Load one stylesheet and write the HTML of each component. See [Plain HTML](/docs/html/).",

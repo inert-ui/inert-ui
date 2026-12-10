@@ -6,7 +6,7 @@ description: The server checks one field when the user leaves it and prints the 
 import { Tabs, TabItem } from "@astrojs/starlight/components";
 import Level from "../../../../components/docs/Level.astro";
 
-<Level name="HTML first" line="Works without script. htmx improves it." />
+<Level name="HTML first" line="Works without script. htmx improves it." htmx />
 
 Some rules only the server can check, such as whether a name is taken. A plain form reports them after it is sent. With htmx the field is sent on its own when the user leaves it, and the server prints it again with its answer.
 

@@ -6,7 +6,7 @@ description: A form starts work on the server. A Progress in its place asks the 
 import { Tabs, TabItem } from "@astrojs/starlight/components";
 import Level from "../../../../components/docs/Level.astro";
 
-<Level name="HTML first" line="The work starts without script. The bar moves only with htmx." />
+<Level name="HTML first" line="The work starts without script. The bar moves only with htmx." htmx />
 
 A form starts something that takes a while, such as sending a message to every subscriber. While it runs, the page shows a Progress where the form was. With htmx that part of the page asks the server again twice a second, so the bar moves.
 

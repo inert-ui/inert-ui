@@ -6,7 +6,7 @@ description: Two ways to close a dialog after the server has accepted a form.
 import { Tabs, TabItem } from "@astrojs/starlight/components";
 import Level from "../../../../components/docs/Level.astro";
 
-<Level name="Composed" line="Combines HTML and htmx to do something neither has a feature for." />
+<Level name="Composed" line="Combines HTML and htmx to do something neither has a feature for." htmx />
 
 After a [form in a dialog](/docs/recipes/form-in-dialog/) is accepted, the dialog should close. HTML cannot close a dialog from a server's answer. There are two ways to do it with htmx: one with no script of your own, one with a single line.
 
