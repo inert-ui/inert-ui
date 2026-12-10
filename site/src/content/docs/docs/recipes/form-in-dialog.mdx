@@ -6,7 +6,7 @@ description: The form posts in place and is replaced by the server's answer, so 
 import { Tabs, TabItem } from "@astrojs/starlight/components";
 import Level from "../../../../components/docs/Level.astro";
 
-<Level name="HTML first" line="Works without script. htmx improves it." htmx />
+<Level name="HTML first" line="Works without script. htmx improves it." htmx live="/" />
 
 A plain form submit reloads the page, and a reloaded page has no open dialog. With htmx the form is sent in the background and replaced by the server's answer, so a rejected form comes back with its errors and the dialog stays open.
 

@@ -6,7 +6,7 @@ description: A part of the page is requested after the page has loaded, and requ
 import { Tabs, TabItem } from "@astrojs/starlight/components";
 import Level from "../../../../components/docs/Level.astro";
 
-<Level name="Needs htmx" line="The content loads only with htmx. Without script there is a link to it." htmx />
+<Level name="Needs htmx" line="The content loads only with htmx. Without script there is a link to it." htmx live="/" />
 
 Some content is slow to produce, such as totals counted over a whole table. The page is sent with a Skeleton in its place, and htmx requests the content once the page has loaded. The same element requests itself again whenever another part of the page changes the data.
 

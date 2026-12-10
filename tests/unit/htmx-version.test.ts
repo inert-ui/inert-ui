@@ -44,13 +44,15 @@ test("everything that says which htmx it is written for says the same one", () =
   }
 });
 
-test("every recipe page shows the htmx it is written for", () => {
+test("every recipe page shows the htmx it is written for, and where it runs live", () => {
   const folder = "site/src/content/docs/docs/recipes";
   const recipes = fs
     .readdirSync(path.join(root, folder))
     .filter((file) => file.endsWith(".mdx") && !["index.mdx", "types.mdx"].includes(file));
   expect(recipes).toHaveLength(12);
   for (const recipe of recipes) {
-    expect(read(`${folder}/${recipe}`), recipe).toMatch(/<Level [^>]* htmx \/>/);
+    expect(read(`${folder}/${recipe}`), recipe).toMatch(
+      /<Level [^>]* htmx live="\/(messages)?" \/>/,
+    );
   }
 });

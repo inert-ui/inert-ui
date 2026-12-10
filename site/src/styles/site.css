@@ -98,13 +98,42 @@ header.header::before {
   font: 0.8125rem var(--site-mono);
 }
 
-.site-nav a {
+.site-nav > a {
   color: var(--in-fg);
   text-decoration: none;
 }
 
-.site-nav a:hover {
+/* A name that opens a list reads as a link, with a chevron after it. */
+.site-nav > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--in-fg);
+  font: inherit;
+  cursor: pointer;
+}
+
+.site-nav > button::after {
+  content: "";
+  inline-size: 0.35em;
+  block-size: 0.35em;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  translate: 0 -25%;
+  rotate: 45deg;
+}
+
+.site-nav > a:hover,
+.site-nav > button:hover {
   color: var(--in-accent);
+}
+
+.site-nav > button:focus-visible {
+  outline: var(--in-ring-width) solid var(--in-ring);
+  outline-offset: var(--in-ring-offset);
 }
 
 .site-stars {

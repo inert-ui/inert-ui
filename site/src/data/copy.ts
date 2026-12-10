@@ -8,16 +8,30 @@ export const site = {
   repository: "https://github.com/inert-ui/inert-ui",
   npm: "https://www.npmjs.com/package/inert-ui",
   kitchenSink: "https://github.com/inert-ui/inert-ui/tree/main/examples/kitchen-sink",
+  // The htmx example, running. Its pages are rendered by a server, so it has an address of its own.
+  htmx: "https://htmx.inertui.dev",
 };
 
 // The repository's link in the top bar of a narrow screen, where Star and npm are not shown.
 export const github = { text: "GitHub", href: site.repository };
 
-export const nav = [
+/** A link of the top bar, or a name that opens a list of links. */
+export type NavItem =
+  | { text: string; href: string }
+  | { text: string; id: string; items: { text: string; href: string }[] };
+
+export const nav: NavItem[] = [
   { text: "Docs", href: "/docs/installation/" },
   { text: "Components", href: "/docs/components/" },
   { text: "Recipes", href: "/docs/recipes/" },
-  { text: "Kitchen sink", href: site.kitchenSink },
+  {
+    text: "Kitchen sink",
+    id: "kitchen-sinks",
+    items: [
+      { text: "htmx", href: site.htmx },
+      { text: "Next.js", href: site.kitchenSink },
+    ],
+  },
 ];
 
 // The theme button's name: the colour scheme a press switches to.
@@ -153,6 +167,11 @@ export const llms = {
       label: "Kitchen sink",
       href: site.kitchenSink,
       line: "A Next.js app that uses every component, with no client component.",
+    },
+    {
+      label: "htmx example",
+      href: site.htmx,
+      line: "A live app that runs the twelve htmx recipes.",
     },
     { label: "npm", href: site.npm, line: "The package." },
   ],
