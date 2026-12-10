@@ -94,11 +94,13 @@ test("the picker opens below a select in the lower half of the window, where it 
   page,
 }) => {
   test.skip(!(await stylesPicker(page)), "this engine shows the native select");
-  await page.goto(withCss("select", "body { padding-block-start: 300px; }"));
+  await page.goto(withCss("select", "body { padding-block-start: 250px; }"));
   const select = await page.locator("#plan").boundingBox();
-  // More room above the select than below it, and room enough below.
-  expect(select?.y).toBeGreaterThan(400);
-  expect(select?.y).toBeLessThan(500);
+  const above = select?.y ?? 0;
+  const below = 800 - above - (select?.height ?? 0);
+  // More room above the select than below it, and room enough below for five rows.
+  expect(above).toBeGreaterThan(below);
+  expect(below).toBeGreaterThan(250);
   await page.locator("#plan").click();
   await expect(page.locator("#plan option").first()).toBeVisible();
   expect(await sides(page)).toEqual({ below: true, above: false });
