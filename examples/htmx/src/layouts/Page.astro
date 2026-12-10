@@ -1,5 +1,5 @@
 ---
-import { Button, Input } from "inert-ui/astro";
+import { Breadcrumb, Button, Input } from "inert-ui/astro";
 
 interface Props {
   title: string;
@@ -37,54 +37,74 @@ const pages = [
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
-    <header class="bar">
-      <a class="brand" href="/">
-        Letters
-      </a>
-      <nav aria-label="Main">
-        {pages.map((page) => (
-          <a href={page.href} aria-current={Astro.url.pathname === page.href ? "page" : undefined}>
-            {page.text}
-          </a>
-        ))}
-      </nav>
-      <!--
-        Every page can look someone up. The suggestions are the browser's own
-        list, filled by the server as you type. Sending the form shows the
-        list of subscribers, filtered.
-      -->
-      <form class="find" action="/" role="search">
-        <Input
-          id="find"
-          type="search"
-          name="q"
-          list="names"
-          autocomplete="off"
-          placeholder="Find a subscriber"
-          aria-label="Find a subscriber"
-          hx-get="/parts/names"
-          hx-trigger="input changed delay:200ms"
-          hx-target="#names"
-        />
-        <datalist id="names"></datalist>
-        <Button type="submit">Find</Button>
-      </form>
-      <!-- How each part is built, and a way back to the data of a first visit. -->
-      <a class="recipes" href={about.recipes}>
-        Recipes
-      </a>
-      <form class="reset" action="/reset" method="post">
-        <Button type="submit" inVariant="ghost" aria-describedby="reset-what">
-          Reset
-        </Button>
-        <span id="reset-what" hidden>
-          Puts the example's data back as it was.
-        </span>
-      </form>
-    </header>
-    <main>
-      <slot />
-    </main>
+    <div class="app">
+      <!-- The side of the app: where you are, and what this app is. -->
+      <aside class="side">
+        <a class="brand" href="/">
+          Letters
+        </a>
+        <nav aria-label="Main">
+          {pages.map((page) => (
+            <a
+              href={page.href}
+              aria-current={Astro.url.pathname === page.href ? "page" : undefined}
+            >
+              {page.text}
+            </a>
+          ))}
+        </nav>
+        <!-- How each part is built, and a way back to the data of a first visit. -->
+        <div class="about">
+          <p>
+            A live example of inert-ui with htmx. What you change is yours alone, kept in a cookie
+            for a day.
+          </p>
+          <div class="row">
+            <a class="in-button" data-variant="link" href={about.recipes}>
+              Recipes
+            </a>
+            <form class="reset" action="/reset" method="post">
+              <Button type="submit" inVariant="secondary" aria-describedby="reset-what">
+                Reset
+              </Button>
+              <span id="reset-what" hidden>
+                Puts the example's data back as it was.
+              </span>
+            </form>
+          </div>
+        </div>
+      </aside>
+
+      <div class="screen">
+        <header class="top">
+          <Breadcrumb inItems={[{ content: "Letters", href: "/" }, title]} />
+          <!--
+            Every page can look someone up. The suggestions are the browser's own
+            list, filled by the server as you type. Sending the form shows the
+            list of subscribers, filtered.
+          -->
+          <form class="find" action="/" role="search">
+            <Input
+              id="find"
+              type="search"
+              name="q"
+              list="names"
+              autocomplete="off"
+              placeholder="Find a subscriber"
+              aria-label="Find a subscriber"
+              hx-get="/parts/names"
+              hx-trigger="input changed delay:200ms"
+              hx-target="#names"
+            />
+            <datalist id="names"></datalist>
+            <Button type="submit">Find</Button>
+          </form>
+        </header>
+        <main>
+          <slot />
+        </main>
+      </div>
+    </div>
     <script>
       import "htmx.org";
       import "../caret.ts";
@@ -136,63 +156,137 @@ const pages = [
     line-height: 1.25;
   }
 
-  /* The bar across the top: the name, the pages, and the search. */
-  .bar {
+  /*
+    The app's shell, as the Next.js kitchen sink has it: a side with the pages,
+    a bar across the top, and the page. One column on a narrow screen.
+  */
+  .app {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-block-size: 100dvh;
+  }
+
+  .side {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: calc(var(--in-space) * 2) calc(var(--in-space) * 6);
-    padding: calc(var(--in-space) * 3) calc(var(--in-space) * 6);
+    gap: calc(var(--in-space) * 2) calc(var(--in-space) * 4);
+    padding: calc(var(--in-space) * 3) calc(var(--in-space) * 4);
     border-block-end: var(--in-border-width) solid var(--in-border);
-    background: var(--in-surface);
+    background: var(--in-fill);
+  }
+
+  /* What the app is, in words, where the side has room for them. */
+  .about {
+    margin-inline-start: auto;
+    color: var(--in-fg-muted);
+    font-size: var(--in-text-sm);
+  }
+
+  .about p {
+    display: none;
+  }
+
+  .about .row {
+    align-items: center;
+    gap: calc(var(--in-space) * 2);
+  }
+
+  @media (width >= 56rem) {
+    .app {
+      grid-template-columns: 15rem minmax(0, 1fr);
+    }
+
+    .side {
+      position: sticky;
+      inset-block-start: 0;
+      flex-direction: column;
+      flex-wrap: nowrap;
+      align-items: stretch;
+      gap: calc(var(--in-space) * 6);
+      box-sizing: border-box;
+      block-size: 100dvh;
+      padding: calc(var(--in-space) * 5) calc(var(--in-space) * 4);
+      border-block-end: 0;
+      border-inline-end: var(--in-border-width) solid var(--in-border);
+      overflow: auto;
+    }
+
+    .side nav {
+      flex-direction: column;
+    }
+
+    /* At the foot of the side. */
+    .about {
+      display: grid;
+      gap: calc(var(--in-space) * 3);
+      margin-block-start: auto;
+      margin-inline-start: 0;
+      padding-inline: calc(var(--in-space) * 3);
+    }
+
+    .about p {
+      display: block;
+    }
+
+    .about .row {
+      justify-content: space-between;
+    }
   }
 
   .brand {
+    padding-inline: calc(var(--in-space) * 3);
     color: var(--in-fg);
     font-size: var(--in-text-lg);
     font-weight: 600;
     text-decoration: none;
   }
 
-  nav[aria-label="Main"] {
+  .side nav {
     display: flex;
+    flex-wrap: wrap;
     gap: var(--in-space);
   }
 
-  nav[aria-label="Main"] a {
+  .side nav a {
     padding: calc(var(--in-space) * 1.5) calc(var(--in-space) * 3);
     border-radius: var(--in-radius);
     color: var(--in-fg-muted);
     text-decoration: none;
   }
 
-  nav[aria-label="Main"] a:hover,
-  nav[aria-label="Main"] [aria-current="page"] {
-    background: var(--in-fill);
+  .side nav a:hover,
+  .side nav [aria-current="page"] {
+    background: var(--in-surface);
     color: var(--in-fg);
   }
 
-  nav[aria-label="Main"] [aria-current="page"] {
+  .side nav [aria-current="page"] {
+    box-shadow: var(--in-shadow-sm);
     font-weight: var(--in-weight-strong);
   }
 
-  .bar a:focus-visible {
+  .side a:focus-visible {
     outline: var(--in-ring-width) solid var(--in-ring);
     outline-offset: var(--in-ring-offset);
   }
 
+  /* The bar across the top: where this page is, and the search. */
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(var(--in-space) * 2) calc(var(--in-space) * 6);
+    padding: calc(var(--in-space) * 2) calc(var(--in-space) * 6);
+    border-block-end: var(--in-border-width) solid var(--in-border);
+    background: var(--in-surface);
+  }
+
   .find {
     display: flex;
+    grid-template-columns: none;
     gap: calc(var(--in-space) * 2);
-    margin-inline-start: auto;
-  }
-
-  .recipes {
-    color: var(--in-fg-muted);
-  }
-
-  .recipes:hover {
-    color: var(--in-fg);
   }
 
   /* On a narrow screen the search has a line of its own. */
@@ -206,14 +300,20 @@ const pages = [
     }
   }
 
-  /* The page under it: one column, as wide as a table reads well. */
+  .screen {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    min-inline-size: 0;
+  }
+
+  /* The page under the bar: one column, as wide as a table reads well. */
   main {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: calc(var(--in-space) * 6);
-    max-inline-size: 64rem;
-    margin-inline: auto;
-    padding: calc(var(--in-space) * 8) calc(var(--in-space) * 6) calc(var(--in-space) * 12);
+    align-content: start;
+    max-inline-size: 68rem;
+    padding: calc(var(--in-space) * 6) calc(var(--in-space) * 6) calc(var(--in-space) * 12);
   }
 
   /* A page's title, the message after an action, and what the page is for at its end. */
