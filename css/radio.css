@@ -6,11 +6,23 @@
     border-radius: 50%;
   }
 
-  :where(.in-radio:checked)::before {
+  /* The dot is always there and is shown when the radio is picked, so it can land on the spring. */
+  :where(.in-radio)::before {
     content: "";
     inline-size: calc(var(--in-icon) * 0.4);
     block-size: calc(var(--in-icon) * 0.4);
     border-radius: 50%;
     background-color: currentColor;
+    opacity: 0;
+    scale: calc(1 - 0.6 * var(--in-motion, 1));
+    transition:
+      opacity var(--in-duration) var(--in-ease),
+      scale calc(var(--in-duration-slow, calc(var(--in-duration) * 2.5)) * var(--in-motion, 1))
+        var(--in-ease-spring);
+  }
+
+  :where(.in-radio:checked)::before {
+    opacity: 1;
+    scale: 1;
   }
 }

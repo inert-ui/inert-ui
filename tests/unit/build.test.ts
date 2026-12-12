@@ -178,8 +178,8 @@ test("the effect behind inOpen is in one file per framework, and nowhere else", 
   const holders: Record<string, string[]> = {
     react: ["Opener.js"],
     solid: ["follow.js"],
-    // Svelte's effect is a rune, which only a component can hold.
-    svelte: ["Dialog.svelte", "Drawer.svelte"],
+    // Svelte's effect is a rune, which only a component can hold: the ones with `inOpen`.
+    svelte: ["Dialog.svelte", "Drawer.svelte", "Menu.svelte", "Popover.svelte"],
     astro: [],
   };
   for (const [target, allowed] of Object.entries(holders)) {
@@ -199,7 +199,7 @@ test("the effect behind inOpen is in one file per framework, and nowhere else", 
 
 test('a Server Component gets no effect: "#opener" gives it a file that says why instead', () => {
   // The React components reach their effects by this name and no other.
-  for (const file of ["Dialog.js", "Drawer.js"]) {
+  for (const file of ["Dialog.js", "Drawer.js", "Popover.js", "Menu.js"]) {
     expect(read(`react/${file}`), file).toContain('from "#opener"');
     expect(read(`react/${file}`), file).not.toContain("./Opener");
   }
@@ -286,6 +286,9 @@ test("the packed tarball holds the build and leaves the repository out", () => {
     "dist/shadow/index.js",
     "dist/shadow/index.d.ts",
     "dist/shadow/styles.js",
+    "dist/commands/index.js",
+    "dist/commands/index.d.ts",
+    "dist/commands/auto.js",
     "dist/solid/index.js",
     "dist/solid/Button.jsx",
     "dist/types/solid.d.ts",

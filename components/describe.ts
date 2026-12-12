@@ -24,6 +24,12 @@ export interface Callback {
    */
   event: string;
   read: Reader;
+  /**
+   * Where the value is read. Without it, from the component's own element.
+   * "target" reads the control inside that changed, for a component that is a
+   * group of controls and hears their event as it bubbles: Tabs, Segmented.
+   */
+  from?: "target";
   doc: string;
 }
 
@@ -101,13 +107,23 @@ export interface Head {
    * last, after the children. Last, so that it is not what takes focus when a
    * dialog opens; the stylesheet puts it in the top corner.
    */
-  close?: { class: `in-${string}`; label: string };
+  close?: {
+    class: `in-${string}`;
+    label: string;
+    /**
+     * The button closes the component by submitting a `<form method="dialog">`
+     * printed around it, in place of pointing at the component by id. For a
+     * component that needs no id otherwise: a Toast.
+     */
+    form?: boolean;
+  };
 }
 
 /**
  * A prop that asks for the component to be open or closed from code. It is the
  * one thing a component does that needs script: when the prop changes, the
- * element's own method is called. Without the prop nothing is added, and
+ * element's own method is called: `showModal()` and `close()` on a dialog,
+ * `showPopover()` and `hidePopover()` on a popover. Without the prop nothing is added, and
  * without script nothing happens. The browser still owns the state: a person
  * can close what the prop opened.
  */
@@ -176,7 +192,7 @@ export interface Description {
   callbacks?: Record<`onIn${string}`, Callback>;
   /** Elements the component takes as a prop and points at itself. */
   wires?: Record<`in${string}`, Wire>;
-  /** A prop that opens and closes the component from code. Only a `<dialog>` has one. */
+  /** A prop that opens and closes the component from code. A `<dialog>` and a popover have one. */
   opens?: Opens;
   inner?: readonly Inner[];
   /**

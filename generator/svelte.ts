@@ -23,6 +23,19 @@ import {
   type Description,
 } from "../components/describe.ts";
 
+/** Default attributes that are booleans in HTML. In a description they are written as HTML writes them: `open: ""`. */
+const BOOLEAN = new Set(["open"]);
+
+/** Where a callback reads its value: the element itself, or the control inside that changed. */
+const READ_FROM = {
+  self: "event.currentTarget",
+  target: "(event.target as HTMLInputElement)",
+} as const;
+
+/** What a callback is handed. Whether something is open is asked of the element: a popover has no `open` property. */
+const reading = (c: { read: string; from?: "target" }): string =>
+  c.read === "open" ? "isOpen(event.currentTarget)" : `${READ_FROM[c.from ?? "self"]}.${c.read}`;
+
 const literal = (value: unknown): string => JSON.stringify(value);
 
 /** Svelte writes a native event as an attribute in lower case: `oninput`. */
@@ -164,7 +177,10 @@ export function svelte(d: Description): string {
     ...(opens ? [`${opens.prop} !== undefined`] : []),
   ];
   const attributes = [
-    ...Object.entries(d.attrs ?? {}).map(([name, value]) => `${name}=${literal(value)}`),
+    ...Object.entries(d.attrs ?? {}).map(([name, value]) =>
+      // Svelte types a boolean attribute as one, so it is written bare.
+      value === "" && BOOLEAN.has(name) ? name : `${name}=${literal(value)}`,
+    ),
     "{...rest}",
     ...(takes === "trigger" ? ["{...trigger?.()}"] : []),
     ...(takes === "control" ? ["{...field?.(rest)}"] : []),
@@ -183,7 +199,7 @@ export function svelte(d: Description): string {
     ...handlers.map((handler) => {
       const mine = callbacks.filter(([, c]) => handlerName(c.event) === handler);
       const passed = mine.map(([prop]) => prop).join(" || ");
-      const calls = mine.map(([prop, c]) => `${prop}?.(event.currentTarget.${c.read});`).join(" ");
+      const calls = mine.map(([prop, c]) => `${prop}?.(${reading(c)});`).join(" ");
       // The consumer's own native handler runs first, and nothing is attached
       // unless a callback was passed.
       return `${handler}={${passed} ? (event) => { ${handler}?.(event); ${calls} } : ${handler}}`;
@@ -225,7 +241,9 @@ export function svelte(d: Description): string {
       ? `{#if ${shown}}${opened}<${d.head.body.element} class=${literal(d.head.body.class)}>${inside}</${d.head.body.element}>{:else}${inside}{/if}`
       : `{#if ${shown}}${opened}{/if}${inside}`;
     if (d.head.close) {
-      inside += `{#if ${shown}}<button class=${literal(d.head.close.class)} type="button" commandfor={target} command="close" aria-label=${literal(d.head.close.label)}></button>{/if}`;
+      inside += d.head.close.form
+        ? `{#if ${shown}}<form method="dialog"><button class=${literal(d.head.close.class)} type="submit" aria-label=${literal(d.head.close.label)}></button></form>{/if}`
+        : `{#if ${shown}}<button class=${literal(d.head.close.class)} type="button" commandfor={target} command="close" aria-label=${literal(d.head.close.label)}></button>{/if}`;
     }
   }
 
@@ -250,6 +268,7 @@ export function svelte(d: Description): string {
   }
 
   // ---- Imports
+  const hearsOpen = callbacks.some(([, c]) => c.read === "open");
   const helpers = [
     ...(wrapsControl ? ["offer", "tie", "type Offered"] : []),
     ...(wrapsControl || label || head.length ? ["present"] : []),
@@ -260,7 +279,9 @@ export function svelte(d: Description): string {
     wired || wrapsControl ? `import type { Snippet } from "svelte";` : "",
     `import type { SvelteHTMLElements } from "svelte/elements";`,
     helpers.length ? `import { ${helpers.join(", ")} } from "./context.ts";` : "",
-    opens ? `import { setOpen } from "./open.ts";` : "",
+    opens || hearsOpen
+      ? `import { ${[...(hearsOpen ? ["isOpen"] : []), ...(opens ? ["setOpen"] : [])].join(", ")} } from "./open.ts";`
+      : "",
     wired ? `import Trigger from "./Trigger.svelte";` : "",
     ...stylesheets(d).map((file) => `import "../../css/${file}";`),
   ].filter(Boolean);

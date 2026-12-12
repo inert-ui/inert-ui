@@ -23,6 +23,8 @@ The principles come first: [principles.md](principles.md). Naming is in [convent
 | 28 Nov 2026 | No code is kept as a string inside the generator. Helpers are ordinary files in `generator/runtime/`. | They are type-checked, linted and formatted where they are written. |
 | 28 Nov 2026 | The HTML and CSS follow Chrome's modern-web-guidance where it fits the rules. Where a guide needs script, a polyfill or something below the support rule, the rules win. | |
 | 30 Nov 2026 | Web components are a place to use the library, not a fifth set of components. `inert-ui/shadow` gives a shadow root the stylesheet. There is no `<in-button>`. | A custom tag is not the native element. |
+| 12 Dec 2026 | 0.1.1 is the base 1.0 is built on. The library is four small things that compose: HTML holds the state, CSS and the tokens hold the look, the browser's own API does the behaviour, and script is the last and optional layer. Each can be used without the next. | Asked for by the maintainer: a foundation that lasts, as small tools do, for server pages and client apps alike. |
+| 12 Dec 2026 | The optional script is commands, not custom elements. `inert-ui/commands` answers a few commands of the page's own (`command="--in-copy"`) for what HTML cannot do yet. A command of your own is one function, or the platform's `command` event with no module at all. | HTML already has the extension point: a button, `commandfor`, and a command that starts with `--`. The markup stays HTML, nothing wraps it, and it reads the same in every framework. This replaces the earlier proposal of a custom element around working markup. |
 
 ## Naming
 
@@ -55,6 +57,9 @@ The principles come first: [principles.md](principles.md). Naming is in [convent
 | 7 Dec 2026 | In React, `inOpen` and `onInOpenChange` need a client component, as every callback does. The library still has no `"use client"`: the effect is reached through `#opener` in `package.json`, and a Server Component gets a file that throws with the reason. | Tried first: a client component inside the library, so that a Server Component could pass `inOpen`. Next.js 16 sends every client file a Server Component imports, rendered or not, so each page with a Dialog got 0.6 kB of the library. This way a page a server renders still gets none. |
 | 7 Dec 2026 | In Astro `inOpen` is read once: the dialog is marked `data-open`, and a page that prints one gets a script that opens what is marked. | An Astro component has no state to follow. |
 | 7 Dec 2026 | `onInOpenChange` on Dialog, Drawer and ConfirmDialog, from the `toggle` event. It is the one callback a Dialog has: it reports the browser's state, not a button. | The app's state has to hear when a person closes the dialog. |
+| 12 Dec 2026 | One way to ask and one way to hear, for each of three kinds of state. Open: `inOpen` and `onInOpenChange`. Checked: the native `checked` and `onInCheckedChange`. Value: the native `value` and `onInValueChange`. The same on every component and in every framework. | A client app has to be able to use the library as easily as a server page does. A reader learns it once. |
+| 12 Dec 2026 | `inOpen` and `onInOpenChange` on Popover and Menu, through `showPopover()` and `hidePopover()`. It is the same effect file as the dialogs', and still the only one. `onInOpenChange` on Details and Toast, which take the native `open`. | The second prop like `inOpen` was the maintainer's to decide (rule 7), and it was asked for as part of the state contract. HTML has no attribute that opens a popover either. |
+| 12 Dec 2026 | A component that is a group of controls hears them as their event bubbles: `onInValueChange` on Tabs and Segmented reads the control that changed. | One callback on the group, not one on every radio. |
 
 ## Frameworks
 
@@ -84,6 +89,12 @@ The principles come first: [principles.md](principles.md). Naming is in [convent
 | 30 Nov 2026 | Every component has plain HTML to copy, in `snippets/`. | Plain HTML is a first-class way to use the library. |
 | 30 Nov 2026 | Dialog and Drawer print a close button in the corner whenever they print their header. It is the last element, so the first field still takes focus. `inBackdrop="blur"` swaps the dark veil for a blurred one. | |
 | 30 Nov 2026 | Ten components that only show something were added after shadcn's: Alert, Card, Empty, Item, Avatar, Kbd, Progress, Skeleton, Spinner, Pagination. What of shadcn's needs script (Tabs, Toast, Combobox, Command) was left out. | |
+| 12 Dec 2026 | Tabs are radios: a Tab, then its TabPanel, then the next Tab, and a flex row puts the tabs first. Segmented is a radio group. Toggle is a checkbox drawn as a button. None claims a role it cannot keep. | Arrow keys, form submission and the state come from the browser. A tab list or a toggle button would need script for each. |
+| 12 Dec 2026 | The line under the picked tab and the thumb of a Segmented are one element each, anchored to the picked option with CSS anchor positioning, so they glide when another is picked. Without anchoring the option draws its own. | Anchor positioning with `anchor-scope` is Baseline since January 2026. |
+| 12 Dec 2026 | A Toast is a `<dialog open>` that is not modal, printed by the server, in a fixed Toaster. Its close button is a `<form method="dialog">`. `inDismiss="auto"` fades it out on a CSS clock that stops while it is hovered or holds focus. | A dialog is the one element that is open at load with an attribute and closes with no script. A popover cannot be open when the page loads. |
+| 12 Dec 2026 | Meter, ButtonGroup, InputGroup and ScrollArea are added. A ScrollArea's edges fade by a scroll-driven animation of a mask, with no fallback but sharp edges. A number field is an InputGroup and two commands. | Parity with Base UI and shadcn for what the platform can do. |
+| 12 Dec 2026 | An Alert's tone is a small drawn mark, a faint tint and a border a shade toward the colour. The title stays in the text colour. `info` joins `danger`, `success` and `warning`. A Toast draws its tone the same way. | A block of colour reads as an error whatever it says. |
+| 12 Dec 2026 | A Dialog's footer runs edge to edge under a line, on a tinted ground, and its title is larger and heavier. Both read tokens of their own. A closing form written straight into a Dialog is drawn as its footer. | Asked for by the maintainer. |
 
 ## Styling
 
@@ -97,6 +108,11 @@ The principles come first: [principles.md](principles.md). Naming is in [convent
 | 27 Nov 2026 | The support rule is enforced by lint. Every enhancement is named in `eslint.config.ts` with what happens without it. | |
 | 27 Nov 2026 | Every token in a theme file has a comment saying what it controls. Ledger is the worked example. | A theme can be read and copied without the docs open. |
 | 30 Nov 2026 | The default theme has colour: an indigo accent, neutrals with a trace of it. Button has `secondary`, `outline` and `link`, each worked out from `--in-accent`. | Still 40 tokens. |
+| 12 Dec 2026 | Still 40 system tokens. `--in-ease-spring` takes the place of `--in-backdrop-blur`, which is now read with a fallback. | The count is what the README and the site say, and it is a budget. The blur was read in one place and can be worked out from `--in-space`. |
+| 12 Dec 2026 | Optional tokens: a stylesheet may read a token that is declared nowhere, with its fallback written where it is read. Role tokens are read across components (`--in-overlay`, `--in-info`, `--in-heading-font`, `--in-duration-slow`, `--in-motion`, `--in-press`). Component tokens belong to one (`--in-dialog-footer-bg`). | Finer control without a longer list to learn. Nothing is worked out ahead on `:root`, so an element that sets a token restyles what is inside it. The fallback reads as documentation in the browser's inspector. |
+| 12 Dec 2026 | `docs/tokens.md` is written from the CSS by `pnpm tokens`. A test fails when it is out of date, or when one token has two fallbacks. | A list kept by hand goes stale. |
+| 12 Dec 2026 | Motion is one curve and two speeds. `--in-ease` is `cubic-bezier(0.2, 0.8, 0.2, 1)`. A state arrives in `--in-duration` and leaves in `--in-duration-slow`, 2.5 times as long: the short time is on the state's rule and the long one on the resting rule. A surface leaves faster than it came. What lands uses `--in-ease-spring`. Only named properties are transitioned. | From the thread the maintainer gave: the curve matters more than the keyframes, 150ms in and 400ms out, and `transition: all` is the giveaway of a default. |
+| 12 Dec 2026 | Reduced motion turns movement off and keeps the fades. `--in-motion` is the one dial every distance and every moving duration is multiplied by, and `base.css` sets it to `0` on each component. It replaces setting `--in-duration` to near zero. | It answers the roadmap's open question: a fade is not motion, and losing it made an open dialog pop. A theme still cannot bring movement back. |
 
 ## Rejected
 
@@ -109,3 +125,6 @@ The principles come first: [principles.md](principles.md). Naming is in [convent
 | 26 Nov 2026 | `onReturn` on Dialog | The name and its value were not self-explanatory. |
 | 28 Nov 2026 | A `DialogClose` shortcut | One line of HTML already does it. |
 | 28 Nov 2026 | Fieldset's `inLegend` | Not taken. A `<legend>` is written by hand. |
+| 12 Dec 2026 | Registering the colour tokens with `@property` | A registered colour resolves `light-dark()` where it is declared, so a dark section inside a light page would stay light. |
+| 12 Dec 2026 | A whole palette worked out from one seed colour on `:root` | A value worked out on `:root` does not follow a token set further down, so a part of a page could not have its own accent. |
+| 12 Dec 2026 | An ARIA tab list, and a toggle button with `aria-pressed` | Each needs script to keep its promise. Radios and a checkbox keep theirs. |

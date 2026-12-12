@@ -31,9 +31,12 @@
   }
 
   :where(.in-empty-header > :is(h1, h2, h3, h4)) {
+    font-family: var(--in-heading-font, var(--in-font));
     font-size: var(--in-text-lg);
-    font-weight: var(--in-weight-strong);
+    font-weight: var(--in-heading-weight, 600);
     line-height: 1.25;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
   }
 
   :where(.in-empty-header > p) {

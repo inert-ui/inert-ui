@@ -58,9 +58,12 @@ Modern HTML does the magic: it opens the modal, moves focus in, closes on Esc an
 ```tsx
 <Select name="plan" />                             // submits with the form
 <Select name="plan" onInValueChange={setPlan} />   // or handle it in the browser
+<Popover inOpen={open} onInOpenChange={setOpen} /> // or open it from your own state
 ```
 
 Native HTML props keep their names. `in` is the prefix for the library's own. It reads a bit weird, but you never have to guess what's native.
+
+One way to ask and one way to hear, on every component: [state and callbacks](https://inertui.dev/docs/state/). What HTML can't do yet, like copying to the clipboard, is a [command](https://inertui.dev/docs/commands/) on a button: `command="--in-copy"`.
 
 ## Your favourite framework
 
@@ -100,6 +103,8 @@ The same parts make [server-driven UI](https://inertui.dev/docs/server-driven-ui
 
 40 CSS variables that set the look; everything else is derived. Set them by hand, or let your agent map your `DESIGN.md` onto them.
 
+Motion is part of it: one curve and two speeds. A hover arrives in 150 ms and leaves in 375.
+
 ```css
 :root {
   --in-accent: #0b5fff;
@@ -127,6 +132,7 @@ A heavy client-side app, where the UX depends on `document`, `window` or `localS
 ## More
 
 * [Styling and the 40 variables](https://inertui.dev/docs/styling/)
+* [State and callbacks](https://inertui.dev/docs/state/)
 * [Cheatsheet](CHEATSHEET.md)
 * [Principles](docs/principles.md)
 * [Roadmap](ROADMAP.md)

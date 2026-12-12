@@ -75,15 +75,20 @@ test.describe("the home page, with scripting off", () => {
     expect(await ground("light")).not.toBe(await ground("dark"));
   });
 
-  test("under the sheet is a note on styling, and the footer says whose it is and where to contribute", async ({
+  test("under the sheet are notes on styling, motion and JavaScript, and the footer says whose it is and where to contribute", async ({
     page,
   }) => {
     await page.goto("/");
-    await expect(page.getByRole("link", { name: "How styling works" })).toHaveAttribute(
-      "href",
-      "/docs/styling/",
-    );
-    await expect(page.locator(".home-styling pre")).toContainText("--in-accent");
+    // Each note is a line, a sentence, the code that does it and where to read on.
+    for (const [link, href, code] of [
+      ["How styling works", "/docs/styling/", "--in-accent"],
+      ["How motion works", "/docs/styling/#motion", "--in-duration"],
+      ["State and callbacks", "/docs/state/", "onInOpenChange"],
+    ] as const) {
+      const note = page.locator(".home-styling").filter({ hasText: link });
+      await expect(note.getByRole("link", { name: link })).toHaveAttribute("href", href);
+      await expect(note.locator("pre")).toContainText(code);
+    }
     const footer = page.locator(".site-footer");
     await expect(footer).toContainText("Vlad Shulha");
     await expect(footer.getByRole("link", { name: "Contribute on GitHub" })).toHaveAttribute(
@@ -819,4 +824,59 @@ test("a page asks for its two typefaces at once, and the browser may keep them",
   expect(headers).toMatch(
     /^\/_astro\/\*\n {2}Cache-Control: public, max-age=31536000, immutable$/m,
   );
+});
+
+// On a narrow screen the top bar has no room for its links. One button opens
+// them in the library's own Drawer, with no script.
+test.describe("a narrow screen, with scripting off", () => {
+  test.use({ javaScriptEnabled: false, viewport: { width: 390, height: 800 } });
+
+  test("the home page has a menu button that opens the links of the top bar", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator(".site-nav")).toBeHidden();
+    const open = page.getByRole("button", { name: "Menu" });
+    await expect(open).toBeVisible();
+    await open.click();
+    const menu = page.getByRole("dialog", { name: "inert-ui" });
+    await expect(menu).toBeVisible();
+    await expect(menu.getByRole("link", { name: "Docs" })).toHaveAttribute(
+      "href",
+      "/docs/installation/",
+    );
+    await expect(menu.getByRole("link", { name: "Components" })).toBeVisible();
+    await expect(menu.getByRole("link", { name: "GitHub" })).toHaveAttribute(
+      "href",
+      site.repository,
+    );
+    // Nothing is wider than the screen.
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
+    await menu.getByRole("button", { name: "Close" }).click();
+    await expect(menu).toBeHidden();
+  });
+
+  test("a docs page keeps the one menu button it had: the sidebar's", async ({ page }) => {
+    await page.goto("/docs/installation/");
+    await expect(page.locator(".site-burger")).toBeHidden();
+  });
+});
+
+test("State and Commands are pages of the docs, and each links to the other", async ({ page }) => {
+  await page.goto("/docs/state/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("State and callbacks");
+  await expect(
+    page.getByRole("main").getByRole("link", { name: "Commands", exact: true }),
+  ).toHaveAttribute("href", "/docs/commands/");
+  await page.goto("/docs/commands/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Commands");
+  await expect(page.getByRole("main")).toContainText("--in-copy");
+});
+
+test("Styling lists the optional variables that several components read", async ({ page }) => {
+  await page.goto("/docs/styling/");
+  const table = page.getByRole("table").filter({ hasText: "--in-overlay" });
+  await expect(table).toContainText("--in-heading-font");
+  await expect(table).toContainText("--in-motion");
+  await expect(page.getByRole("heading", { name: "Motion", exact: true })).toBeVisible();
 });

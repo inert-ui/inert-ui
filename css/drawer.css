@@ -26,25 +26,39 @@
     border-radius: 0;
     border-start-start-radius: var(--in-dialog-radius, var(--in-radius-lg));
     border-end-start-radius: var(--in-dialog-radius, var(--in-radius-lg));
+    /* A sheet slides the whole way, so it takes the slow time, and it never grows as a Dialog does. */
+    scale: 1;
+    transition-duration: var(--in-duration-slow, calc(var(--in-duration) * 2.5));
 
     @starting-style {
-      translate: 100% 0;
+      translate: calc(100% * var(--in-motion, 1)) 0;
+      scale: 1;
     }
   }
 
   :where(.in-drawer:not([open])) {
-    translate: 100% 0;
+    translate: calc(100% * var(--in-motion, 1)) 0;
+    scale: 1;
+    transition-duration: calc(var(--in-duration) * 1.5);
+  }
+
+  :where(.in-drawer)::backdrop {
+    transition-duration: var(--in-duration-slow, calc(var(--in-duration) * 2.5));
+  }
+
+  :where(.in-drawer:not([open]))::backdrop {
+    transition-duration: calc(var(--in-duration) * 1.5);
   }
 
   /* There is no logical `translate`, so the other writing direction is spelled out. */
   :where(.in-drawer:dir(rtl)) {
     @starting-style {
-      translate: -100% 0;
+      translate: calc(-100% * var(--in-motion, 1)) 0;
     }
   }
 
   :where(.in-drawer:dir(rtl):not([open])) {
-    translate: -100% 0;
+    translate: calc(-100% * var(--in-motion, 1)) 0;
   }
 
   /* The start edge. */
@@ -57,22 +71,22 @@
     border-end-end-radius: var(--in-dialog-radius, var(--in-radius-lg));
 
     @starting-style {
-      translate: -100% 0;
+      translate: calc(-100% * var(--in-motion, 1)) 0;
     }
   }
 
   :where(.in-drawer[data-side="start"]:not([open])) {
-    translate: -100% 0;
+    translate: calc(-100% * var(--in-motion, 1)) 0;
   }
 
   :where(.in-drawer[data-side="start"]:dir(rtl)) {
     @starting-style {
-      translate: 100% 0;
+      translate: calc(100% * var(--in-motion, 1)) 0;
     }
   }
 
   :where(.in-drawer[data-side="start"]:dir(rtl):not([open])) {
-    translate: 100% 0;
+    translate: calc(100% * var(--in-motion, 1)) 0;
   }
 
   /* The bottom edge: as wide as the screen, and as tall as what it holds. */
@@ -89,11 +103,19 @@
     border-start-end-radius: var(--in-dialog-radius, var(--in-radius-lg));
 
     @starting-style {
-      translate: 0 100%;
+      translate: 0 calc(100% * var(--in-motion, 1));
     }
   }
 
   :where(.in-drawer[data-side="bottom"]:not([open])) {
-    translate: 0 100%;
+    translate: 0 calc(100% * var(--in-motion, 1));
+  }
+
+  /* Without `overlay` a closing drawer drops out of the top layer at once. Close it at once too. */
+  @supports not (overlay: auto) {
+    :where(.in-drawer:not([open])),
+    :where(.in-drawer:not([open]))::backdrop {
+      transition-duration: 0s;
+    }
   }
 }

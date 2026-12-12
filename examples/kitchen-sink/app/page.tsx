@@ -6,6 +6,7 @@ import {
   Badge,
   Breadcrumb,
   Button,
+  ButtonGroup,
   Calendar,
   Card,
   Checkbox,
@@ -18,23 +19,35 @@ import {
   Empty,
   HoverCard,
   Input,
+  InputGroup,
+  InputGroupText,
   Item,
   Kbd,
   Menu,
   MenuItem,
   MenuLink,
+  Meter,
   Option,
   Pagination,
   Popover,
   Progress,
+  ScrollArea,
+  Segment,
+  Segmented,
   Select,
   Separator,
   Skeleton,
   Slider,
   Spinner,
   Switch,
+  Tab,
   Table,
   TableScroll,
+  TabPanel,
+  Tabs,
+  Toast,
+  Toaster,
+  Toggle,
   Tooltip,
 } from "inert-ui/react";
 import { removeEveryone, removeSelected, startAgain } from "./actions";
@@ -52,6 +65,18 @@ const many = (query: Query, name: string): string[] => {
   return Array.isArray(value) ? value : value ? [value] : [];
 };
 
+/** What happened lately, for a list long enough to scroll. */
+const ACTIVITY: [what: string, when: string][] = [
+  ["Welcome series sent", "Today, 09:00"],
+  ["Anna Kowalska joined", "Yesterday"],
+  ["Weekly digest sent", "Monday"],
+  ["Jan Nowak changed plan to Pro", "Monday"],
+  ["List imported: 240 addresses", "Last week"],
+  ["Segment created: Active this month", "Last week"],
+  ["Piotr Wiśniewski invited", "Two weeks ago"],
+  ["Workspace created", "A month ago"],
+];
+
 const ERRORS: Record<string, string> = {
   taken: "That address is already on the list.",
   missing: "Fill in a name, an email address and a plan.",
@@ -66,6 +91,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
   const since = one(query, "since");
   const least = Number(one(query, "least")) || 0;
   const error = ERRORS[one(query, "add-error")];
+  const often = one(query, "often");
+  const days = many(query, "day");
 
   const subscribers = all()
     .filter((s) => s.name.toLowerCase().includes(q))
@@ -94,6 +121,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
         <Card inTitle="Pro plan" inDescription="20,000 messages a month, 5 seats.">
           <Progress value={sent} max={20000} aria-label="Messages sent this month" />
           <p className="muted">{sent.toLocaleString("en")} of 20,000 messages sent this month.</p>
+          {/* A known amount in a known range. Past `high` the browser calls it poor, and the bar says so. */}
+          <Meter value={3} max={5} low={3} high={4} optimum={1} aria-label="Seats taken" />
+          <p className="muted">3 of 5 seats taken.</p>
           <footer>
             <Button inVariant="link">Compare</Button>
             <Button inVariant="secondary">Upgrade</Button>
@@ -221,17 +251,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
             </section>
           ) : null}
 
-          {one(query, "added") ? (
-            <p className="note" role="status">
-              {one(query, "added")} was added.
-            </p>
-          ) : null}
-          {one(query, "removed") ? (
-            <p className="note" role="status">
-              Removed: {one(query, "removed")}.
-            </p>
-          ) : null}
-
           <div className="columns">
             <div className="stack">
               <section aria-label="The list">
@@ -356,6 +375,85 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
                 </div>
               </section>
 
+              <section id="settings">
+                <h2>Settings</h2>
+                {/* The tabs are radios, so the form sends which one is open, and the
+                    server prints the page back with that tab open. */}
+                <form className="panel settings" action="/#settings">
+                  <Tabs>
+                    <Tab
+                      name="tab"
+                      value="sending"
+                      defaultChecked={one(query, "tab") !== "activity"}
+                      inLabel="Sending"
+                    />
+                    <TabPanel>
+                      <div className="stack">
+                        {/* An input with what is not typed joined to its end. */}
+                        <InputGroup>
+                          <Input
+                            name="sender"
+                            aria-label="Sender address"
+                            defaultValue={one(query, "sender") || "hello"}
+                          />
+                          <InputGroupText>@letters.example</InputGroupText>
+                        </InputGroup>
+                        {/* One of a few: a radio group, with a thumb that slides to the one picked. */}
+                        <Segmented aria-label="How often">
+                          <Segment
+                            name="often"
+                            value="daily"
+                            defaultChecked={often === "daily"}
+                            inLabel="Daily"
+                          />
+                          <Segment
+                            name="often"
+                            value="weekly"
+                            defaultChecked={often !== "daily" && often !== "monthly"}
+                            inLabel="Weekly"
+                          />
+                          <Segment
+                            name="often"
+                            value="monthly"
+                            defaultChecked={often === "monthly"}
+                            inLabel="Monthly"
+                          />
+                        </Segmented>
+                        {/* Buttons that stay pressed are checkboxes, joined into one. */}
+                        <ButtonGroup aria-label="Send on">
+                          {["Mon", "Tue", "Wed", "Thu", "Fri"].map((day) => (
+                            <Toggle
+                              key={day}
+                              name="day"
+                              value={day}
+                              defaultChecked={days.length ? days.includes(day) : day === "Tue"}
+                              inLabel={day}
+                            />
+                          ))}
+                        </ButtonGroup>
+                        <div className="row">
+                          <Button type="submit">Save settings</Button>
+                        </div>
+                      </div>
+                    </TabPanel>
+                    <Tab
+                      name="tab"
+                      value="activity"
+                      defaultChecked={one(query, "tab") === "activity"}
+                      inLabel="Activity"
+                    />
+                    <TabPanel>
+                      {/* The browser's own scrolling. The edges fade while there is more past them. */}
+                      <ScrollArea tabIndex={0} role="region" aria-label="Activity">
+                        {ACTIVITY.map(([what, when]) => (
+                          <Item key={what} inTitle={what} inDescription={when} />
+                        ))}
+                      </ScrollArea>
+                    </TabPanel>
+                  </Tabs>
+                </form>
+              </section>
+
               <section>
                 <h2>Questions</h2>
                 {/* One open at a time: the questions share a name the Accordion makes. */}
@@ -400,11 +498,6 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
             <aside className="rail">
               <section>
                 <h2>Next newsletter</h2>
-                {one(query, "send") ? (
-                  <p className="note" role="status">
-                    The next newsletter goes out on {one(query, "send")}.
-                  </p>
-                ) : null}
                 {/* A radio for each day, so the date is a plain form field. The arrows
             are links to the month before and after. */}
                 <form className="row" action="/">
@@ -453,6 +546,22 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
           </div>
         </main>
       </div>
+
+      {/* What the last action did. The server prints each toast open, and its
+          button closes it with no script. */}
+      <Toaster role="status">
+        {one(query, "added") ? (
+          <Toast inVariant="success" inTitle={`${one(query, "added")} was added.`} />
+        ) : null}
+        {one(query, "removed") ? <Toast inTitle={`Removed: ${one(query, "removed")}.`} /> : null}
+        {one(query, "send") ? (
+          <Toast
+            inVariant="info"
+            inTitle={`The next newsletter goes out on ${one(query, "send")}.`}
+          />
+        ) : null}
+        {often ? <Toast inVariant="success" inTitle="Settings saved." /> : null}
+      </Toaster>
 
       {/* One question, two buttons, and a server action behind the second. */}
       <ConfirmDialog

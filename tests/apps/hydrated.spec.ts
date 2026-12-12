@@ -221,3 +221,61 @@ test("a ConfirmDialog takes inOpen and onInOpenChange as a Dialog does", async (
   await expect(confirm).toBeHidden();
   await expect(page.locator("#leaving")).toHaveText("false");
 });
+
+// The same two props on a popover: `inOpen` asks, the browser owns whether it
+// is open, and `onInOpenChange` says when that changed.
+test("inOpen shows a popover from the app's state and hides it again", async ({ page }) => {
+  await page.goto("/");
+  await hydrated(page);
+  const hint = page.locator("#hint-popover");
+  await expect(hint).toBeHidden();
+
+  await page.getByRole("button", { name: "Show hint" }).click();
+  await expect(hint).toBeVisible();
+  expect(await hint.evaluate((popover) => popover.matches(":popover-open"))).toBe(true);
+  await expect(page.locator("#hint")).toHaveText("true");
+
+  // Closed by the state alone.
+  await hint.getByRole("button", { name: "Got it" }).click();
+  await expect(hint).toBeHidden();
+  await expect(page.locator("#hint")).toHaveText("false");
+});
+
+test("a person can close the popover inOpen opened, and the app hears of it", async ({ page }) => {
+  await page.goto("/");
+  await hydrated(page);
+  const hint = page.locator("#hint-popover");
+  const show = page.getByRole("button", { name: "Show hint" });
+  await show.click();
+  await expect(hint).toBeVisible();
+
+  await page.keyboard.press("Escape");
+  await expect(hint).toBeHidden();
+  await expect(page.locator("#hint")).toHaveText("false");
+
+  // The state changed, so asking again opens it again.
+  await show.click();
+  await expect(hint).toBeVisible();
+});
+
+test("a group's callback gets the value of the tab that was picked", async ({ page }) => {
+  await page.goto("/");
+  await hydrated(page);
+  await expect(page.locator("#tab")).toHaveText("one");
+  await expect(page.getByText("First panel")).toBeVisible();
+
+  await page.getByText("Two", { exact: true }).click();
+  await expect(page.locator("#tab")).toHaveText("two");
+  await expect(page.getByText("Second panel")).toBeVisible();
+  await expect(page.getByText("First panel")).toBeHidden();
+});
+
+test("a Details says when it opens and when it closes", async ({ page }) => {
+  await page.goto("/");
+  await hydrated(page);
+  await expect(page.locator("#disclosed")).toHaveText("false");
+  await page.getByText("More about this").click();
+  await expect(page.locator("#disclosed")).toHaveText("true");
+  await page.getByText("More about this").click();
+  await expect(page.locator("#disclosed")).toHaveText("false");
+});

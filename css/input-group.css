@@ -1,0 +1,76 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  An input with something at either end, joined into one control: a fixed
+  piece of text such as `https://` or `kg`, or a Button. The input keeps its
+  own focus ring and takes the room that is left.
+*/
+@layer inert.components {
+  :where(.in-input-group) {
+    display: flex;
+    isolation: isolate;
+    inline-size: 100%;
+  }
+
+  /* Text that is not typed: the start of an address, a unit, a currency. */
+  :where(.in-input-group-text) {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    box-sizing: border-box;
+    min-block-size: var(--in-control);
+    padding-inline: calc(var(--in-space) * 3 * var(--in-density));
+    border: var(--in-border-width) solid var(--in-input-border, var(--in-border));
+    background-color: var(--in-fill);
+    color: var(--in-fg-muted);
+    font-family: var(--in-font);
+    font-size: var(--in-text);
+    line-height: var(--in-leading);
+    white-space: nowrap;
+  }
+
+  @media (pointer: coarse) {
+    :where(.in-input-group-text) {
+      min-block-size: max(var(--in-control), var(--in-hit));
+    }
+  }
+}
+
+/* It reaches into what it holds, so these rules hold whatever order the files were loaded in. */
+@layer inert.context {
+  :where(.in-input-group > *) {
+    border-radius: 0;
+  }
+
+  :where(.in-input-group > :is(.in-input, .in-select)) {
+    flex: 1 1 0;
+    min-inline-size: 0;
+  }
+
+  :where(.in-input-group > .in-button) {
+    flex: none;
+    box-shadow: none;
+  }
+
+  :where(.in-input-group > * + *) {
+    margin-inline-start: calc(var(--in-border-width) * -1);
+  }
+
+  :where(.in-input-group > :first-child) {
+    border-start-start-radius: var(--in-radius);
+    border-end-start-radius: var(--in-radius);
+  }
+
+  :where(.in-input-group > :last-child) {
+    border-start-end-radius: var(--in-radius);
+    border-end-end-radius: var(--in-radius);
+  }
+
+  :where(.in-input-group > :is(:hover, :focus-visible)) {
+    z-index: 1;
+  }
+
+  :where(.in-input-group > .in-button:active) {
+    scale: 1;
+  }
+}

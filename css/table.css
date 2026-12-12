@@ -52,11 +52,13 @@
   }
 
   :where(.in-table tbody tr) {
-    transition: background-color var(--in-duration) var(--in-ease);
+    transition: background-color var(--in-duration-slow, calc(var(--in-duration) * 2.5))
+      var(--in-ease);
   }
 
   :where(.in-table tbody tr:hover) {
     background-color: color-mix(in oklab, var(--in-fill) 60%, transparent);
+    transition-duration: var(--in-duration);
   }
 
   :where(.in-table[data-variant="zebra"] tbody tr:nth-child(even)) {

@@ -1,0 +1,57 @@
+---
+title: State and callbacks
+description: How to read and set what a component holds from your own code. One way to ask and one way to hear, the same on every component and in every framework.
+head:
+  - tag: title
+    content: State and callbacks, from server to client | inert-ui
+---
+
+A component holds no state. The browser does: whether a dialog is open, which tab is picked, whether a box is ticked. That is why a component renders the same on a server and in a browser.
+
+When your own code needs that state, there is one way to ask for it and one way to hear it change. It is the same on every component, in React, Solid and Svelte.
+
+## Three kinds of state
+
+| State | Ask | Hear | Components |
+|---|---|---|---|
+| Open | `inOpen` | `onInOpenChange(open)` | Dialog, Drawer, ConfirmDialog, Popover, Menu. Details and Toast take the native `open` and have the callback. |
+| Checked | native `checked`, `defaultChecked` | `onInCheckedChange(checked)` | Checkbox, Switch, Toggle |
+| Value | native `value`, `defaultValue` | `onInValueChange(value)` | Input, Textarea, Select, Slider, DatePicker, Calendar, Tabs, Segmented |
+
+The rules:
+
+- **A callback hands back the value, not the event.** `true` or `false`, or a string. The native events are still there: `onChange`, `onToggle`.
+- **Nothing is attached until you pass it.** A page that passes no callback ships no handler.
+- **To ask is a request.** `inOpen` opens or closes the element, and the browser still owns the state. A person can close what you opened, and `onInOpenChange` tells you.
+- **Where HTML already has an attribute, that is the one.** `value`, `checked` and `open` on a Details keep their names and meanings. `inOpen` exists because HTML has no attribute that opens a modal dialog or a popover.
+
+## From the server to the client, one line at a time
+
+A page a server renders needs none of this. When one part becomes interactive, only that part changes:
+
+```tsx
+// On the server: the browser keeps which tab is open, and a form sends it.
+<Tabs>
+  <Tab name="view" value="list" inLabel="List" defaultChecked />
+  <TabPanel>…</TabPanel>
+  <Tab name="view" value="board" inLabel="Board" />
+  <TabPanel>…</TabPanel>
+</Tabs>
+```
+
+```tsx
+// In a client component: the same markup, and your state hears the change.
+<Tabs onInValueChange={setView}>…</Tabs>
+```
+
+```tsx
+// Open a popover from your own state, and hear when a person closes it.
+<Popover inOpen={open} onInOpenChange={setOpen}>…</Popover>
+```
+
+## By framework
+
+- **React.** A callback or `inOpen` needs a client component, as any handler does. Without them the component stays a Server Component. See [React and Next.js](/docs/react/).
+- **Solid and Svelte.** The same props. See [Solid](/docs/solid/) and [Svelte](/docs/svelte/).
+- **Astro.** An Astro component runs on the server only, so it has no callbacks. `inOpen` is read once: the dialog or the popover opens when the page loads.
+- **Plain HTML and htmx.** The state is the DOM's, so the platform's own API is the API: `dialog.showModal()`, `popover.showPopover()`, `input.checked`, and the `toggle` and `change` events. For what HTML cannot do yet, see [Commands](/docs/commands/).

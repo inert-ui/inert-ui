@@ -11,6 +11,13 @@ export default [
     element: "details",
     class: "in-details",
     css: "details.css",
+    callbacks: {
+      onInOpenChange: {
+        event: "toggle",
+        read: "open",
+        doc: "Called with `true` when it opens and `false` when it closes. To open it from code, set the native `open`.",
+      },
+    },
     head: {
       element: "summary",
       parts: {

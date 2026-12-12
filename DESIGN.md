@@ -77,22 +77,26 @@ Put it anywhere after the library's stylesheet, with any selector. The library's
 | `--in-ring-width` | `2px` | Focus ring. |
 | `--in-ring-offset` | `2px` | Gap between a control and its ring, so the ring reads on any fill. |
 
-## Depth (4)
+## Depth (3)
+
+Each shadow is a few soft layers: one close and sharp, the rest wide and faint. The values are in `css/tokens.css`.
 
 | Token | Value | Why |
 |---|---|---|
-| `--in-shadow-sm` | `0 1px 2px oklch(0 0 0 / 0.06)` | Buttons. Barely there. |
-| `--in-shadow` | `0 4px 12px oklch(0 0 0 / 0.1)` | Pickers and popovers. |
-| `--in-shadow-lg` | `0 16px 48px oklch(0 0 0 / 0.18)` | Dialogs. |
-| `--in-backdrop-blur` | `0.5rem` | How much the page is blurred behind a dialog that asks for the blurred backdrop (`inBackdrop="blur"`, `data-backdrop="blur"`). It does nothing to the dark veil. |
+| `--in-shadow-sm` | two layers, 1 to 3px | Buttons and cards. Barely there. |
+| `--in-shadow` | three layers, up to 28px | Pickers, popovers and toasts. |
+| `--in-shadow-lg` | three layers, up to 72px | Dialogs. |
 
-## Motion (3)
+## Motion (4)
+
+One curve and two speeds. A state arrives in `--in-duration` and leaves in two and a half times it, so a hover is quick to answer and slow to let go. Small surfaces open in `--in-duration`, a dialog a little slower, a drawer in the slow time, and each leaves faster than it came. Only named properties move, never `all`.
 
 | Token | Value | Why |
 |---|---|---|
-| `--in-duration` | `150ms` | Every transition. Drops to near zero under reduced motion, also when a theme sets its own value. |
-| `--in-ease` | `cubic-bezier(0.2, 0, 0, 1)` | Quick start, soft landing. |
-| `--in-distance` | `0.5rem` | How far a surface travels as it appears. Zero under reduced motion. |
+| `--in-duration` | `150ms` | How long a state takes to arrive: a hover, a press, a popover opening. |
+| `--in-ease` | `cubic-bezier(0.2, 0.8, 0.2, 1)` | Fast at the start, a long soft landing. Every fade and every surface. |
+| `--in-ease-spring` | a `linear()` curve | Passes its mark by about 5% and comes back. For what lands: the switch thumb, the tick, the line under a tab, a toast. Set it to `var(--in-ease)` for no bounce. |
+| `--in-distance` | `0.5rem` | How far a surface travels as it appears. |
 
 ## State (2)
 
@@ -112,7 +116,11 @@ Everything not in the tables above is worked out from them in CSS. Nothing here 
 | Hover and pressed on a primary or danger button | `--in-accent` or `--in-danger` with the text colour mixed in |
 | A secondary button | `--in-accent` mixed into the surface, with the accent as its text |
 | An outline button, a link button | The accent as border and text, or as underlined text alone |
-| The blurred backdrop | `--in-bg` at half strength over the page, blurred by `--in-backdrop-blur` |
+| The blurred backdrop | `--in-bg` at half strength over the page, blurred by twice `--in-space` (or `--in-backdrop-blur`) |
+| The slow time | `--in-duration` times 2.5 (or `--in-duration-slow`) |
+| A pressed control | Shrinks by 3% (or `--in-press`) and comes back in the slow time |
+| The tone of an Alert or a Toast | Its status colour, as a soft disc with a drawn mark, a faint tint and a border a shade toward it |
+| The ground of a Dialog's footer | `--in-fill` mixed half into the surface (or `--in-dialog-footer-bg`) |
 | Small and large controls | `--in-control` times 0.8 and 1.2, with `--in-text-sm` and `--in-text-lg` |
 | Padding inside controls, gaps between parts | Multiples of `--in-space`, scaled by `--in-density` |
 | The size of a checkbox, a radio and a switch | `--in-icon` |
@@ -123,8 +131,15 @@ Everything not in the tables above is worked out from them in CSS. Nothing here 
 | Disabled | `--in-disabled-opacity` |
 | Focus ring | `--in-ring`, `--in-ring-width`, `--in-ring-offset`, on keyboard focus only |
 | Dark mode | The second value of every colour token, following the page's `color-scheme` |
-| Reduced motion | `--in-duration` and `--in-distance` drop to nothing, whatever a theme sets |
+| Reduced motion | Movement is turned off and fades are kept: `--in-motion` is `0` on every component, whatever a theme sets |
 
-## Component tokens
+## Optional tokens
 
-A component may read one of its own first and fall back to a system token: `var(--in-button-radius, var(--in-radius))`. These are not defined anywhere by default, so the 40 stay the whole list. Each one that exists is named in that component's docs.
+On top of the 40, a component may read a token that is not defined anywhere, with its fallback written where it is read: `var(--in-overlay, var(--in-surface))`. Set one and it is used. Leave it and the fallback is. So the 40 stay the whole list you have to know, and there is a finer one for when a design system needs it.
+
+There are two kinds:
+
+- **Role tokens** are read by several components. `--in-overlay` is the ground of everything that floats (popover, menu, dialog, toast) and falls back to `--in-surface`. `--in-input-border` falls back to `--in-border`, `--in-info` to `--in-accent`, `--in-heading-font` to `--in-font`. `--in-duration-slow`, `--in-press`, `--in-motion` and `--in-backdrop-blur` tune motion and depth.
+- **Component tokens** belong to one component: `--in-button-radius`, `--in-dialog-footer-bg`, `--in-tabs-indicator`.
+
+`docs/tokens.md` lists every one with what it falls back to and which stylesheet reads it. It is written from the CSS by `pnpm tokens`, and a test fails when the two disagree.

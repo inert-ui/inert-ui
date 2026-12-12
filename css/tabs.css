@@ -1,0 +1,175 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  Tabs: radios drawn as a row of tabs, each followed by its panel. The radio
+  that is picked shows the panel after it. The browser owns the behaviour:
+  arrow keys move between tabs, as they do between any radios that share a
+  name, and a form sends the tab that is open.
+
+  It is announced as a group of radio buttons, not as a tab list. A tab list
+  promises a keyboard model only script can keep, and radios keep theirs.
+
+  The markup is a tab, then its panel, then the next tab. A flex row puts the
+  tabs first and wraps every panel under them.
+*/
+@layer inert.components {
+  :where(.in-tabs) {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    color: var(--in-fg);
+    font-family: var(--in-font);
+    font-size: var(--in-text);
+    line-height: var(--in-leading);
+  }
+
+  /* What is left of the row after the last tab, so the line under the tabs runs to the end. */
+  :where(.in-tabs)::after {
+    content: "";
+    flex: 1 1 0;
+    border-block-end: var(--in-border-width) solid var(--in-border);
+  }
+
+  :where(.in-tabs-tab) {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--in-space) * 2);
+    min-block-size: var(--in-control);
+    padding-inline: calc(var(--in-space) * 3 * var(--in-density));
+    border-block-end: var(--in-border-width) solid var(--in-border);
+    border-start-start-radius: calc(var(--in-radius) * 0.5);
+    border-start-end-radius: calc(var(--in-radius) * 0.5);
+    color: var(--in-fg-muted);
+    font-weight: var(--in-weight-strong);
+    white-space: nowrap;
+    user-select: none;
+    transition: color var(--in-duration-slow, calc(var(--in-duration) * 2.5)) var(--in-ease);
+  }
+
+  :where(.in-tabs-tab:not(:has(:disabled))) {
+    cursor: pointer;
+  }
+
+  :where(.in-tabs-tab:hover:not(:has(:disabled))),
+  :where(.in-tabs-tab:has(:checked)) {
+    color: var(--in-fg);
+    transition-duration: var(--in-duration);
+  }
+
+  /* Without anchoring the picked tab draws its own line. Where there is anchoring, the line below glides. */
+  :where(.in-tabs-tab:has(:checked)) {
+    border-block-end-color: var(--in-tabs-indicator, var(--in-accent));
+    box-shadow: inset 0 calc(var(--in-border-width) * -1) 0
+      var(--in-tabs-indicator, var(--in-accent));
+  }
+
+  :where(.in-tabs-tab:has(:focus-visible)) {
+    outline: var(--in-ring-width) solid var(--in-ring);
+    outline-offset: calc(var(--in-ring-width) * -1);
+  }
+
+  /* Only the text is dimmed: the line under the tab is part of the row's line. */
+  :where(.in-tabs-tab:has(:disabled)) {
+    color: color-mix(
+      in oklab,
+      var(--in-fg-muted) calc(var(--in-disabled-opacity) * 100%),
+      transparent
+    );
+    cursor: not-allowed;
+  }
+
+  /* The radio is the tab's state and takes the keys. It draws nothing and covers the whole tab, so a pointer or a screen reader's finger finds it there. */
+  :where(.in-tabs-radio) {
+    appearance: none;
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+
+  /* A panel sits under the row of tabs and is shown by the tab before it. */
+  :where(.in-tabs-panel) {
+    display: none;
+    order: 1;
+    flex: 1 1 100%;
+    min-inline-size: 0;
+    padding-block-start: var(--in-tabs-gap, calc(var(--in-space) * 4 * var(--in-density)));
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity var(--in-duration-slow, calc(var(--in-duration) * 2.5)) var(--in-ease),
+      translate var(--in-duration-slow, calc(var(--in-duration) * 2.5)) var(--in-ease);
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 calc(var(--in-distance) * 0.5 * var(--in-motion, 1));
+    }
+  }
+
+  :where(.in-tabs-tab:has(:checked) + .in-tabs-panel) {
+    display: block;
+  }
+
+  :where(.in-tabs-panel > :first-child) {
+    margin-block-start: 0;
+  }
+
+  :where(.in-tabs-panel > :last-child) {
+    margin-block-end: 0;
+  }
+
+  /*
+    The line under the picked tab is one element anchored to that tab. When
+    another tab is picked the anchor moves, and the line glides to it on the
+    spring: both of its edges are transitioned, so it changes width on the way.
+  */
+  @supports (anchor-scope: --in-tabs) and (inset-inline-start: anchor(start)) {
+    :where(.in-tabs) {
+      anchor-scope: --in-tabs;
+    }
+
+    :where(.in-tabs-tab:has(:checked)) {
+      anchor-name: --in-tabs;
+      border-block-end-color: var(--in-border);
+      box-shadow: none;
+    }
+
+    :where(.in-tabs)::before {
+      content: "";
+      position: absolute;
+      position-anchor: --in-tabs;
+      inset-block-end: anchor(end);
+      inset-inline-start: anchor(start);
+      inset-inline-end: anchor(end);
+      block-size: calc(var(--in-border-width) * 2);
+      border-radius: var(--in-border-width);
+      background-color: var(--in-tabs-indicator, var(--in-accent));
+      transition-property: inset-inline-start, inset-inline-end;
+      transition-duration: calc(
+        var(--in-duration-slow, calc(var(--in-duration) * 2.5)) * var(--in-motion, 1)
+      );
+      transition-timing-function: var(--in-ease-spring);
+    }
+  }
+
+  @media (pointer: coarse) {
+    :where(.in-tabs-tab) {
+      min-block-size: max(var(--in-control), var(--in-hit));
+    }
+  }
+
+  @media (forced-colors: active) {
+    :where(.in-tabs-tab:has(:checked)) {
+      border-block-end-color: Highlight;
+      color: Highlight;
+    }
+
+    :where(.in-tabs)::before {
+      background-color: Highlight;
+    }
+  }
+}

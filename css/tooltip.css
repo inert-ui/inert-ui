@@ -24,30 +24,35 @@
     /* The same surface as a Popover: a note is a small popover that opens on hover too. */
     border: var(--in-border-width) solid var(--in-border);
     border-radius: var(--in-popover-radius, var(--in-radius));
-    background-color: var(--in-surface);
+    background-color: var(--in-popover-bg, var(--in-overlay, var(--in-surface)));
     color: var(--in-fg);
-    box-shadow: var(--in-shadow);
+    box-shadow: var(--in-popover-shadow, var(--in-shadow));
     font-family: var(--in-font);
     font-size: var(--in-text-sm);
     line-height: var(--in-leading);
     text-wrap: balance;
     opacity: 1;
     translate: 0 0;
+    scale: 1;
     transition:
       opacity var(--in-duration) var(--in-ease),
       translate var(--in-duration) var(--in-ease),
+      scale var(--in-duration) var(--in-ease),
       display var(--in-duration) allow-discrete,
       overlay var(--in-duration) allow-discrete;
 
     @starting-style {
       opacity: 0;
-      translate: 0 calc(var(--in-distance) * 0.25);
+      translate: 0 calc(var(--in-distance) * 0.25 * var(--in-motion, 1));
+      scale: calc(1 - 0.04 * var(--in-motion, 1));
     }
   }
 
   :where(.in-tooltip:not(:popover-open)) {
     opacity: 0;
-    translate: 0 calc(var(--in-distance) * 0.25);
+    translate: 0 calc(var(--in-distance) * 0.25 * var(--in-motion, 1));
+    scale: calc(1 - 0.04 * var(--in-motion, 1));
+    transition-duration: calc(var(--in-duration) * 0.75);
   }
 
   /* Without `overlay` a closing popover drops out of the top layer at once. Close it at once too. */
@@ -71,6 +76,8 @@
       /* The inline margin keeps it off the edge of the window when it is pushed in. */
       margin-block: calc(var(--in-space) * 1.5);
       margin-inline: calc(var(--in-space) * 2);
+      /* It grows from the edge that touches its button. */
+      transform-origin: bottom;
     }
   }
 }

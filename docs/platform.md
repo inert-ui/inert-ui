@@ -1,6 +1,6 @@
 # Platform support
 
-Facts last checked: **25–26 Nov 2026**; the switch row and the note on anchoring, 28 Nov 2026; what is behind `inOpen`, 7 Dec 2026. Browser support moves; re-check before relying on any row, and update the date.
+Facts last checked: **25–26 Nov 2026**; the switch row and the note on anchoring, 28 Nov 2026; what is behind `inOpen`, 7 Dec 2026; what 0.1.1 rests on, 12 Dec 2026. Browser support moves; re-check before relying on any row, and update the date.
 
 ## The support rule
 
@@ -40,6 +40,35 @@ The rule is enforced by lint. `css/use-baseline` in `eslint.config.ts` fails a s
 The base of the library (dialog, popover, commands, anchoring, details) is Baseline. That was not true a year ago and is the reason this project is viable now.
 
 On 28 Nov 2026 Chrome's modern-web-guidance (1.0.2) listed anchor positioning as "limited availability" (Chrome 157, Safari 27, not Firefox), counting the whole feature where the row above counts what the library uses. The library's own tests anchor in Chromium and Firefox; WebKit is checked in CI. In a browser without anchoring, a Popover or Tooltip opens in the middle of the screen.
+
+## What 0.1.1 rests on
+
+Read on MDN's Baseline banners on **12 Dec 2026**. "Baseline" there counts Chrome, Edge, Firefox and Safari.
+
+| Feature | Used for | MDN says | Without it |
+|---|---|---|---|
+| Anchor positioning: `anchor-name`, `anchor()`, `anchor-scope`, `position-try-fallbacks` | The gliding line of Tabs and thumb of Segmented | Baseline since January 2026 | The picked option draws its own line or surface |
+| `linear()` easing | `--in-ease-spring` | Baseline since December 2023 | n/a |
+| Scroll-driven animation: `animation-timeline` | The fading edges of a ScrollArea | Baseline since October 2026 | Sharp edges |
+| `@property` | The two lengths that animation moves | Baseline since July 2024 | The edges do not fade |
+| `scrollbar-color`, `scrollbar-width` | A ScrollArea's scrollbar | Baseline since December 2025 | The browser's own scrollbar |
+| `@starting-style`, and `display` in a transition | A Toast and a TabPanel arriving | Baseline since August 2024 | They appear at once |
+| `<meter>` | Meter | Baseline since 2017 | n/a |
+| `command` and `commandfor`, with a command that starts with `--` | The optional script | In the floor: Chrome 135, Safari 26.2, Firefox 144 | The buttons do nothing |
+| `overlay`, `interpolate-size`, `::scroll-button`, `::scroll-marker`, `corner-shape` | Not relied on | Limited availability | |
+| Cross-document view transitions (`@view-transition`) | Not used yet | Baseline since December 2026 | |
+
+`css/use-baseline` did not know `animation-range` as Baseline on this date, so it is named in `eslint.config.ts` as an enhancement, with what happens without it.
+
+Tried on 12 Dec 2026 in Chrome for Testing 158, on the fixtures. WebKit and Firefox run the same tests in CI and had not when this was written.
+
+- A `<dialog open>` the server printed is shown without script, is not modal, and does not take focus. A button in a `<form method="dialog">` inside it closes it, with scripting disabled.
+- An element anchored to the picked option moves when another is picked, and its `inset` properties are transitioned on the way: read half way, they are between the two.
+- A mask whose stops are two registered custom properties, moved by two animations on `scroll(self block)`, fades the top edge after the first stretch of scrolling and the bottom edge until the last. A box with nothing to scroll starts neither.
+- A `display` written in a keyframe with `forwards` takes a toast out of the layout when its clock ends, and `animation-play-state: paused` on `:hover` and `:focus-within` stops the clock.
+- A button with `commandfor` and `command="--in-…"` fires a `command` event on the element it points at, with `event.command` and `event.source`. The event does not bubble: one listener on the document hears it on the way down.
+- With scripting on, `showPopover()` and `hidePopover()` called after hydration open and close a popover from React 19, Solid 2 and Svelte 5, and its `toggle` event reports each change.
+- Chrome draws a `<meter>`'s value at half height when its track is `block-size: 100%`. The track is given the meter's height again.
 
 ## Select
 

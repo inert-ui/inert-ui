@@ -29,10 +29,13 @@
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
+    transition: background-color var(--in-duration-slow, calc(var(--in-duration) * 2.5))
+      var(--in-ease);
   }
 
   :where(.in-menu-item:is(:hover, :focus-visible):not(:disabled, [aria-disabled="true"])) {
     background-color: var(--in-fill);
+    transition-duration: var(--in-duration);
   }
 
   :where(.in-menu-item:focus-visible) {

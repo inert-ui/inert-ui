@@ -1,0 +1,88 @@
+<section>
+  <h2>Tabs</h2>
+  <form action="/tabs">
+    <div class="in-tabs" id="tabs">
+      <label class="in-tabs-tab"><input class="in-tabs-radio" type="radio" name="settings" id="tab-account" value="account" checked>Account</label>
+      <div class="in-tabs-panel" id="panel-account">
+        <p>Your name and the address we write to.</p>
+        <div class="in-field">
+          <label class="in-label" for="tab-name">Display name</label>
+          <input class="in-input" id="tab-name" name="name" value="Vlad">
+        </div>
+      </div>
+      <label class="in-tabs-tab"><input class="in-tabs-radio" type="radio" name="settings" id="tab-password" value="password">Password</label>
+      <div class="in-tabs-panel" id="panel-password">
+        <p>Change it here. You stay signed in on this device.</p>
+      </div>
+      <label class="in-tabs-tab"><input class="in-tabs-radio" type="radio" name="settings" id="tab-team" value="team">Team</label>
+      <div class="in-tabs-panel" id="panel-team">
+        <p>Who can see this workspace.</p>
+      </div>
+      <label class="in-tabs-tab"><input class="in-tabs-radio" type="radio" name="settings" id="tab-billing" value="billing" disabled>Billing</label>
+      <div class="in-tabs-panel" id="panel-billing">
+        <p>Only the owner can open this.</p>
+      </div>
+    </div>
+    <p><button class="in-button" type="submit" id="tabs-send">Save</button></p>
+  </form>
+</section>
+
+<section>
+  <h2>Segmented</h2>
+  <form class="stack" action="/tabs">
+    <div class="in-segmented" role="radiogroup" aria-label="View" id="view">
+      <label class="in-segmented-option"><input class="in-segmented-radio" type="radio" name="view" id="view-list" value="list" checked>List</label>
+      <label class="in-segmented-option"><input class="in-segmented-radio" type="radio" name="view" id="view-board" value="board">Board</label>
+      <label class="in-segmented-option"><input class="in-segmented-radio" type="radio" name="view" id="view-calendar" value="calendar">Calendar</label>
+    </div>
+    <div class="in-segmented" role="radiogroup" aria-label="Billing period" data-size="sm" id="period">
+      <label class="in-segmented-option"><input class="in-segmented-radio" type="radio" name="period" value="month" checked>Monthly</label>
+      <label class="in-segmented-option"><input class="in-segmented-radio" type="radio" name="period" value="year">Yearly</label>
+      <label class="in-segmented-option"><input class="in-segmented-radio" type="radio" name="period" value="life" disabled>Lifetime</label>
+    </div>
+    <div class="row">
+      <button class="in-button" type="submit" id="view-send">Apply</button>
+      <button class="in-button" type="button" id="beside-segmented">A button, for height</button>
+    </div>
+  </form>
+</section>
+
+<section>
+  <h2>Toggle</h2>
+  <form class="stack" action="/tabs">
+    <div class="row">
+      <label class="in-toggle"><input class="in-toggle-input" type="checkbox" name="pin" id="toggle-pin" value="on">Pin</label>
+      <label class="in-toggle"><input class="in-toggle-input" type="checkbox" name="mute" id="toggle-mute" value="on" checked>Mute</label>
+      <label class="in-toggle"><input class="in-toggle-input" type="checkbox" disabled>Not available</label>
+      <label class="in-toggle"><input class="in-toggle-input" type="checkbox" name="small" data-size="sm">Small</label>
+    </div>
+    <div class="in-button-group" role="group" aria-label="Formatting" id="formatting">
+      <label class="in-toggle"><input class="in-toggle-input" type="checkbox" name="bold" id="toggle-bold" value="on" checked>Bold</label>
+      <label class="in-toggle"><input class="in-toggle-input" type="checkbox" name="italic" id="toggle-italic" value="on">Italic</label>
+      <label class="in-toggle"><input class="in-toggle-input" type="checkbox" name="underline" id="toggle-underline" value="on">Underline</label>
+    </div>
+    <div class="row">
+      <button class="in-button" type="submit" id="toggle-send">Apply</button>
+    </div>
+  </form>
+</section>
+
+<section>
+  <h2>ButtonGroup and InputGroup</h2>
+  <div class="stack">
+    <div class="in-button-group" role="group" aria-label="Page" id="button-group">
+      <button class="in-button" type="button" id="group-first">Previous</button>
+      <button class="in-button" type="button">Today</button>
+      <button class="in-button" type="button" id="group-last">Next</button>
+    </div>
+    <form class="in-input-group" action="/tabs" id="input-group">
+      <span class="in-input-group-text">https://</span>
+      <input class="in-input" name="site" id="group-input" aria-label="Site address" value="inertui.dev">
+      <button class="in-button" type="submit" id="group-go">Check</button>
+    </form>
+    <div class="in-input-group" id="input-group-unit">
+      <input class="in-input" name="weight" inputmode="decimal" aria-label="Weight" value="68">
+      <span class="in-input-group-text">kg</span>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,62 @@
+An Input with something joined to either end: a piece of text that is not typed, such as `https://` or `kg`, or a Button. The input keeps its own focus ring and takes the room that is left.
+
+## Basic example
+
+```example InputGroup, InputGroupText, Input
+<InputGroup>
+  <InputGroupText>https://</InputGroupText>
+  <Input name="site" aria-label="Site address" />
+</InputGroup>
+```
+
+## Examples
+
+### A unit at the end
+
+```example InputGroup, InputGroupText, Input
+<InputGroup>
+  <Input name="weight" inputMode="decimal" aria-label="Weight" />
+  <InputGroupText>kg</InputGroupText>
+</InputGroup>
+--- solid
+<InputGroup>
+  <Input name="weight" inputmode="decimal" aria-label="Weight" />
+  <InputGroupText>kg</InputGroupText>
+</InputGroup>
+--- astro
+<InputGroup>
+  <Input name="weight" inputmode="decimal" aria-label="Weight" />
+  <InputGroupText>kg</InputGroupText>
+</InputGroup>
+--- svelte
+<InputGroup>
+  <Input name="weight" inputmode="decimal" aria-label="Weight" />
+  <InputGroupText>kg</InputGroupText>
+</InputGroup>
+```
+
+### A button at the end
+
+```example InputGroup, Input, Button
+<InputGroup>
+  <Input type="search" name="q" aria-label="Search" />
+  <Button type="submit">Search</Button>
+</InputGroup>
+```
+
+### A number with steps
+
+With the [commands](/docs/commands/) script, two buttons step a number input. Without the script the input still takes a typed number and the arrow keys.
+
+```html
+<div class="in-input-group">
+  <button class="in-button" type="button" commandfor="seats" command="--in-step-down" aria-label="One fewer">−</button>
+  <input class="in-input" id="seats" type="number" min="1" max="10" value="3" aria-label="Seats">
+  <button class="in-button" type="button" commandfor="seats" command="--in-step-up" aria-label="One more">+</button>
+</div>
+```
+
+## Accessibility
+
+- The text at either end is not a label. Name the input with `aria-label`, or put the group in a Field's place with a `<label>` of your own.
+- A screen reader does not read the joined text with the input. Where it matters, such as a unit, say it in the name: "Weight in kilograms".

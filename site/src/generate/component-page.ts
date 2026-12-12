@@ -1,6 +1,7 @@
 // One component page as MDX: what the descriptions, the snippet and the
 // stylesheet say, with the sections a person wrote set between them. The
 // order of sections is the one in site/README.md.
+import { optionalTokens } from "../../../scripts/tokens.ts";
 import fs from "node:fs";
 import path from "node:path";
 import { dataAttribute, type Description, type Kind } from "../../../components/describe.ts";
@@ -74,6 +75,9 @@ interface Written {
   intro: string;
   sections: Map<string, string>;
 }
+
+/** What each optional variable falls back to, as the stylesheets have it. */
+const FALLBACKS = new Map(optionalTokens().tokens.map((token) => [token.name, token.fallback]));
 
 function written(file: string): Written {
   const sections = new Map<string, string>();
@@ -190,9 +194,11 @@ function variables(css: string, own: readonly string[]): string[][] {
     .filter((name) => own.some((o) => name.startsWith(`--in-${o}-`)))
     .map((name) => {
       // `var(--in-button-radius, var(--in-radius))`: the second is the default.
-      const rest = css.slice(css.indexOf(`var(${name}`) + name.length + 4);
-      const fallback = /^,\s*(var\((--in-[a-z0-9-]+)\)|[^;]+?)\)/.exec(rest);
-      return [code(name), fallback ? code(fallback[2] ?? fallback[1] ?? "") : "–"];
+      const fallback = FALLBACKS.get(name);
+      return [
+        code(name),
+        fallback ? code(fallback.replace(/^var\((--in-[a-z0-9-]+)\)$/, "$1")) : "–",
+      ];
     });
 }
 

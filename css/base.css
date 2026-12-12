@@ -6,15 +6,14 @@
   }
 
   /*
-    Reduced motion must hold whatever a theme does. A theme sets the motion
-    tokens on :root, which would undo the reduced values in tokens.css. Here
-    they are set on each component itself, and a value on the element beats
-    one it inherits.
+    Reduced motion turns movement off and keeps the fades. `--in-motion` is
+    the one dial every distance and every moving duration is multiplied by:
+    1 by default, 0 here. It is set on each component itself, and a value on
+    the element beats one it inherits, so a theme cannot bring movement back.
   */
   @media (prefers-reduced-motion: reduce) {
     :where([class^="in-"], [class*=" in-"]) {
-      --in-duration: 0.01ms;
-      --in-distance: 0rem;
+      --in-motion: 0;
     }
   }
 

@@ -52,7 +52,9 @@ Pass the button that opens the dialog as `inTrigger`. The Dialog generates an `i
 
 ### Body and footer
 
-`DialogBody` holds the content and scrolls when it is taller than the screen. `DialogFooter` aligns its buttons to the end. Both are optional.
+`DialogBody` holds the content and scrolls when it is taller than the screen. `DialogFooter` holds the buttons, at the end, on a ground of its own: it runs edge to edge under a line, so the bottom of a dialog reads as where it is decided. Both are optional.
+
+A `<form method="dialog">` written straight into a Dialog is drawn as its footer too.
 
 ```tsx
 <Dialog inTrigger={<Button>Terms</Button>} inTitle="Terms of service">
@@ -99,9 +101,22 @@ Add the native `closedby="any"` attribute to close the dialog when the user clic
 </Dialog>
 ```
 
+### The title and the footer, restyled
+
+The title is larger and heavier than the text around it. Both parts read variables of their own:
+
+```css
+.in-dialog {
+  --in-dialog-title-size: 1.5rem;
+  --in-dialog-title-weight: 700;
+  --in-heading-font: "Fraunces", serif;
+  --in-dialog-footer-bg: transparent;
+}
+```
+
 ### A blurred backdrop
 
-By default the page behind the dialog is dimmed. `inBackdrop="blur"` blurs it instead. The amount of blur is the `--in-backdrop-blur` variable.
+By default the page behind the dialog is dimmed. `inBackdrop="blur"` blurs it instead. `--in-backdrop-blur` sets how much.
 
 ```tsx
 <Dialog inBackdrop="blur" inTrigger={<Button>Edit profile</Button>}>

@@ -337,22 +337,45 @@ const pages = [
   }
 
   /*
-    A message that says the reader has to do something else: the colours of the
-    library's Alert for a danger, in a box low enough for the kept line.
+    A message that says the reader has to do something else, drawn as the
+    library draws a danger: a mark, a faint tint and a border a shade toward
+    it, with the words in the text colour. The box is low enough for the kept line.
   */
   .page-head .problem {
     display: inline-block;
     box-sizing: border-box;
     max-inline-size: 100%;
-    padding: var(--in-space) calc(var(--in-space) * 3);
-    border: var(--in-border-width) solid var(--in-danger);
+    padding: var(--in-space) calc(var(--in-space) * 3) var(--in-space) calc(var(--in-space) * 2);
+    border: var(--in-border-width) solid
+      color-mix(in oklab, var(--in-border), var(--in-danger) calc(var(--in-hover-mix) * 4));
     border-radius: var(--in-radius);
     overflow: hidden;
-    background: color-mix(in oklab, var(--in-surface), var(--in-danger) var(--in-hover-mix));
-    color: var(--in-danger);
+    background: color-mix(
+      in oklab,
+      var(--in-surface),
+      var(--in-danger) calc(var(--in-hover-mix) * 0.75)
+    );
+    color: var(--in-fg);
     font-weight: var(--in-weight-strong);
     text-overflow: ellipsis;
     vertical-align: bottom;
+  }
+
+  /* The mark before it: a soft disc of the danger colour, with an exclamation mark on it. */
+  .page-head .problem::before {
+    content: "!";
+    display: inline-grid;
+    place-items: center;
+    inline-size: 1.25em;
+    block-size: 1.25em;
+    margin-inline-end: calc(var(--in-space) * 2);
+    border-radius: 50%;
+    background: color-mix(in oklab, transparent, var(--in-danger) calc(var(--in-hover-mix) * 2.5));
+    color: color-mix(in oklab, var(--in-danger), var(--in-fg) 35%);
+    font-size: 0.85em;
+    font-weight: 700;
+    line-height: 1;
+    vertical-align: middle;
   }
 
   /* On a narrow screen the message has a line of its own, which is kept too. */
@@ -492,7 +515,7 @@ const pages = [
 
   /* Kept: the Subscriber dialog is as tall while its body loads as it is with it, so it does not move. */
   #subscriber-body {
-    min-block-size: 10.35rem;
+    min-block-size: 11.16rem;
   }
 
   /* Kept: the last page of the history is filled up with rows that are not shown. */

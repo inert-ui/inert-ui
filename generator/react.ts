@@ -32,9 +32,18 @@ function handlerName(native: string): string {
 
 const READ_TYPE = { value: "string", checked: "boolean", open: "boolean" } as const;
 
+/** Where a callback reads its value: the element itself, or the control inside that changed. */
+const READ_FROM = {
+  self: "event.currentTarget",
+  target: "(event.target as HTMLInputElement)",
+} as const;
+
 /** Said on the props the Opener serves, where an editor shows it. A Server Component that passes one gets an error. */
 const NEEDS_CLIENT =
   "Pass it from a client component: without the prop, the component stays a Server Component.";
+
+/** Default attributes that React knows as booleans. In a description they are written as HTML writes them: `open: ""`. */
+const BOOLEAN = new Set(["open"]);
 
 /** HTML attribute names that JSX spells differently. */
 const JSX_NAME: Record<string, string> = { for: "htmlFor", class: "className" };
@@ -209,7 +218,10 @@ export function react(d: Description): string {
   const follows = opens ? [`${opens.prop} !== undefined`, ...heard.map(([prop]) => prop)] : [];
   const pointedAt = [...wires.map(([prop]) => prop), ...follows];
   const attributes = [
-    ...Object.entries(d.attrs ?? {}).map(([name, value]) => `${jsxName(name)}=${literal(value)}`),
+    ...Object.entries(d.attrs ?? {}).map(([name, value]) =>
+      // React drops a boolean attribute it knows when it is given an empty string.
+      value === "" && BOOLEAN.has(name) ? name : `${jsxName(name)}=${literal(value)}`,
+    ),
     "{...rest}",
     ...(pointedAt.length ? [`id={${pointedAt.join(" || ")} ? target : id}`] : []),
     ...(needsId && !pointedAt.length ? ["id={id}"] : []),
@@ -232,7 +244,7 @@ export function react(d: Description): string {
       const passed = mine.map(([prop]) => prop).join(" || ");
       const call = mine.length === 1 ? "(" : "?.(";
       const calls = mine
-        .map(([prop, c]) => `${prop}${call}event.currentTarget.${c.read});`)
+        .map(([prop, c]) => `${prop}${call}${READ_FROM[c.from ?? "self"]}.${c.read});`)
         .join(" ");
       // The consumer's own native handler runs first, and nothing is attached
       // unless a callback was passed.
@@ -276,7 +288,9 @@ export function react(d: Description): string {
       : `{${content}}`;
     inside = `{${shown} ? <${d.head.element}${headClass}>${pieces}</${d.head.element}> : null}${body}`;
     if (d.head.close) {
-      inside += `{${shown} ? <button className=${literal(d.head.close.class)} type="button" commandfor={target} command="close" aria-label=${literal(d.head.close.label)} /> : null}`;
+      inside += d.head.close.form
+        ? `{${shown} ? <form method="dialog"><button className=${literal(d.head.close.class)} type="submit" aria-label=${literal(d.head.close.label)} /></form> : null}`
+        : `{${shown} ? <button className=${literal(d.head.close.class)} type="button" commandfor={target} command="close" aria-label=${literal(d.head.close.label)} /> : null}`;
     }
   }
   const element = inside

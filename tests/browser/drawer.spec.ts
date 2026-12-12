@@ -91,10 +91,25 @@ test("a body taller than the screen scrolls inside, and the footer stays in view
   ).toBe(true);
 });
 
-test("it slides in from its own edge", async ({ page }) => {
-  // Where it starts from is where it rests while closed.
-  const closed = (id: string) => page.locator(id).evaluate((el) => getComputedStyle(el).translate);
-  expect(await closed("#filters")).toBe("100%");
-  expect(await closed("#nav")).toBe("-100%");
-  expect(await closed("#share")).toBe("0px 100%");
+// Where a drawer starts from is where it rests while closed.
+const closed = (page: Page, id: string) =>
+  page.locator(id).evaluate((el) => getComputedStyle(el).translate);
+
+test("with reduced motion it stays where it is and only fades", async ({ page }) => {
+  for (const id of ["#filters", "#nav", "#share"]) {
+    expect(["0px", "0%", "0px 0px", "0% 0%", "0px 0%", "none"], id).toContain(
+      await closed(page, id),
+    );
+  }
+});
+
+test.describe("with motion", () => {
+  test.use({ contextOptions: { reducedMotion: "no-preference" } });
+
+  test("it slides in from its own edge", async ({ page }) => {
+    await page.goto("/drawer");
+    expect(await closed(page, "#filters")).toBe("100%");
+    expect(await closed(page, "#nav")).toBe("-100%");
+    expect(await closed(page, "#share")).toBe("0px 100%");
+  });
 });

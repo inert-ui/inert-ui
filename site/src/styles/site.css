@@ -179,6 +179,55 @@ header.header::before {
   }
 }
 
+/*
+  The menu of a narrow screen: one button that opens a Drawer with the links
+  the top bar has no room for. A docs page has Starlight's own button for its
+  sidebar, so this one is for the pages without one, such as the home page.
+*/
+.site-burger.in-button {
+  display: none;
+}
+
+.site-burger > span {
+  inline-size: 1.125rem;
+  block-size: 0.75rem;
+  background-image: linear-gradient(
+    to bottom,
+    currentColor 0 1.5px,
+    transparent 0 calc(50% - 0.75px),
+    currentColor 0 calc(50% + 0.75px),
+    transparent 0 calc(100% - 1.5px),
+    currentColor 0
+  );
+}
+
+.site-menu nav {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.site-menu .in-menu-item {
+  min-block-size: 2.75rem;
+  font-size: 1rem;
+}
+
+.site-menu .site-label {
+  margin-block-start: 0.75rem;
+  padding-inline: 0.5rem;
+}
+
+@media (width < 60rem) {
+  :root:not([data-has-sidebar]) .site-burger.in-button {
+    display: inline-flex;
+    margin-inline-start: auto;
+  }
+
+  /* The repository's mark gives its place at the end to the button, and both are in the menu. */
+  :root:not([data-has-sidebar]) .site-github {
+    display: none;
+  }
+}
+
 /* The sidebar: a tree, with the current page filled. */
 .sidebar-pane {
   border-inline-end: 1px solid var(--in-fg);

@@ -1,0 +1,144 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  A segmented control: one choice of a few, shown side by side. It is a radio
+  group, so arrow keys move between the options and a form sends the one that
+  is picked. As tall as a Button.
+
+  The raised thumb is one element anchored to the picked option. Pick another
+  and it glides there on the spring.
+*/
+@layer inert.components {
+  :where(.in-segmented) {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: stretch;
+    gap: calc(var(--in-space) * 0.5);
+    min-block-size: var(--in-control);
+    padding: calc(var(--in-space) * 0.75);
+    border-radius: var(--in-segmented-radius, var(--in-radius));
+    background-color: var(--in-segmented-bg, var(--in-fill));
+    color: var(--in-fg);
+    font-family: var(--in-font);
+    font-size: var(--in-text);
+    line-height: var(--in-leading);
+  }
+
+  :where(.in-segmented[data-size="sm"]) {
+    min-block-size: calc(var(--in-control) * 0.8);
+    font-size: var(--in-text-sm);
+  }
+
+  :where(.in-segmented[data-size="lg"]) {
+    min-block-size: calc(var(--in-control) * 1.2);
+    font-size: var(--in-text-lg);
+  }
+
+  :where(.in-segmented-option) {
+    position: relative;
+    display: inline-flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--in-space) * 2);
+    padding-inline: calc(var(--in-space) * 3 * var(--in-density));
+    border-radius: calc(var(--in-segmented-radius, var(--in-radius)) - var(--in-space) * 0.75);
+    color: var(--in-fg-muted);
+    font-weight: var(--in-weight-strong);
+    white-space: nowrap;
+    user-select: none;
+    transition: color var(--in-duration-slow, calc(var(--in-duration) * 2.5)) var(--in-ease);
+  }
+
+  :where(.in-segmented-option:not(:has(:disabled))) {
+    cursor: pointer;
+  }
+
+  :where(.in-segmented-option:hover:not(:has(:disabled))),
+  :where(.in-segmented-option:has(:checked)) {
+    color: var(--in-fg);
+    transition-duration: var(--in-duration);
+  }
+
+  /* Without anchoring the picked option is raised itself. Where there is anchoring, the thumb below is. */
+  :where(.in-segmented-option:has(:checked)) {
+    background-color: var(--in-segmented-thumb, var(--in-surface));
+    box-shadow: var(--in-shadow-sm);
+  }
+
+  :where(.in-segmented-option:has(:focus-visible)) {
+    outline: var(--in-ring-width) solid var(--in-ring);
+    outline-offset: calc(var(--in-ring-width) * -1);
+  }
+
+  :where(.in-segmented-option:has(:disabled)) {
+    opacity: var(--in-disabled-opacity);
+    cursor: not-allowed;
+  }
+
+  /* The radio is the option's state and takes the keys. It draws nothing and covers the whole option, so a pointer or a screen reader's finger finds it there. */
+  :where(.in-segmented-radio) {
+    appearance: none;
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+
+  @supports (anchor-scope: --in-segmented) and (inset-inline-start: anchor(start)) {
+    :where(.in-segmented) {
+      anchor-scope: --in-segmented;
+    }
+
+    :where(.in-segmented-option:has(:checked)) {
+      anchor-name: --in-segmented;
+      background-color: transparent;
+      box-shadow: none;
+    }
+
+    /* Under the text of the options, over the ground of the control. */
+    :where(.in-segmented)::before {
+      content: "";
+      position: absolute;
+      position-anchor: --in-segmented;
+      z-index: -1;
+      inset-block: anchor(start) anchor(end);
+      inset-inline-start: anchor(start);
+      inset-inline-end: anchor(end);
+      border-radius: calc(var(--in-segmented-radius, var(--in-radius)) - var(--in-space) * 0.75);
+      background-color: var(--in-segmented-thumb, var(--in-surface));
+      box-shadow: var(--in-shadow-sm);
+      transition-property: inset-inline-start, inset-inline-end;
+      transition-duration: calc(
+        var(--in-duration-slow, calc(var(--in-duration) * 2.5)) * var(--in-motion, 1)
+      );
+      transition-timing-function: var(--in-ease-spring);
+    }
+  }
+
+  @media (pointer: coarse) {
+    :where(.in-segmented) {
+      min-block-size: max(var(--in-control), var(--in-hit));
+    }
+  }
+
+  @media (forced-colors: active) {
+    :where(.in-segmented) {
+      border: var(--in-border-width) solid ButtonText;
+    }
+
+    :where(.in-segmented-option:has(:checked)) {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+
+    :where(.in-segmented)::before {
+      display: none;
+    }
+  }
+}

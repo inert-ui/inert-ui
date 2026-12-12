@@ -2,6 +2,19 @@
 
 Until 1.0, a minor version may break. Each breaking change is marked.
 
+## 0.1.1-alpha.0
+
+A pre-release, published under the `next` tag: `npm i inert-ui@next`. It is the base 1.0 will be built on, so its parts may still change.
+
+- **Eight components:** Tabs, Segmented, Toggle, Toast, Meter, ButtonGroup, InputGroup, ScrollArea. Tabs and Segmented are radios, Toggle is a checkbox, and a Toast is a dialog the server prints open and its own button closes. Each works with JavaScript disabled.
+- **Motion:** one curve and two speeds. A state arrives in `--in-duration` and leaves in two and a half times it. A dialog rises into place and leaves faster than it came, a switch and a tick land on a spring, and the line under a tab glides to the next one. A pressed control gives a little.
+- **Reduced motion** now turns movement off and keeps the fades. `--in-motion` is the one dial for it.
+- **Optional variables**, on top of the 40: `--in-overlay`, `--in-info`, `--in-heading-font` and others are read with a fallback and cost nothing until one is set. Every component has more variables of its own. `docs/tokens.md` lists them all, written from the CSS.
+- **Dialog:** a footer on its own ground, under a line, and a larger title. **Alert:** each tone draws a small mark and tints the box; `info` is new.
+- **State, the same everywhere:** `inOpen` and `onInOpenChange` on Popover and Menu; `onInOpenChange` on Details and Toast; `onInValueChange` on Tabs and Segmented; `onInCheckedChange` on Toggle.
+- **`inert-ui/commands`**, the optional script: `command="--in-copy"`, `--in-reveal`, `--in-step-up`, `--in-step-down`, `--in-clear` and `--in-show` on a button, for what HTML cannot do yet. A command of your own is one function.
+- **Changed, and may need a look:** `--in-ease` is a new curve. `--in-backdrop-blur` is no longer one of the 40 and still works when set; `--in-ease-spring` is in its place. An Alert's title is no longer in its tone's colour. A closing form written straight into a Dialog is drawn as its footer. The tick of a Checkbox and the dot of a Radio are always drawn and are shown when ticked, so they can land: CSS of your own that tested for them by `content` has to test `opacity`.
+
 ## 0.1.0
 
 The first release.

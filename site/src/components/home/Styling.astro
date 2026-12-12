@@ -1,13 +1,16 @@
 ---
-import { styling } from "../../data/copy.ts";
+// What the library is made of, a part at a time: a line, a sentence and the code that does it.
+import { notes } from "../../data/copy.ts";
 ---
 
-<section class="home-styling">
-  <div class="home-styling-text">
-    <h2 class="site-label">{styling.label}</h2>
-    <span class="home-card-line">{styling.line}</span>
-    <p>{styling.sentence}</p>
-    <a href={styling.more.href}>{styling.more.text}</a>
-  </div>
-  <pre><code>{styling.code}</code></pre>
-</section>
+{notes.map((note) => (
+  <section class="home-styling">
+    <div class="home-styling-text">
+      <h2 class="site-label">{note.label}</h2>
+      <span class="home-card-line">{note.line}</span>
+      <p>{note.sentence}</p>
+      <a href={note.more.href}>{note.more.text}</a>
+    </div>
+    <pre><code>{note.code}</code></pre>
+  </section>
+))}

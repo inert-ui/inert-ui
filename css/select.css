@@ -3,12 +3,21 @@
 
 @layer inert.components {
   /* Everywhere: only the closed control is styled, through the shared recipe. */
+  :where(.in-select) {
+    border-color: var(--in-input-border, var(--in-border));
+    background-color: var(--in-input-bg, var(--in-surface));
+  }
+
   :where(.in-select:not(:disabled)) {
     cursor: pointer;
   }
 
   :where(.in-select:hover:not(:disabled, :focus-visible)) {
-    border-color: color-mix(in oklab, var(--in-border), var(--in-fg) calc(var(--in-hover-mix) * 2));
+    border-color: color-mix(
+      in oklab,
+      var(--in-input-border, var(--in-border)),
+      var(--in-fg) calc(var(--in-hover-mix) * 2)
+    );
   }
 
   /* The same invalid look as an Input: after the person has tried, or when the server says so. */
@@ -57,8 +66,11 @@
       translate: 0 -25%;
       rotate: 45deg;
       transition:
-        rotate var(--in-duration) var(--in-ease),
-        translate var(--in-duration) var(--in-ease);
+        rotate calc(var(--in-duration-slow, calc(var(--in-duration) * 2.5)) * var(--in-motion, 1))
+          var(--in-ease),
+        translate
+          calc(var(--in-duration-slow, calc(var(--in-duration) * 2.5)) * var(--in-motion, 1))
+          var(--in-ease);
     }
 
     :where(.in-select:open)::picker-icon {
@@ -94,9 +106,9 @@
       padding: var(--in-space);
       border: var(--in-border-width) solid var(--in-border);
       border-radius: var(--in-radius);
-      background-color: var(--in-surface);
+      background-color: var(--in-popover-bg, var(--in-overlay, var(--in-surface)));
       color: var(--in-fg);
-      box-shadow: var(--in-shadow);
+      box-shadow: var(--in-popover-shadow, var(--in-shadow));
       opacity: 1;
       translate: 0 0;
       transition:
@@ -107,13 +119,14 @@
 
       @starting-style {
         opacity: 0;
-        translate: 0 calc(var(--in-distance) * -0.5);
+        translate: 0 calc(var(--in-distance) * -0.5 * var(--in-motion, 1));
       }
     }
 
     :where(.in-select:not(:open))::picker(select) {
       opacity: 0;
-      translate: 0 calc(var(--in-distance) * -0.5);
+      translate: 0 calc(var(--in-distance) * -0.5 * var(--in-motion, 1));
+      transition-duration: calc(var(--in-duration) * 0.75);
     }
 
     /* A list too long for either side: as tall as the room, and at least eight rows. */

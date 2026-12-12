@@ -52,13 +52,17 @@ test("a checked control looks different from an unchecked one", async ({ page })
 });
 
 test("a checkbox, a radio and a switch each draw their mark", async ({ page }) => {
-  const mark = (selector: string) =>
-    page.locator(selector).evaluate((el) => getComputedStyle(el, "::before").content);
-  expect(await mark("#news")).not.toBe("none");
-  expect(await mark("#terms")).toBe("none");
-  expect(await mark("#plan-free")).not.toBe("none");
-  expect(await mark("#plan-pro")).toBe("none");
-  expect(await mark("#alerts")).not.toBe("none");
+  // The tick and the dot are always there, so they can land. They are shown when ticked.
+  const shown = (selector: string) =>
+    page.locator(selector).evaluate((el) => {
+      const mark = getComputedStyle(el, "::before");
+      return mark.content !== "none" && mark.opacity === "1";
+    });
+  await expect.poll(() => shown("#news")).toBe(true);
+  expect(await shown("#terms")).toBe(false);
+  await expect.poll(() => shown("#plan-free")).toBe(true);
+  expect(await shown("#plan-pro")).toBe(false);
+  expect(await shown("#alerts")).toBe(true);
 });
 
 test("the switch is a switch to assistive technology", async ({ page }) => {

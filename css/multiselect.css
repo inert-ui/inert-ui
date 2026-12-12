@@ -117,8 +117,10 @@
     translate: 0 -25%;
     rotate: 45deg;
     transition:
-      rotate var(--in-duration) var(--in-ease),
-      translate var(--in-duration) var(--in-ease);
+      rotate calc(var(--in-duration-slow, calc(var(--in-duration) * 2.5)) * var(--in-motion, 1))
+        var(--in-ease),
+      translate calc(var(--in-duration-slow, calc(var(--in-duration) * 2.5)) * var(--in-motion, 1))
+        var(--in-ease);
   }
 
   :where(.in-multiselect:has(.in-multiselect-options:popover-open) > .in-button)::after {

@@ -2,6 +2,7 @@
 import {
   Button,
   ConfirmDialog,
+  Details,
   Dialog,
   Field,
   Input,
@@ -9,8 +10,12 @@ import {
   MenuItem,
   MenuLink,
   Option,
+  Popover,
   Select,
   Switch,
+  Tab,
+  TabPanel,
+  Tabs,
 } from "inert-ui/react";
 import { useState } from "react";
 
@@ -25,6 +30,9 @@ export function App() {
   const [notice, setNotice] = useState(false);
   const [late, setLate] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const [hint, setHint] = useState(false);
+  const [tab, setTab] = useState("one");
+  const [more, setMore] = useState(false);
   // Open from the start, when the address asks. The server does not know the
   // address here, and prints the same markup either way.
   const welcome = typeof location !== "undefined" && location.search === "?welcome";
@@ -131,6 +139,28 @@ export function App() {
         inConfirmLabel="Leave anyway"
       />
 
+      {/* A popover takes the same two props as a dialog. */}
+      <Button onClick={() => setHint(true)}>Show hint</Button>
+      <Popover inOpen={hint} onInOpenChange={setHint} id="hint-popover">
+        <p>Opened by the app's state.</p>
+        <Button onClick={() => setHint(false)}>Got it</Button>
+      </Popover>
+
+      {/* A group hears the control inside it. */}
+      <Tabs onInValueChange={setTab}>
+        <Tab name="tab" value="one" defaultChecked inLabel="One" />
+        <TabPanel>First panel</TabPanel>
+        <Tab name="tab" value="two" inLabel="Two" />
+        <TabPanel>Second panel</TabPanel>
+      </Tabs>
+
+      <Details inSummary="More about this" onInOpenChange={setMore}>
+        <p>The rest.</p>
+      </Details>
+
+      <output id="hint">{String(hint)}</output>
+      <output id="tab">{tab}</output>
+      <output id="disclosed">{String(more)}</output>
       <output id="leaving">{String(leaving)}</output>
       <output id="late">{String(late)}</output>
       <output id="notice">{String(notice)}</output>

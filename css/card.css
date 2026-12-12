@@ -12,9 +12,9 @@
     padding: var(--in-card-padding, calc(var(--in-space) * 6 * var(--in-density)));
     border: var(--in-border-width) solid var(--in-border);
     border-radius: var(--in-card-radius, var(--in-radius-lg));
-    background-color: var(--in-surface);
+    background-color: var(--in-card-bg, var(--in-surface));
     color: var(--in-fg);
-    box-shadow: var(--in-shadow-sm);
+    box-shadow: var(--in-card-shadow, var(--in-shadow-sm));
     font-family: var(--in-font);
     font-size: var(--in-text);
     line-height: var(--in-leading);
@@ -30,9 +30,11 @@
   }
 
   :where(.in-card-header > :is(h1, h2, h3, h4)) {
+    font-family: var(--in-heading-font, var(--in-font));
     font-size: var(--in-text-lg);
-    font-weight: var(--in-weight-strong);
+    font-weight: var(--in-heading-weight, 600);
     line-height: 1.25;
+    letter-spacing: -0.01em;
   }
 
   :where(.in-card-header > p) {

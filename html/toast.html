@@ -1,0 +1,39 @@
+<section>
+  <h2>Toast</h2>
+  <p>Each toast is a dialog the server printed open. Its button closes it with no script.</p>
+
+  <div class="in-toaster" role="region" aria-label="Notifications" id="toaster">
+    <dialog class="in-toast" open id="toast-plain">
+      <strong class="in-toast-title">Draft saved</strong>
+      <form method="dialog"><button class="in-toast-close" type="submit" aria-label="Dismiss"></button></form>
+    </dialog>
+    <dialog class="in-toast" open data-variant="success" id="toast-success">
+      <strong class="in-toast-title">Campaign sent</strong>
+      <p>1,204 subscribers will get it in the next few minutes.</p>
+      <form method="dialog"><button class="in-toast-close" type="submit" aria-label="Dismiss"></button></form>
+    </dialog>
+    <dialog class="in-toast" open data-variant="danger" id="toast-danger">
+      <strong class="in-toast-title">Payment failed</strong>
+      <p>Your card was declined. <a href="/toast?retry=1" id="toast-retry">Try another one</a></p>
+      <form method="dialog"><button class="in-toast-close" type="submit" aria-label="Dismiss"></button></form>
+    </dialog>
+  </div>
+</section>
+
+<section>
+  <h2>The other tones, and one that leaves by itself</h2>
+  <div class="stack" id="toast-tones">
+    <dialog class="in-toast" open data-variant="info" id="toast-info">
+      <strong class="in-toast-title">Scheduled for Friday</strong>
+      <form method="dialog"><button class="in-toast-close" type="submit" aria-label="Dismiss"></button></form>
+    </dialog>
+    <dialog class="in-toast" open data-variant="warning" id="toast-warning">
+      <strong class="in-toast-title">Two seats left</strong>
+      <form method="dialog"><button class="in-toast-close" type="submit" aria-label="Dismiss"></button></form>
+    </dialog>
+    <dialog class="in-toast" open data-dismiss="auto" id="toast-auto">
+      <strong class="in-toast-title">Copied</strong>
+      <form method="dialog"><button class="in-toast-close" type="submit" aria-label="Dismiss"></button></form>
+    </dialog>
+  </div>
+</section>

@@ -9,7 +9,9 @@ One rule: **if it is not default HTML, it starts with `in`.** Everything else is
 | CSS class | `in-<component>` | `in-button`, `in-dialog` |
 | Part of a component | `in-<component>-<part>` | `in-field-error` |
 | CSS variable, system token | `--in-<token>` | `--in-accent` |
-| CSS variable, component token | `--in-<component>-<property>` | `--in-button-radius` |
+| CSS variable, role token | `--in-<role>` | `--in-overlay`, `--in-info`. Read with a fallback, declared nowhere |
+| CSS variable, component token | `--in-<component>-<property>` | `--in-button-radius`. Read with a fallback, declared nowhere |
+| Command of the optional script | `--in-<name>` | `command="--in-copy"` |
 | Variant in raw HTML | `data-<name>` | `data-variant="danger"`, `data-size="sm"` |
 | Component prop | `in<Name>` | `inVariant`, `inSize` |
 | Component callback | `onIn<Name>` | `onInValueChange` |
@@ -36,6 +38,10 @@ Kept small on purpose. Adding a name is a decision to record in `decisions.md`.
 | `inVariant` | every component | Appearance. Renders `data-variant`. |
 | `inSize` | every component | `sm` or `lg`. Renders `data-size`. |
 | `inSide` | Drawer | The edge it comes from: `start` or `bottom`. Without it, the end edge. Renders `data-side`. |
+| `inSide` | Toaster | The edge the toasts sit against: `top`. Without it, the bottom. |
+| `inDismiss` | Toast | `auto`: the toast leaves by itself after `--in-toast-life`. Renders `data-dismiss`. |
+| `inLabel` | Tab, Segment, Toggle | The text of the tab, the option or the toggle. With it the radio or the checkbox is printed in its `<label>`. |
+| `inTitle` | Toast | The message, in bold, and with it the close button. |
 | `inMultiple` | Select | The composed multi-select dropdown. Native `multiple` remains the browser's listbox. |
 | `inLabel` | Select with `inMultiple` | The text on the closed control, which also shows a count of what is ticked. Required. |
 | `inLabel`, `inHint` | Field | The label and the help text. Field ties both to the control. |
@@ -52,11 +58,11 @@ Kept small on purpose. Adding a name is a decision to record in `decisions.md`.
 | `inMonthHref` | Calendar | A function from a month, `"YYYY-MM"`, to the address that shows it: the href of the previous and next arrows. Without it, no arrows. |
 | `inWeekStart` | Calendar | The first day of the week: `"sunday"` (the default) or `"monday"`. |
 | `inTrigger` | Dialog, Popover, Tooltip, HoverCard, Dropdown menu | The element that opens it. The component gives itself an id and points the trigger at it. On HoverCard it is the link the card is about, and opens it by interest. |
-| `inOpen` | Dialog, Drawer, ConfirmDialog | Whether the dialog is open, as a modal: `true` opens it, `false` closes it. The one prop that needs script. Native `open` remains the browser's, and on a dialog it means open and not modal. In Astro it is read once, when the page loads. |
+| `inOpen` | Dialog, Drawer, ConfirmDialog, Popover, Menu | Whether it is open: `true` opens it, `false` closes it. A dialog opens as a modal. The one prop that needs script. Native `open` remains the browser's, and on a dialog it means open and not modal. In Astro it is read once, when the page loads. |
 | `inTitle`, `inDescription`, `inConfirmLabel`, `inCancelLabel` | ConfirmDialog | Its fixed text. Prefixed because `title` is a native attribute. `inTitle` and `inConfirmLabel` are required; the cancel button says "Cancel" unless told otherwise. On ConfirmDialog `inVariant` is the look of the button that goes ahead, and the native `action` and `method` are its form's. |
-| `onInValueChange` | Select, Input, Textarea, Slider, DatePicker, Radio group, Tabs, Segmented control, Calendar | The new value, a string. With `inMultiple`, an array of strings. |
-| `onInCheckedChange` | Checkbox, Switch | `true` or `false`. |
-| `onInOpenChange` | Dialog, Drawer, ConfirmDialog | `true` when it opens and `false` when it closes, however that happened. Popover and Details are on the roadmap. |
+| `onInValueChange` | Select, Input, Textarea, Slider, DatePicker, Tabs, Segmented, Calendar | The new value, a string. With `inMultiple`, an array of strings. On Tabs and Segmented, the value of the radio that was picked. |
+| `onInCheckedChange` | Checkbox, Switch, Toggle | `true` or `false`. |
+| `onInOpenChange` | Dialog, Drawer, ConfirmDialog, Popover, Menu, Details, Toast | `true` when it opens and `false` when it closes, however that happened. |
 | `onInConfirm`, `onInCancel` | ConfirmDialog | The user pressed that button. |
 
 Rules for callbacks:

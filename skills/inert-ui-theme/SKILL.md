@@ -32,9 +32,14 @@ The whole look is 40 CSS variables. Hover and pressed shades, small and large si
 | Compact or comfortable density | `--in-density` (below 1 is tighter) |
 | Base spacing unit | `--in-space` |
 | Corner radius | `--in-radius`, `--in-radius-lg` |
+| The ground of popovers, menus, dialogs and toasts, when it differs from a card's | `--in-overlay` (optional: falls back to `--in-surface`) |
+| A display face or a weight for titles | `--in-heading-font`, `--in-heading-weight` (optional) |
+| An informational colour | `--in-info` (optional: falls back to `--in-accent`) |
 | Border thickness | `--in-border-width` |
 | Shadows or elevation | `--in-shadow-sm`, `--in-shadow`, `--in-shadow-lg` |
 | Animation speed and easing | `--in-duration`, `--in-ease` |
+| Bounce, or none | `--in-ease-spring` (set it to `var(--in-ease)` for none) |
+| No movement at all | `--in-motion: 0` (optional: fades stay) |
 
 ## Rules
 
@@ -42,7 +47,8 @@ The whole look is 40 CSS variables. Hover and pressed shades, small and large si
 - **Do not set derived values.** There is no hover colour to set: it is mixed from the base colours by `--in-hover-mix`.
 - **Check contrast.** `--in-fg` on `--in-bg` and `--in-accent-fg` on `--in-accent` must reach 4.5:1 in both schemes.
 - **One component differs?** Use its own variable, such as `--in-button-radius` or `--in-dialog-width`, in the same block.
-- **Reduced motion is kept for you**, whatever `--in-duration` you set.
+- **Reduced motion is kept for you**, whatever motion variables you set: movement is turned off and fades stay.
+- **An optional variable is not defined anywhere.** Set one only when the design system asks for it. The docs page "Styling" lists those that several components read.
 
 ## Example
 

@@ -1,0 +1,10 @@
+<!-- Once, in the layout. Toasts stack in it, in the bottom corner. data-side="top" puts them at the top. -->
+<div class="in-toaster" role="region" aria-label="Notifications">
+  <!-- Printed open by the server. The button closes it with no script. -->
+  <!-- data-variant: info, danger, success or warning. data-dismiss="auto": it leaves by itself. -->
+  <dialog class="in-toast" open data-variant="success">
+    <strong class="in-toast-title">Campaign sent</strong>
+    <p>1,204 subscribers will get it in the next few minutes.</p>
+    <form method="dialog"><button class="in-toast-close" type="submit" aria-label="Dismiss"></button></form>
+  </dialog>
+</div>

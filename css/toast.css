@@ -1,0 +1,278 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  A toast: a short message in a corner of the screen, over the page. The
+  server prints it open, as a dialog that is not modal: nothing is trapped,
+  the page behind still works, and its button closes it through the browser,
+  with no script. `in-toaster` is the corner they stack in.
+
+  Where a toast is added to a page that is already open, by htmx or by a
+  framework, it arrives on the spring.
+*/
+@layer inert.components {
+  :where(.in-toaster) {
+    position: fixed;
+    z-index: 100;
+    inset-block-end: 0;
+    inset-inline-end: 0;
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--in-space) * 2);
+    box-sizing: border-box;
+    inline-size: min(var(--in-toast-width, calc(var(--in-measure) * 0.75)), 100%);
+    max-block-size: 100dvb;
+    padding: calc(var(--in-space) * 4);
+    /* The corner itself lets clicks through to the page. Each toast takes them back. */
+    pointer-events: none;
+  }
+
+  :where(.in-toaster[data-side="top"]) {
+    inset-block: 0 auto;
+  }
+
+  :where(.in-toast) {
+    position: relative;
+    inset: auto;
+    display: none;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: calc(var(--in-space) * 3);
+    row-gap: calc(var(--in-space) * 0.5);
+    box-sizing: border-box;
+    inline-size: 100%;
+    max-inline-size: none;
+    margin: 0;
+    padding: var(
+      --in-toast-padding,
+      calc(var(--in-space) * 3 * var(--in-density)) calc(var(--in-space) * 4 * var(--in-density))
+    );
+    border: var(--in-border-width) solid var(--in-border);
+    border-radius: var(--in-toast-radius, var(--in-radius-lg));
+    background-color: var(--in-toast-bg, var(--in-overlay, var(--in-surface)));
+    color: var(--in-fg);
+    box-shadow: var(--in-toast-shadow, var(--in-shadow));
+    font-family: var(--in-font);
+    font-size: var(--in-text);
+    line-height: var(--in-leading);
+    pointer-events: auto;
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+    transition:
+      opacity var(--in-duration) var(--in-ease),
+      translate calc(var(--in-duration-slow, calc(var(--in-duration) * 2.5)) * var(--in-motion, 1))
+        var(--in-ease-spring),
+      scale calc(var(--in-duration-slow, calc(var(--in-duration) * 2.5)) * var(--in-motion, 1))
+        var(--in-ease-spring),
+      display var(--in-duration) allow-discrete;
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 calc(var(--in-distance) * 2 * var(--in-motion, 1));
+      scale: calc(1 - 0.04 * var(--in-motion, 1));
+    }
+  }
+
+  :where(.in-toast[open]) {
+    display: grid;
+  }
+
+  /* Closed, it fades where it is and is gone. The others close up. */
+  :where(.in-toast:not([open])) {
+    opacity: 0;
+    scale: calc(1 - 0.04 * var(--in-motion, 1));
+  }
+
+  :where(.in-toaster[data-side="top"] > .in-toast) {
+    @starting-style {
+      translate: 0 calc(var(--in-distance) * -2 * var(--in-motion, 1));
+    }
+  }
+
+  :where(.in-toast > *) {
+    grid-column: 1;
+    margin-block: 0;
+  }
+
+  :where(.in-toast-title) {
+    font-family: var(--in-heading-font, var(--in-font));
+    font-weight: var(--in-heading-weight, 600);
+  }
+
+  :where(.in-toast > p) {
+    color: var(--in-fg-muted);
+  }
+
+  /* The tone of each variant. One name, so the rules below are written once. */
+  :where(.in-toast[data-variant="info"]) {
+    --in-toast-tone: var(--in-info, var(--in-accent));
+  }
+
+  :where(.in-toast[data-variant="danger"]) {
+    --in-toast-tone: var(--in-danger);
+  }
+
+  :where(.in-toast[data-variant="success"]) {
+    --in-toast-tone: var(--in-success);
+  }
+
+  :where(.in-toast[data-variant="warning"]) {
+    --in-toast-tone: var(--in-warning);
+  }
+
+  /* With a tone: the mark in a column of its own before the text, and a border a shade toward it. */
+  :where(.in-toast[data-variant]) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    border-color: color-mix(
+      in oklab,
+      var(--in-border),
+      var(--in-toast-tone, var(--in-border)) calc(var(--in-hover-mix) * 3)
+    );
+  }
+
+  :where(.in-toast[data-variant] > *) {
+    grid-column: 2;
+  }
+
+  :where(.in-toast[data-variant])::before {
+    content: "";
+    grid-area: 1 / 1;
+    place-self: start center;
+    inline-size: calc(var(--in-icon) * 1.25);
+    block-size: calc(var(--in-icon) * 1.25);
+    margin-block-start: calc((1lh - var(--in-icon) * 1.25) / 2);
+    border-radius: 50%;
+    background-color: color-mix(
+      in oklab,
+      transparent,
+      var(--in-toast-tone, var(--in-border)) calc(var(--in-hover-mix) * 2.5)
+    );
+  }
+
+  :where(.in-toast[data-variant])::after {
+    content: "";
+    grid-area: 1 / 1;
+    place-self: start center;
+    inline-size: calc(var(--in-border-width) * 2);
+    block-size: calc(var(--in-icon) * 0.625);
+    margin-block-start: calc((1lh - var(--in-icon) * 0.625) / 2);
+    color: color-mix(in oklab, var(--in-toast-tone, var(--in-border)), var(--in-fg) 35%);
+    background-image: linear-gradient(
+      to bottom,
+      currentColor 60%,
+      transparent 60% 80%,
+      currentColor 80%
+    );
+  }
+
+  :where(.in-toast[data-variant="info"])::after {
+    background-image: linear-gradient(
+      to top,
+      currentColor 60%,
+      transparent 60% 80%,
+      currentColor 80%
+    );
+  }
+
+  :where(.in-toast[data-variant="success"])::after {
+    inline-size: calc(var(--in-icon) * 0.3);
+    block-size: calc(var(--in-icon) * 0.55);
+    margin-block-start: calc((1lh - var(--in-icon) * 0.55) / 2 - var(--in-border-width));
+    border: solid currentColor;
+    border-width: 0 calc(var(--in-border-width) * 2) calc(var(--in-border-width) * 2) 0;
+    background-image: none;
+    rotate: 45deg;
+  }
+
+  /*
+    The close button: the last thing in the toast, in a form that closes it,
+    placed at the end of its first line. The cross is two lines drawn in the
+    text colour.
+  */
+  :where(.in-toast > form[method="dialog"]) {
+    grid-area: 1 / -2 / span 2 / -1;
+    align-self: start;
+    margin-block: calc((1lh - var(--in-control) * 0.7) / 2) 0;
+    margin-inline-end: calc(var(--in-space) * -1.5);
+  }
+
+  :where(.in-toast-close) {
+    display: grid;
+    place-items: center;
+    inline-size: calc(var(--in-control) * 0.7);
+    block-size: calc(var(--in-control) * 0.7);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--in-radius);
+    background-color: transparent;
+    color: var(--in-fg-muted);
+    cursor: pointer;
+    transition-property: background-color, color, scale;
+    transition-duration: var(--in-duration-slow, calc(var(--in-duration) * 2.5));
+    transition-timing-function: var(--in-ease);
+  }
+
+  :where(.in-toast-close)::before,
+  :where(.in-toast-close)::after {
+    content: "";
+    grid-area: 1 / 1;
+    inline-size: 0.85em;
+    block-size: calc(var(--in-border-width) * 1.5);
+    background-color: currentColor;
+    rotate: 45deg;
+  }
+
+  :where(.in-toast-close)::after {
+    rotate: -45deg;
+  }
+
+  :where(.in-toast-close:hover) {
+    background-color: color-mix(in oklab, transparent, var(--in-fg) var(--in-hover-mix));
+    color: var(--in-fg);
+    transition-duration: var(--in-duration);
+  }
+
+  :where(.in-toast-close:active) {
+    scale: calc(1 - var(--in-press, 0.03) * 2 * var(--in-motion, 1));
+    transition-duration: var(--in-duration);
+  }
+
+  :where(.in-toast-close:focus-visible) {
+    outline: var(--in-ring-width) solid var(--in-ring);
+    outline-offset: var(--in-ring-offset);
+  }
+
+  /*
+    A toast that leaves by itself: after `--in-toast-life` it fades and is
+    gone. The clock stops while it is hovered or holds focus, so nobody is
+    read out of a message.
+  */
+  :where(.in-toast[data-dismiss="auto"][open]) {
+    animation: in-toast-leave var(--in-duration-slow, calc(var(--in-duration) * 2.5)) var(--in-ease)
+      var(--in-toast-life, calc(var(--in-duration) * 40)) forwards;
+  }
+
+  :where(.in-toast[data-dismiss="auto"]:is(:hover, :focus-within)) {
+    animation-play-state: paused;
+  }
+
+  @keyframes in-toast-leave {
+    to {
+      display: none;
+      opacity: 0;
+      scale: calc(1 - 0.04 * var(--in-motion, 1));
+    }
+  }
+
+  @media (forced-colors: active) {
+    :where(.in-toast[data-variant])::before,
+    :where(.in-toast[data-variant])::after {
+      display: none;
+    }
+
+    :where(.in-toast-close)::before,
+    :where(.in-toast-close)::after {
+      background-color: ButtonText;
+    }
+  }
+}

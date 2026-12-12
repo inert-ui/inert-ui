@@ -82,3 +82,29 @@ test("a pagination link without an address keeps its place and is dimmed", async
     "rgba(0, 0, 0, 0)",
   );
 });
+
+test("a meter is the native one, as tall as a progress bar", async ({ page }) => {
+  const good = page.getByRole("meter", { name: "Storage used" });
+  await expect(good).toHaveAttribute("value", "12");
+  expect((await good.boundingBox())?.height).toBe(8);
+  expect((await page.locator("#progress").boundingBox())?.height).toBe(8);
+  await expect(page.getByRole("meter", { name: "Messages sent" })).toHaveAttribute("value", "40");
+  await expect(page.getByRole("meter", { name: "Seats taken" })).toHaveAttribute("value", "90");
+});
+
+test("an alert with a tone draws its mark beside the text, and a plain one draws none", async ({
+  page,
+}) => {
+  const mark = (id: string) =>
+    page.locator(id).evaluate((el) => getComputedStyle(el, "::before").content);
+  expect(await mark("#alert-plain")).toBe("none");
+  expect(await mark("#alert-danger")).not.toBe("none");
+  expect(await mark("#alert-info")).not.toBe("none");
+  // The text starts after the mark, in a column of its own.
+  const [box, title] = await Promise.all([
+    page.locator("#alert-danger").boundingBox(),
+    page.locator("#alert-danger .in-alert-title").boundingBox(),
+  ]);
+  if (!box || !title) throw new Error("not rendered");
+  expect(title.x - box.x).toBeGreaterThan(30);
+});

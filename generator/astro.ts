@@ -21,6 +21,9 @@ import {
   type Inner,
 } from "../components/describe.ts";
 
+/** Default attributes that Astro knows as booleans. In a description they are written as HTML writes them: `open: ""`. */
+const BOOLEAN = new Set(["open"]);
+
 const literal = (value: unknown): string => JSON.stringify(value);
 // Attributes browsers have and astro's HTMLAttributes do not list yet.
 const ASTRO_UNKNOWN = new Set(["switch"]);
@@ -169,7 +172,11 @@ export function astro(d: Description, all: readonly Description[]): string {
   // What needs the element to have an id, whether or not the consumer wrote one.
   const pointedAt = [...wiredSlots, ...(opens ? [opens.prop] : [])];
   const merged = [
-    ...Object.entries(d.attrs ?? {}).map(([name, value]) => `${literal(name)}: ${literal(value)}`),
+    ...Object.entries(d.attrs ?? {}).map(
+      ([name, value]) =>
+        // Astro leaves out a boolean attribute it knows when it is given an empty string.
+        `${literal(name)}: ${value === "" && BOOLEAN.has(name) ? "true" : literal(value)}`,
+    ),
     "...rest",
     ...(pointedAt.length ? [`id: ${pointedAt.join(" || ")} ? target : id`] : []),
     ...(needsId && !pointedAt.length ? ["id"] : []),
@@ -238,7 +245,9 @@ export function astro(d: Description, all: readonly Description[]): string {
       ? `{${shown} ? <Fragment>${opened}<${d.head.body.element} class=${literal(d.head.body.class)}>${inside}</${d.head.body.element}></Fragment> : <Fragment>${inside}</Fragment>}`
       : `{${shown} ? ${opened} : null}${inside}`;
     if (d.head.close) {
-      inside += `{${shown} ? <button class=${literal(d.head.close.class)} type="button" commandfor={target} command="close" aria-label=${literal(d.head.close.label)}></button> : null}`;
+      inside += d.head.close.form
+        ? `{${shown} ? <form method="dialog"><button class=${literal(d.head.close.class)} type="submit" aria-label=${literal(d.head.close.label)}></button></form> : null}`
+        : `{${shown} ? <button class=${literal(d.head.close.class)} type="button" commandfor={target} command="close" aria-label=${literal(d.head.close.label)}></button> : null}`;
     }
   }
 

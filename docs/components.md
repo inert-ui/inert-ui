@@ -12,8 +12,8 @@ Every component has a level. It is shown on its docs page and stored as `kind` i
 
 | Group | Built | Candidates |
 |---|---|---|
-| Basics | Button, Badge, Avatar, Card, Separator, Kbd, Skeleton, Spinner, Alert, Empty, Item | Button group |
-| Form | Field (label, hint, error), Input, Textarea (grows with its text), Checkbox, Radio in a Fieldset, Switch, Slider (`<input type="range">`), DatePicker (`<input type="date">` with the browser's own calendar), Progress | Input group, File input, Meter |
+| Basics | Button, ButtonGroup, Badge, Avatar, Card, Separator, Kbd, Skeleton, Spinner, Alert, Empty, Item | |
+| Form | Field (label, hint, error), Input, InputGroup, Textarea (grows with its text), Checkbox, Radio in a Fieldset, Switch, Slider (`<input type="range">`), DatePicker (`<input type="date">` with the browser's own calendar), Progress, Meter (`<meter>`, with its good, fair and poor colours) | File input |
 | Overlay | Dialog, Drawer, Popover, Menu (a list of actions) | Toggletip, collapsible Navbar |
 | Disclosure | Details, Accordion | |
 | Navigation | Breadcrumb (a list of links in a `<nav>`, collapsed pages in a Menu), Pagination | Skip link |
@@ -32,6 +32,8 @@ Every component has a level. It is shown on its docs page and stored as `kind` i
 | Listbox, single and multi | `base-select` listbox: Chrome | Native listbox | No |
 | Arrow keys in dropdowns, toolbars, tab-like groups | `focusgroup`: Chrome | Tab key | No |
 | Carousel arrows and dots | `::scroll-button`, `::scroll-marker`: Chrome | Swipe and scroll | No |
+| ScrollArea | Edges that fade while there is more to scroll, by a scroll-driven animation: Baseline since October 2026 | Sharp edges | Yes |
+| The gliding line of Tabs and thumb of Segmented | CSS anchor positioning with `anchor-scope`: Baseline since January 2026 | The picked option draws its own, and nothing glides | Yes |
 
 ## Composed
 
@@ -40,13 +42,13 @@ Every component has a level. It is shown on its docs page and stored as `kind` i
 | Multi-select dropdown (`inMultiple`) | Button + popover + checkbox group | Without JS the closed control cannot list what is ticked; it shows a count. Announced as a button and a group of checkboxes, not a listbox. No "at least one" check in the browser | Yes |
 | ConfirmDialog | Dialog with a fixed title, message and two buttons | Fixed layout; compose a Dialog for anything else | Yes |
 | Calendar | A month as a table, a radio for each day; the arrows and the month and year menus are links | Arrow keys move one day, not one week; announced as a table of radios, not a grid. Changing month loads a page, so what else is in the form is lost unless the server keeps it | Yes |
-| Tabs | Radio-group switcher (arrow keys come free from native radios) | Announced as a radio group, not a tablist | No |
-| Segmented control | Radio group | None of note | No |
-| Toggle chips | Checkboxes | None of note | No |
+| Tabs | Radios, each followed by its panel (arrow keys come free from native radios) | Announced as radio buttons, not a tab list. A panel that is not open is not rendered, so find in page does not search it | Yes |
+| Segmented | Radio group with a thumb that glides | None of note | Yes |
+| Toggle | A checkbox drawn as a button that stays pressed; several join in a ButtonGroup | Announced as a checkbox, not a pressed button | Yes |
+| Toast | A `<dialog open>` that is not modal, printed by the server in a fixed Toaster; closes through `<form method="dialog">` | Announced as a dialog. On a page the server just sent it is read in page order, not at once. Showing one from a click needs the `--in-show` command | Yes |
 | Rating | Radio group | None of note | No |
 | Combobox, no JS | `<input list>` + `<datalist>` | Popup is unstylable | No |
 | Tree view | Nested `<details>` | No arrow-key tree navigation | No |
-| Flash message | Server-rendered | Nothing can fire from a client event | No |
 | Theme switch | `:root:has(:checked)` + `color-scheme` | No persistence without a server | No |
 | Stepper | One step per page, or a radio switcher | No client validation between steps | No |
 | Expandable rows, column toggles | Checkbox + `:has()` | Extra markup per row | No |
@@ -71,7 +73,19 @@ A component does the wiring for whatever it holds. In HTML these are ids and att
 
 `Button` prints `type="button"` unless told otherwise.
 
-## Optional JS enhancers
+## State
 
-None exists yet. The first candidates: a filtering combobox (with server search for large lists) and a validation enhancer. See `ROADMAP.md`.
+Every stateful component has one way to be asked and one way to be heard, by the kind of state it holds. See "State" in `architecture.md`.
+
+| State | Ask | Hear | On |
+|---|---|---|---|
+| Open | `inOpen` | `onInOpenChange` | Dialog, Drawer, ConfirmDialog, Popover, Menu. Details and Toast take the native `open` and have the callback |
+| Checked | native `checked` | `onInCheckedChange` | Checkbox, Switch, Toggle |
+| Value | native `value` | `onInValueChange` | Input, Textarea, Select, Slider, DatePicker, Calendar, Tabs, Segmented |
+
+## The optional script
+
+`inert-ui/commands`: a button with `commandfor` and a command that starts with `--in-` runs a few lines on the element it points at. Built: `--in-show` (a dialog that is not modal, such as a Toast), `--in-copy`, `--in-reveal`, `--in-step-up`, `--in-step-down`, `--in-clear`. A command of your own is one function added to `commands`.
+
+Still candidates: a filtering combobox (with server search for large lists) and a validation enhancer. See `ROADMAP.md`.
 

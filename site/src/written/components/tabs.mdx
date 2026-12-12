@@ -1,0 +1,110 @@
+Panels shown one at a time, picked from a row of tabs. The tabs are radio buttons, so the browser keeps which one is open, arrow keys move between them, and a form sends the open tab with its fields.
+
+Write a `Tab`, then its `TabPanel`, then the next `Tab`. Give every `Tab` the same `name`.
+
+## Basic example
+
+```example Tabs, Tab, TabPanel
+<Tabs>
+  <Tab name="settings" value="account" inLabel="Account" defaultChecked />
+  <TabPanel>Your name and the address we write to.</TabPanel>
+  <Tab name="settings" value="password" inLabel="Password" />
+  <TabPanel>Change it here. You stay signed in on this device.</TabPanel>
+</Tabs>
+--- solid
+<Tabs>
+  <Tab name="settings" value="account" inLabel="Account" checked />
+  <TabPanel>Your name and the address we write to.</TabPanel>
+  <Tab name="settings" value="password" inLabel="Password" />
+  <TabPanel>Change it here. You stay signed in on this device.</TabPanel>
+</Tabs>
+--- astro
+<Tabs>
+  <Tab name="settings" value="account" inLabel="Account" checked />
+  <TabPanel>Your name and the address we write to.</TabPanel>
+  <Tab name="settings" value="password" inLabel="Password" />
+  <TabPanel>Change it here. You stay signed in on this device.</TabPanel>
+</Tabs>
+--- svelte
+<Tabs>
+  <Tab name="settings" value="account" inLabel="Account" checked />
+  <TabPanel>Your name and the address we write to.</TabPanel>
+  <Tab name="settings" value="password" inLabel="Password" />
+  <TabPanel>Change it here. You stay signed in on this device.</TabPanel>
+</Tabs>
+```
+
+## Examples
+
+### The open tab, kept by the server
+
+The tabs are form fields. Put the Tabs in a form and the open tab is sent as `settings=password` with everything else. Print the page back with that `Tab` checked and the reader is where they were.
+
+```tsx
+<form action="/settings">
+  <Tabs>
+    <Tab name="settings" value="account" inLabel="Account" defaultChecked={tab !== "password"} />
+    <TabPanel>…</TabPanel>
+    <Tab name="settings" value="password" inLabel="Password" defaultChecked={tab === "password"} />
+    <TabPanel>…</TabPanel>
+  </Tabs>
+  <Button type="submit">Save</Button>
+</form>
+```
+
+### A tab that cannot be opened
+
+```example Tabs, Tab, TabPanel
+<Tabs>
+  <Tab name="plan" value="usage" inLabel="Usage" defaultChecked />
+  <TabPanel>1,204 messages this month.</TabPanel>
+  <Tab name="plan" value="billing" inLabel="Billing" disabled />
+  <TabPanel>Only the owner can open this.</TabPanel>
+</Tabs>
+--- solid
+<Tabs>
+  <Tab name="plan" value="usage" inLabel="Usage" checked />
+  <TabPanel>1,204 messages this month.</TabPanel>
+  <Tab name="plan" value="billing" inLabel="Billing" disabled />
+  <TabPanel>Only the owner can open this.</TabPanel>
+</Tabs>
+--- astro
+<Tabs>
+  <Tab name="plan" value="usage" inLabel="Usage" checked />
+  <TabPanel>1,204 messages this month.</TabPanel>
+  <Tab name="plan" value="billing" inLabel="Billing" disabled />
+  <TabPanel>Only the owner can open this.</TabPanel>
+</Tabs>
+--- svelte
+<Tabs>
+  <Tab name="plan" value="usage" inLabel="Usage" checked />
+  <TabPanel>1,204 messages this month.</TabPanel>
+  <Tab name="plan" value="billing" inLabel="Billing" disabled />
+  <TabPanel>Only the owner can open this.</TabPanel>
+</Tabs>
+```
+
+### Reading the open tab in the browser
+
+`onInValueChange` on `Tabs` is called with the `value` of the tab that was picked. It is available in React, Solid and Svelte. In React it needs a client component.
+
+```tsx
+<Tabs onInValueChange={setTab}>…</Tabs>
+```
+
+### The line under the tab
+
+The line is one element, anchored to the open tab with CSS anchor positioning. When another tab is picked the anchor moves and the line glides to it. In a browser without anchor positioning each tab draws its own line, and nothing glides. `--in-tabs-indicator` sets its colour.
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Tab | Moves focus to the open tab, then into its panel. |
+| Arrow keys | Open the tab before or after. |
+
+## Accessibility
+
+- The tabs are announced as radio buttons in a group, not as a tab list. A tab list promises that arrow keys move focus, which needs script. Radio buttons do it by themselves.
+- A panel that is not open is not rendered, so it cannot be reached or read out. Find in page does not search it.
+- Give the `Tabs` an `aria-label` when the page has more than one.

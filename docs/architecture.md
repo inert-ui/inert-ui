@@ -6,7 +6,7 @@ Layers 1 and 2 are built, for React, Solid 2, Astro and Svelte 5. Layer 3 is not
 
 1. **CSS plus the HTML contract.** The product. It works anywhere, including server templates with no framework.
 2. **Generated components per framework.** First-class in the docs. One package, one subpath per framework: `inert-ui/astro`, `inert-ui/solid`, `inert-ui/react`, later `inert-ui/svelte` and `inert-ui/angular`.
-3. **Optional JS enhancers**, as custom elements that wrap markup which already works. First: the filtering combobox. Second: the validation enhancer.
+3. **The optional script**: commands. A button with `commandfor` and a command of the page's own (`command="--in-copy"`) runs a few lines on the element it points at. `inert-ui/commands` answers the ones the library ships.
 
 A component in layer 2 is the native element plus prefixed props. Every native attribute, event and `ref` passes through. Components hold no state, no effects and (with the one exception under "For a select" below) no context, which keeps them valid in server-only rendering. One prop has an effect behind it, `inOpen`: see "No open state".
 
@@ -385,9 +385,25 @@ One Field, one look, two sources of truth.
 
 Speed, easing and travel are tokens. Entry transitions work in every engine. Exit transitions need the `overlay` property, which is Chromium-only as of Nov 2026, so elsewhere a dialog closes instantly. Exit motion is an enhancement.
 
+## State
+
+The browser holds the state, and there are three kinds of it. Each has one way to be asked and one way to be heard, the same on every component and in every framework.
+
+| State | Ask | Hear | Native mechanism |
+|---|---|---|---|
+| Open | `inOpen` | `onInOpenChange(open)` | `showModal()` and `close()` on a dialog, `showPopover()` and `hidePopover()` on a popover; the `toggle` event, or `close` on a Toast |
+| Checked | native `checked` | `onInCheckedChange(checked)` | the `change` event |
+| Value | native `value` | `onInValueChange(value)` | `input` for what is typed, `change` for what is chosen |
+
+`inOpen` exists because HTML has no attribute that opens a modal dialog or a popover. Details and Toast take the native `open`. A callback is attached only when it is passed. A group of controls, such as Tabs, hears its controls as their event bubbles and reads the one that changed (`from: "target"` in a description).
+
+The effect behind `inOpen` is `generator/runtime/open.ts`: `isOpen` asks the element and `setOpen` calls its method. It holds no state.
+
 ## Optional JS
 
-An enhancer is a custom element wrapping markup that already works, for example `<in-combobox>` around an input with a datalist. There is one implementation, imported once, and it upgrades itself in any framework. Without the script the inner markup still works.
+`generator/runtime/commands.js` is shipped as `inert-ui/commands`. It is one listener for the `command` event, heard on its way down because the event does not bubble, and a table of functions by command name. A command starts with `--in-`. Each is a few lines over a native method, and a control it changes fires `input` and `change` as typing would. Without the script the markup still loads and reads; only those buttons do nothing.
+
+It is not a custom element and wraps nothing: the markup is the same HTML in every framework. A command of the page's own is one more function in the table, or a `command` listener with no module at all.
 
 ## Testing
 

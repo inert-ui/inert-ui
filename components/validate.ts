@@ -51,8 +51,10 @@ export function validate(descriptions: readonly Description[]): string[] {
     }
     if (d.opens) {
       if (!/^in[A-Z]/.test(d.opens.prop)) say(`${d.opens.prop} lacks the prefix`);
-      // The helper that follows the prop calls showModal() and close().
-      if (d.element !== "dialog") say(`${d.opens.prop} opens a <dialog>, and this is not one`);
+      // The helper that follows the prop calls showModal() and close(), or showPopover() and hidePopover().
+      if (d.element !== "dialog" && d.attrs?.popover === undefined) {
+        say(`${d.opens.prop} opens a <dialog> or a popover, and this is neither`);
+      }
     }
     for (const [prop, part] of Object.entries(d.parts ?? {})) {
       if (!/^in[A-Z]/.test(prop)) say(`part ${prop} lacks the prefix`);

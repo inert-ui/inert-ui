@@ -21,7 +21,13 @@
     vertical-align: middle;
     transition:
       background-color var(--in-duration) var(--in-ease),
-      border-color var(--in-duration) var(--in-ease);
+      border-color var(--in-duration) var(--in-ease),
+      scale var(--in-duration) var(--in-ease);
+  }
+
+  /* A pressed box or dot gives a little. The switch stretches its thumb instead. */
+  :where(:is(.in-checkbox, .in-radio):active:not(:disabled)) {
+    scale: calc(1 - var(--in-press, 0.03) * 2 * var(--in-motion, 1));
   }
 
   :where(:is(.in-checkbox, .in-radio, .in-switch):not(:disabled)) {

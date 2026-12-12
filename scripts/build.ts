@@ -7,6 +7,7 @@
 //   svelte/*.svelte                  the generated components, as source
 //   types/*.d.ts                     typings for HTML that frameworks do not know yet
 //   shadow/*.js, *.d.ts              the stylesheet as an object a shadow root can adopt
+//   commands/*.js, *.d.ts            the optional script: commands for what HTML cannot do yet
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -62,6 +63,12 @@ export async function build(): Promise<Output[]> {
   const runtime = path.join(root, "generator", "runtime");
   write("shadow/index.js", fs.readFileSync(path.join(runtime, "shadow.js")));
   write("shadow/index.d.ts", fs.readFileSync(path.join(runtime, "shadow.d.ts")));
+
+  // The optional script: a handful of commands for what HTML cannot do yet.
+  fs.mkdirSync(path.join(distDir, "commands"), { recursive: true });
+  write("commands/index.js", fs.readFileSync(path.join(runtime, "commands.js")));
+  write("commands/index.d.ts", fs.readFileSync(path.join(runtime, "commands.d.ts")));
+  write("commands/auto.js", fs.readFileSync(path.join(runtime, "commands-auto.js")));
 
   await generate();
   const compiled = new Set([

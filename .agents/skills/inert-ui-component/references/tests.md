@@ -43,6 +43,7 @@ Render the component. Calling it as a function breaks on `useId` and once it ret
 - No retries.
 - Read styles with `expect(locator).toHaveCSS()`, which waits.
 - Pass consumer CSS as `?css=…` with the `withCss` helper, because `addStyleTag` hangs with scripting off.
+- Read state as an attribute or with `evaluate`, not with `toHaveJSProperty`: with scripting off it never answers in Firefox.
 - Focus by keyboard with the `keyboardFocus` helper, so `:focus-visible` applies.
 - Assert a form's value by submitting to a GET address and reading the query string. There is no script to inspect values with.
 - Skip, with a reason, what an engine lacks (`appearance: base-select`, `position-area`) and test the fallback instead.

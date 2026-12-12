@@ -12,6 +12,9 @@ Each of these cost a red build or a wrong component. Read before you repeat one.
 - **Rules that touch another component's class** (`.in-checkbox` or `.in-popover` from the multi-select) failed in the components layer. They belong in `inert.context`.
 - **A CSS counter counts only what is rendered.** The multi-select's closed list is hidden with `visibility`, not `display`.
 - **A theme setting `--in-duration`** brought motion back under reduced motion.
+- **`animation` with `animation-timeline` after it.** Lightning CSS folds the timeline into the shorthand, which no browser reads, so the built stylesheet lost a scroll-driven animation that the source had. Write the longhands: `animation-name`, `animation-timing-function`, `animation-fill-mode`, then `animation-timeline`. The browser tests run on the built file for this reason.
+- **A hidden radio or checkbox of no size.** A tab's radio that was `inline-size: 0` could not be clicked by a test or found by a finger on a screen reader. It covers its label instead, at `opacity: 0`.
+- **A percentage height inside a `<meter>`.** Chrome drew the value at half height. The track is given the meter's height again.
 
 ## Generator and frameworks
 

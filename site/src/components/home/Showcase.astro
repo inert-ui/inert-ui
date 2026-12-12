@@ -4,9 +4,11 @@
 // theme at build so they cannot drift from it.
 import {
   Accordion,
+  Alert,
   Badge,
   Breadcrumb,
   Button,
+  ButtonGroup,
   Calendar,
   Checkbox,
   Dialog,
@@ -19,15 +21,23 @@ import {
   Menu,
   MenuItem,
   MenuLink,
+  Meter,
   Option,
   Popover,
   Radio,
+  Segment,
+  Segmented,
   Select,
   Separator,
   Slider,
   Switch,
+  Tab,
   Table,
   TableScroll,
+  TabPanel,
+  Tabs,
+  Toast,
+  Toggle,
   Tooltip,
 } from "inert-ui/astro";
 import ledger from "inert-ui/themes/ledger.css?raw";
@@ -244,6 +254,67 @@ const people = [
         <Radio name="plan-radio" value="pro" inLabel="Pro" />
         <Radio name="plan-radio" value="team" inLabel="Team" />
       </Fieldset>
+    </div>
+
+    <div class="demo-cell demo-cell-wide">
+      <h3 class="site-label demo-name">Tabs</h3>
+      <Tabs>
+        <Tab name="home-tab" value="account" checked inLabel="Account" />
+        <TabPanel>
+          <Field inLabel="Display name" inHint="Shown on your public page.">
+            <Input name="display" value="Anna" />
+          </Field>
+        </TabPanel>
+        <Tab name="home-tab" value="password" inLabel="Password" />
+        <TabPanel>Change it here. You stay signed in on this device.</TabPanel>
+        <Tab name="home-tab" value="team" inLabel="Team" />
+        <TabPanel>Who can see this workspace.</TabPanel>
+      </Tabs>
+    </div>
+
+    <div class="demo-cell">
+      <h3 class="site-label demo-name">Segmented</h3>
+      <Segmented aria-label="View">
+        <Segment name="home-view" value="list" checked inLabel="List" />
+        <Segment name="home-view" value="board" inLabel="Board" />
+        <Segment name="home-view" value="calendar" inLabel="Calendar" />
+      </Segmented>
+      <h3 class="site-label demo-name">Toggle</h3>
+      <div class="demo-row">
+        <ButtonGroup aria-label="Formatting">
+          <Toggle name="home-bold" checked inLabel="Bold" />
+          <Toggle name="home-italic" inLabel="Italic" />
+          <Toggle name="home-underline" inLabel="Underline" />
+        </ButtonGroup>
+      </div>
+      <h3 class="site-label demo-name">Meter</h3>
+      <Meter
+        min="0"
+        max="100"
+        low="25"
+        high="75"
+        optimum="10"
+        value="40"
+        aria-label="Storage used"
+      />
+    </div>
+
+    <div class="demo-cell">
+      <h3 class="site-label demo-name">Toast</h3>
+      <Toast inVariant="success" inTitle="Campaign sent">
+        <p>1,204 subscribers will get it soon.</p>
+      </Toast>
+      <Toast inTitle="Draft saved" />
+    </div>
+
+    <div class="demo-cell">
+      <h3 class="site-label demo-name">Alert</h3>
+      <Alert inVariant="info" inTitle="Scheduled for Friday">
+        <p>You can still edit it until then.</p>
+      </Alert>
+      <Alert inVariant="danger" inTitle="Payment failed">
+        <p>Your card was declined.</p>
+      </Alert>
     </div>
 
     <div class="demo-cell demo-cell-wide">

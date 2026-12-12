@@ -249,3 +249,42 @@ export const pagination = [
   spec("sections.html", "the-nav-element", "the nav element"),
   element("nav"),
 ];
+
+export const tabs = [
+  ...radio,
+  differs(
+    "tabs/",
+    "Tabs",
+    "Here the tabs are radio buttons. A tab list needs script to move focus with the arrow keys, and radios move it by themselves.",
+  ),
+];
+
+export const segmented = [...radio, follows("radio/", "Radio Group")];
+
+export const toggle = [
+  ...checkbox,
+  differs(
+    "button/",
+    "Button",
+    "A toggle button needs script to keep `aria-pressed` in step. A checkbox keeps its own state, so the toggle is one and is announced as one.",
+  ),
+];
+
+export const toast = [
+  spec("interactive-elements.html", "the-dialog-element", "the dialog element"),
+  element("dialog"),
+  differs(
+    "alert/",
+    "Alert",
+    'A toast is a dialog that is not modal, so that its button can close it with no script. Give the Toaster `role="status"` where toasts are added to a page that is already open, so they are read out.',
+  ),
+];
+
+export const meter = [
+  spec("form-elements.html", "the-meter-element", "the meter element"),
+  element("meter"),
+  follows("meter/", "Meter"),
+];
+
+export const group = div;
+export const scrollArea = div;

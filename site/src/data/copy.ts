@@ -37,6 +37,16 @@ export const nav: NavItem[] = [
   },
 ];
 
+// On a narrow screen the links of the top bar are behind one button, in a Drawer.
+export const menu = {
+  open: "Menu",
+  title: "inert-ui",
+  more: [
+    { text: "GitHub", href: site.repository },
+    { text: "npm", href: site.npm },
+  ],
+};
+
 // The theme button's name: the colour scheme a press switches to.
 export const theme = {
   toDark: "Switch to dark theme",
@@ -48,7 +58,7 @@ export const hero = {
   // The end of the headline, in a quieter colour.
   tagline: "for server-rendered apps.",
   sentence:
-    "Interactivity where you thought you needed JS. Dialogs, menus and selects run on modern HTML and stay server components. Styled with 40 CSS variables, built with humans and agents in mind.",
+    "Interactivity where you thought you needed JS. Dialogs, tabs, toasts and selects run on modern HTML and stay server components. Good defaults, 40 CSS variables to make them yours, callbacks when your app needs them.",
   // The title of the table beside it.
   facts: "In short",
   install: "npm i inert-ui",
@@ -63,21 +73,46 @@ export const cards = [
     href: "/docs/installation/",
   },
   { label: "Docs", line: "The why, the 40 variables, every component.", href: "/docs/" },
+  { label: "Components", line: "All of them on one page, working.", href: "/docs/components/" },
 ];
 
-// Under the sheet of components: how little it takes to restyle them.
-export const styling = {
-  label: "Styling",
-  line: "Change a few variables and every component follows.",
-  sentence:
-    "The whole look comes from 40 CSS variables. The Ledger theme in the sheet above is one :root block that sets some of them, and nothing else.",
-  code: `:root {
+// Under the sheet of components: what the library is made of, a part at a time.
+export const notes = [
+  {
+    label: "Styling",
+    line: "Change a few variables and every component follows.",
+    sentence:
+      "The whole look comes from 40 CSS variables. The Ledger theme in the sheet above is one :root block that sets some of them, and nothing else.",
+    code: `:root {
   --in-accent: oklch(0.55 0.17 150);
   --in-radius: 0;
   --in-font: "Inter", sans-serif;
 }`,
-  more: { text: "How styling works", href: "/docs/styling/" },
-};
+    more: { text: "How styling works", href: "/docs/styling/" },
+  },
+  {
+    label: "Motion",
+    line: "A hover arrives in 150 ms and leaves in 375.",
+    sentence:
+      "One curve and two speeds, set once for every component. A switch lands on a spring, the line under a tab glides to the next one, a dialog leaves faster than it came. It is all CSS, and one variable turns the movement off.",
+    code: `:root {
+  --in-duration: 150ms;
+  --in-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --in-motion: 1;
+}`,
+    more: { text: "How motion works", href: "/docs/styling/#motion" },
+  },
+  {
+    label: "JavaScript",
+    line: "A server page and a client app use the same component.",
+    sentence:
+      "The browser holds the state. Pass a callback and your code hears it. Pass inOpen and your code sets it. Nothing is attached until you do.",
+    code: `<Tabs onInValueChange={setView}>
+
+<Popover inOpen={open} onInOpenChange={setOpen}>`,
+    more: { text: "State and callbacks", href: "/docs/state/" },
+  },
+];
 
 export const footer = {
   owner: { text: "Vlad Shulha", href: "https://vladshulha.com" },
@@ -129,7 +164,8 @@ export const faq = [
   },
   {
     summary: "What if I need JS?",
-    content: "It's opt-in and built in. Add a callback and handle the value in the browser.",
+    content:
+      "It's opt-in and built in. Add a callback and your code hears the value. Pass inOpen and your code opens the dialog.",
   },
 ];
 
@@ -138,11 +174,12 @@ export const faq = [
 export const llms = {
   title: site.name,
   summary:
-    "An HTML-first interactive UI library for server-rendered apps. Dialogs, menus and selects run on modern HTML and stay server components, and 40 CSS variables set the look.",
+    "An HTML-first interactive UI library for server-rendered apps. Dialogs, tabs, toasts, menus and selects run on modern HTML and stay server components, and 40 CSS variables set the look.",
   notes: [
     "It has components for React, Solid, Astro and Svelte. As plain HTML and one stylesheet it also works in a web component and with htmx.",
     "A prop that starts with `in` is the library's own. Every other prop is a native HTML attribute and keeps its meaning.",
-    "No component holds state. A form submits the value, or a callback such as `onInValueChange` reads it in the browser.",
+    "No component holds state. A form submits the value, or a callback such as `onInValueChange` reads it in the browser. `inOpen` opens a dialog or a popover from code.",
+    'What HTML cannot do yet, such as copying to the clipboard, is a command on a button (`command="--in-copy"`), answered by the optional `inert-ui/commands`.',
     "Install it with `npm install inert-ui`. The skills for coding agents come with `npx -y skills add inert-ui/inert-ui`.",
   ],
   full: {
