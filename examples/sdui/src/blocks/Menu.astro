@@ -1,0 +1,26 @@
+---
+// menu: a button that opens a list of actions. Each runs when it is pressed.
+import { Button, Menu, MenuItem } from "inert-ui/astro";
+import { address } from "../act.ts";
+import type { BlockOf } from "../screen.ts";
+
+interface Props {
+  block: BlockOf<"menu">;
+  base: string;
+}
+const { block, base } = Astro.props;
+---
+
+<div class="block-menu">
+  <Menu>
+    <Button slot="trigger">{block.label}</Button>
+    {block.actions.map((action) => (
+      <MenuItem
+        action={address(base, action.do, action.with)}
+        inVariant={action.variant === "danger" ? "danger" : undefined}
+      >
+        {action.label}
+      </MenuItem>
+    ))}
+  </Menu>
+</div>

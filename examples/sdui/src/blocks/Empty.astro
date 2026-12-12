@@ -1,0 +1,16 @@
+---
+// empty: what to show where there is nothing yet, and what to do about it.
+import { Empty } from "inert-ui/astro";
+import Act from "../components/Act.astro";
+import type { BlockOf } from "../screen.ts";
+
+interface Props {
+  block: BlockOf<"empty">;
+  base: string;
+}
+const { block, base } = Astro.props;
+---
+
+<Empty inTitle={block.title} inDescription={block.content}>
+  {block.action && <Act action={block.action} base={base} />}
+</Empty>

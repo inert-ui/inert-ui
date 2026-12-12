@@ -1,0 +1,6 @@
+# Everyone is welcome, agents included. The answers to a form say for
+# themselves that they are not pages to list.
+User-agent: *
+Allow: /
+
+Sitemap: https://sdui.inertui.dev/sitemap.xml

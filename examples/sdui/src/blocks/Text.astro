@@ -1,0 +1,11 @@
+---
+// text: a paragraph.
+import type { BlockOf } from "../screen.ts";
+
+interface Props {
+  block: BlockOf<"text">;
+}
+const { block } = Astro.props;
+---
+
+<p class:list={["block-text", block.tone]}>{block.content}</p>

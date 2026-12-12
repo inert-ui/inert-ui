@@ -1,0 +1,594 @@
+---
+// The app around every page: a side with the pages and the plan, a bar across
+// the top with the account being looked at, and the page. The side and the
+// bar are ordinary markup. Only the page's screen is described by the server.
+import { Breadcrumb, Button, Progress } from "inert-ui/astro";
+import { address } from "../act.ts";
+import { ACCOUNTS, SOURCES, state } from "../state.ts";
+
+interface Props {
+  title: string;
+  /** The page's own address. The forms of the shell post to it. */
+  base: string;
+}
+const { title, base } = Astro.props;
+
+// What a search engine and a link preview read.
+const about = {
+  name: "Server-driven UI with HTML: a live example built with inert-ui and htmx",
+  description:
+    "The server describes a screen as JSON, inert-ui components render it as HTML, and htmx carries the changes. Switch account to get another screen, edit the JSON in the playground, and see every block.",
+  docs: "https://inertui.dev/docs/server-driven-ui/",
+};
+const here = new URL(Astro.url.pathname, Astro.site);
+
+const pages = [
+  { href: "/", text: "Home" },
+  { href: "/playground", text: "Playground" },
+  { href: "/blocks", text: "Blocks" },
+];
+const NAMES = { new: "New account", free: "Free", pro: "Pro" } as const;
+const { as, plan } = state();
+const usage = SOURCES.usage();
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{Astro.url.pathname === "/" ? about.name : `${title} · ${about.name}`}</title>
+    <meta name="description" content={about.description} />
+    <link rel="canonical" href={here} />
+    <meta property="og:title" content={about.name} />
+    <meta property="og:description" content={about.description} />
+    <meta property="og:url" content={here} />
+    <meta property="og:type" content="website" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <!--
+      Every link and form in the app is answered by a whole page. htmx takes
+      the app out of the answer and changes only what differs from the app
+      that is on screen, so focus, scroll and an open question stay as they were.
+    -->
+    <div class="app" id="app" hx-boost:inherited="target:#app select:#app swap:outerMorph">
+      <aside class="side">
+        <a class="brand" href="/">
+          Letters
+        </a>
+        <nav aria-label="Main">
+          {pages.map((page) => (
+            <a
+              href={page.href}
+              aria-current={Astro.url.pathname === page.href ? "page" : undefined}
+            >
+              {page.text}
+            </a>
+          ))}
+        </nav>
+        <!-- The plan. It is outside the screen, and follows the same account. -->
+        <div class="plan" id="plan">
+          <div>
+            <strong>{plan === "pro" ? "Pro plan" : "Free plan"}</strong>
+            <span>{usage.text}</span>
+          </div>
+          <Progress value={usage.value} max={usage.max} aria-label="Messages this month" />
+        </div>
+        <div class="about">
+          <p>
+            Server-driven UI Kitchen sink - the server describes each screen as JSON, inert-ui
+            renders it, htmx carries the changes
+          </p>
+          <div class="row">
+            <a class="in-button" data-variant="link" href={about.docs}>
+              How it works
+            </a>
+            <form action="/reset" method="post">
+              <Button type="submit" inVariant="secondary" aria-describedby="reset-what">
+                Reset
+              </Button>
+              <span id="reset-what" hidden>
+                Puts the example's data back as it was.
+              </span>
+            </form>
+          </div>
+        </div>
+      </aside>
+
+      <div class="screen">
+        <header class="top">
+          <Breadcrumb inItems={[{ content: "Letters", href: "/" }, title]} />
+          <!-- One client, three accounts: the server writes another screen for each. -->
+          <form class="viewing" method="post" action={address(base, "view.as")}>
+            <span id="viewing-as">Viewing as</span>
+            <div role="group" aria-labelledby="viewing-as">
+              {ACCOUNTS.map((account) => (
+                <Button
+                  type="submit"
+                  name="as"
+                  value={account}
+                  inSize="sm"
+                  inVariant={account === as ? "secondary" : "ghost"}
+                  aria-pressed={account === as ? "true" : "false"}
+                >
+                  {NAMES[account]}
+                </Button>
+              ))}
+            </div>
+          </form>
+        </header>
+        <main>
+          <slot />
+        </main>
+      </div>
+    </div>
+    <script>
+      import "htmx.org";
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  /*
+    The app's own layout, written with the library's variables. No component
+    is restyled here.
+  */
+
+  /* The library's colours have a light and a dark value. This lets the reader's setting pick. */
+  :root {
+    color-scheme: light dark;
+  }
+
+  body {
+    margin: 0;
+    background: var(--in-bg);
+    color: var(--in-fg);
+    font-family: system-ui, sans-serif;
+    font-size: var(--in-text);
+    line-height: var(--in-leading);
+  }
+
+  h1,
+  h2,
+  p {
+    margin: 0;
+  }
+
+  h1 {
+    font-size: 1.5rem;
+    line-height: 1.3;
+  }
+
+  h2 {
+    font-size: var(--in-text-lg);
+  }
+
+  /* The shell, as the Next.js kitchen sink has it. One column on a narrow screen. */
+  .app {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-block-size: 100dvh;
+  }
+
+  .side {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--in-space) * 2) calc(var(--in-space) * 4);
+    padding: calc(var(--in-space) * 3) calc(var(--in-space) * 4);
+    border-block-end: var(--in-border-width) solid var(--in-border);
+    background: var(--in-fill);
+  }
+
+  .plan,
+  .about {
+    color: var(--in-fg-muted);
+    font-size: var(--in-text-sm);
+  }
+
+  /* The plan has room in the side of a wide screen only. */
+  .plan {
+    display: none;
+  }
+
+  .about {
+    margin-inline-start: auto;
+  }
+
+  .about p {
+    display: none;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--in-space) * 2);
+  }
+
+  @media (width >= 56rem) {
+    .app {
+      grid-template-columns: 15rem minmax(0, 1fr);
+    }
+
+    .side {
+      position: sticky;
+      inset-block-start: 0;
+      flex-direction: column;
+      flex-wrap: nowrap;
+      align-items: stretch;
+      gap: calc(var(--in-space) * 6);
+      box-sizing: border-box;
+      block-size: 100dvh;
+      padding: calc(var(--in-space) * 5) calc(var(--in-space) * 4);
+      border-block-end: 0;
+      border-inline-end: var(--in-border-width) solid var(--in-border);
+      overflow: auto;
+    }
+
+    .side nav {
+      flex-direction: column;
+    }
+
+    .plan {
+      display: grid;
+      gap: calc(var(--in-space) * 2);
+      padding-inline: calc(var(--in-space) * 3);
+    }
+
+    .plan > div {
+      display: flex;
+      justify-content: space-between;
+      gap: calc(var(--in-space) * 2);
+    }
+
+    .plan strong {
+      color: var(--in-fg);
+    }
+
+    /* At the foot of the side. */
+    .about {
+      display: grid;
+      gap: calc(var(--in-space) * 3);
+      margin-block-start: auto;
+      margin-inline-start: 0;
+      padding-inline: calc(var(--in-space) * 3);
+    }
+
+    .about p {
+      display: block;
+    }
+
+    .about .row {
+      justify-content: space-between;
+    }
+  }
+
+  .brand {
+    padding-inline: calc(var(--in-space) * 3);
+    color: var(--in-fg);
+    font-size: var(--in-text-lg);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .side nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--in-space);
+  }
+
+  .side nav a {
+    padding: calc(var(--in-space) * 1.5) calc(var(--in-space) * 3);
+    border-radius: var(--in-radius);
+    color: var(--in-fg-muted);
+    text-decoration: none;
+  }
+
+  .side nav a:hover,
+  .side nav [aria-current="page"] {
+    background: var(--in-surface);
+    color: var(--in-fg);
+  }
+
+  .side nav [aria-current="page"] {
+    box-shadow: var(--in-shadow-sm);
+    font-weight: var(--in-weight-strong);
+  }
+
+  .side a:focus-visible {
+    outline: var(--in-ring-width) solid var(--in-ring);
+    outline-offset: var(--in-ring-offset);
+  }
+
+  /* The bar across the top: where this page is, and whose account it shows. */
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(var(--in-space) * 2) calc(var(--in-space) * 6);
+    padding: calc(var(--in-space) * 2) calc(var(--in-space) * 6);
+    border-block-end: var(--in-border-width) solid var(--in-border);
+    background: var(--in-surface);
+  }
+
+  .viewing,
+  .viewing > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--in-space);
+  }
+
+  .viewing {
+    gap: calc(var(--in-space) * 3);
+    color: var(--in-fg-muted);
+    font-size: var(--in-text-sm);
+  }
+
+  .screen {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    min-inline-size: 0;
+  }
+
+  main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--in-space) * 6);
+    align-content: start;
+    max-inline-size: 72rem;
+    padding: calc(var(--in-space) * 6) calc(var(--in-space) * 6) calc(var(--in-space) * 12);
+  }
+
+  /* A page's title, the message after an action, and what the page is for at its end. */
+  .page-head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: calc(var(--in-space) * 1) calc(var(--in-space) * 4);
+    min-block-size: var(--in-control);
+  }
+
+  /*
+    Kept: the message after an action has the room beside the title, empty or
+    not, so nothing moves when one arrives. It is one line.
+  */
+  .page-head output {
+    overflow: hidden;
+    color: var(--in-fg-muted);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* A message that the reader has to put right: the colours of the library's danger Alert. */
+  .problem {
+    display: inline-block;
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    padding: var(--in-space) calc(var(--in-space) * 3);
+    border: var(--in-border-width) solid var(--in-danger);
+    border-radius: var(--in-radius);
+    overflow: hidden;
+    background: color-mix(in oklab, var(--in-surface), var(--in-danger) var(--in-hover-mix));
+    color: var(--in-danger);
+    font-weight: var(--in-weight-strong);
+    text-overflow: ellipsis;
+    vertical-align: bottom;
+  }
+
+  @media (width < 40rem) {
+    .page-head {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .page-head output {
+      grid-row: 2;
+      grid-column: 1 / -1;
+      min-block-size: calc(
+        var(--in-text) * var(--in-leading) + var(--in-space) * 2 + var(--in-border-width) * 2
+      );
+    }
+  }
+
+  .lead {
+    max-inline-size: 44rem;
+    color: var(--in-fg-muted);
+  }
+
+  /* The blocks of a screen. Each rule lays out one block; the look is the component's. */
+  .screen-blocks,
+  .block-stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--in-space) * 6);
+    align-content: start;
+  }
+
+  .block-stack {
+    gap: calc(var(--in-space) * 3);
+  }
+
+  .block-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+    gap: calc(var(--in-space) * 6);
+    align-items: start;
+  }
+
+  .block-text.muted {
+    color: var(--in-fg-muted);
+  }
+
+  .block-alert {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(var(--in-space) * 2) calc(var(--in-space) * 4);
+  }
+
+  .block-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--in-space) * 8);
+    margin: 0;
+  }
+
+  .block-stats dt {
+    color: var(--in-fg-muted);
+    font-size: var(--in-text-sm);
+  }
+
+  .block-stats dd {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .block-meter {
+    display: grid;
+    gap: calc(var(--in-space) * 2);
+  }
+
+  .block-meter > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: calc(var(--in-space) * 2);
+    color: var(--in-fg-muted);
+    font-size: var(--in-text-sm);
+  }
+
+  .block-meter strong {
+    color: var(--in-fg);
+  }
+
+  /* The form around an action's button is as tall as the button, with no room for a line of text under it. */
+  .act {
+    display: flex;
+  }
+
+  .block-row-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: calc(var(--in-space) * 2);
+  }
+
+  .block-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: calc(var(--in-space) * 3);
+    margin-block-start: calc(var(--in-space) * 4);
+  }
+
+  .block-form .in-field {
+    flex: 1;
+    min-inline-size: 12rem;
+  }
+
+  /* Kept: a step is as tall with a button as with a label, so finishing one moves nothing. */
+  .block-checklist .in-item {
+    min-block-size: calc(var(--in-control) + var(--in-space) * 6 * var(--in-density));
+  }
+
+  /* The playground: the description on one side, its screen on the other. */
+  .playground {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--in-space) * 6);
+    align-items: start;
+  }
+
+  @media (width >= 72rem) {
+    .playground {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+  }
+
+  #editor,
+  #preview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--in-space) * 3);
+  }
+
+  #preview {
+    gap: calc(var(--in-space) * 6);
+  }
+
+  #json,
+  .code {
+    font-family: var(--in-font-mono);
+    font-size: var(--in-text-sm);
+  }
+
+  /* As tall as a screen's worth of JSON, and no taller: it scrolls. */
+  #json {
+    block-size: 26rem;
+    field-sizing: fixed;
+    resize: vertical;
+    white-space: pre;
+  }
+
+  /*
+    Kept: what is wrong with the description has a box of its own, as tall
+    empty as full, so the button under it stays where it is.
+  */
+  #problems {
+    box-sizing: border-box;
+    block-size: 6.5rem;
+    padding: calc(var(--in-space) * 2) calc(var(--in-space) * 3);
+    border: var(--in-border-width) solid var(--in-border);
+    border-radius: var(--in-radius);
+    overflow: auto;
+    color: var(--in-fg-muted);
+    font-size: var(--in-text-sm);
+  }
+
+  #problems:has(ul) {
+    border-color: var(--in-danger);
+    background: color-mix(in oklab, var(--in-surface), var(--in-danger) var(--in-hover-mix));
+    color: var(--in-danger);
+  }
+
+  #problems ul {
+    margin: 0;
+    padding-inline-start: calc(var(--in-space) * 4);
+  }
+
+  .code {
+    max-block-size: 22rem;
+    margin: 0;
+    padding: calc(var(--in-space) * 3);
+    border: var(--in-border-width) solid var(--in-border);
+    border-radius: var(--in-radius);
+    overflow: auto;
+    background: var(--in-fill);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  /* The Blocks page: a block's description beside what it prints. */
+  .block-doc {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--in-space) * 3);
+  }
+
+  .block-doc > div {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: calc(var(--in-space) * 6);
+    align-items: start;
+  }
+
+  .block-doc p {
+    max-inline-size: 44rem;
+    color: var(--in-fg-muted);
+  }
+</style>

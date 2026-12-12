@@ -1,0 +1,21 @@
+---
+// alert: something the reader should not miss, with one action.
+import { Alert } from "inert-ui/astro";
+import Act from "../components/Act.astro";
+import type { BlockOf } from "../screen.ts";
+
+interface Props {
+  block: BlockOf<"alert">;
+  base: string;
+}
+const { block, base } = Astro.props;
+// The library's plain Alert is the one for information.
+const variant = block.variant === "info" ? undefined : block.variant;
+---
+
+<Alert inVariant={variant} inTitle={block.title}>
+  <div class="block-alert">
+    <span>{block.content}</span>
+    {block.action && <Act action={block.action} base={base} size="sm" />}
+  </div>
+</Alert>

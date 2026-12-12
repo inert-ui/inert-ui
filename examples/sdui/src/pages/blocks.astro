@@ -1,0 +1,37 @@
+---
+// Blocks: every block the server may use, with a description that uses it
+// and what that prints. The list is the registry itself (examples.ts).
+import { act } from "../act.ts";
+import Blocks from "../components/Blocks.astro";
+import Flash from "../components/Flash.astro";
+import { EXAMPLES } from "../examples.ts";
+import App from "../layouts/App.astro";
+import { TYPES } from "../screen.ts";
+
+const sent = Astro.request.method === "POST" ? await Astro.request.formData() : undefined;
+if (act(Astro.url, sent)) return Astro.redirect("/blocks", 303);
+---
+
+<App title="Blocks" base="/blocks">
+  <header class="page-head">
+    <h1>Blocks</h1>
+    <Flash />
+  </header>
+  <p class="lead">
+    A screen is a list of these {TYPES.length} blocks. The server can use no other, and a
+    description with a key that is not listed here is turned down. Each block prints one component
+    of the library, or a few of them.
+  </p>
+  {TYPES.map((type) => (
+    <section class="block-doc" id={type}>
+      <h2>
+        <code>{type}</code>
+      </h2>
+      <p>{EXAMPLES[type].about}</p>
+      <div>
+        <pre class="code" tabindex="0">{JSON.stringify(EXAMPLES[type].example, null, 2)}</pre>
+        <Blocks blocks={[EXAMPLES[type].example]} base="/blocks" />
+      </div>
+    </section>
+  ))}
+</App>

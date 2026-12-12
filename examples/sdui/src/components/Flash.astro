@@ -1,0 +1,12 @@
+---
+// What the last action had to say. A page prints it once, empty or not, in a
+// place that is kept for it: nothing moves when a message arrives. A message
+// that the visitor has to put right is a problem, and is drawn as one.
+import { heard } from "../state.ts";
+
+const said = heard();
+---
+
+<output id="flash" role="status">
+  {said?.problem ? <strong class="problem">{said.text}</strong> : (said?.text ?? "")}
+</output>

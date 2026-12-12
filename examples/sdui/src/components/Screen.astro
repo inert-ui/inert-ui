@@ -1,0 +1,15 @@
+---
+// A screen: the blocks of a description, one under another.
+import Blocks from "./Blocks.astro";
+import type { Screen } from "../screen.ts";
+
+interface Props {
+  screen: Screen;
+  base: string;
+}
+const { screen, base } = Astro.props;
+---
+
+<div class="screen-blocks">
+  <Blocks blocks={screen.blocks} base={base} />
+</div>

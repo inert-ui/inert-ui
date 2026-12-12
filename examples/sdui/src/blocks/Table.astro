@@ -1,0 +1,60 @@
+---
+// table: rows the server has, by name, with the columns the description asks
+// for and a button on each row. The rows are not in the description.
+import { Badge, Empty, Table, TableScroll } from "inert-ui/astro";
+import Act from "../components/Act.astro";
+import { SOURCES } from "../state.ts";
+import type { BlockOf } from "../screen.ts";
+
+interface Props {
+  block: BlockOf<"table">;
+  base: string;
+}
+const { block, base } = Astro.props;
+const rows = SOURCES[block.source]();
+const HEAD = { name: "Name", country: "Country", status: "Status" } as const;
+---
+
+{rows.length === 0 ? (
+  <Empty inTitle={block.empty ?? "Nothing here yet."} />
+) : (
+  <TableScroll>
+    <Table>
+      <thead>
+        <tr>
+          {block.columns.map((column) => (
+            <th scope="col">{HEAD[column]}</th>
+          ))}
+          {block.rowActions && <th scope="col" aria-label="Actions" />}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr>
+            {block.columns.map((column, index) =>
+              index === 0 ? (
+                <th scope="row">{row[column]}</th>
+              ) : (
+                <td>{column === "status" ? <Badge>{row.status}</Badge> : row[column]}</td>
+              ),
+            )}
+            {block.rowActions && (
+              <td>
+                <div class="block-row-actions">
+                  {block.rowActions.map((action) => (
+                    <Act
+                      action={{ ...action, with: { ...action.with, id: row.id } }}
+                      base={base}
+                      size="sm"
+                      about={row.name}
+                    />
+                  ))}
+                </div>
+              </td>
+            )}
+          </tr>
+        ))}
+      </tbody>
+    </Table>
+  </TableScroll>
+)}

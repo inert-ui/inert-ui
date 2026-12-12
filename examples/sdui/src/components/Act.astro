@@ -1,0 +1,47 @@
+---
+// One action of a description, as a button. Pressing it posts a form to the
+// page it is on, with the action's name in the address: it works before any
+// script loads, and htmx only makes the answer arrive without a new page.
+// An action with a question opens a dialog that asks it first.
+import { Button, ConfirmDialog } from "inert-ui/astro";
+import { address } from "../act.ts";
+import type { Action } from "../screen.ts";
+
+interface Props {
+  action: Action;
+  /** The page the action is pressed on. */
+  base: string;
+  size?: "sm";
+  /** What the action is done to, for a button that is one of many: "Remove Anna". */
+  about?: string;
+}
+const { action, base, size, about } = Astro.props;
+const to = address(base, action.do, action.with);
+const label = about ? `${action.label} ${about}` : undefined;
+// A dialog gets an id no other screen has. The screen that answers is then
+// sure to hold a new dialog, and the open one leaves the page: a modal dialog
+// that was only changed in place would stay modal, with nothing to see.
+const asks = `ask-${crypto.randomUUID().slice(0, 8)}`;
+// The button that only opens the question is quiet. The one in the dialog carries the colour.
+const opener = size === "sm" ? "ghost" : action.variant === "danger" ? undefined : action.variant;
+---
+
+{action.confirm ? (
+  <ConfirmDialog
+    id={asks}
+    inTitle={action.confirm}
+    inConfirmLabel={action.label}
+    inVariant={action.variant === "danger" ? "danger" : "primary"}
+    action={to}
+  >
+    <Button slot="trigger" inSize={size} inVariant={opener} aria-label={label}>
+      {action.label}
+    </Button>
+  </ConfirmDialog>
+) : (
+  <form class="act" method="post" action={to}>
+    <Button type="submit" inSize={size} inVariant={action.variant} aria-label={label}>
+      {action.label}
+    </Button>
+  </form>
+)}

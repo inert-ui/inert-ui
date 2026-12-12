@@ -1,0 +1,80 @@
+---
+// A list of blocks, printed: one component for each `type`. This is the whole
+// renderer. A block that holds other blocks gets them printed inside it.
+//
+// A new block is a schema in screen.ts and a line here. The last line fails
+// to compile when a type has no line of its own.
+import Accordion from "../blocks/Accordion.astro";
+import Alert from "../blocks/Alert.astro";
+import Card from "../blocks/Card.astro";
+import Checklist from "../blocks/Checklist.astro";
+import Columns from "../blocks/Columns.astro";
+import Empty from "../blocks/Empty.astro";
+import Form from "../blocks/Form.astro";
+import List from "../blocks/List.astro";
+import Menu from "../blocks/Menu.astro";
+import Meter from "../blocks/Meter.astro";
+import Stack from "../blocks/Stack.astro";
+import Stats from "../blocks/Stats.astro";
+import Table from "../blocks/Table.astro";
+import Text from "../blocks/Text.astro";
+import type { Block } from "../screen.ts";
+
+interface Props {
+  blocks: Block[];
+  /** The page the blocks are on. Their actions post to it. */
+  base: string;
+}
+const { blocks, base } = Astro.props;
+
+const unknown = (block: never): never => {
+  throw new Error(`No component for ${JSON.stringify(block)}`);
+};
+---
+
+{blocks.map((block) => {
+  switch (block.type) {
+    case "stack":
+      return (
+        <Stack block={block}>
+          <Astro.self blocks={block.blocks} base={base} />
+        </Stack>
+      );
+    case "columns":
+      return (
+        <Columns>
+          <Astro.self blocks={block.blocks} base={base} />
+        </Columns>
+      );
+    case "card":
+      return (
+        <Card block={block} base={base}>
+          {block.blocks && <Astro.self blocks={block.blocks} base={base} />}
+        </Card>
+      );
+    case "text":
+      return <Text block={block} />;
+    case "alert":
+      return <Alert block={block} base={base} />;
+    case "stats":
+      return <Stats block={block} />;
+    case "meter":
+      return <Meter block={block} />;
+    case "table":
+      return <Table block={block} base={base} />;
+    case "list":
+      return <List block={block} />;
+    case "form":
+      return <Form block={block} base={base} />;
+    case "checklist":
+      return <Checklist block={block} base={base} />;
+    case "accordion":
+      return <Accordion block={block} />;
+    case "empty":
+      return <Empty block={block} base={base} />;
+    case "menu":
+      return <Menu block={block} base={base} />;
+    default:
+      return unknown(block);
+  }
+})}

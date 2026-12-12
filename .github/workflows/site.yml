@@ -1,7 +1,8 @@
 name: site
 
-# Builds the site and the htmx example and deploys both to Cloudflare on every
-# push to main. Each is a job of its own, so one that fails does not stop the other.
+# Builds the site and the two live examples and deploys them to Cloudflare on
+# every push to main. Each is a job of its own, so one that fails does not stop
+# the others.
 # It needs two secrets: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
 # "Run workflow" in the Actions tab deploys main as it is.
 
@@ -65,6 +66,28 @@ jobs:
         run: pnpm --filter @inert-ui/example-htmx build
       - name: Deploy
         run: pnpm --filter @inert-ui/example-htmx run deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+  # The server-driven example is a third Worker, at sdui.inertui.dev.
+  sdui-example:
+    if: github.repository == 'inert-ui/inert-ui'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: The library, which the example imports
+        run: pnpm build
+      - name: The example
+        run: pnpm --filter @inert-ui/example-sdui build
+      - name: Deploy
+        run: pnpm --filter @inert-ui/example-sdui run deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
