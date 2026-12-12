@@ -1,0 +1,91 @@
+---
+title: Commands
+description: The optional script. A handful of commands for what HTML cannot do yet, written as HTML attributes and answered by one small module.
+head:
+  - tag: title
+    content: Commands, the optional script | inert-ui
+---
+
+Nothing in the library needs script. This page is about the few things HTML cannot do yet, such as copying to the clipboard, and how to add them without leaving HTML.
+
+HTML already lets a button run a command on another element. `commandfor` names the element and `command` says what to do. The browser knows some commands itself, such as `show-modal`. A command whose name starts with `--` is the page's own: the browser tells the element, and does nothing more.
+
+`inert-ui/commands` answers a handful of those.
+
+## Setup
+
+```ts
+import { listen } from "inert-ui/commands";
+
+listen();
+```
+
+On a page with no build step:
+
+```html
+<script type="module" src="https://unpkg.com/inert-ui/dist/commands/auto.js"></script>
+```
+
+It is one listener for the whole page, so buttons added later work too: after an htmx swap, or in a component that mounts late. `listen()` returns a function that stops it.
+
+## The commands
+
+| Command | Points at | What it does |
+|---|---|---|
+| `--in-show` | a `<dialog>` | Shows it without making it modal. For a [Toast](/docs/components/toast/) that is in the page, closed. |
+| `--in-copy` | anything | Copies the value of a control, or the text of anything else. The button carries `data-copied` for two seconds. |
+| `--in-reveal` | a password input | Shows the password as text, and hides it again. The button's `aria-pressed` says which. |
+| `--in-step-up`, `--in-step-down` | a number, date or range input | One step, within `min` and `max`. |
+| `--in-clear` | an input or a textarea | Empties it and puts the caret in it. |
+
+```html
+<div class="in-input-group">
+  <input class="in-input" id="invite" aria-label="Invite link" value="https://example.com/join/8f2a" readonly>
+  <button class="in-button" type="button" commandfor="invite" command="--in-copy">Copy</button>
+</div>
+```
+
+In a framework the attributes are the same:
+
+```tsx
+<InputGroup>
+  <Input id="secret" type="password" aria-label="Password" />
+  <Button commandfor="secret" command="--in-reveal" aria-pressed="false">Show</Button>
+</InputGroup>
+```
+
+A control changed by a command fires `input` and `change`, as typing would. So `onInValueChange`, a form library or htmx hears it.
+
+## A command of your own
+
+`commands` is a plain object. Add a function:
+
+```ts
+import { commands, listen } from "inert-ui/commands";
+
+commands["--archive"] = (target, source) => {
+  target.toggleAttribute("data-archived");
+};
+
+listen();
+```
+
+```html
+<button class="in-button" type="button" commandfor="row-812" command="--archive">Archive</button>
+```
+
+Or do not use the module at all. The event is the platform's:
+
+```ts
+row.addEventListener("command", (event) => {
+  if (event.command === "--archive") archive(row);
+});
+```
+
+## Without the script
+
+The page loads and reads the same. Only these buttons do nothing, so keep what matters reachable without them: a password can still be typed, a number can still be typed, a link can still be selected and copied.
+
+## Browser support
+
+Commands on a button are in Chrome 135, Safari 26.2 and Firefox 144. That is the library's floor already: the same attributes open its dialogs.

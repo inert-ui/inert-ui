@@ -216,3 +216,12 @@ section,
 .note > * + * {
   margin-block-start: calc(var(--in-space) * 4);
 }
+
+/* The settings: the tabs fill the panel, with room around them. */
+.settings {
+  padding: calc(var(--in-space) * 4);
+}
+
+.settings .in-scroll-area {
+  --in-scroll-area-height: 13rem;
+}

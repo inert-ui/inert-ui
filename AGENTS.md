@@ -28,7 +28,7 @@ Hold these five ideas and most decisions follow.
 6. **No raw values in component CSS.** Every colour and size is a token or computed from tokens.
 7. **No state in components.** No `useState`, no signals, no effects, no refs, no `"use client"`. State lives in the DOM and is read with pseudo-classes. Context is allowed where a framework gives no other way to pass attributes down, and only for that: in Solid and Svelte a Select with `inMultiple` tells its `Option`s that they are rows, and in Svelte a Dialog, a Popover, a Menu and a Field offer their wiring to our components inside. None of it holds state.
 
-   One prop needs an effect, and it is the only one: `inOpen` on Dialog, Drawer and ConfirmDialog, because HTML has no attribute that opens a modal. The effect is in one file per framework, is created only when the prop is passed, and holds no state: it calls `showModal()` or `close()`, and the browser still owns whether the dialog is open. Still no `"use client"`: in React a Server Component never gets that file, and `inOpen` there is an error that says to use a client component, as a callback is. A second such prop is a decision for the maintainer.
+   One prop needs an effect, and it is the only one: `inOpen` on Dialog, Drawer, ConfirmDialog, Popover and Menu, because HTML has no attribute that opens a modal or a popover. The effect is in one file per framework, is created only when the prop is passed, and holds no state: it calls `showModal()` and `close()`, or `showPopover()` and `hidePopover()`, and the browser still owns whether the element is open. Still no `"use client"`: in React a Server Component never gets that file, and `inOpen` there is an error that says to use a client component, as a callback is. A second such prop is a decision for the maintainer.
 8. **Label creative solutions.** A component that isn't a plain native element is marked *composed* in its description and its docs.
 9. **Don't claim an ARIA role the markup can't fully honour without script.**
 10. **Browser facts go stale.** When you state what a browser supports, check it and write the date in `docs/platform.md`. Playwright's WebKit is not Safari: do not write "works in Safari" for what only ran there.
@@ -71,6 +71,7 @@ pnpm check          types, lint, formatting, unit and contract tests
 pnpm test:browser   builds, then the browser tests, with scripting disabled
 pnpm test:apps      packs the library into each app, builds them, tests them
 pnpm shots <name>   light and dark screenshots into out/shots/
+pnpm tokens         docs/tokens.md, the optional tokens, from the stylesheets
 ```
 
 ## Working agreement
@@ -95,7 +96,8 @@ pnpm shots <name>   light and dark screenshots into out/shots/
 | Add `role="menu"`, `role="tablist"` and friends | Only if the browser supplies the full keyboard model without script. |
 | Hard-code a colour, radius or pixel size | No. Token or derived from a token. The token test will fail you. |
 | Add a prop with a friendly unprefixed name | No. The naming test will fail you. |
-| Add a new token | Ask. 40 is a budget. |
+| Add a new token | Ask. 40 is a budget. An optional token, read with a fallback, is not one of the 40: add it, run `pnpm tokens`, and say what a role token sets in `scripts/tokens.ts`. |
+| Write `transition: all`, or a duration of your own | No. Name the properties. A state arrives in `--in-duration` and leaves in `--in-duration-slow`; what moves is multiplied by `--in-motion`. |
 | Polyfill a feature Safari lacks | No. Make it an enhancement with a fallback and record it. |
 | Reach for Tailwind, Sass or a CSS-in-JS tool | No. Plain CSS with nesting, layers and `:where()`. |
 | Build a component because it is easy | Not until it is agreed in an issue. |
@@ -112,7 +114,7 @@ pnpm shots <name>   light and dark screenshots into out/shots/
 
 ## What does not exist yet
 
-Vue. Angular. The optional JS layer. `inOpen` and `onInOpenChange` on Popover and Details. See `ROADMAP.md`.
+Vue. Angular. A filtering combobox and a validation enhancer in the optional script. See `ROADMAP.md`.
 
 ## Glossary
 
@@ -120,11 +122,15 @@ Vue. Angular. The optional JS layer. `inOpen` and `onInOpenChange` on Popover an
 |---|---|
 | Layer 1 | The CSS and the HTML contract. |
 | Layer 2 | Generated framework components that print layer 1 markup. |
-| Layer 3 | Optional JS enhancers. Not built yet. |
+| Layer 3 | The optional script: commands, in `inert-ui/commands`. |
 | Native / enhanced / composed | The three component levels. See `docs/components.md`. |
 | Description | The single source file for a layer 2 component, in `components/`. |
 | Template | The per-framework file that turns a description into source. |
 | Contract test | Renders a component on the server and compares it with `html/`. |
 | System token | One of the 40 `--in-*` variables. |
-| Component token | An optional `--in-<component>-<property>` read with a fallback. |
+| Optional token | Read with a fallback and declared nowhere. `docs/tokens.md` lists them, written by `pnpm tokens`. |
+| Role token | An optional token read by several components, such as `--in-overlay`. |
+| Component token | An optional `--in-<component>-<property>`. |
+| State contract | One way to ask and one to hear, by kind of state: `inOpen` and `onInOpenChange`, `checked` and `onInCheckedChange`, `value` and `onInValueChange`. |
+| Command | A button's `command="--in-…"`, answered by the optional script. |
 | Supported | Baseline in current Chrome and Safari. |

@@ -1,0 +1,91 @@
+A short message over the page, such as the result of what was just done. The server prints it open, and its button closes it with no script. Toasts stack in a `Toaster`, in a corner of the screen.
+
+A Toast is a `<dialog>` that is not modal: the page behind still works, focus is not taken, and the closing button is a `<form method="dialog">`, which the browser handles.
+
+## Basic example
+
+Put one `Toaster` in the layout, and print a `Toast` inside it when there is something to say.
+
+```example Toaster, Toast
+<Toaster>
+  <Toast inVariant="success" inTitle="Campaign sent">
+    <p>1,204 subscribers will get it in the next few minutes.</p>
+  </Toast>
+</Toaster>
+```
+
+## Examples
+
+### After a form
+
+The server decides. After a form is sent, print the page with the toast in it.
+
+```tsx
+<Toaster>{saved ? <Toast inVariant="success" inTitle="Settings saved" /> : null}</Toaster>
+```
+
+### Tones
+
+`inVariant` is `info`, `danger`, `success` or `warning`. Each draws a small mark before the text and takes the border a shade toward its colour. Without it the toast is a plain surface.
+
+```example Toaster, Toast
+<Toaster>
+  <Toast inVariant="danger" inTitle="Payment failed">
+    <p>Your card was declined.</p>
+  </Toast>
+</Toaster>
+```
+
+### A toast that leaves by itself
+
+`inDismiss="auto"` fades the toast out after six seconds. The clock stops while the toast is hovered or holds focus. `--in-toast-life` sets the time. Use it for a message that is also shown somewhere else, because a reader may miss it.
+
+```example Toaster, Toast
+<Toaster>
+  <Toast inDismiss="auto" inTitle="Copied" />
+</Toaster>
+```
+
+### At the top
+
+```tsx
+<Toaster inSide="top">…</Toaster>
+```
+
+### Added to a page that is open
+
+With htmx or a framework, a toast added to the `Toaster` arrives on the spring. Give the `Toaster` `role="status"` so that a screen reader reads out what is added.
+
+```tsx
+<Toaster role="status">{toasts.map((t) => <Toast key={t.id} inTitle={t.text} onInOpenChange={() => remove(t.id)} />)}</Toaster>
+```
+
+`onInOpenChange` is called with `false` when the toast is closed by its button.
+
+### From a click, with the optional script
+
+A toast can be in the page, closed, and shown by a button. That needs the [commands](/docs/commands/) script, because HTML has a command for a modal dialog and none for this.
+
+```html
+<button class="in-button" type="button" commandfor="saved" command="--in-show">Save draft</button>
+
+<div class="in-toaster" role="status" aria-label="Notifications">
+  <dialog class="in-toast" id="saved">
+    <strong class="in-toast-title">Draft saved</strong>
+    <form method="dialog"><button class="in-toast-close" type="submit" aria-label="Dismiss"></button></form>
+  </dialog>
+</div>
+```
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Tab | Moves focus to the toast's close button, in the order of the page. |
+| Enter, Space | On the close button: closes the toast. |
+
+## Accessibility
+
+- A toast is announced as a dialog. It is not modal, so nothing is trapped and Esc does not close it.
+- On a page the server just sent, a toast is read in the order of the page, not at once. Print the `Toaster` early in the page for it to be read early.
+- `inDismiss="auto"` takes the message away without the reader doing anything. Keep it for messages that are not the only record of what happened.

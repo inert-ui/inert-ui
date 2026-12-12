@@ -1,0 +1,79 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  A box that scrolls what is too long for it. The browser's own scrolling,
+  with a thin scrollbar in the library's colours. Where the browser can tie
+  an animation to the scroll position, the top and the bottom edge fade out
+  while there is more to see past them, and are sharp when there is not.
+
+  Give it a height: `block-size`, or `--in-scroll-area-height`.
+*/
+@layer inert.components {
+  :where(.in-scroll-area) {
+    max-block-size: var(--in-scroll-area-height, calc(var(--in-control) * 8));
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--in-fg-muted), transparent 50%) transparent;
+    border-radius: var(--in-radius);
+  }
+
+  :where(.in-scroll-area:focus-visible) {
+    outline: var(--in-ring-width) solid var(--in-ring);
+    outline-offset: var(--in-ring-offset);
+  }
+
+  /*
+    The fade. Two lengths say how far each edge fades, and two animations move
+    them as the box scrolls: the top one grows over the first stretch, the
+    bottom one shrinks over the last. They have to be registered to be
+    animated, and a box that cannot scroll never starts them.
+  */
+  @supports (animation-timeline: scroll()) and (animation-range: 0% 100%) {
+    @property --in-scroll-area-top {
+      syntax: "<length-percentage>";
+      inherits: false;
+      initial-value: 0%;
+    }
+
+    @property --in-scroll-area-bottom {
+      syntax: "<length-percentage>";
+      inherits: false;
+      initial-value: 0%;
+    }
+
+    :where(.in-scroll-area) {
+      /* Two masks, one for each edge, and only where both are solid is the box shown. */
+      mask-image:
+        linear-gradient(to bottom, transparent, var(--in-fg) var(--in-scroll-area-top)),
+        linear-gradient(to top, transparent, var(--in-fg) var(--in-scroll-area-bottom));
+      mask-composite: intersect;
+      animation-name: in-scroll-area-top, in-scroll-area-bottom;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(self block), scroll(self block);
+      animation-range:
+        0% var(--in-scroll-area-fade, calc(var(--in-control) * 1.5)),
+        calc(100% - var(--in-scroll-area-fade, calc(var(--in-control) * 1.5))) 100%;
+    }
+
+    @keyframes in-scroll-area-top {
+      to {
+        --in-scroll-area-top: var(--in-scroll-area-fade, calc(var(--in-control) * 1.5));
+      }
+    }
+
+    @keyframes in-scroll-area-bottom {
+      from {
+        --in-scroll-area-bottom: var(--in-scroll-area-fade, calc(var(--in-control) * 1.5));
+      }
+    }
+  }
+
+  @media (forced-colors: active) {
+    :where(.in-scroll-area) {
+      scrollbar-color: auto;
+      mask-image: none;
+    }
+  }
+}

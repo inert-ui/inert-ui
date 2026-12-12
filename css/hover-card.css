@@ -39,6 +39,7 @@
       position-area: block-end;
       position-try-fallbacks: flip-block;
       margin-inline: calc(var(--in-space) * 2);
+      transform-origin: top;
     }
   }
 }

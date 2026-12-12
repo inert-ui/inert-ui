@@ -1,0 +1,72 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  A meter: a known amount within a known range, such as disk used or seats
+  taken. The native element: `value`, `min`, `max`, `low`, `high` and
+  `optimum` are its own, and the browser works out from them whether the
+  amount is good, worth a look, or bad. This file gives each a colour.
+
+  Not for progress through a task. That is Progress.
+*/
+@layer inert.components {
+  :where(.in-meter) {
+    appearance: none;
+    display: block;
+    inline-size: 100%;
+    max-inline-size: var(--in-measure);
+    block-size: var(--in-meter-size, calc(var(--in-space) * 2));
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--in-meter-radius, var(--in-radius));
+    background: var(--in-fill);
+  }
+
+  /*
+    Chromium and WebKit: the track and the three states of the bar. The track
+    is given the meter's height again: a percentage of it comes out as half.
+  */
+  :where(.in-meter)::-webkit-meter-bar {
+    block-size: var(--in-meter-size, calc(var(--in-space) * 2));
+    border: 0;
+    border-radius: var(--in-meter-radius, var(--in-radius));
+    background: var(--in-fill);
+  }
+
+  :where(.in-meter)::-webkit-meter-optimum-value {
+    border-radius: var(--in-meter-radius, var(--in-radius));
+    background: var(--in-meter-good, var(--in-success));
+    transition: inline-size
+      calc(var(--in-duration-slow, calc(var(--in-duration) * 2.5)) * var(--in-motion, 1))
+      var(--in-ease);
+  }
+
+  :where(.in-meter)::-webkit-meter-suboptimum-value {
+    border-radius: var(--in-meter-radius, var(--in-radius));
+    background: var(--in-meter-fair, var(--in-warning));
+  }
+
+  :where(.in-meter)::-webkit-meter-even-less-good-value {
+    border-radius: var(--in-meter-radius, var(--in-radius));
+    background: var(--in-meter-poor, var(--in-danger));
+  }
+
+  /* Firefox: the bar is one pseudo-element, and the state is a pseudo-class on the meter. */
+  :where(.in-meter)::-moz-meter-bar {
+    border-radius: var(--in-meter-radius, var(--in-radius));
+    background: var(--in-meter-good, var(--in-success));
+  }
+
+  :where(.in-meter:-moz-meter-sub-optimum)::-moz-meter-bar {
+    background: var(--in-meter-fair, var(--in-warning));
+  }
+
+  :where(.in-meter:-moz-meter-sub-sub-optimum)::-moz-meter-bar {
+    background: var(--in-meter-poor, var(--in-danger));
+  }
+
+  @media (forced-colors: active) {
+    :where(.in-meter) {
+      appearance: auto;
+    }
+  }
+}

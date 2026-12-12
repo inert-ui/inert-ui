@@ -1,0 +1,122 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  A toggle: a button that stays pressed. It is a checkbox in a label, so the
+  browser keeps whether it is on, Space flips it, and a form sends it. It is
+  announced as a checkbox. As tall as a Button.
+*/
+@layer inert.components {
+  :where(.in-toggle) {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(var(--in-space) * 2);
+    box-sizing: border-box;
+    min-block-size: var(--in-control);
+    padding-inline: calc(var(--in-space) * 3 * var(--in-density));
+    border: var(--in-border-width) solid var(--in-border);
+    border-radius: var(--in-toggle-radius, var(--in-radius));
+    background-color: var(--in-surface);
+    color: var(--in-fg);
+    font-family: var(--in-font);
+    font-size: var(--in-text);
+    font-weight: var(--in-weight-strong);
+    line-height: var(--in-leading);
+    white-space: nowrap;
+    user-select: none;
+    transition-property: background-color, border-color, color, scale;
+    transition-duration: var(--in-duration-slow, calc(var(--in-duration) * 2.5));
+    transition-timing-function: var(--in-ease);
+  }
+
+  :where(.in-toggle:has(> [data-size="sm"])) {
+    min-block-size: calc(var(--in-control) * 0.8);
+    padding-inline: calc(var(--in-space) * 2.5 * var(--in-density));
+    font-size: var(--in-text-sm);
+  }
+
+  :where(.in-toggle:has(> [data-size="lg"])) {
+    min-block-size: calc(var(--in-control) * 1.2);
+    padding-inline: calc(var(--in-space) * 4 * var(--in-density));
+    font-size: var(--in-text-lg);
+  }
+
+  :where(.in-toggle:not(:has(:disabled))) {
+    cursor: pointer;
+  }
+
+  :where(.in-toggle:hover:not(:has(:disabled))) {
+    background-color: color-mix(in oklab, var(--in-surface), var(--in-fg) var(--in-hover-mix));
+    transition-duration: var(--in-duration);
+  }
+
+  :where(.in-toggle:active:not(:has(:disabled))) {
+    scale: calc(1 - var(--in-press, 0.03) * var(--in-motion, 1));
+    transition-duration: var(--in-duration);
+  }
+
+  /* On: the ground takes a tint of the accent, and the text and the border its colour. */
+  :where(.in-toggle:has(:checked)) {
+    border-color: color-mix(
+      in oklab,
+      var(--in-border),
+      var(--in-accent) calc(var(--in-hover-mix) * 5)
+    );
+    background-color: color-mix(
+      in oklab,
+      var(--in-surface),
+      var(--in-accent) calc(var(--in-hover-mix) * 1.5)
+    );
+    color: var(--in-accent);
+  }
+
+  :where(.in-toggle:has(:checked):hover:not(:has(:disabled))) {
+    background-color: color-mix(
+      in oklab,
+      var(--in-surface),
+      var(--in-accent) calc(var(--in-hover-mix) * 2.5)
+    );
+  }
+
+  :where(.in-toggle:has(:focus-visible)) {
+    outline: var(--in-ring-width) solid var(--in-ring);
+    outline-offset: var(--in-ring-offset);
+  }
+
+  :where(.in-toggle:has(:disabled)) {
+    opacity: var(--in-disabled-opacity);
+    cursor: not-allowed;
+  }
+
+  /* The checkbox is the toggle's state and takes the keys. It draws nothing and covers the whole toggle, so a pointer or a screen reader's finger finds it there. */
+  :where(.in-toggle-input) {
+    appearance: none;
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+  }
+
+  @media (pointer: coarse) {
+    :where(.in-toggle) {
+      min-block-size: max(var(--in-control), var(--in-hit));
+    }
+  }
+
+  @media (forced-colors: active) {
+    :where(.in-toggle) {
+      border-color: ButtonText;
+    }
+
+    :where(.in-toggle:has(:checked)) {
+      forced-color-adjust: none;
+      border-color: Highlight;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+  }
+}

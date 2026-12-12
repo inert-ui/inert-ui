@@ -1,0 +1,50 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  Buttons that belong together, joined into one: their borders are shared and
+  only the outer corners are round. Holds Buttons, Toggles, and a Select or an
+  Input where one belongs in the row.
+*/
+@layer inert.components {
+  :where(.in-button-group) {
+    display: inline-flex;
+    isolation: isolate;
+  }
+}
+
+/* It reaches into what it holds, so these rules hold whatever order the files were loaded in. */
+@layer inert.context {
+  :where(.in-button-group > *) {
+    flex: none;
+    border-radius: 0;
+  }
+
+  /* Borders are shared: each control after the first sits over the border before it. */
+  :where(.in-button-group > * + *) {
+    margin-inline-start: calc(var(--in-border-width) * -1);
+  }
+
+  :where(.in-button-group > :first-child) {
+    border-start-start-radius: var(--in-button-radius, var(--in-radius));
+    border-end-start-radius: var(--in-button-radius, var(--in-radius));
+  }
+
+  :where(.in-button-group > :last-child) {
+    border-start-end-radius: var(--in-button-radius, var(--in-radius));
+    border-end-end-radius: var(--in-button-radius, var(--in-radius));
+  }
+
+  /* The one in use is drawn over its neighbours, so its whole border and its focus ring show. */
+  :where(.in-button-group > :is(:hover, :focus-visible, :has(:focus-visible), :has(:checked))) {
+    z-index: 1;
+  }
+
+  /* A pressed button in a row does not shrink: its neighbours would show a gap. */
+  :where(.in-button-group > :is(.in-button, .in-toggle):active) {
+    scale: 1;
+  }
+
+  :where(.in-button-group > .in-button) {
+    box-shadow: none;
+  }
+}

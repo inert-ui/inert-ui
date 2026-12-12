@@ -4,6 +4,11 @@
   The 40 system tokens. This is the only file allowed to contain literal
   colours and lengths. Everything else reads these or computes from them.
   Colours hold a light and a dark value and follow the page's color-scheme.
+
+  A component may also read an optional token, with its fallback written where
+  it is read: `var(--in-overlay, var(--in-surface))`. Those are not declared
+  here. Set one and it is used; leave it and the fallback is. docs/tokens.md
+  lists them all.
 */
 @layer inert.tokens {
   :root {
@@ -47,25 +52,39 @@
     --in-ring-offset: 2px;
 
     /* Depth */
-    --in-shadow-sm: 0 1px 2px oklch(0 0 0 / 0.06);
-    --in-shadow: 0 4px 12px oklch(0 0 0 / 0.1);
-    --in-shadow-lg: 0 16px 48px oklch(0 0 0 / 0.18);
-    --in-backdrop-blur: 0.5rem;
+    /* Each shadow is a few soft layers: one close and sharp, the rest wide and faint. */
+    --in-shadow-sm: 0 1px 1px oklch(0 0 0 / 0.04), 0 1px 3px oklch(0 0 0 / 0.06);
+    --in-shadow:
+      0 1px 2px oklch(0 0 0 / 0.05), 0 4px 10px -2px oklch(0 0 0 / 0.07),
+      0 12px 28px -8px oklch(0 0 0 / 0.1);
+    --in-shadow-lg:
+      0 2px 4px oklch(0 0 0 / 0.05), 0 12px 24px -8px oklch(0 0 0 / 0.1),
+      0 32px 72px -16px oklch(0 0 0 / 0.2);
 
-    /* Motion */
+    /*
+      Motion. A state arrives in `duration` and leaves in two and a half times
+      it. `ease` starts fast and settles. `ease-spring` passes its mark a
+      little and comes back, for what lands: a thumb, an indicator, a toast.
+    */
     --in-duration: 150ms;
-    --in-ease: cubic-bezier(0.2, 0, 0, 1);
+    --in-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --in-ease-spring: linear(
+      0,
+      0.027 2.75%,
+      0.112 6%,
+      0.582 18%,
+      0.778 24%,
+      0.91 29.75%,
+      0.993 35.75%,
+      1.032 41.5%,
+      1.046 48.5%,
+      1.005 78%,
+      1
+    );
     --in-distance: 0.5rem;
 
     /* State */
     --in-disabled-opacity: 0.5;
     --in-hover-mix: 8%;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    :root {
-      --in-duration: 0.01ms;
-      --in-distance: 0rem;
-    }
   }
 }

@@ -1,0 +1,52 @@
+A box that scrolls what is too long for it. It is the browser's own scrolling, with a thin scrollbar in the library's colours. Where the browser can tie an animation to scrolling, the top and the bottom edge fade while there is more past them, and are sharp when there is not.
+
+## Basic example
+
+Give it a height, with `--in-scroll-area-height` or your own CSS.
+
+```example ScrollArea
+<ScrollArea tabIndex={0} role="region" aria-label="Changelog">
+  <p>0.1.1. Tabs, Segmented, Toggle, Toast, Meter.</p>
+  <p>0.1.0. The first release.</p>
+</ScrollArea>
+--- solid
+<ScrollArea tabindex="0" role="region" aria-label="Changelog">
+  <p>0.1.1. Tabs, Segmented, Toggle, Toast, Meter.</p>
+  <p>0.1.0. The first release.</p>
+</ScrollArea>
+--- astro
+<ScrollArea tabindex="0" role="region" aria-label="Changelog">
+  <p>0.1.1. Tabs, Segmented, Toggle, Toast, Meter.</p>
+  <p>0.1.0. The first release.</p>
+</ScrollArea>
+--- svelte
+<ScrollArea tabindex={0} role="region" aria-label="Changelog">
+  <p>0.1.1. Tabs, Segmented, Toggle, Toast, Meter.</p>
+  <p>0.1.0. The first release.</p>
+</ScrollArea>
+```
+
+## Examples
+
+### The fade
+
+The edges fade over `--in-scroll-area-fade`, one and a half times the height of a control by default. The fade is a mask, so it works on any background. It is driven by the scroll position with a scroll-driven animation: no script, and nothing runs while the box is still. In a browser without scroll-driven animation the box scrolls with sharp edges.
+
+```css
+.in-scroll-area {
+  --in-scroll-area-height: 20rem;
+  --in-scroll-area-fade: 3rem;
+}
+```
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Tab | Moves focus to the box, when it has `tabindex="0"`. |
+| Arrow keys, Page Up, Page Down, Home, End | Scroll it. |
+
+## Accessibility
+
+- A box that scrolls has to be reachable by keyboard. Where it holds no link or control, give it `tabindex="0"`, `role="region"` and an `aria-label`, as the example does.
+- Scrolling does not chain to the page: reaching the end of the box does not start moving the page behind it.

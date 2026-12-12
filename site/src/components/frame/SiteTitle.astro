@@ -1,8 +1,8 @@
 ---
 // The wordmark, the version, and the links every page has.
-import { Badge } from "inert-ui/astro";
+import { Badge, Button, Drawer } from "inert-ui/astro";
 import mark from "simple-icons/icons/github.svg?raw";
-import { github, nav, site } from "../../data/copy.ts";
+import { github, menu, nav, site } from "../../data/copy.ts";
 import { version } from "../../data/facts.ts";
 
 // The link's name is its label, so the file's own title and role are dropped.
@@ -38,4 +38,35 @@ const icon = mark.replace(/<title>[^<]*<\/title>/, "").replace(' role="img"', ""
   <a class="site-github" href={github.href} aria-label={github.text}>
     <span aria-hidden="true" set:html={icon} />
   </a>
+  {/* On a narrow screen the links above are not shown. They are here, in the
+      library's Drawer: the browser opens it and closes it. */}
+  <Drawer class="site-menu" closedby="any" inTitle={menu.title}>
+    <Button slot="trigger" class="site-burger" inVariant="ghost" inSize="sm" aria-label={menu.open}>
+      <span aria-hidden="true" />
+    </Button>
+    <nav aria-label={menu.open}>
+      {nav.map((link) =>
+        "items" in link ? (
+          <>
+            <span class="site-label">{link.text}</span>
+            {link.items.map((item) => (
+              <a class="in-menu-item" href={item.href}>
+                {item.text}
+              </a>
+            ))}
+          </>
+        ) : (
+          <a class="in-menu-item" href={link.href}>
+            {link.text}
+          </a>
+        ),
+      )}
+      <hr class="in-separator" />
+      {menu.more.map((link) => (
+        <a class="in-menu-item" href={link.href}>
+          {link.text}
+        </a>
+      ))}
+    </nav>
+  </Drawer>
 </div>

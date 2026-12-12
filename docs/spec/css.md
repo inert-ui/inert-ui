@@ -37,7 +37,7 @@ Because everything is layered, any unlayered CSS the consumer writes wins withou
 10. **Nesting is allowed** for readability, one level deep.
 11. **A component file imports recipe files only, and in the components layer it styles only its own classes.** A rule that reaches into another component goes in `@layer inert.context`. A unit test enforces both.
 12. **No pseudo-class after a pseudo-element**, apart from the user-action ones. `::picker(select):popover-open` works in browsers but Lightning CSS rejects it. Key the state on the host instead: `:where(.in-select:not(:open))::picker(select)`.
-14. **Reduced motion is set on the components, not only on `:root`.** `base.css` sets `--in-duration` and `--in-distance` on every `in-` element under `prefers-reduced-motion`, so a theme that sets its own duration on `:root` cannot bring motion back. Never write a duration that does not come from `--in-duration`.
+14. **Reduced motion is set on the components, not only on `:root`.** `base.css` sets `--in-motion` to `0` on every `in-` element under `prefers-reduced-motion`, so a theme that sets its own motion tokens on `:root` cannot bring movement back. Every distance and every duration of something that moves is multiplied by `var(--in-motion, 1)`; a fade is not. Never write a duration that does not come from `--in-duration` or `--in-duration-slow`, and never transition `all`.
 13. **Visible is the resting state.** Write the hidden or closed look as a separate rule keyed on a state selector, never as the base rule. If an engine does not know the selector, the element then shows without an animation instead of staying invisible.
 
 ## The token file
@@ -87,24 +87,21 @@ The look is plain and generic, in the way shadcn's default is, so that it is eas
     --in-ring-offset:   2px;
 
     /* Depth */
-    --in-shadow-sm:      0 1px 2px oklch(0 0 0 / 0.06);
-    --in-shadow:         0 4px 12px oklch(0 0 0 / 0.10);
-    --in-shadow-lg:      0 16px 48px oklch(0 0 0 / 0.18);
-    --in-backdrop-blur:  0.5rem;
+    --in-shadow-sm:  /* two soft layers */;
+    --in-shadow:     /* three */;
+    --in-shadow-lg:  /* three */;
 
     /* Motion */
-    --in-duration:  150ms;
-    --in-ease:      cubic-bezier(0.2, 0, 0, 1);
-    --in-distance:  0.5rem;
+    --in-duration:     150ms;
+    --in-ease:         cubic-bezier(0.2, 0.8, 0.2, 1);
+    --in-ease-spring:  linear(/* a soft spring */);
+    --in-distance:     0.5rem;
 
     /* State */
     --in-disabled-opacity: 0.5;
     --in-hover-mix:        8%;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    :root { --in-duration: 0.01ms; --in-distance: 0rem; }
-  }
 }
 ```
 

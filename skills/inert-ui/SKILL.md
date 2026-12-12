@@ -147,7 +147,7 @@ When a click opens the dialog, use `inTrigger`: no state and no script. `inOpen`
 - **Close it before you take it out of the page.** Set `inOpen` to `false`, or let the person close it and remove it in `onInOpenChange`. Removing an open dialog skips the browser's own close, and focus is not handed back.
 - **In React it needs a client component,** as a callback does. Passed from a Server Component it is an error that says so.
 - **Do not write `open`.** Native `open` gives a dialog that is not modal: no backdrop, and the page behind stays within reach.
-- `Drawer` and `ConfirmDialog` take both props too. In Astro only `inOpen`, read once: see the `inert-ui-astro` skill.
+- `Drawer`, `ConfirmDialog`, `Popover` and `Menu` take both props too. `Details` and `Toast` take the native `open` and have `onInOpenChange`. In Astro only `inOpen`, read once: see the `inert-ui-astro` skill.
 
 ## Things that will catch you
 
@@ -159,6 +159,10 @@ When a click opens the dialog, use `inTrigger`: no state and no script. `inOpen`
 - **Options are `Option`s, and every one needs a `value`.** They may contain markup (`<small>`, a `Badge`); write them so the text alone still reads correctly.
 - **For several values, add `inMultiple` and `inLabel` to the `Select`.** The options stay as they are. It becomes a button, a popover and checkboxes, so there is no `required`, and the closed control shows a count, not the chosen names. Do not build this yourself from a Popover.
 - **A Menu is links and buttons.** Do not add `role="menu"` or arrow-key handling.
+- **Tabs are a `Tab`, then its `TabPanel`, then the next `Tab`,** all with the same `name`. The tabs are radios: no state, no `role="tablist"`. `onInValueChange` on `Tabs` gives the value that was picked.
+- **One choice of a few is a `Segmented` of `Segment`s. A button that stays pressed is a `Toggle`,** and several join in a `ButtonGroup`. Radios and a checkbox: a form sends them.
+- **A message after an action is a `Toast` in a `Toaster`,** printed by the server when there is something to say. Its own button closes it. Do not build one from a positioned element and a timer.
+- **To copy, show a password, step a number or clear a field, use a command:** `<Button commandfor="id" command="--in-copy">`, with `listen()` from `inert-ui/commands` called once in the browser.
 - **Callbacks need the browser, and so does `inOpen`.** `onInValueChange`, `onInCheckedChange` and `onInOpenChange` give you the value, not the event. In React pass them only from a client component; without them the component stays on the server.
 
 ## Plain HTML

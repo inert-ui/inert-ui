@@ -4,8 +4,8 @@ What is not built yet, roughly in the order it is likely to come. Nothing here i
 
 ## Next
 
-- **`onInOpenChange`** on Popover and Details, from the `toggle` event. Dialog, Drawer and ConfirmDialog have it.
-- **`inOpen`** on Popover, through `showPopover()`. Dialog, Drawer and ConfirmDialog have it. Details needs none: its native `open` already works.
+- **1.0.** 0.1.1 is the base it is built on: the state contract, the optional tokens, the motion and the commands. What is left is to hold them steady and fill in what is missing below.
+- **`inOpen` and `onInOpenChange` on Tooltip and HoverCard.** Popover, Menu and the dialogs have them.
 - **Dev mode in the app tests.** They run production builds today.
 - **A snippet for a consumer's own `AGENTS.md`.**
 - **A command-line markup checker,** for what the debug stylesheet cannot see, such as a `commandfor` that points at no id.
@@ -15,15 +15,15 @@ What is not built yet, roughly in the order it is likely to come. Nothing here i
 
 Each one needs an issue first. The levels are in [docs/components.md](docs/components.md).
 
-- **Native:** Button group, Input group, File input, Meter, Toggletip, Navbar, Skip link, Description list, Carousel.
-- **Enhancements:** `focusgroup` for arrow keys in menus, carousel arrows and dots, `popover="hint"` for tooltips.
-- **Composed:** Tabs, Segmented control, Toggle chips, Rating, Tree view, Flash message, Theme switch, Stepper, expandable rows.
+- **Native:** File input, Toggletip, Navbar, Sidebar, Skip link, Description list, Stat, Carousel, Prose for long text.
+- **Enhancements:** `focusgroup` for arrow keys in menus, carousel arrows and dots, `popover="hint"` for tooltips, tabs written as links whose line glides from page to page with a view transition.
+- **Composed:** OTP field, Rating, Tree view, Theme switch, Stepper, expandable rows, chat bubbles.
 
 ## Optional JS
 
-Nothing in the library needs script. This layer is for what the platform cannot do yet, as enhancers on markup that already works without them.
+Nothing in the library needs script. This layer is for what the platform cannot do yet. It is commands: a button with `commandfor` and `command="--in-…"`, answered by `inert-ui/commands`. Six exist.
 
-- How an enhancer attaches is undecided. The proposal is a custom element wrapped around working markup.
+- More commands, as they are asked for: select every row of a table, an OTP field that moves on.
 - A filtering combobox with server search. Without the script it is a native input.
 - A validation enhancer: wording per kind of error, an error summary, cross-field and async checks.
 
@@ -44,7 +44,6 @@ Each has a working answer in the code today.
 - **A Button with a command inside a Dialog's closing form** becomes a submit button and does not run its command.
 - **The label of a Dialog's close button** is "Close", in English.
 - **`aria-disabled` without script** is styled as disabled and still works when pressed.
-- **Reduced motion** removes the fades as well as the movement.
 - **Text at 16px in fields on touch screens,** so that iOS does not zoom in.
 - **Icons.** There is no icon set. Chevrons and check marks are drawn in CSS.
 - **Scroll lock.** `base.css` stops the page scrolling behind a modal dialog. A dialog opened inside a shadow root does not.

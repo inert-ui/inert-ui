@@ -310,3 +310,53 @@ test.describe("scripting on", () => {
     await expect(page.getByText("4 of 4")).toBeVisible();
   });
 });
+
+// The components added in 0.1.1: radios drawn as tabs and segments, checkboxes
+// drawn as toggles, and toasts the server prints open.
+test.describe("tabs, toggles and toasts, scripting off", () => {
+  test.use({ javaScriptEnabled: false });
+  test.beforeEach(async ({ page }) => startAgain(page));
+
+  test("the tabs are radios: the form sends the open one, and the page comes back on it", async ({
+    page,
+  }) => {
+    const activity = page.getByRole("region", { name: "Activity" });
+    await expect(activity).toBeHidden();
+    await page.getByText("Activity", { exact: true }).click();
+    await expect(activity).toBeVisible();
+    await expect(activity).toContainText("Weekly digest sent");
+
+    await page.getByText("Sending", { exact: true }).click();
+    await page.getByText("Monthly", { exact: true }).click();
+    await page.getByText("Fri", { exact: true }).click();
+    await page.getByRole("button", { name: "Save settings" }).click();
+    await expect(page).toHaveURL(/tab=sending/);
+    await expect(page).toHaveURL(/often=monthly/);
+    await expect(page).toHaveURL(/day=Tue&day=Fri/);
+    await expect(page).toHaveURL(/sender=hello/);
+
+    // The server printed what was sent: the same tab, segment and toggles, and a toast.
+    await expect(page.getByRole("status")).toHaveText("Settings saved.");
+    await expect(page.getByRole("radio", { name: "Monthly" })).toBeChecked();
+    await expect(page.getByRole("checkbox", { name: "Fri" })).toBeChecked();
+    await expect(page.getByRole("checkbox", { name: "Mon" })).not.toBeChecked();
+  });
+
+  test("a toast is printed open by the server and closed by its own button", async ({ page }) => {
+    await page.goto("/?added=Ewa+Lewandowska");
+    const toast = page.locator(".in-toast");
+    await expect(toast).toBeVisible();
+    await expect(toast).toHaveText("Ewa Lewandowska was added.");
+    await toast.getByRole("button", { name: "Dismiss" }).click();
+    await expect(toast).toBeHidden();
+    // Nothing behind it moved or was covered: the list is still there to use.
+    await expect(page.getByRole("button", { name: "Add subscriber" })).toBeVisible();
+  });
+
+  test("the meter and the joined input are the native elements", async ({ page }) => {
+    await expect(page.getByRole("meter", { name: "Seats taken" })).toHaveAttribute("value", "3");
+    await expect(page.getByLabel("Sender address")).toHaveValue("hello");
+    await expect(page.getByRole("radiogroup", { name: "How often" })).toBeVisible();
+    await expect(page.getByRole("group", { name: "Send on" })).toBeVisible();
+  });
+});

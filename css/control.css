@@ -22,10 +22,14 @@
     font-family: var(--in-font);
     font-size: var(--in-text);
     line-height: var(--in-leading);
-    transition:
-      background-color var(--in-duration) var(--in-ease),
-      border-color var(--in-duration) var(--in-ease),
-      color var(--in-duration) var(--in-ease);
+    transition-property: background-color, border-color, color, box-shadow, scale;
+    transition-duration: var(--in-duration-slow, calc(var(--in-duration) * 2.5));
+    transition-timing-function: var(--in-ease);
+  }
+
+  /* A state arrives fast and leaves slowly: the short time is on the state, the long one on the rest. */
+  :where(:is(.in-button, .in-input, .in-select):is(:hover, :active, :focus-visible)) {
+    transition-duration: var(--in-duration);
   }
 
   :where(:is(.in-button, .in-input, .in-select)[data-size="sm"]) {

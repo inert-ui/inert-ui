@@ -5,6 +5,12 @@ description: Restyle the components with CSS variables, themes and your own CSS.
 
 The look of every component comes from 40 CSS variables. Hover and pressed colours, small and large sizes, paddings and gaps are calculated from them, so one variable changes every component that uses it.
 
+Reach for them in this order:
+
+1. **The 40 variables.** Most design systems are matched here.
+2. **Optional variables.** One role, such as the ground of everything that floats, or one component.
+3. **Your own CSS.** It always wins. We avoid it, because a rule of your own does not follow the variables.
+
 ## Setting variables
 
 Set the variables on `:root`, in a stylesheet of your own.
@@ -17,13 +23,58 @@ Set the variables on `:root`, in a stylesheet of your own.
 }
 ```
 
-The library's rules are in cascade layers and have zero specificity. A rule of your own overrides them wherever it is loaded, and `!important` is never needed.
+Set them on any other element to restyle what is inside it. Nothing is worked out ahead of time, so a part of a page can have its own accent, radius or density.
+
+```html
+<section style="--in-accent: #b4002a; --in-radius: 0">…</section>
+```
 
 ## Variables
 
 All 40 variables, with their default values and what each controls.
 
 {/* variables */}
+
+## Optional variables
+
+A component may read a variable that is not defined anywhere, with what to use until it is set written beside it: `var(--in-overlay, var(--in-surface))`. Set one and it is used. Leave it and nothing changes. You can see each one in the browser's inspector, on the rule that reads it.
+
+These are read by more than one component:
+
+{/* optional */}
+
+The others belong to one component, such as `--in-button-radius` or `--in-dialog-footer-bg`. Each component's page lists its own under "Styling".
+
+```css
+:root {
+  /* Popovers, menus, dialogs and toasts on a ground of their own. */
+  --in-overlay: light-dark(#fff, #1c1c22);
+  /* Titles in the display face. */
+  --in-heading-font: "Fraunces", serif;
+  /* Pill buttons, square everything else. */
+  --in-button-radius: 999px;
+}
+```
+
+## Motion
+
+One curve and two speeds.
+
+- A state arrives in `--in-duration` and leaves in `--in-duration-slow`, two and a half times as long. A hover answers at once and lets go slowly.
+- `--in-ease` starts fast and settles. Everything that fades or opens uses it.
+- `--in-ease-spring` passes its mark a little and comes back. It is for what lands: the switch thumb, the tick, the line under a tab, a toast. Set it to `var(--in-ease)` for no bounce.
+- A popover opens in `--in-duration`, a dialog a little slower, a drawer in the slow time. Each leaves faster than it came.
+- A pressed control shrinks by `--in-press`, 3% by default.
+
+`--in-motion` is one dial for all of it. `0` turns movement off and keeps the fades. With the reduced motion setting on, the library sets it to `0` on every component, whatever a theme says.
+
+```css
+:root {
+  --in-duration: 120ms;
+  --in-ease-spring: var(--in-ease);
+  --in-press: 0;
+}
+```
 
 ## Themes
 
@@ -62,21 +113,11 @@ When you set a colour variable yourself, give it both values:
 }
 ```
 
-## Styling one component
-
-Some components read a variable of their own before the shared one. A Button reads `--in-button-radius` and uses `--in-radius` when it is not set. Set the component's variable to change that component only.
-
-```css
-:root {
-  --in-button-radius: 999px;
-}
-```
-
-Each component's page lists its own variables under "Styling".
-
 ## Your own CSS
 
-For anything the variables do not cover, write CSS for the component's class. Every class starts with `in-`, and variants and sizes are `data-variant` and `data-size` attributes.
+The library's rules are in a cascade layer and have zero specificity. A rule of your own overrides them wherever it is loaded, and `!important` is never needed. `class` and `style` on a component go straight to its element.
+
+Every class starts with `in-`, and variants and sizes are `data-variant` and `data-size` attributes.
 
 ```css
 .in-input {
@@ -87,6 +128,18 @@ For anything the variables do not cover, write CSS for the component's class. Ev
 .in-button[data-variant="primary"] {
   text-transform: uppercase;
 }
+```
+
+Use it for a difference in structure, such as an underlined input. For a colour, a size or a radius, a variable is the better place: it keeps hover, pressed, dark mode and every component that shares it in step.
+
+### With Tailwind or another layered stylesheet
+
+Between layers, the one named later wins, whatever the selectors are. If your utilities are in a layer, name inert-ui's layer first, so a utility class on a component wins:
+
+```css
+@layer inert, theme, base, components, utilities;
+@import "inert-ui";
+@import "tailwindcss";
 ```
 
 ## With an agent

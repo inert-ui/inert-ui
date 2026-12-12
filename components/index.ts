@@ -11,6 +11,7 @@ import details from "./details.ts";
 import display from "./display.ts";
 import dialog from "./dialog.ts";
 import field from "./field.ts";
+import group from "./group.ts";
 import hoverCard from "./hover-card.ts";
 import input from "./input.ts";
 import option from "./option.ts";
@@ -18,7 +19,9 @@ import popover from "./popover.ts";
 import select from "./select.ts";
 import slider from "./slider.ts";
 import table from "./table.ts";
+import tabs from "./tabs.ts";
 import textarea from "./textarea.ts";
+import toast from "./toast.ts";
 import tooltip from "./tooltip.ts";
 
 export const descriptions: readonly Description[] = [
@@ -42,4 +45,7 @@ export const descriptions: readonly Description[] = [
   breadcrumb,
   calendar,
   ...display,
+  ...tabs,
+  ...group,
+  ...toast,
 ];

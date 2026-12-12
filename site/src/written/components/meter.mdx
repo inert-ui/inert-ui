@@ -1,0 +1,38 @@
+A known amount within a known range, such as storage used or seats taken. It is the native `<meter>`: `value`, `min`, `max`, `low`, `high` and `optimum` are its own. From them the browser works out whether the amount is good, fair or poor, and the bar takes that colour.
+
+For progress through a task, use [Progress](/docs/components/progress/).
+
+## Basic example
+
+```example Meter
+<Meter value={40} max={100} aria-label="Storage used" />
+--- solid
+<Meter value="40" max="100" aria-label="Storage used" />
+--- astro
+<Meter value="40" max="100" aria-label="Storage used" />
+--- svelte
+<Meter value={40} max={100} aria-label="Storage used" />
+```
+
+## Examples
+
+### Good, fair and poor
+
+`low` and `high` cut the range in three, and `optimum` says which part is the good one. Here less is better: under 25 is good, up to 75 is fair, and past it is poor.
+
+```example Meter
+<Meter min={0} max={100} low={25} high={75} optimum={10} value={90} aria-label="Seats taken" />
+--- solid
+<Meter min="0" max="100" low="25" high="75" optimum="10" value="90" aria-label="Seats taken" />
+--- astro
+<Meter min="0" max="100" low="25" high="75" optimum="10" value="90" aria-label="Seats taken" />
+--- svelte
+<Meter min={0} max={100} low={25} high={75} optimum={10} value={90} aria-label="Seats taken" />
+```
+
+The three colours are `--in-success`, `--in-warning` and `--in-danger`. `--in-meter-good`, `--in-meter-fair` and `--in-meter-poor` change them for the meter alone.
+
+## Accessibility
+
+- A screen reader reads the value. Name the meter with `aria-label`, or a `<label>`.
+- The colour is not read out. Where good or poor matters, say it in text beside the meter.

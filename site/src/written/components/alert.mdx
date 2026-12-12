@@ -1,4 +1,4 @@
-A bordered box for a message the reader should not miss. It has a default look and three variants: `danger`, `success` and `warning`.
+A box for a message the reader should not miss. It has a plain look and four tones: `info`, `danger`, `success` and `warning`.
 
 ## Basic example
 
@@ -10,9 +10,15 @@ A bordered box for a message the reader should not miss. It has a default look a
 
 ## Examples
 
-### Variants
+### Tones
+
+A tone is said three times, quietly: a small mark drawn before the text, a faint tint of the ground, and a border a shade toward the colour. The title stays in the text colour.
 
 ```tsx
+<Alert inVariant="info" inTitle="Scheduled for Friday">
+  <p>You can still edit it until then.</p>
+</Alert>
+
 <Alert inVariant="danger" inTitle="Payment failed">
   <p>Your card was declined. Try another one.</p>
 </Alert>

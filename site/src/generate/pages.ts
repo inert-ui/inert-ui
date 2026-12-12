@@ -37,6 +37,7 @@ export const pages: readonly Page[] = [
   page("Components", "avatar", "Avatar", ["Avatar"]),
   page("Components", "badge", "Badge", ["Badge"]),
   page("Components", "breadcrumb", "Breadcrumb", ["Breadcrumb"]),
+  page("Components", "button-group", "Button group", ["ButtonGroup"]),
   page("Components", "button", "Button", ["Button"]),
   page("Components", "calendar", "Calendar", ["Calendar"]),
   page("Components", "card", "Card", ["Card"]),
@@ -48,17 +49,22 @@ export const pages: readonly Page[] = [
   page("Components", "item", "Item", ["Item"]),
   page("Components", "kbd", "Kbd", ["Kbd"]),
   page("Components", "menu", "Menu", ["Menu", "MenuItem", "MenuLink", "Separator"]),
+  page("Components", "meter", "Meter", ["Meter"]),
   page("Components", "pagination", "Pagination", ["Pagination"]),
   page("Components", "popover", "Popover", ["Popover"]),
   page("Components", "progress", "Progress", ["Progress"]),
+  page("Components", "scroll-area", "Scroll area", ["ScrollArea"]),
   page("Components", "skeleton", "Skeleton", ["Skeleton"]),
   page("Components", "spinner", "Spinner", ["Spinner"]),
   page("Components", "table", "Table", ["Table", "TableScroll"]),
+  page("Components", "tabs", "Tabs", ["Tabs", "Tab", "TabPanel"]),
+  page("Components", "toast", "Toast", ["Toast", "Toaster"]),
   page("Components", "tooltip", "Tooltip", ["Tooltip"]),
   page("Forms", "checkbox", "Checkbox", ["Checkbox", "Choice", "Fieldset"]),
   page("Forms", "date-picker", "Date picker", ["DatePicker"]),
   page("Forms", "field", "Field", ["Field"]),
   page("Forms", "input", "Input", ["Input"]),
+  page("Forms", "input-group", "Input group", ["InputGroup", "InputGroupText"]),
   // HTML has no dropdown that takes several values, so this one is put together.
   page(
     "Forms",
@@ -70,9 +76,11 @@ export const pages: readonly Page[] = [
   ),
   page("Forms", "radio", "Radio", ["Radio", "Choice", "Fieldset"]),
   page("Forms", "select", "Select", ["Select", "Option"]),
+  page("Forms", "segmented", "Segmented", ["Segmented", "Segment"]),
   page("Forms", "slider", "Slider", ["Slider"]),
   page("Forms", "switch", "Switch", ["Switch", "Choice"]),
   page("Forms", "textarea", "Textarea", ["Textarea"]),
+  page("Forms", "toggle", "Toggle", ["Toggle"]),
 ];
 
 export const slug = (p: Page): string => `docs/components/${p.name}`;

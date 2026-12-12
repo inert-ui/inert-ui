@@ -1,15 +1,19 @@
 @layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
 
 /*
-  A callout: a bordered box with a title and what follows it. The colour of a
-  variant is its border and its title; the ground is a tint of the same colour.
+  A callout: a box with a title and what follows it. A variant gives it a
+  tone, and the tone is said three times, quietly: a small drawn mark, a faint
+  tint of the ground, and a border a shade toward it. The title stays in the
+  text colour, so the box reads as a note and not as a block of colour.
 */
 @layer inert.components {
   :where(.in-alert) {
     display: grid;
     gap: var(--in-space);
-    padding: calc(var(--in-space) * 3 * var(--in-density))
-      calc(var(--in-space) * 4 * var(--in-density));
+    padding: var(
+      --in-alert-padding,
+      calc(var(--in-space) * 3 * var(--in-density)) calc(var(--in-space) * 4 * var(--in-density))
+    );
     border: var(--in-border-width) solid var(--in-border);
     border-radius: var(--in-alert-radius, var(--in-radius));
     background-color: var(--in-surface);
@@ -24,25 +28,117 @@
   }
 
   :where(.in-alert-title) {
-    font-weight: var(--in-weight-strong);
+    font-family: var(--in-heading-font, var(--in-font));
+    font-weight: var(--in-heading-weight, 600);
+  }
+
+  /* The tone of each variant. One name, so the rules below are written once. */
+  :where(.in-alert[data-variant="info"]) {
+    --in-alert-tone: var(--in-info, var(--in-accent));
   }
 
   :where(.in-alert[data-variant="danger"]) {
-    border-color: var(--in-danger);
-    background-color: color-mix(in oklab, var(--in-surface), var(--in-danger) var(--in-hover-mix));
-  }
-
-  :where(.in-alert[data-variant="danger"] > .in-alert-title) {
-    color: var(--in-danger);
+    --in-alert-tone: var(--in-danger);
   }
 
   :where(.in-alert[data-variant="success"]) {
-    border-color: var(--in-success);
-    background-color: color-mix(in oklab, var(--in-surface), var(--in-success) var(--in-hover-mix));
+    --in-alert-tone: var(--in-success);
   }
 
   :where(.in-alert[data-variant="warning"]) {
-    border-color: var(--in-warning);
-    background-color: color-mix(in oklab, var(--in-surface), var(--in-warning) var(--in-hover-mix));
+    --in-alert-tone: var(--in-warning);
+  }
+
+  /* With a tone: the mark in a column of its own, and everything else beside it. */
+  :where(.in-alert[data-variant]) {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: calc(var(--in-space) * 3);
+    border-color: color-mix(
+      in oklab,
+      var(--in-border),
+      var(--in-alert-tone, var(--in-border)) calc(var(--in-hover-mix) * 4)
+    );
+    background-color: color-mix(
+      in oklab,
+      var(--in-surface),
+      var(--in-alert-tone, var(--in-border)) calc(var(--in-hover-mix) * 0.75)
+    );
+  }
+
+  :where(.in-alert[data-variant] > *) {
+    grid-column: 2;
+  }
+
+  /* The mark: a soft disc of the tone. It sits on the first line of text. */
+  :where(.in-alert[data-variant])::before {
+    content: "";
+    grid-area: 1 / 1;
+    place-self: start center;
+    inline-size: calc(var(--in-icon) * 1.25);
+    block-size: calc(var(--in-icon) * 1.25);
+    margin-block-start: calc((1lh - var(--in-icon) * 1.25) / 2);
+    border-radius: 50%;
+    background-color: color-mix(
+      in oklab,
+      transparent,
+      var(--in-alert-tone, var(--in-border)) calc(var(--in-hover-mix) * 2.5)
+    );
+  }
+
+  /*
+    What is drawn on the disc, in the tone taken a third toward the text
+    colour, so it reads on a light page and on a dark one. A bar with a gap is
+    an exclamation mark; turned over, it is the letter i.
+  */
+  :where(.in-alert[data-variant])::after {
+    content: "";
+    grid-area: 1 / 1;
+    place-self: start center;
+    inline-size: calc(var(--in-border-width) * 2);
+    block-size: calc(var(--in-icon) * 0.625);
+    margin-block-start: calc((1lh - var(--in-icon) * 0.625) / 2);
+    color: color-mix(in oklab, var(--in-alert-tone, var(--in-border)), var(--in-fg) 35%);
+    background-image: linear-gradient(
+      to bottom,
+      currentColor 60%,
+      transparent 60% 80%,
+      currentColor 80%
+    );
+  }
+
+  :where(.in-alert[data-variant="info"])::after {
+    background-image: linear-gradient(
+      to top,
+      currentColor 60%,
+      transparent 60% 80%,
+      currentColor 80%
+    );
+  }
+
+  /* Done: a tick, two borders of a small box, turned. */
+  :where(.in-alert[data-variant="success"])::after {
+    inline-size: calc(var(--in-icon) * 0.3);
+    block-size: calc(var(--in-icon) * 0.55);
+    margin-block-start: calc((1lh - var(--in-icon) * 0.55) / 2 - var(--in-border-width));
+    border: solid currentColor;
+    border-width: 0 calc(var(--in-border-width) * 2) calc(var(--in-border-width) * 2) 0;
+    background-image: none;
+    rotate: 45deg;
+  }
+
+  /* Forced colours drop backgrounds, and the mark is drawn with them. The border and the title still say it. */
+  @media (forced-colors: active) {
+    :where(.in-alert[data-variant])::before,
+    :where(.in-alert[data-variant])::after {
+      display: none;
+    }
+
+    :where(.in-alert[data-variant]) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    :where(.in-alert[data-variant] > *) {
+      grid-column: 1;
+    }
   }
 }

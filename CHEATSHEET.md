@@ -49,30 +49,43 @@ Plain HTML: `<link rel="stylesheet" href="inert-ui.css">` and the markup under "
 | `DialogBody` | `<div class="in-dialog-body">` | none of its own | The middle of a Dialog. Scrolls when the content is taller than the screen. |
 | `DialogFooter` | `<footer class="in-dialog-footer">` | none of its own | The bottom of a Dialog. Aligns its buttons to the end. |
 | `ConfirmDialog` | `<dialog class="in-dialog" role="alertdialog">` | `inTitle`: the question the dialog asks, shown as its heading. Required.<br>`inDescription`: a line under the question that explains it. Screen readers read it after the question.<br>`inConfirmLabel`: the text of the button that goes ahead, such as "Delete". Required: say what it does, not "OK".<br>`inCancelLabel`: the text of the button that backs out. Defaults to "Cancel".<br>`inVariant`: the look of the button that goes ahead: `primary` or `danger`.<br>`inTrigger`: the element that opens the dialog, such as a `<Button>`. No `id` or `commandfor` is needed.<br>`inOpen`: whether the dialog is open, as a modal. Needs JavaScript: without it the dialog stays closed.<br>`onInOpenChange`: called with `true` when the dialog opens and `false` when it closes, however that happened.<br>`onInConfirm`: called when the person presses the button that goes ahead. Without `action`, this is the whole action.<br>`onInCancel`: called when the person presses the cancel button. | A Dialog that asks one question and has two buttons. Give it `action` and confirming sends a form there; give it `onInConfirm` instead and confirming closes the dialog and calls you. For any other layout, compose a Dialog. |
-| `Popover` | `<div class="in-popover" popover>` | `inTrigger`: an element; wired for you | A surface that opens next to its trigger and closes on Esc or a click outside. Holds anything. Where the browser cannot anchor it, it opens in place. |
-| `Menu` | `<div class="in-popover in-menu" popover>` | `inTrigger`: an element; wired for you | A Popover that is a list of actions. Fill it with MenuItem and MenuLink. They are reached with Tab: it takes no menu role, because the browser gives one no arrow keys without script. |
+| `Popover` | `<div class="in-popover" popover>` | `inTrigger`: an element; wired for you<br>`inOpen`: true or false; opens and closes it from code, and needs script<br>`onInOpenChange`: called with true or false | A surface that opens next to its trigger and closes on Esc or a click outside. Holds anything. Where the browser cannot anchor it, it opens in place. |
+| `Menu` | `<div class="in-popover in-menu" popover>` | `inTrigger`: an element; wired for you<br>`inOpen`: true or false; opens and closes it from code, and needs script<br>`onInOpenChange`: called with true or false | A Popover that is a list of actions. Fill it with MenuItem and MenuLink. They are reached with Tab: it takes no menu role, because the browser gives one no arrow keys without script. |
 | `MenuItem` | `<button class="in-menu-item" type="button">`. With `action`: `<form>` around `<button class="in-menu-item" type="submit">` | `inVariant`: `"danger"` → `data-variant` | An action in a Menu. A button. Give it `action`, a URL or a server action, and pressing it sends a form there, by `post` unless `method` says otherwise; `name` and `value` go with it. Or give it `type="submit"` and `form` to submit a form elsewhere. |
 | `MenuLink` | `<a class="in-menu-item">` | none of its own | A link in a Menu. |
 | `Separator` | `<hr class="in-separator">` | none of its own | A hairline between groups. |
 | `Tooltip` | `<span class="in-tooltip" popover role="tooltip">` | `inTrigger`: the button that opens the tooltip: an element such as a `<Button>`, or text, shown in a small ghost Button. Without it, only the tooltip is printed, for a button elsewhere that points at its `id`.<br>`inTriggerLabel`: the accessible name of a text trigger. Give one when the text, such as `?`, does not say what the button is for. | A short note anchored above the button that opens it. A click, a tap or Enter opens it in every browser, and hovering or focusing the button does too where the browser has interest invokers. Esc and a click outside close it. The button has no other job. |
 | `HoverCard` | `<span class="in-popover in-hover-card" popover>` | `inTrigger`: an element; wired for you<br>`inTitle`: content → `<strong>`<br>`inSubtitle`: content → `<span>` | A card about a link, shown while the pointer rests on the link or the link has focus. It is a Popover opened by interest instead of a click: where the browser has no interest invokers, the link is a plain link and the card stays hidden, so put nothing in it that is needed. |
-| `Details` | `<details class="in-details">` | `inSummary`: content → `<summary>` | A disclosure: a `<summary>` that shows and hides the rest. Several with the same `name` open one at a time. Animates where the browser allows. |
+| `Details` | `<details class="in-details">` | `inSummary`: content → `<summary>`<br>`onInOpenChange`: called with true or false | A disclosure: a `<summary>` that shows and hides the rest. Several with the same `name` open one at a time. Animates where the browser allows. |
 | `DetailsContent` | `<div class="in-details-content">` | none of its own | What a Details shows when it is open. |
 | `Accordion` | `<div class="in-accordion">` | `inItems`: the questions, in place of children, each as `{ summary, content }`. Any other key, such as `open`, is an attribute of that question's `<details>`.<br>`inExclusive`: whether only one question can be open at a time. Works with `inItems`. | A stack of Details with a line between them. Give it the questions in `inItems`, or write the Details inside it. |
 | `Table` | `<table class="in-table">` | `inVariant`: `"zebra"` → `data-variant`<br>`inSize`: `"sm"` → `data-size`<br>`inHead`: the column headings. Each is text, or `{ content }` with settings such as `align`, `sort`, `href`, `hideLabel` and `rowHeader`; give it a `cell` function to make that column's cells from the items in `inBody`.<br>`inBody`: the rows, in place of children: your own items when the columns have `cell`, otherwise a list of cells per row. Without `inHead` or `inBody`, the children are the whole table. | A data table. Rows, cells and headings are plain `<tr>`, `<td>` and `<th>`. Add `data-sticky` to keep the header in view, and `data-align="end"` on a cell for numbers. |
 | `TableScroll` | `<div class="in-table-scroll">` | none of its own | Wraps a Table so a wide one scrolls here and never widens the page. |
 | `Breadcrumb` | `<nav class="in-breadcrumb" aria-label="Breadcrumb">` holding an `<ol>`, the current page as `<span aria-current="page">` | `inItems`: the trail of pages, from the top of the site to this page, in place of children. Each item is text, `{ content, href }` with any attribute of `<a>`, or `{ collapsed: [...] }` for pages listed in a menu behind a "…" button. The last item is the current page. | The path to the current page, as a list of links. The last item is the current page. Give it the trail in `inItems`, or write the `<li>`s inside it. Pages left out of a long trail open from a menu. |
 | `Calendar` | `<table class="in-calendar">`: the month in its `<caption>`, a `<th>` for each weekday, and a `<label>` around `<input type="radio">` for each day | `inMonth`: the month shown, as `"YYYY-MM"`. Defaults to the month of `value`, or the current month.<br>`inMonthHref`: a function from a month, as `"YYYY-MM"`, to the address that shows it, such as `` (month) => `?month=${month}` ``. With it, the Calendar has arrows and month and year menus of links; without it, it shows one month.<br>`inWeekStart`: the first day of the week: `"sunday"` or `"monday"`. Defaults to `"sunday"`.<br>`onInValueChange`: called with the chosen date, as `YYYY-MM-DD`, when a day is picked. Not in Astro. | A month to pick a day from, printed on the server. Each day is a radio, so the chosen date is submitted with the form as `YYYY-MM-DD`, and nothing reloads. The arrows, and the month and year menus, are links to other months. `name`, `value`, `min`, `max` and `required` work as on a date input. |
-| `Alert` | `<div class="in-alert">` | `inVariant`: `"danger"`, `"success"`, `"warning"` → `data-variant`<br>`inTitle`: content → `<strong>` | A callout: a bordered box for something the reader should not miss. Give it `inTitle` and write the rest inside. It takes no role by itself: add `role="alert"` when it appears because of something the user just did. |
+| `Alert` | `<div class="in-alert">` | `inVariant`: `"info"`, `"danger"`, `"success"`, `"warning"` → `data-variant`<br>`inTitle`: content → `<strong>` | A callout: a box for something the reader should not miss. Give it `inTitle` and write the rest inside. It takes no role by itself: add `role="alert"` when it appears because of something the user just did. |
 | `Card` | `<div class="in-card">` | `inTitle`: content → `<h3>`<br>`inDescription`: content → `<p>` | A surface that groups what belongs together. Give it `inTitle`, and `inDescription` if wanted, and it prints its header; a `<footer>` inside puts its buttons at the end. |
 | `Empty` | `<div class="in-empty">` | `inTitle`: content → `<h3>`<br>`inDescription`: content → `<p>` | What a list shows when there is nothing in it: a title, a line under it, and what to do next. Write the buttons inside. |
 | `Item` | `<div class="in-item">` | `inTitle`: content → `<strong>`<br>`inDescription`: content → `<span>` | One row of a list: a title and a line under it at the start, and whatever you write inside, such as a Button, at the end. Several in a row are divided by a line. |
 | `Avatar` | `<span class="in-avatar">` | `inSize`: `"sm"`, `"lg"` → `data-size` | A person, as a round picture or their initials. Put an `<img>` inside, or two letters. |
 | `Kbd` | `<kbd class="in-kbd">` | none of its own | A key to press, such as Esc or Ctrl. |
 | `Progress` | `<progress class="in-progress">` | none of its own | How far along something is. The native progress bar: `value` and `max` are its own, and without `value` it shows that work is going on. Name it with `aria-label`. |
+| `Meter` | `<meter class="in-meter">` | none of its own | A known amount within a known range, such as storage used. The native meter: `value`, `min`, `max`, `low`, `high` and `optimum` are its own, and from them the browser works out whether the amount is good, fair or poor, and the bar takes that colour. Name it with `aria-label`. For progress through a task, use Progress. |
+| `ScrollArea` | `<div class="in-scroll-area">` | none of its own | A box that scrolls what is too long for it, with a thin scrollbar. Where the browser can tie an animation to scrolling, its top and bottom edges fade while there is more past them. Give it a height. Where it holds nothing that takes focus, give it `tabindex="0"`, `role="region"` and an `aria-label`, so the keyboard can scroll it. |
 | `Skeleton` | `<div class="in-skeleton" aria-hidden="true">` | none of its own | A grey shape that stands where content is still to come. Size it with your own CSS. It is hidden from screen readers. |
 | `Spinner` | `<span class="in-spinner" role="status" aria-label="Loading">` | none of its own | A ring that turns while something loads. Screen readers hear "Loading"; change it with `aria-label`. |
 | `Pagination` | `<nav class="in-pagination" aria-label="Pagination">` | none of its own | Links from page to page. Write an `<a>` for each page and mark the one you are on with `aria-current="page"`; a `<span>` stands for pages left out. |
+| `Tabs` | `<div class="in-tabs">` | `onInValueChange`: called with the new value, a string | Panels shown one at a time, picked from a row of tabs. Write a Tab, then its TabPanel, then the next Tab. The tabs are radios that share a `name`: arrow keys move between them and a form sends the one that is open. Announced as radio buttons, not as a tab list. |
+| `Tab` | `<input class="in-tabs-radio" type="radio">` | `inLabel`: text → the control inside `<label class="in-tabs-tab">` | One tab of a Tabs: a radio, drawn as a tab. Give every Tab in a Tabs the same `name`, and `defaultChecked` to the one that starts open. The TabPanel written after it is its panel. |
+| `TabPanel` | `<div class="in-tabs-panel">` | none of its own | What a Tab shows. Written straight after its Tab. |
+| `Segmented` | `<div class="in-segmented" role="radiogroup">` | `inSize`: `"sm"`, `"lg"` → `data-size`<br>`onInValueChange`: called with the new value, a string | One choice of a few, side by side, with a thumb that slides to the one picked. A radio group: fill it with Segments that share a `name`, and name it with `aria-label`. As tall as a Button. |
+| `Segment` | `<input class="in-segmented-radio" type="radio">` | `inLabel`: text → the control inside `<label class="in-segmented-option">` | One option of a Segmented: a radio, drawn as a segment. Give every Segment in a Segmented the same `name`. |
+| `Toggle` | `<input class="in-toggle-input" type="checkbox">` | `inSize`: `"sm"`, `"lg"` → `data-size`<br>`inLabel`: text → the control inside `<label class="in-toggle">`<br>`onInCheckedChange`: called with true or false | A button that stays pressed: bold, pinned, muted. A checkbox drawn as a button, so the browser keeps whether it is on and a form sends it. Put several in a ButtonGroup to join them. |
+| `ButtonGroup` | `<div class="in-button-group" role="group">` | none of its own | Buttons that belong together, joined into one: shared borders, and only the outer corners round. Holds Buttons and Toggles. Name it with `aria-label`. |
+| `InputGroup` | `<div class="in-input-group">` | none of its own | An Input with something joined to either end: an InputGroupText such as `https://` or `kg`, or a Button. The input takes the room that is left. |
+| `InputGroupText` | `<span class="in-input-group-text">` | none of its own | Text at the start or the end of an InputGroup that is not typed: a unit, a currency. |
+| `Toaster` | `<div class="in-toaster" role="region" aria-label="Notifications">` | `inSide`: `"top"` → `data-side` | The corner of the screen that Toasts stack in, over the page. Put it once in the layout and print the Toasts inside it. Where toasts are added to a page that is already open, give it `role="status"` so they are read out. |
+| `Toast` | `<dialog class="in-toast" open>` | `inVariant`: `"info"`, `"danger"`, `"success"`, `"warning"` → `data-variant`<br>`inDismiss`: `"auto"` → `data-dismiss`<br>`inTitle`: content → `<strong>`<br>`onInOpenChange`: called with true or false | A short message over the page, such as the result of what was just done. The server prints it open, as a dialog that is not modal, and its button closes it with no script. Give it `inTitle` and it prints the title and the close button; what you write inside goes under the title. |
 
 Every component also takes every attribute of the element it prints.
 
@@ -245,7 +258,7 @@ No framework: one stylesheet, then markup. Each block works as pasted. Ids are y
   <p>Dark mode follows your system. Nothing to switch on.</p>
 </div>
 
-<!-- data-variant: danger, success or warning. -->
+<!-- data-variant: info, danger, success or warning. Each draws its mark and tints the box. -->
 <div class="in-alert" data-variant="danger" role="alert">
   <strong class="in-alert-title">Payment failed</strong>
   <p>Your card was declined. Try another one.</p>
@@ -276,6 +289,16 @@ No framework: one stylesheet, then markup. Each block works as pasted. Ids are y
     <li><span aria-current="page">Breadcrumb</span></li>
   </ol>
 </nav>
+```
+
+### Button Group
+
+```html
+<div class="in-button-group" role="group" aria-label="Page">
+  <button class="in-button" type="button">Previous</button>
+  <button class="in-button" type="button">Today</button>
+  <button class="in-button" type="button">Next</button>
+</div>
 ```
 
 ### Button
@@ -506,6 +529,21 @@ No framework: one stylesheet, then markup. Each block works as pasted. Ids are y
 </span>
 ```
 
+### Input Group
+
+```html
+<div class="in-input-group">
+  <span class="in-input-group-text">https://</span>
+  <input class="in-input" name="site" aria-label="Site address">
+  <button class="in-button" type="submit">Check</button>
+</div>
+
+<div class="in-input-group">
+  <input class="in-input" name="weight" inputmode="decimal" aria-label="Weight">
+  <span class="in-input-group-text">kg</span>
+</div>
+```
+
 ### Input
 
 ```html
@@ -546,6 +584,13 @@ No framework: one stylesheet, then markup. Each block works as pasted. Ids are y
     <button class="in-menu-item" type="submit" data-variant="danger">Delete</button>
   </form>
 </div>
+```
+
+### Meter
+
+```html
+<!-- Below `low` is good here, because `optimum` is: the bar is green. Past `high` it turns red. -->
+<meter class="in-meter" min="0" max="100" low="25" high="75" optimum="10" value="40" aria-label="Storage used"></meter>
 ```
 
 ### Multi Select
@@ -605,6 +650,27 @@ No framework: one stylesheet, then markup. Each block works as pasted. Ids are y
   <label class="in-choice"><input class="in-radio" type="radio" name="plan" value="pro"> Pro</label>
   <label class="in-choice"><input class="in-radio" type="radio" name="plan" value="team"> Team</label>
 </fieldset>
+```
+
+### Scroll Area
+
+```html
+<!-- Give it a height: block-size, or --in-scroll-area-height. -->
+<div class="in-scroll-area" tabindex="0" role="region" aria-label="Changelog">
+  <p>0.1.1. Tabs, Segmented, Toggle, Toast, Meter.</p>
+  <p>0.1.0. The first release.</p>
+</div>
+```
+
+### Segmented
+
+```html
+<!-- data-size: sm or lg. -->
+<div class="in-segmented" role="radiogroup" aria-label="View">
+  <label class="in-segmented-option"><input class="in-segmented-radio" type="radio" name="view" value="list" checked>List</label>
+  <label class="in-segmented-option"><input class="in-segmented-radio" type="radio" name="view" value="board">Board</label>
+  <label class="in-segmented-option"><input class="in-segmented-radio" type="radio" name="view" value="calendar">Calendar</label>
+</div>
 ```
 
 ### Select
@@ -683,10 +749,53 @@ No framework: one stylesheet, then markup. Each block works as pasted. Ids are y
 </div>
 ```
 
+### Tabs
+
+```html
+<!-- A tab, then its panel, then the next tab. The radios share a name. -->
+<div class="in-tabs">
+  <label class="in-tabs-tab"><input class="in-tabs-radio" type="radio" name="settings" value="account" checked>Account</label>
+  <div class="in-tabs-panel">
+    <p>Your name and the address we write to.</p>
+  </div>
+  <label class="in-tabs-tab"><input class="in-tabs-radio" type="radio" name="settings" value="password">Password</label>
+  <div class="in-tabs-panel">
+    <p>Change it here. You stay signed in on this device.</p>
+  </div>
+</div>
+```
+
 ### Textarea
 
 ```html
 <textarea class="in-input" name="bio" aria-label="Bio"></textarea>
+```
+
+### Toast
+
+```html
+<!-- Once, in the layout. Toasts stack in it, in the bottom corner. data-side="top" puts them at the top. -->
+<div class="in-toaster" role="region" aria-label="Notifications">
+  <!-- Printed open by the server. The button closes it with no script. -->
+  <!-- data-variant: info, danger, success or warning. data-dismiss="auto": it leaves by itself. -->
+  <dialog class="in-toast" open data-variant="success">
+    <strong class="in-toast-title">Campaign sent</strong>
+    <p>1,204 subscribers will get it in the next few minutes.</p>
+    <form method="dialog"><button class="in-toast-close" type="submit" aria-label="Dismiss"></button></form>
+  </dialog>
+</div>
+```
+
+### Toggle
+
+```html
+<label class="in-toggle"><input class="in-toggle-input" type="checkbox" name="pin" value="on">Pin</label>
+
+<!-- Joined, in a ButtonGroup. -->
+<div class="in-button-group" role="group" aria-label="Formatting">
+  <label class="in-toggle"><input class="in-toggle-input" type="checkbox" name="bold" value="on" checked>Bold</label>
+  <label class="in-toggle"><input class="in-toggle-input" type="checkbox" name="italic" value="on">Italic</label>
+</div>
 ```
 
 ### Tooltip

@@ -3,6 +3,7 @@
 // the FAQ from its questions.
 // They are written before Starlight reads its content and are not kept in
 // the repository, so a page cannot disagree with the package.
+import { optionalTokens, ROLES } from "../../../scripts/tokens.ts";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -28,6 +29,15 @@ function variables(): string {
   return groups
     .map((part) => mdx(`#${part.trim()}`).replace(/^\| Token \|/m, "| Variable |"))
     .join("\n\n");
+}
+
+/** The role variables: read by several components, each with what is used until it is set. */
+function optional(): string {
+  const { tokens } = optionalTokens();
+  const rows = tokens
+    .filter((token) => token.kind === "role")
+    .map((token) => `| \`${token.name}\` | ${ROLES[token.name] ?? ""} | \`${token.fallback}\` |`);
+  return ["| Variable | What it sets | Until it is set |", "|---|---|---|", ...rows].join("\n");
 }
 
 function fill(template: string, marks: Record<string, string>): string {
@@ -86,6 +96,7 @@ export function generate(): void {
     path.join(docs, "styling.mdx"),
     fill("styling.mdx", {
       variables: variables(),
+      optional: optional(),
       ledger:
         "```css\n" + fs.readFileSync(path.join(root, "themes/ledger.css"), "utf8").trim() + "\n```",
     }),

@@ -1,0 +1,57 @@
+Buttons that belong together, joined into one: their borders are shared and only the outer corners are round. It holds Buttons and Toggles.
+
+## Basic example
+
+```example ButtonGroup, Button
+<ButtonGroup aria-label="Page">
+  <Button>Previous</Button>
+  <Button>Today</Button>
+  <Button>Next</Button>
+</ButtonGroup>
+```
+
+## Examples
+
+### Toggles
+
+```example ButtonGroup, Toggle
+<ButtonGroup aria-label="Formatting">
+  <Toggle name="bold" inLabel="Bold" />
+  <Toggle name="italic" inLabel="Italic" />
+</ButtonGroup>
+```
+
+### A button with a menu beside it
+
+```example ButtonGroup, Button, Menu, MenuItem
+<ButtonGroup aria-label="Save">
+  <Button inVariant="primary">Save</Button>
+  <Menu inTrigger={<Button inVariant="primary" aria-label="More ways to save">…</Button>}>
+    <MenuItem>Save as a copy</MenuItem>
+    <MenuItem>Save and close</MenuItem>
+  </Menu>
+</ButtonGroup>
+--- astro
+<ButtonGroup aria-label="Save">
+  <Button inVariant="primary">Save</Button>
+  <Menu>
+    <Button slot="trigger" inVariant="primary" aria-label="More ways to save">…</Button>
+    <MenuItem>Save as a copy</MenuItem>
+    <MenuItem>Save and close</MenuItem>
+  </Menu>
+</ButtonGroup>
+--- svelte
+<ButtonGroup aria-label="Save">
+  <Button inVariant="primary">Save</Button>
+  <Menu>
+    {#snippet inTrigger()}<Button inVariant="primary" aria-label="More ways to save">…</Button>{/snippet}
+    <MenuItem>Save as a copy</MenuItem>
+    <MenuItem>Save and close</MenuItem>
+  </Menu>
+</ButtonGroup>
+```
+
+## Accessibility
+
+- It has `role="group"`. Name it with `aria-label`, so a screen reader says what the buttons have in common.
+- Each button is still reached with Tab on its own.

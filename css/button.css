@@ -8,7 +8,7 @@
     justify-content: center;
     gap: calc(var(--in-space) * 2);
     border-radius: var(--in-button-radius, var(--in-radius));
-    box-shadow: var(--in-shadow-sm);
+    box-shadow: var(--in-button-shadow, var(--in-shadow-sm));
     font-weight: var(--in-weight-strong);
     white-space: nowrap;
     text-decoration: none;
@@ -24,12 +24,14 @@
     background-color: color-mix(in oklab, var(--in-surface), var(--in-fg) var(--in-hover-mix));
   }
 
+  /* A pressed button gives a little. It comes back in the slow time, as every state leaves. */
   :where(.in-button:active:not(:disabled, [aria-disabled="true"])) {
     background-color: color-mix(
       in oklab,
       var(--in-surface),
       var(--in-fg) calc(var(--in-hover-mix) * 2)
     );
+    scale: calc(1 - var(--in-press, 0.03) * var(--in-motion, 1));
   }
 
   /* primary */
@@ -148,11 +150,12 @@
     text-decoration: underline;
     text-decoration-thickness: var(--in-border-width);
     text-underline-offset: var(--in-space);
+    transition-property: color, text-underline-offset, scale;
   }
 
   :where(.in-button[data-variant="link"]:hover:not(:disabled, [aria-disabled="true"])) {
     background-color: transparent;
-    text-decoration-thickness: calc(var(--in-border-width) * 2);
+    text-underline-offset: calc(var(--in-space) * 1.5);
   }
 
   :where(.in-button[data-variant="link"]:active:not(:disabled, [aria-disabled="true"])) {

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { withCss } from "./support.ts";
+import { style, withCss } from "./support.ts";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/dialog");
@@ -160,4 +160,60 @@ test("a closing form written straight into a dialog puts its buttons at the end"
   ]);
   if (!outer || !last) throw new Error("not rendered");
   expect(outer.x + outer.width - (last.x + last.width)).toBeLessThan(40);
+});
+
+test("the footer runs to the edges of the dialog, on a ground of its own, under a line", async ({
+  page,
+}) => {
+  await page.locator("#open-edit").click();
+  const dialog = page.locator("#edit");
+  const footer = dialog.locator(".in-dialog-footer");
+  const [outer, inner] = await Promise.all([dialog.boundingBox(), footer.boundingBox()]);
+  if (!outer || !inner) throw new Error("not rendered");
+  // Within the dialog's one-pixel border on three sides.
+  expect(inner.x - outer.x).toBeLessThanOrEqual(1);
+  expect(outer.x + outer.width - (inner.x + inner.width)).toBeLessThanOrEqual(1);
+  expect(outer.y + outer.height - (inner.y + inner.height)).toBeLessThanOrEqual(1);
+  await expect(footer).not.toHaveCSS("border-top-width", "0px");
+  expect(await style(footer, "background-color")).not.toBe(await style(dialog, "background-color"));
+});
+
+test("a footer inside the body, in the form with its fields, reaches the bottom edge too", async ({
+  page,
+}) => {
+  await page.locator("#open-invite").click();
+  const dialog = page.locator("#invite");
+  const [outer, inner] = await Promise.all([
+    dialog.boundingBox(),
+    page.locator("#invite-footer").boundingBox(),
+  ]);
+  if (!outer || !inner) throw new Error("not rendered");
+  expect(inner.x - outer.x).toBeLessThanOrEqual(1);
+  expect(outer.x + outer.width - (inner.x + inner.width)).toBeLessThanOrEqual(1);
+  expect(outer.y + outer.height - (inner.y + inner.height)).toBeLessThanOrEqual(1);
+});
+
+test("the title is larger and heavier than the text, and tokens restyle it and the footer", async ({
+  page,
+}) => {
+  await page.locator("#open-edit").click();
+  const title = page.locator("#edit-title");
+  const size = (locator: typeof title) =>
+    locator.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+  expect(await size(title)).toBeGreaterThan(await size(page.locator("#edit-description")));
+  await expect(title).toHaveCSS("font-weight", "600");
+
+  await page.goto(
+    withCss(
+      "dialog",
+      ":root { --in-dialog-title-size: 30px; --in-heading-weight: 800; --in-dialog-footer-bg: rgb(1, 2, 3); }",
+    ),
+  );
+  await page.locator("#open-edit").click();
+  await expect(page.locator("#edit-title")).toHaveCSS("font-size", "30px");
+  await expect(page.locator("#edit-title")).toHaveCSS("font-weight", "800");
+  await expect(page.locator("#edit .in-dialog-footer")).toHaveCSS(
+    "background-color",
+    "rgb(1, 2, 3)",
+  );
 });

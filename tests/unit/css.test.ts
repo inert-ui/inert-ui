@@ -12,6 +12,7 @@ import {
   root,
   themesDir,
 } from "../../scripts/paths.ts";
+import { optionalTokens } from "../../scripts/tokens.ts";
 import {
   checkImports,
   checkLayers,
@@ -30,9 +31,12 @@ const tokens = new Set(
   [...read("tokens.css").matchAll(/^\s*(--in-[\w-]+):/gm)].flatMap((m) => (m[1] ? [m[1]] : [])),
 );
 
-// A file owns the class named after it. Field also owns its parts.
+const optional = new Set(optionalTokens().tokens.map((t) => t.name));
+
+// A file owns the class named after it. Field also owns its parts, and Toast the corner its toasts stack in.
 const PARTS: Record<string, string[]> = {
   field: ["in-label", "in-hint", "in-error"],
+  toast: ["in-toaster"],
 };
 const owned = (file: string): string[] => {
   const name = file.replace(/\.css$/, "");
@@ -62,7 +66,11 @@ for (const file of authored) {
     expect(checkSpecificity(ast)).toEqual([]);
   });
   test(`${file}: no literal colours or lengths, and no unknown tokens`, () => {
-    expect(checkTokens(ast, tokens)).toEqual([]);
+    // A property the file registers with @property always has a value, so it is known there.
+    const registered = [...read(file).matchAll(/@property\s+(--in-[\w-]+)/g)].flatMap((m) =>
+      m[1] ? [m[1]] : [],
+    );
+    expect(checkTokens(ast, new Set([...tokens, ...registered]))).toEqual([]);
   });
   test(`${file}: imports recipes only, and styles only its own classes`, () => {
     expect(checkImports(ast, RECIPE_FILES)).toEqual([]);
@@ -113,8 +121,9 @@ test("a theme is one :root block of known tokens and nothing else", () => {
         ? rule.children.flatMap((n) => (n.type === "decl" ? [n.prop] : []))
         : [];
     expect(set.length, file).toBeGreaterThan(10);
+    // A theme may also set an optional token, such as `--in-overlay`.
     expect(
-      set.filter((name) => !tokens.has(name)),
+      set.filter((name) => !tokens.has(name) && !optional.has(name)),
       file,
     ).toEqual([]);
   }

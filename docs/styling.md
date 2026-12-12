@@ -18,8 +18,8 @@ All are written `--in-<name>`.
 | Type | font, font-mono, text-sm, text, text-lg, leading, weight-strong | 7 |
 | Size | space, control, density, icon, measure, hit | 6 |
 | Shape | radius, radius-lg, border-width, ring-width, ring-offset | 5 |
-| Depth | shadow-sm, shadow, shadow-lg, backdrop-blur | 4 |
-| Motion | duration, ease, distance | 3 |
+| Depth | shadow-sm, shadow, shadow-lg | 3 |
+| Motion | duration, ease, ease-spring, distance | 4 |
 | State | disabled-opacity, hover-mix | 2 |
 
 Derived, not tokens: hover and pressed shades (`color-mix()`), small and large control sizes (from `control`), all paddings and gaps (`space` × `density`). Each colour token holds both schemes through `light-dark()`, so the 40 cover dark mode. Components follow the page's `color-scheme`; the library does not set it.
@@ -29,10 +29,26 @@ Derived, not tokens: hover and pressed shades (`color-mix()`), small and large c
 ## Three levels of effort
 
 1. **The 40 tokens.** Usually aliases to what a team already has: `--in-accent: var(--brand-600)`.
-2. **Optional component tokens**, read with a fallback where they are used: `border-radius: var(--in-button-radius, var(--in-radius))`. They cost nothing until someone sets one. This covers "pill buttons, square inputs".
-3. **Plain CSS** for structural differences, such as underline-only inputs. It always wins, because the library sits in a cascade layer with zero-specificity selectors.
+2. **Optional tokens**, read with a fallback where they are used and declared nowhere. They cost nothing until someone sets one.
+   - A **role token** is read by several components: `--in-overlay` is the ground of everything that floats and falls back to `--in-surface`; `--in-info` falls back to `--in-accent`; `--in-heading-font` to `--in-font`.
+   - A **component token** belongs to one: `border-radius: var(--in-button-radius, var(--in-radius))`. This covers "pill buttons, square inputs".
+3. **Plain CSS** for structural differences, such as underline-only inputs. It always wins, because the library sits in a cascade layer with zero-specificity selectors. The docs say we avoid it: a rule of your own does not follow the tokens.
 
 Structure is not a variable. The docs must say so plainly.
+
+`docs/tokens.md` lists every optional token, with its fallback and the stylesheets that read it. `pnpm tokens` writes it from the CSS, and a test fails when the two disagree or when one token has two fallbacks.
+
+Nothing is worked out ahead on `:root`: a fallback is resolved on the element that reads it. So any element can restyle what is inside it by setting tokens, and `color-scheme` on an element flips its `light-dark()` values.
+
+## Motion
+
+One curve, two speeds, one dial.
+
+- `--in-ease` is fast at the start with a long soft landing. `--in-ease-spring`, a `linear()` curve, passes its mark by about 5% and comes back: for what lands.
+- A state arrives in `--in-duration` and leaves in `--in-duration-slow`, 2.5 times as long by default. The short time is written on the state's rule and the long one on the resting rule.
+- A popover opens in `--in-duration`, a dialog in 1.5 times it, a drawer in the slow time. Each leaves faster than it came.
+- A transition names its properties. Movement is `translate`, `scale` and `opacity`.
+- `--in-motion` multiplies every distance and every moving duration. Reduced motion sets it to `0` on each component: movement is off, fades stay.
 
 ## One height for controls
 

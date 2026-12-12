@@ -8,14 +8,14 @@ export default [
     standards: standards.alert,
     kind: "native",
     summary:
-      'A callout: a bordered box for something the reader should not miss. Give it `inTitle` and write the rest inside. It takes no role by itself: add `role="alert"` when it appears because of something the user just did.',
+      'A callout: a box for something the reader should not miss. Give it `inTitle` and write the rest inside. It takes no role by itself: add `role="alert"` when it appears because of something the user just did.',
     element: "div",
     class: "in-alert",
     css: "alert.css",
     variants: {
       inVariant: {
-        values: ["danger", "success", "warning"],
-        doc: "The colour of the callout: `danger`, `success` or `warning`. Defaults to a plain bordered box.",
+        values: ["info", "danger", "success", "warning"],
+        doc: "The tone of the callout: `info`, `danger`, `success` or `warning`. It draws a small mark and tints the box. Defaults to a plain bordered box.",
       },
     },
     head: {
@@ -115,6 +115,26 @@ export default [
     element: "progress",
     class: "in-progress",
     css: "progress.css",
+  }),
+  component({
+    name: "Meter",
+    standards: standards.meter,
+    kind: "native",
+    summary:
+      "A known amount within a known range, such as storage used. The native meter: `value`, `min`, `max`, `low`, `high` and `optimum` are its own, and from them the browser works out whether the amount is good, fair or poor, and the bar takes that colour. Name it with `aria-label`. For progress through a task, use Progress.",
+    element: "meter",
+    class: "in-meter",
+    css: "meter.css",
+  }),
+  component({
+    name: "ScrollArea",
+    standards: standards.scrollArea,
+    kind: "enhanced",
+    summary:
+      'A box that scrolls what is too long for it, with a thin scrollbar. Where the browser can tie an animation to scrolling, its top and bottom edges fade while there is more past them. Give it a height. Where it holds nothing that takes focus, give it `tabindex="0"`, `role="region"` and an `aria-label`, so the keyboard can scroll it.',
+    element: "div",
+    class: "in-scroll-area",
+    css: "scroll-area.css",
   }),
   component({
     name: "Skeleton",

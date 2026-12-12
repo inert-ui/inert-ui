@@ -1,0 +1,68 @@
+A button that stays pressed, such as Bold or Pin. It is a checkbox drawn as a button, so the browser keeps whether it is on, Space flips it, and a form sends it. It is as tall as a Button.
+
+## Basic example
+
+```example Toggle
+<Toggle name="pin" inLabel="Pin" />
+```
+
+## Examples
+
+### On at first
+
+Use `defaultChecked` in React and `checked` in Solid, Astro and Svelte.
+
+```example Toggle
+<Toggle name="mute" inLabel="Mute" defaultChecked />
+--- solid
+<Toggle name="mute" inLabel="Mute" checked />
+--- astro
+<Toggle name="mute" inLabel="Mute" checked />
+--- svelte
+<Toggle name="mute" inLabel="Mute" checked />
+```
+
+### Several, joined
+
+Put them in a [ButtonGroup](/docs/components/button-group/). Each is still its own checkbox, so any number can be on.
+
+```example ButtonGroup, Toggle
+<ButtonGroup aria-label="Formatting">
+  <Toggle name="bold" inLabel="Bold" />
+  <Toggle name="italic" inLabel="Italic" />
+  <Toggle name="underline" inLabel="Underline" />
+</ButtonGroup>
+```
+
+For one choice of several, use a [Segmented](/docs/components/segmented/) control.
+
+### Reading the value in the browser
+
+`onInCheckedChange` is called with `true` or `false`. It is available in React, Solid and Svelte. In React it needs a client component.
+
+```tsx
+<Toggle name="pin" inLabel="Pin" onInCheckedChange={setPinned} />
+```
+
+### An icon
+
+`inLabel` takes text. For an icon, write the label yourself and name the checkbox with `aria-label`.
+
+```tsx
+<label className="in-toggle">
+  <Toggle name="pin" aria-label="Pin" />
+  <PinIcon />
+</label>
+```
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Tab | Moves focus to the toggle. |
+| Space | Turns it on or off. |
+
+## Accessibility
+
+- It is announced as a checkbox, "ticked" or "not ticked". A toggle button with `aria-pressed` needs script to keep that attribute in step, and a checkbox keeps its own state.
+- The label text is its accessible name.

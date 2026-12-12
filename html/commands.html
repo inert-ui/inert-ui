@@ -1,0 +1,38 @@
+<section>
+  <h2>Commands</h2>
+  <p>These buttons need the optional script, <code>inert-ui/commands</code>. Without it they do nothing, and everything else on the page still works.</p>
+
+  <div class="stack">
+    <div class="row">
+      <button class="in-button" type="button" id="show-toast" commandfor="command-toast" command="--in-show">Save draft</button>
+    </div>
+
+    <div class="in-input-group" id="copy-group">
+      <input class="in-input" id="invite" aria-label="Invite link" value="https://inertui.dev/join/8f2a" readonly>
+      <button class="in-button" type="button" id="copy" commandfor="invite" command="--in-copy">Copy</button>
+    </div>
+
+    <div class="in-input-group" id="reveal-group">
+      <input class="in-input" id="secret" type="password" aria-label="Password" value="correct horse" autocomplete="off">
+      <button class="in-button" type="button" id="reveal" commandfor="secret" command="--in-reveal" aria-pressed="false">Show</button>
+    </div>
+
+    <div class="in-input-group" id="number-group">
+      <button class="in-button" type="button" id="step-down" commandfor="seats" command="--in-step-down" aria-label="One seat fewer">−</button>
+      <input class="in-input" id="seats" type="number" aria-label="Seats" min="1" max="10" value="3">
+      <button class="in-button" type="button" id="step-up" commandfor="seats" command="--in-step-up" aria-label="One seat more">+</button>
+    </div>
+
+    <div class="in-input-group" id="clear-group">
+      <input class="in-input" id="search" type="search" aria-label="Search" value="invoices">
+      <button class="in-button" type="button" id="clear" commandfor="search" command="--in-clear">Clear</button>
+    </div>
+  </div>
+
+  <div class="in-toaster" role="status" aria-label="Notifications">
+    <dialog class="in-toast" data-variant="success" id="command-toast">
+      <strong class="in-toast-title">Draft saved</strong>
+      <form method="dialog"><button class="in-toast-close" type="submit" aria-label="Dismiss"></button></form>
+    </dialog>
+  </div>
+</section>

@@ -1,0 +1,81 @@
+One choice of a few, shown side by side, with a thumb that slides to the one picked. It is a radio group: arrow keys move between the options and a form sends the one that is picked. It is as tall as a Button.
+
+## Basic example
+
+```example Segmented, Segment
+<Segmented aria-label="View">
+  <Segment name="view" value="list" inLabel="List" defaultChecked />
+  <Segment name="view" value="board" inLabel="Board" />
+  <Segment name="view" value="calendar" inLabel="Calendar" />
+</Segmented>
+--- solid
+<Segmented aria-label="View">
+  <Segment name="view" value="list" inLabel="List" checked />
+  <Segment name="view" value="board" inLabel="Board" />
+  <Segment name="view" value="calendar" inLabel="Calendar" />
+</Segmented>
+--- astro
+<Segmented aria-label="View">
+  <Segment name="view" value="list" inLabel="List" checked />
+  <Segment name="view" value="board" inLabel="Board" />
+  <Segment name="view" value="calendar" inLabel="Calendar" />
+</Segmented>
+--- svelte
+<Segmented aria-label="View">
+  <Segment name="view" value="list" inLabel="List" checked />
+  <Segment name="view" value="board" inLabel="Board" />
+  <Segment name="view" value="calendar" inLabel="Calendar" />
+</Segmented>
+```
+
+## Examples
+
+### Sizes
+
+`inSize` is `sm` or `lg`, the same sizes as a Button.
+
+```example Segmented, Segment
+<Segmented aria-label="Billing period" inSize="sm">
+  <Segment name="period" value="month" inLabel="Monthly" defaultChecked />
+  <Segment name="period" value="year" inLabel="Yearly" />
+</Segmented>
+--- solid
+<Segmented aria-label="Billing period" inSize="sm">
+  <Segment name="period" value="month" inLabel="Monthly" checked />
+  <Segment name="period" value="year" inLabel="Yearly" />
+</Segmented>
+--- astro
+<Segmented aria-label="Billing period" inSize="sm">
+  <Segment name="period" value="month" inLabel="Monthly" checked />
+  <Segment name="period" value="year" inLabel="Yearly" />
+</Segmented>
+--- svelte
+<Segmented aria-label="Billing period" inSize="sm">
+  <Segment name="period" value="month" inLabel="Monthly" checked />
+  <Segment name="period" value="year" inLabel="Yearly" />
+</Segmented>
+```
+
+### Reading the value in the browser
+
+`onInValueChange` on `Segmented` is called with the `value` of the option that was picked. It is available in React, Solid and Svelte. In React it needs a client component.
+
+```tsx
+<Segmented aria-label="View" onInValueChange={setView}>…</Segmented>
+```
+
+### The thumb
+
+The raised thumb is one element, anchored to the picked option with CSS anchor positioning, so it slides when another is picked. In a browser without anchor positioning the picked option is raised itself.
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Tab | Moves focus to the picked option. |
+| Arrow keys | Pick the option before or after. |
+
+## Accessibility
+
+- It has `role="radiogroup"`, and each option is a radio button. Name the group with `aria-label`.
+- Use it for two to five short options. For more, use a Select.

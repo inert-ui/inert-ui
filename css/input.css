@@ -3,13 +3,22 @@
 
 /* Input and textarea. The box comes from the shared recipe. */
 @layer inert.components {
+  :where(.in-input) {
+    border-color: var(--in-input-border, var(--in-border));
+    background-color: var(--in-input-bg, var(--in-surface));
+  }
+
   :where(.in-input)::placeholder {
     color: var(--in-fg-muted);
     opacity: 1;
   }
 
   :where(.in-input:hover:not(:disabled, :focus-visible)) {
-    border-color: color-mix(in oklab, var(--in-border), var(--in-fg) calc(var(--in-hover-mix) * 2));
+    border-color: color-mix(
+      in oklab,
+      var(--in-input-border, var(--in-border)),
+      var(--in-fg) calc(var(--in-hover-mix) * 2)
+    );
   }
 
   :where(.in-input:user-invalid, .in-input[aria-invalid="true"]) {

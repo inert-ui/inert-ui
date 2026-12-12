@@ -77,6 +77,8 @@ const PARTS = new Set([
   "DialogFooter",
   "DetailsContent",
   "TableScroll",
+  "TabPanel",
+  "InputGroupText",
 ]);
 
 test("every component but a part links to the spec of what it prints", () => {

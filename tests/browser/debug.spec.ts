@@ -39,6 +39,9 @@ for (const fixture of [
   "popover",
   "select",
   "table",
+  "tabs",
+  "toast",
+  "scroll-area",
   "demo",
   // Every copy-paste block from snippets/, on one page.
   "snippets",

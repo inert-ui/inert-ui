@@ -142,8 +142,8 @@
     border-radius: var(--in-radius);
     cursor: pointer;
     transition:
-      background-color var(--in-duration) var(--in-ease),
-      color var(--in-duration) var(--in-ease);
+      background-color var(--in-duration-slow, calc(var(--in-duration) * 2.5)) var(--in-ease),
+      color var(--in-duration-slow, calc(var(--in-duration) * 2.5)) var(--in-ease);
   }
 
   /* The radio is the whole day, so a click anywhere on it picks it, and it draws nothing. */
@@ -165,11 +165,13 @@
 
   :where(.in-calendar td > label:hover:not(:has(:checked, :disabled))) {
     background-color: color-mix(in oklab, transparent, var(--in-fg) var(--in-hover-mix));
+    transition-duration: var(--in-duration);
   }
 
   :where(.in-calendar td > label:has(:checked)) {
     background-color: var(--in-fg);
     color: var(--in-bg);
+    transition-duration: var(--in-duration);
   }
 
   :where(.in-calendar td > label:has(:disabled)) {

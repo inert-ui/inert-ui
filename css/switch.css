@@ -39,12 +39,29 @@
     border-radius: 50%;
     background-color: var(--in-surface);
     box-shadow: var(--in-shadow-sm);
-    transition: margin-inline-start var(--in-duration) var(--in-ease);
+    transition:
+      margin-inline-start
+        calc(var(--in-duration-slow, calc(var(--in-duration) * 2.5)) * var(--in-motion, 1))
+        var(--in-ease-spring),
+      inline-size calc(var(--in-duration) * var(--in-motion, 1)) var(--in-ease),
+      background-color var(--in-duration) var(--in-ease);
   }
 
   :where(.in-switch:checked)::before {
     margin-inline-start: var(--in-icon);
     background-color: currentColor;
+  }
+
+  /* Held down, the thumb stretches toward where it is going. */
+  :where(.in-switch:active:not(:disabled))::before {
+    inline-size: calc(
+      var(--in-icon) * 1.25 - var(--in-border-width) * 4 + var(--in-icon) * 0.25 *
+        var(--in-motion, 1)
+    );
+  }
+
+  :where(.in-switch:checked:active:not(:disabled))::before {
+    margin-inline-start: calc(var(--in-icon) - var(--in-icon) * 0.25 * var(--in-motion, 1));
   }
 
   @media (forced-colors: active) {

@@ -29,6 +29,16 @@ const handlerName = (event: string): string =>
 
 const READ_TYPE = { value: "string", checked: "boolean", open: "boolean" } as const;
 
+/** Where a callback reads its value: the element itself, or the control inside that changed. */
+const READ_FROM = {
+  self: "event.currentTarget",
+  target: "(event.target as HTMLInputElement)",
+} as const;
+
+/** What a callback is handed. Whether something is open is asked of the element: a popover has no `open` property. */
+const reading = (c: { read: string; from?: "target" }): string =>
+  c.read === "open" ? "isOpen(event.currentTarget)" : `${READ_FROM[c.from ?? "self"]}.${c.read}`;
+
 const doc = (text: string, indent = ""): string => `${indent}/** inert-ui: ${text} */\n`;
 const literal = (value: unknown): string => JSON.stringify(value);
 
@@ -193,9 +203,7 @@ export function solid(d: Description, all: readonly Description[]): string {
   }
   for (const handler of handlers) {
     const mine = callbacks.filter(([, c]) => handlerName(c.event) === handler);
-    const calls = mine
-      .map(([prop, c]) => `props.${prop}?.(event.currentTarget.${c.read});`)
-      .join(" ");
+    const calls = mine.map(([prop, c]) => `props.${prop}?.(${reading(c)});`).join(" ");
     statements.push(
       "// The consumer's own native handler runs first.",
       `const ${handler} = (event: Event & { currentTarget: ${elementType(d.element)} }) => { call(props.${handler}, event); ${calls} };`,
@@ -273,7 +281,9 @@ export function solid(d: Description, all: readonly Description[]): string {
       ? `<Show when={${shown}} fallback={${content}}>${opened}<${d.head.body.element} class=${literal(d.head.body.class)}>{${content}}</${d.head.body.element}></Show>`
       : `<Show when={${shown}}>${opened}</Show>{${content}}`;
     if (d.head.close) {
-      inside += `<Show when={${shown}}><button class=${literal(d.head.close.class)} type="button" commandfor={target()} command="close" aria-label=${literal(d.head.close.label)} /></Show>`;
+      inside += d.head.close.form
+        ? `<Show when={${shown}}><form method="dialog"><button class=${literal(d.head.close.class)} type="submit" aria-label=${literal(d.head.close.label)} /></form></Show>`
+        : `<Show when={${shown}}><button class=${literal(d.head.close.class)} type="button" commandfor={target()} command="close" aria-label=${literal(d.head.close.label)} /></Show>`;
     }
   }
   const element = inside
@@ -312,6 +322,7 @@ export function solid(d: Description, all: readonly Description[]): string {
     `import type { ComponentProps, JSX } from "@solidjs/web";`,
     helpers.length ? `import { ${helpers.join(", ")} } from "./wire.ts";` : "",
     opens ? `import { follow } from "./follow.ts";` : "",
+    callbacks.some(([, c]) => c.read === "open") ? `import { isOpen } from "./open.ts";` : "",
     ...stylesheets(d).map((file) => `import "../../css/${file}";`),
   ]
     .filter(Boolean)

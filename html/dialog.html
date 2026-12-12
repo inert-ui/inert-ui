@@ -5,6 +5,7 @@
     <button class="in-button" type="button" data-variant="danger" id="open-delete" commandfor="delete" command="show-modal">Delete project</button>
     <button class="in-button" type="button" id="open-terms" commandfor="terms" command="show-modal">Read the terms</button>
     <button class="in-button" type="button" id="open-blur" commandfor="blur" command="show-modal">Blurred backdrop</button>
+    <button class="in-button" type="button" id="open-invite" commandfor="invite" command="show-modal">Invite someone</button>
   </div>
 
   <dialog class="in-dialog" id="edit" aria-labelledby="edit-title" aria-describedby="edit-description" closedby="any">
@@ -40,6 +41,25 @@
     <h2 id="blur-title">Blurred backdrop</h2>
     <p>The page behind is blurred instead of darkened.</p>
     <form method="dialog"><button class="in-button" type="submit">Close</button></form>
+  </dialog>
+
+  <!-- One form holds the field and the buttons, so the footer is inside the body. -->
+  <dialog class="in-dialog" id="invite" aria-labelledby="invite-title" closedby="any">
+    <header class="in-dialog-header">
+      <h2 id="invite-title">Invite someone</h2>
+    </header>
+    <div class="in-dialog-body">
+      <form action="/dialog">
+        <div class="in-field">
+          <label class="in-label" for="invite-email">Email</label>
+          <input class="in-input" id="invite-email" name="email" type="email" required>
+        </div>
+        <footer class="in-dialog-footer" id="invite-footer">
+          <button class="in-button" type="button" commandfor="invite" command="close">Cancel</button>
+          <button class="in-button" type="submit" data-variant="primary" id="invite-send">Send invite</button>
+        </footer>
+      </form>
+    </div>
   </dialog>
 
   <dialog class="in-dialog" id="terms" aria-labelledby="terms-title" closedby="any">

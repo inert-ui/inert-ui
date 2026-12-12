@@ -3,6 +3,7 @@
   import {
     Button,
     ConfirmDialog,
+    Details,
     Dialog,
     Field,
     Input,
@@ -10,8 +11,12 @@
     MenuItem,
     MenuLink,
     Option,
+    Popover,
     Select,
     Switch,
+    Tab,
+    TabPanel,
+    Tabs,
   } from "inert-ui/svelte";
 
   // The app holds state. The components do not: each callback hands back a value.
@@ -24,6 +29,9 @@
   let error = $state<string>();
   let again = $state(false);
   let notice = $state(false);
+  let hint = $state(false);
+  let tab = $state("one");
+  let more = $state(false);
   let late = $state(false);
   let leaving = $state(false);
   // Open from the start, when the address asks. The page is built ahead of
@@ -150,6 +158,28 @@
 
   <output id="leaving">{String(leaving)}</output>
   <output id="late">{String(late)}</output>
+  <!-- A popover takes the same two props as a dialog. -->
+  <Button onclick={() => (hint = true)}>Show hint</Button>
+  <Popover inOpen={hint} onInOpenChange={(open) => (hint = open)} id="hint-popover">
+    <p>Opened by the app's state.</p>
+    <Button onclick={() => (hint = false)}>Got it</Button>
+  </Popover>
+
+  <!-- A group hears the control inside it. -->
+  <Tabs onInValueChange={(value) => (tab = value)}>
+    <Tab name="tab" value="one" checked inLabel="One" />
+    <TabPanel>First panel</TabPanel>
+    <Tab name="tab" value="two" inLabel="Two" />
+    <TabPanel>Second panel</TabPanel>
+  </Tabs>
+
+  <Details inSummary="More about this" onInOpenChange={(open) => (more = open)}>
+    <p>The rest.</p>
+  </Details>
+
+  <output id="hint">{String(hint)}</output>
+  <output id="tab">{tab}</output>
+  <output id="disclosed">{String(more)}</output>
   <output id="notice">{String(notice)}</output>
   <output id="name">{name}</output>
   <output id="plan">{plan}</output>

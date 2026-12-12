@@ -39,18 +39,22 @@ test("a dialog and a ticked checkbox take the theme too", async ({ page }) => {
   expect(await style(page.locator("#news"), "background-color")).not.toBe(ticked);
 });
 
-// Every test here runs with reduced motion. A theme that sets its own duration
-// on :root must not bring the motion back.
+// Every test here runs with reduced motion. It turns movement off and keeps
+// the fades, and a theme that sets its own motion tokens on :root must not
+// bring the movement back.
 test("reduced motion holds under a theme that sets its own duration", async ({ page }) => {
   for (const url of ["/dialog", "/dialog?theme=ledger"]) {
     await page.goto(url);
-    const seconds = (selector: string) =>
+    const read = (selector: string, property: string) =>
       page
         .locator(selector)
-        .evaluate((el) =>
-          Math.max(...getComputedStyle(el).transitionDuration.split(",").map(parseFloat)),
-        );
-    expect(await seconds("#open-edit"), url).toBeLessThan(0.001);
-    expect(await seconds("#edit"), url).toBeLessThan(0.001);
+        .evaluate((el, p) => getComputedStyle(el).getPropertyValue(p), property);
+    // The dial every distance and every moving duration is multiplied by.
+    expect(await read("#open-edit", "--in-motion"), url).toBe("0");
+    expect(await read("#edit", "--in-motion"), url).toBe("0");
+    // So a closed dialog rests where it will open, at its full size. Only its opacity changes.
+    expect(["0px", "0px 0px", "none"], url).toContain(await read("#edit", "translate"));
+    expect(["1", "none"], url).toContain(await read("#edit", "scale"));
+    expect(await read("#edit", "opacity"), url).toBe("0");
   }
 });

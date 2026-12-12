@@ -20,6 +20,7 @@ const enhancements = {
     "overscroll-behavior-inline",
     "resize", // A textarea cannot be dragged taller on iOS.
     "forced-color-adjust", // Marks keep their own colours in forced colours.
+    "animation-range", // The edges of a ScrollArea do not fade where this is missing.
   ],
   // The styled select. Without these the browser shows its native select.
   allowSelectors: ["picker", "picker-icon", "checkmark"],

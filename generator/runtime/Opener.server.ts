@@ -11,6 +11,6 @@ export function Opener(props: OpenerProps): never {
   const prop = props.open === undefined ? "onInOpenChange" : "inOpen";
   throw new Error(
     `inert-ui: \`${prop}\` needs the browser, so it cannot be passed from a Server Component. ` +
-      `Render this dialog from a client component: a file that starts with "use client".`,
+      `Render it from a client component: a file that starts with "use client".`,
   );
 }

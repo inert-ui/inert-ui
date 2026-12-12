@@ -19,6 +19,8 @@ export const sidebar: Group[] = [
       { label: "Introduction", slug: "docs" },
       { label: "Installation", slug: "docs/installation" },
       { label: "Styling", slug: "docs/styling" },
+      { label: "State and callbacks", slug: "docs/state" },
+      { label: "Commands", slug: "docs/commands" },
       { label: "Agents", slug: "docs/agents" },
       { label: "Comparison", slug: "docs/compare" },
       { label: "FAQ", slug: "docs/faq" },
