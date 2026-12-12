@@ -21,7 +21,8 @@ test("a toast is shown when the page loads, and its button closes it", async ({ 
 test("a toast is not modal: the page behind still works, and focus was not taken", async ({
   page,
 }) => {
-  await expect(page.locator("#toast-plain")).not.toHaveJSProperty("open", false);
+  // Read as an attribute: with scripting off, Firefox never answers for a property.
+  await expect(page.locator("#toast-plain")).toHaveAttribute("open", "");
   expect(await page.evaluate(() => document.activeElement?.tagName)).toBe("BODY");
   expect(await page.locator("#toast-plain").evaluate((el) => el.matches(":modal"))).toBe(false);
   // A link in the page's own navigation, behind the toasts, still takes a click.
