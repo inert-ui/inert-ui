@@ -34,6 +34,7 @@ export const sidebar: Group[] = [
       { label: "Svelte", slug: "docs/svelte" },
       { label: "Web components", slug: "docs/web-components" },
       { label: "Plain HTML", slug: "docs/html" },
+      { label: "Server-driven UI", slug: "docs/server-driven-ui" },
     ],
   },
   {

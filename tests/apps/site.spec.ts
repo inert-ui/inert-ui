@@ -418,7 +418,7 @@ test("the recipes are twelve pages and a page that lists them, each named for ht
   }
 });
 
-test("Kitchen sink in the top bar opens a list of the two examples, with no script", async ({
+test("Kitchen sink in the top bar opens a list of the three examples, with no script", async ({
   page,
 }) => {
   await page.goto("/docs/recipes/");
@@ -429,12 +429,36 @@ test("Kitchen sink in the top bar opens a list of the two examples, with no scri
     "href",
     "https://htmx.inertui.dev",
   );
+  await expect(list.getByRole("link", { name: "Server-driven UI" })).toHaveAttribute(
+    "href",
+    "https://sdui.inertui.dev",
+  );
   await expect(list.getByRole("link", { name: "Next.js" })).toHaveAttribute(
     "href",
     /examples\/kitchen-sink$/,
   );
   await page.keyboard.press("Escape");
   await expect(list).toBeHidden();
+});
+
+test("server-driven UI has a page, a question and a line for agents, each with the live example", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/docs/server-driven-ui/");
+  await expect(page).toHaveTitle("Server-driven UI (SDUI) with HTML, htmx and inert-ui | inert-ui");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Server-driven UI");
+  await expect(
+    page.locator("main").getByRole("link", { name: "sdui.inertui.dev" }),
+  ).toHaveAttribute("href", "https://sdui.inertui.dev");
+
+  await page.goto("/docs/faq/");
+  const question = page.getByRole("heading", { name: "Can I use it for server-driven UI?" });
+  await expect(question).toBeVisible();
+
+  const agents = await (await request.get("/llms.txt")).text();
+  expect(agents).toContain("[Server-driven UI](https://inertui.dev/docs/server-driven-ui/)");
+  expect(agents).toContain("[Server-driven UI example](https://sdui.inertui.dev)");
 });
 
 test("every recipe links to the page of the live example it runs on", async ({ page }) => {

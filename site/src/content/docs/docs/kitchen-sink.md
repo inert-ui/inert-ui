@@ -9,7 +9,7 @@ The screen is laid out as an app. It has a side with the pages and the plan, a b
 
 It is a Next.js app with one page. The page is a server component, the forms are server actions, and no file in the app has `"use client"`. The dialogs, the menu, the selects and the accordion work before any script loads.
 
-There is a second example app, for htmx. It runs live at [htmx.inertui.dev](https://htmx.inertui.dev) and is described in the [htmx recipes](/docs/recipes/).
+There are two more example apps, and both run live. The htmx example is at [htmx.inertui.dev](https://htmx.inertui.dev) and is described in the [htmx recipes](/docs/recipes/). The server-driven example is at [sdui.inertui.dev](https://sdui.inertui.dev) and is described in [Server-driven UI](/docs/server-driven-ui/).
 
 ## Run it
 

@@ -94,6 +94,8 @@ The browser opens the dialog, htmx fills it. No component changes for htmx: ther
 
 [Twelve recipes](https://inertui.dev/docs/recipes/), typed down to the `hx-*` attributes, in the [htmx kitchen sink](examples/htmx).
 
+The same parts make [server-driven UI](https://inertui.dev/docs/server-driven-ui/): the server describes a screen as JSON and prints one component for each block. It runs at [sdui.inertui.dev](https://sdui.inertui.dev), from [`examples/sdui`](examples/sdui).
+
 ## Style it as you want
 
 40 CSS variables that set the look; everything else is derived. Set them by hand, or let your agent map your `DESIGN.md` onto them.

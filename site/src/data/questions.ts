@@ -58,6 +58,11 @@ export const questions: Question[] = [
       "Any version: a component only passes `hx-` attributes to its element. The recipes, their types and the example app are written for htmx 4.0 and tested with it. On htmx 2 they need three changes. See [Which htmx](/docs/recipes/#which-htmx).",
   },
   {
+    question: "Can I use it for server-driven UI?",
+    answer:
+      "Yes, on the web. The server describes a screen as data and prints one component for each block. A component is HTML with a class and holds no state in script, so what the server sends works as it arrives. [Server-driven UI](/docs/server-driven-ui/) shows how, and a live example runs at [sdui.inertui.dev](https://sdui.inertui.dev). The answer is HTML, so it does not draw screens in a native app.",
+  },
+  {
     question: "Can I use it without a framework or a build step?",
     answer:
       "Yes. Load one stylesheet and write the HTML of each component. See [Plain HTML](/docs/html/).",
