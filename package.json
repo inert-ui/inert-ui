@@ -134,6 +134,7 @@
     "test:apps": "pnpm apps && playwright test --config playwright.apps.config.ts",
     "shots": "node scripts/shots.ts",
     "og": "node scripts/og.ts",
+    "og:examples": "node scripts/og-examples.ts",
     "links": "node scripts/links.ts",
     "scout": "node scripts/scout.ts",
     "tokens": "node scripts/tokens.ts"

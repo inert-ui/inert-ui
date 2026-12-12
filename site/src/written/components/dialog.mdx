@@ -204,6 +204,14 @@ The Dialog is a `<dialog>` element. Get the element and call its `showModal()` m
 document.getElementById("filters").showModal();
 ```
 
+### On a narrow screen
+
+Below 48rem (768 px) a dialog is a sheet: as wide as the screen and against its bottom edge, so the buttons are near a thumb. It slides up and leaves downward. Nothing in your markup changes.
+
+It closes as it does on a wide screen: the cross, a button in the footer, Esc, and a tap outside when the dialog has `closedby="any"`. HTML has no gesture that closes a dialog, so it cannot be dragged down without script.
+
+The width is written in the stylesheet, not in a variable, because a media query cannot read one. A Drawer keeps its own edge.
+
 ## Keyboard
 
 | Key | Action |

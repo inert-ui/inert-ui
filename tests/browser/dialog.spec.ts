@@ -217,3 +217,39 @@ test("the title is larger and heavier than the text, and tokens restyle it and t
     "rgb(1, 2, 3)",
   );
 });
+
+test.describe("on a narrow screen", () => {
+  test.use({ viewport: { width: 390, height: 780 } });
+
+  test("it is a sheet: as wide as the screen, against its bottom edge", async ({ page }) => {
+    await page.locator("#open-edit").click();
+    const dialog = page.locator("#edit");
+    await expect(dialog).toBeVisible();
+    const box = await dialog.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      return { left: rect.left, width: rect.width, bottom: rect.bottom, top: rect.top };
+    });
+    expect(box.left).toBe(0);
+    expect(box.width).toBe(390);
+    expect(box.bottom).toBe(780);
+    expect(box.top, "the page still shows above it").toBeGreaterThan(0);
+  });
+
+  test("its footer reaches the bottom edge, and its buttons share a height", async ({ page }) => {
+    await page.locator("#open-edit").click();
+    const footer = page.locator("#edit .in-dialog-footer");
+    await expect(footer).toBeVisible();
+    expect(await footer.evaluate((el) => el.getBoundingClientRect().bottom)).toBe(780);
+    const heights = await footer
+      .locator(".in-button")
+      .evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().height));
+    expect(new Set(heights).size).toBe(1);
+  });
+
+  test("a tap outside closes one with closedby=any", async ({ page }) => {
+    await page.locator("#open-edit").click();
+    await expect(page.locator("#edit")).toBeVisible();
+    await page.mouse.click(195, 20);
+    await expect(page.locator("#edit")).toBeHidden();
+  });
+});

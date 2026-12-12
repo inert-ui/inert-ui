@@ -2,6 +2,10 @@
 
 Until 1.0, a minor version may break. Each breaking change is marked.
 
+## Unreleased
+
+- **Dialog, changed:** below 48rem (768 px) a dialog is a sheet against the bottom edge of the screen, as wide as the screen. A Drawer is as it was.
+
 ## 0.1.1-alpha.0
 
 A pre-release, published under the `next` tag: `npm i inert-ui@next`. It is the base 1.0 will be built on, so its parts may still change.
