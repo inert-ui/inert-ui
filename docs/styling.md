@@ -46,7 +46,7 @@ Buttons, inputs, selects and combobox triggers share one height.
 
 ## Theming for agents
 
-The styling must be as easy for an agent to consume as a DESIGN.md from getdesign.md is.
+The styling must be easy for an agent to consume from one file.
 
 - The package ships its own `DESIGN.md` describing the default design system: the tokens and the reasoning behind them.
 - A `theme` skill tells an agent how to turn any DESIGN.md into the token overrides, with the mapping table.

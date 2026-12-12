@@ -1,0 +1,14 @@
+---
+// stack: blocks one under another, under a title if it has one.
+import type { BlockOf } from "../screen.ts";
+
+interface Props {
+  block: BlockOf<"stack">;
+}
+const { block } = Astro.props;
+---
+
+<section class="block-stack">
+  {block.title && <h2>{block.title}</h2>}
+  <slot />
+</section>

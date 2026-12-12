@@ -1,0 +1,30 @@
+---
+// meter: how much of something is used. The numbers are written in the
+// description, or come from the server by name.
+import { Progress } from "inert-ui/astro";
+import { SOURCES } from "../state.ts";
+import type { BlockOf } from "../screen.ts";
+
+interface Props {
+  block: BlockOf<"meter">;
+}
+const { block } = Astro.props;
+const number = new Intl.NumberFormat("en");
+const used =
+  block.value !== undefined && block.max !== undefined
+    ? {
+        label: block.label ?? "Used",
+        value: block.value,
+        max: block.max,
+        text: `${number.format(block.value)} of ${number.format(block.max)}`,
+      }
+    : SOURCES.usage();
+---
+
+<div class="block-meter">
+  <div>
+    <span>{block.label ?? used.label}</span>
+    <strong>{used.text}</strong>
+  </div>
+  <Progress value={used.value} max={used.max} aria-label={block.label ?? used.label} />
+</div>

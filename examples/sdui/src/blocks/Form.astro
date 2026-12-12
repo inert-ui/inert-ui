@@ -1,0 +1,30 @@
+---
+// form: fields and a button that sends them to an action.
+import { Button, Field, Input, Select } from "inert-ui/astro";
+import { address } from "../act.ts";
+import type { BlockOf } from "../screen.ts";
+
+interface Props {
+  block: BlockOf<"form">;
+  base: string;
+}
+const { block, base } = Astro.props;
+---
+
+<form class="block-form" method="post" action={address(base, block.do)}>
+  {block.fields.map((field) => (
+    <Field inLabel={field.label} inHint={field.hint}>
+      {field.kind === "select" ? (
+        <Select name={field.name} inOptions={field.options ?? []} required={field.required} />
+      ) : (
+        <Input
+          type={field.kind ?? "text"}
+          name={field.name}
+          required={field.required}
+          autocomplete="off"
+        />
+      )}
+    </Field>
+  ))}
+  <Button type="submit">{block.submit}</Button>
+</form>

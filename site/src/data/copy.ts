@@ -10,6 +10,8 @@ export const site = {
   kitchenSink: "https://github.com/inert-ui/inert-ui/tree/main/examples/kitchen-sink",
   // The htmx example, running. Its pages are rendered by a server, so it has an address of its own.
   htmx: "https://htmx.inertui.dev",
+  // The server-driven example, running: a second app of that kind.
+  sdui: "https://sdui.inertui.dev",
 };
 
 // The repository's link in the top bar of a narrow screen, where Star and npm are not shown.
@@ -29,6 +31,7 @@ export const nav: NavItem[] = [
     id: "kitchen-sinks",
     items: [
       { text: "htmx", href: site.htmx },
+      { text: "Server-driven UI", href: site.sdui },
       { text: "Next.js", href: site.kitchenSink },
     ],
   },
@@ -172,6 +175,11 @@ export const llms = {
       label: "htmx example",
       href: site.htmx,
       line: "A live app that runs the twelve htmx recipes.",
+    },
+    {
+      label: "Server-driven UI example",
+      href: site.sdui,
+      line: "A live app whose screens the server describes as JSON and prints with these components. `/screen.json` there is one description.",
     },
     { label: "npm", href: site.npm, line: "The package." },
   ],

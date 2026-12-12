@@ -81,6 +81,14 @@ const APPS: App[] = [
     command: "pnpm exec wrangler dev --config dist/server/wrangler.json --ip 127.0.0.1 --port 4306",
     specs: ["htmx.spec.ts"],
   },
+  {
+    name: "sdui",
+    dir: "examples/sdui",
+    port: 4309,
+    // A Worker too, run the same way.
+    command: "pnpm exec wrangler dev --config dist/server/wrangler.json --ip 127.0.0.1 --port 4309",
+    specs: ["sdui.spec.ts"],
+  },
 ];
 
 const ENGINES = ["chromium", "webkit", "firefox"] as const;

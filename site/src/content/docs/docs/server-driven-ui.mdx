@@ -1,0 +1,164 @@
+---
+title: Server-driven UI
+description: Use inert-ui for server-driven UI on the web. The server describes a screen as JSON, prints one component for each block, and htmx carries the changes. With a live example.
+head:
+  - tag: title
+    content: Server-driven UI (SDUI) with HTML, htmx and inert-ui | inert-ui
+---
+
+In server-driven UI the server decides what a screen shows, and the client prints what it is sent. A screen changes when the server's answer changes, with no new release of the client.
+
+inert-ui fits it on the web. A component is an HTML element with a class and holds no state in script, so a server can print any of them, and what it sends works as it arrives.
+
+A live example runs at [sdui.inertui.dev](https://sdui.inertui.dev). Its source is [`examples/sdui`](https://github.com/inert-ui/inert-ui/tree/main/examples/sdui): Astro on a Cloudflare Worker, with htmx 4. The code on this page is taken from it, and each part has a test.
+
+## What to try in the example
+
+| Try | What it shows |
+|---|---|
+| **Viewing as**: New account, Free, Pro | One app, three screens. The app has no screen of its own: it prints what the server describes for the account. |
+| Send a message, remove a subscriber, upgrade | A button names an action. The server runs it and describes the screen again. |
+| **Show the other offer** | An experiment. The server picks one of two upgrade offers for a visit. |
+| [Playground](https://sdui.inertui.dev/playground) | The description beside its screen. Edit it and the screen follows. Break it and the screen stays, with what is wrong said under the field. |
+| [Blocks](https://sdui.inertui.dev/blocks) | Every block the server may use, with a description that uses it and what that prints. |
+| [`/screen.json`](https://sdui.inertui.dev/screen.json) | The description another client would get, with the data it names. |
+
+## The description
+
+A screen is a list of blocks, as JSON. Each block has a `type`.
+
+```json
+{
+  "blocks": [
+    {
+      "type": "alert",
+      "variant": "warning",
+      "title": "16,600 of 20,000 messages sent",
+      "content": "Pro has 100,000 a month.",
+      "action": { "label": "Upgrade to Pro", "do": "plan.change", "with": { "plan": "pro" } }
+    },
+    {
+      "type": "table",
+      "source": "subscribers",
+      "columns": ["name", "country", "status"],
+      "rowActions": [
+        { "label": "Remove", "do": "subscribers.remove", "confirm": "Remove this subscriber?" }
+      ]
+    }
+  ]
+}
+```
+
+- **It is data.** A description holds no markup, no link and no code. Every string is printed as text.
+- **Layout and data are two things.** The table names its rows with `source`. The rows are not in the description.
+- **An action is a name.** `do` is one of a fixed list on the server.
+- **The server formats.** `"16,600 of 20,000"` arrives as that string.
+
+The example has fourteen blocks. Each has a schema, and a description with a block or a key that is not listed is turned down.
+
+## The server decides
+
+The description is written in code. There are no conditions inside it.
+
+```ts
+export function describe(): Screen {
+  const { as, plan } = state();
+  const blocks: Block[] = [];
+
+  if (as === "new") blocks.push(steps());
+  if (plan === "free") blocks.push(offer());
+  // The numbers, the subscribers and the next message, for every account.
+  // Only Pro has a team and a schedule, so only its screen has the blocks.
+
+  return { blocks };
+}
+```
+
+## One component for each block
+
+The renderer is a list of cases. It does not compile when a block has no case.
+
+```astro
+{
+  blocks.map((block) => {
+    switch (block.type) {
+      case "alert":
+        return <Alert block={block} base={base} />;
+      case "table":
+        return <Table block={block} base={base} />;
+      // One case for each block.
+      default:
+        return unknown(block);
+    }
+  })
+}
+```
+
+A block's component prints components of the library:
+
+```astro
+---
+import { Alert } from "inert-ui/astro";
+import Act from "../components/Act.astro";
+
+const { block, base } = Astro.props;
+const variant = block.variant === "info" ? undefined : block.variant;
+---
+
+<Alert inVariant={variant} inTitle={block.title}>
+  <div class="block-alert">
+    <span>{block.content}</span>
+    {block.action && <Act action={block.action} base={base} size="sm" />}
+  </div>
+</Alert>
+```
+
+## An action
+
+An action is a form that posts to the page it is on, with the action's name in the address. It works before any script loads.
+
+```html
+<form method="post" action="/?do=plan.change&plan=pro">
+  <button class="in-button" type="submit">Upgrade to Pro</button>
+</form>
+```
+
+The server runs the action and answers with the page. One attribute on the app makes htmx take the app out of that page and change only what differs:
+
+```html
+<div id="app" hx-boost:inherited="target:#app select:#app swap:outerMorph">
+```
+
+Focus, scroll and an open question stay as they were.
+
+## How it differs from server-driven UI in a native app
+
+| | In a native app | Here |
+|---|---|---|
+| What the client is sent | The description | HTML |
+| Where the description becomes a screen | In the app, by a renderer shipped with it | On the server |
+| What can show the screen | Every client that has a renderer | A browser |
+| An old client and a new description | Has to be planned for | Cannot happen: the description and the components are deployed together |
+
+The description is still plain data, and the example serves it at [`/screen.json`](https://sdui.inertui.dev/screen.json). A native client would need its own renderer for it.
+
+## A description from outside
+
+The playground prints what a visitor types, so the example reads a description as any other input:
+
+- Only the listed blocks. A key that is not listed is turned down, not ignored.
+- Every string is printed as text.
+- An action is a name from the server's list.
+- 4,000 characters, 60 blocks, 6 levels.
+- A content security policy lets only the app's own script run.
+
+## What will catch you
+
+- **An open dialog and a swap.** A modal dialog that is changed in place stays modal with nothing to see, and the page behind it cannot be used. The example gives each ConfirmDialog an id no other screen has, so the answer brings a new dialog and the open one leaves the page.
+- **A field the visitor typed in.** Changing a field in place does not change what was typed. The playground's field sits in an element whose id changes with the description.
+- **Nothing should move.** An action changes text and numbers, not heights. See [Nothing moves when the server answers](/docs/recipes/#nothing-moves-when-the-server-answers).
+
+## See also
+
+- [htmx recipes](/docs/recipes/): twelve smaller patterns, with a live example of their own.
+- [Astro](/docs/astro/) and [Plain HTML](/docs/html/): the two ways the example's server could print a component.

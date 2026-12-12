@@ -1,0 +1,21 @@
+---
+// card: a surface with a title, around other blocks, with one action at its foot.
+import { Card } from "inert-ui/astro";
+import Act from "../components/Act.astro";
+import type { BlockOf } from "../screen.ts";
+
+interface Props {
+  block: BlockOf<"card">;
+  base: string;
+}
+const { block, base } = Astro.props;
+---
+
+<Card inTitle={block.title} inDescription={block.description}>
+  <slot />
+  {block.action && (
+    <footer>
+      <Act action={block.action} base={base} />
+    </footer>
+  )}
+</Card>

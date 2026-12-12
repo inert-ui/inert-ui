@@ -1,0 +1,15 @@
+---
+// accordion: questions that open to show their answers.
+import { Accordion } from "inert-ui/astro";
+import type { BlockOf } from "../screen.ts";
+
+interface Props {
+  block: BlockOf<"accordion">;
+}
+const { block } = Astro.props;
+---
+
+<Accordion
+  inItems={block.items.map((item) => ({ summary: item.title, content: item.content }))}
+  inExclusive={block.exclusive}
+/>

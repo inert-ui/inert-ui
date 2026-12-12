@@ -1,0 +1,109 @@
+---
+// Playground: the description on one side and its screen on the other. Type
+// in the description and the screen follows. Nothing here is kept: the
+// description travels with each request.
+import { Button, Field, Textarea } from "inert-ui/astro";
+import { act } from "../act.ts";
+import Flash from "../components/Flash.astro";
+import Screen from "../components/Screen.astro";
+import Shown from "../components/Shown.astro";
+import { describe } from "../describe.ts";
+import App from "../layouts/App.astro";
+import { LIMITS, read } from "../screen.ts";
+
+const pretty = (value: unknown) => JSON.stringify(value, null, 2);
+// A browser sends a textarea's lines with \r\n.
+const field = (value: unknown) =>
+  typeof value === "string" ? value.replaceAll("\r\n", "\n") : undefined;
+
+const sent = Astro.request.method === "POST" ? await Astro.request.formData() : undefined;
+const before = pretty(describe());
+act(Astro.url, sent);
+const own = pretty(describe());
+
+// The description on show is the visitor's, once they have changed the
+// server's own. Until then it follows the account, as Home does.
+const typed = field(sent?.get("json"));
+const json = typed !== undefined && typed !== before ? typed : own;
+const result = read(json);
+
+// A description that does not hold leaves the last one that did on screen.
+// The page carries that one along, since the server keeps nothing.
+const good = field(sent?.get("good"));
+const last = result.ok ? result : good === undefined ? undefined : read(good);
+const screen = last?.ok ? last.screen : describe();
+const kept = result.ok ? json : last?.ok && good !== undefined ? good : own;
+
+// The field is a new one when the server puts another description in it, so
+// what was typed over the old one does not stay.
+const mark = [...json].reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0)) % 1e9, 7);
+---
+
+<App title="Playground" base="/playground">
+  <header class="page-head">
+    <h1>Playground</h1>
+    <Flash />
+  </header>
+  <p class="lead">
+    This is the description of the screen beside it. Change it and the screen follows: add a block,
+    reorder two, give the table another column. Break it and the screen stays, with what is wrong
+    said underneath.
+  </p>
+  <div class="playground">
+    <form id="editor" method="post" action="/playground">
+      <div id={`description-${String(mark)}`}>
+        <Field
+          inLabel="The description"
+          inHint={`JSON, up to ${LIMITS.characters.toLocaleString("en")} characters and ${String(LIMITS.blocks)} blocks.`}
+        >
+          <!--
+            Each change is sent after a pause. The answer is this page, and
+            htmx takes two parts out of it: the screen, and what is wrong.
+            A request that is still out when a newer one starts is dropped.
+          -->
+          <Textarea
+            id="json"
+            name="json"
+            spellcheck="false"
+            autocomplete="off"
+            autocapitalize="off"
+            hx-post="/playground"
+            hx-trigger="input changed delay:300ms"
+            hx-target="#preview"
+            hx-select="#preview"
+            hx-swap="outerMorph"
+            hx-select-oob="#problems:innerHTML"
+            hx-sync="this:replace"
+            hx-push-url="false"
+          >
+            {json}
+          </Textarea>
+        </Field>
+      </div>
+      <div id="problems" role="status">
+        {result.ok ? (
+          <p>This description holds.</p>
+        ) : (
+          <ul>
+            {result.problems.map((problem) => (
+              <li>{problem}</li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <div class="row">
+        <Button type="submit" inVariant="primary">
+          Apply
+        </Button>
+        <a href="/screen.json">This account's description, as a client would get it</a>
+      </div>
+    </form>
+    <!-- An action pressed in the screen takes the description with it, so the screen comes back as it was typed. -->
+    <div id="preview" hx-include:inherited="#json">
+      <input type="hidden" id="good" name="good" form="editor" value={kept} />
+      <Shown>
+        <Screen screen={screen} base="/playground" />
+      </Shown>
+    </div>
+  </div>
+</App>

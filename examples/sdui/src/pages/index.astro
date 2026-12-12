@@ -1,0 +1,41 @@
+---
+// Home: the screen of the account being looked at. The server writes its
+// description (describe.ts) and this page prints it.
+import { Button } from "inert-ui/astro";
+import { act, address } from "../act.ts";
+import Flash from "../components/Flash.astro";
+import Screen from "../components/Screen.astro";
+import { data, describe } from "../describe.ts";
+import App from "../layouts/App.astro";
+import { state } from "../state.ts";
+
+const sent = Astro.request.method === "POST" ? await Astro.request.formData() : undefined;
+// An action is answered by the page it was pressed on, asked for again, so a
+// reload does not send the form twice.
+if (act(Astro.url, sent)) return Astro.redirect("/", 303);
+
+const screen = describe();
+// A client that draws its own screen asks this address for JSON and gets the
+// same description, with the data it names filled in.
+const wants = Astro.request.headers.get("accept") ?? "";
+if (wants.includes("application/json") && !wants.includes("text/html"))
+  return Response.json({ ...screen, data: data(screen) });
+
+const { plan } = state();
+---
+
+<App title="Home" base="/">
+  <header class="page-head">
+    <h1>Home</h1>
+    <Flash />
+    {plan === "free" && (
+      // Two versions of the upgrade offer are being tried. A visit gets one; this shows the other.
+      <form method="post" action={address("/", "offer.other")}>
+        <Button type="submit" inVariant="ghost">
+          Show the other offer
+        </Button>
+      </form>
+    )}
+  </header>
+  <Screen screen={screen} base="/" />
+</App>

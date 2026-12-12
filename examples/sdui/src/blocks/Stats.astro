@@ -1,0 +1,21 @@
+---
+// stats: a row of numbers. They are written in the description, or come from
+// the server by name. Either way each value is a string that is ready to print.
+import { SOURCES } from "../state.ts";
+import type { BlockOf } from "../screen.ts";
+
+interface Props {
+  block: BlockOf<"stats">;
+}
+const { block } = Astro.props;
+const items = block.items ?? SOURCES.numbers();
+---
+
+<dl class="block-stats">
+  {items.map((item) => (
+    <div>
+      <dt>{item.label}</dt>
+      <dd>{item.value}</dd>
+    </div>
+  ))}
+</dl>

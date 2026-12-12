@@ -1,0 +1,21 @@
+---
+// list: rows with a title, a line under it and a label at the end. They are
+// written in the description, or come from the server by name.
+import { Badge, Item } from "inert-ui/astro";
+import { SOURCES } from "../state.ts";
+import type { BlockOf } from "../screen.ts";
+
+interface Props {
+  block: BlockOf<"list">;
+}
+const { block } = Astro.props;
+const items: BlockOf<"list">["items"] = block.items ?? SOURCES[block.source ?? "team"]();
+---
+
+<div class="block-list">
+  {items?.map((item) => (
+    <Item inTitle={item.title} inDescription={item.description}>
+      {item.badge && <Badge>{item.badge}</Badge>}
+    </Item>
+  ))}
+</div>

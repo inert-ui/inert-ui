@@ -1,0 +1,14 @@
+---
+// Prints what is inside it, and then the same thing as text: the HTML the
+// browser was sent, with its size. It is the second of three views of a
+// screen. The first is the screen, the third is the description as JSON.
+import { Details } from "inert-ui/astro";
+
+const html = await Astro.slots.render("default");
+const size = (new TextEncoder().encode(html).length / 1000).toFixed(1);
+---
+
+<Fragment set:html={html} />
+<Details inSummary={`The HTML the browser got for it: ${size} kB`}>
+  <pre class="code" tabindex="0">{html}</pre>
+</Details>

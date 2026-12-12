@@ -1,0 +1,7 @@
+---
+// Reset: the visitor's data goes back to what a first visit has.
+import { reset } from "../state.ts";
+
+if (Astro.request.method === "POST") reset();
+return Astro.redirect("/", 303);
+---

@@ -1,0 +1,30 @@
+---
+// checklist: steps, each done or still to do. A step that is to do can have
+// an action. A row is as tall with a button as without one, so finishing a
+// step moves nothing.
+import { Badge, Card, Item } from "inert-ui/astro";
+import Act from "../components/Act.astro";
+import type { BlockOf } from "../screen.ts";
+
+interface Props {
+  block: BlockOf<"checklist">;
+  base: string;
+}
+const { block, base } = Astro.props;
+---
+
+<Card inTitle={block.title}>
+  <div class="block-checklist">
+    {block.items.map((item) => (
+      <Item inTitle={item.label}>
+        {item.done ? (
+          <Badge>Done</Badge>
+        ) : item.action ? (
+          <Act action={item.action} base={base} size="sm" />
+        ) : (
+          <Badge>To do</Badge>
+        )}
+      </Item>
+    ))}
+  </div>
+</Card>
