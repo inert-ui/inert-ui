@@ -1,0 +1,49 @@
+Where someone is in a task of a few steps, such as signing up or checking out. It is an ordered list, numbered by the stylesheet.
+
+Give the step the reader is on `aria-current="step"`. The steps before it are drawn as done and the ones after it as still to come. Nothing else is marked: the stylesheet works it out from that one attribute.
+
+## Basic example
+
+```example Steps, Step
+<Steps>
+  <Step inTitle="Account" />
+  <Step inTitle="Plan" aria-current="step" />
+  <Step inTitle="Payment" />
+</Steps>
+```
+
+## Examples
+
+### Down the page
+
+`inOrientation="vertical"` puts each step on a row of its own. There is room there for `inDescription`, a line under the title. On a phone, use it for more than three steps.
+
+```example Steps, Step
+<Steps inOrientation="vertical">
+  <Step inTitle="Import your list" inDescription="A CSV file, or paste the addresses." />
+  <Step
+    inTitle="Write the first message"
+    inDescription="Start from a template."
+    aria-current="step"
+  />
+  <Step inTitle="Send" inDescription="Now, or at a time you pick." />
+</Steps>
+```
+
+### Moving from step to step
+
+A Steps shows where someone is. It does not move them. The server prints the page of each step with `aria-current` on the right one. To let the reader go back, write a link in a step that is done:
+
+```tsx
+<Step inTitle={<a href="/signup/account">Account</a>} />
+```
+
+### Its colour and size
+
+`--in-steps-tone` is the colour of the current step and of the steps that are done. `--in-steps-size` is the size of the circles.
+
+## Accessibility
+
+- It is an `<ol>`, and `aria-current="step"` is read out as "current step".
+- The number of a step is drawn by the stylesheet and is not text. The list's own numbering is what a screen reader says.
+- Done and still to come differ by more than colour: a done step has a tinted circle with a coloured edge, and one to come has a plain circle.

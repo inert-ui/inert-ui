@@ -1,0 +1,69 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  The few places of an app, along the bottom of a phone's screen, where a
+  thumb reaches. A `<nav>` of links, each an icon over a word. It sticks to
+  the bottom of what it is in, so it takes its own room and covers nothing,
+  and it stays clear of the bar a phone draws under it.
+*/
+@layer inert.components {
+  :where(.in-bottom-nav) {
+    position: sticky;
+    inset-block-end: 0;
+    z-index: 1;
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    padding-block-end: env(safe-area-inset-bottom);
+    border-block-start: var(--in-border-width) solid var(--in-border);
+    background-color: var(--in-bottom-nav-bg, var(--in-surface));
+    color: var(--in-fg-muted);
+    font-family: var(--in-font);
+    font-size: var(--in-text-sm);
+    line-height: 1.25;
+  }
+
+  :where(.in-bottom-nav > a) {
+    position: relative;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: var(--in-space);
+    min-block-size: calc(var(--in-hit) * 1.25);
+    padding-inline: var(--in-space);
+    color: inherit;
+    font-weight: var(--in-weight-strong);
+    text-align: center;
+    text-decoration: none;
+    transition: color var(--in-duration-slow, calc(var(--in-duration) * 2.5)) var(--in-ease);
+  }
+
+  :where(.in-bottom-nav > a:is(:hover, :focus-visible)) {
+    color: var(--in-fg);
+    transition-duration: var(--in-duration);
+  }
+
+  :where(.in-bottom-nav > a:focus-visible) {
+    outline: var(--in-ring-width) solid var(--in-ring);
+    outline-offset: calc(var(--in-ring-width) * -1);
+  }
+
+  /* An icon is the size of every other icon, whatever its file says. */
+  :where(.in-bottom-nav > a > :is(svg, img)) {
+    inline-size: calc(var(--in-icon) * 1.25);
+    block-size: calc(var(--in-icon) * 1.25);
+  }
+
+  /* The place you are in: its colour, and a short line over it. */
+  :where(.in-bottom-nav > a[aria-current="page"]) {
+    color: var(--in-bottom-nav-tone, var(--in-accent));
+  }
+
+  :where(.in-bottom-nav > a[aria-current="page"])::before {
+    content: "";
+    position: absolute;
+    inset-block-start: calc(var(--in-border-width) * -1);
+    inset-inline: 30%;
+    border-block-start: calc(var(--in-border-width) * 2) solid currentColor;
+  }
+}

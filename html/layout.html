@@ -1,0 +1,77 @@
+<section>
+  <h2>Grid</h2>
+  <div class="in-grid" id="grid">
+    <div class="in-card"><p>One</p></div>
+    <div class="in-card"><p>Two</p></div>
+    <div class="in-card"><p>Three</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Grid: three columns at most</h2>
+  <div class="in-grid" data-cols="3" id="grid-three">
+    <div class="in-card"><p>One</p></div>
+    <div class="in-card"><p>Two</p></div>
+    <div class="in-card"><p>Three</p></div>
+    <div class="in-card"><p>Four</p></div>
+    <div class="in-card" data-span="full" id="grid-full"><p>Across every column</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Grid: a fixed count, a small gap, centred</h2>
+  <div class="in-grid" data-cols="4" data-min="none" data-gap="sm" data-align="center" id="grid-fixed">
+    <span class="in-badge">One</span>
+    <span class="in-badge">Two</span>
+    <span class="in-badge">Three</span>
+    <span class="in-badge">Four</span>
+  </div>
+</section>
+
+<section>
+  <h2>Grid: a grid inside a grid</h2>
+  <div class="in-grid" data-cols="2" data-min="none" data-gap="none" id="outer-grid">
+    <div class="in-grid" id="nested-grid">
+      <span class="in-badge">One</span>
+      <span class="in-badge">Two</span>
+    </div>
+    <span class="in-badge">Beside it</span>
+  </div>
+</section>
+
+<section>
+  <h2>Stack</h2>
+  <div class="in-stack" data-gap="xl">
+    <div class="in-stack" id="stack">
+      <p id="stack-first">Billing</p>
+      <p id="stack-second">You are on the Pro plan.</p>
+    </div>
+    <div class="in-stack" data-direction="row" data-gap="sm" data-justify="between" id="stack-row">
+      <strong>Subscribers</strong>
+      <button class="in-button" type="button">Export</button>
+    </div>
+    <div class="in-stack" data-direction="row" data-align="start" data-gap="lg" id="stack-top">
+      <span class="in-avatar">VS</span>
+      <p>Things in a row start at the top here,<br>whatever their height.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Container</h2>
+  <div class="in-container" data-size="sm" id="container">
+    <p>A page of text or a form: no wider than is easy to read, and centred.</p>
+  </div>
+  <div class="in-container" id="container-page">
+    <p>A page: as wide as its room here, and never touching its edges.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Aspect ratio</h2>
+  <div class="in-grid" data-cols="3" data-min="sm">
+    <div class="in-aspect-ratio" id="ratio"></div>
+    <div class="in-aspect-ratio" data-ratio="1/1" id="ratio-square"><svg viewBox="0 0 4 3" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="2" cy="1.5" r="1" fill="currentColor" opacity="0.2"></circle></svg></div>
+    <div class="in-aspect-ratio" data-ratio="4/3" id="ratio-photo"></div>
+  </div>
+</section>

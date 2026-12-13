@@ -1,0 +1,71 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  Slides side by side that scroll sideways and stop on a slide: a scroll
+  container with scroll snap. A swipe, a wheel, the scrollbar and, once it
+  has focus, the arrow keys move it. Each thing inside is a slide.
+
+  `data-show` is how many slides are seen at once; `auto` leaves each slide
+  the width it has.
+*/
+@layer inert.components {
+  :where(.in-carousel) {
+    display: flex;
+    gap: var(--in-carousel-gap, calc(var(--in-space) * 4 * var(--in-density)));
+    padding-block-end: calc(var(--in-space) * 2);
+    overflow: auto;
+    /* Reaching its end does not start to go back a page, and scrolling down over it still scrolls the page. */
+    overscroll-behavior: contain auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--in-fg-muted), transparent 50%) transparent;
+    border-radius: var(--in-radius);
+  }
+
+  :where(.in-carousel:focus-visible) {
+    outline: var(--in-ring-width) solid var(--in-ring);
+    outline-offset: var(--in-ring-offset);
+  }
+
+  :where(.in-carousel > *) {
+    flex: 0 0
+      calc(
+        (
+            100% - (var(--in-carousel-show, 1) - 1) *
+              var(--in-carousel-gap, calc(var(--in-space) * 4 * var(--in-density)))
+          ) /
+          var(--in-carousel-show, 1)
+      );
+    min-inline-size: 0;
+    scroll-snap-align: start;
+  }
+
+  :where(.in-carousel[data-show="2"] > *) {
+    flex-basis: calc(
+      (100% - 1 * var(--in-carousel-gap, calc(var(--in-space) * 4 * var(--in-density)))) / 2
+    );
+  }
+
+  :where(.in-carousel[data-show="3"] > *) {
+    flex-basis: calc(
+      (100% - 2 * var(--in-carousel-gap, calc(var(--in-space) * 4 * var(--in-density)))) / 3
+    );
+  }
+
+  :where(.in-carousel[data-show="4"] > *) {
+    flex-basis: calc(
+      (100% - 3 * var(--in-carousel-gap, calc(var(--in-space) * 4 * var(--in-density)))) / 4
+    );
+  }
+
+  :where(.in-carousel[data-show="auto"] > *) {
+    flex: none;
+  }
+
+  /* It glides to the slide it stops on, unless movement is turned down. */
+  @media (prefers-reduced-motion: no-preference) {
+    :where(.in-carousel) {
+      scroll-behavior: smooth;
+    }
+  }
+}

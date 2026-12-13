@@ -1,0 +1,47 @@
+The native file input, with the box of an [Input](/docs/components/input/) and a small button inside it. Choosing a file, dropping one on it, the keyboard and what is sent with the form are the browser's own.
+
+## Basic example
+
+```example FileInput
+<FileInput name="avatar" accept="image/*" aria-label="Avatar" />
+```
+
+## Examples
+
+### A place to drop files
+
+`inVariant="dropzone"` makes the input a large dashed area. The browser takes a file dropped anywhere on a file input, so the large area is all it needs. `multiple` takes several.
+
+```example FileInput
+<FileInput inVariant="dropzone" name="attachments" multiple aria-label="Attachments" />
+```
+
+### With a label and a hint
+
+A [Field](/docs/components/field/) gives it a label, a hint and an error, as it does any control.
+
+```example Field, FileInput
+<Field inLabel="Avatar" inHint="A square picture, up to 2 MB.">
+  <FileInput name="avatar" accept="image/*" />
+</Field>
+```
+
+### What cannot be changed
+
+The words on the button and "No file chosen" are the browser's, in the reader's own language. CSS cannot change them. A dropzone does not light up while a file is held over it: CSS has no standard selector for that.
+
+### Its width
+
+A file input is as wide as the room it has, up to `--in-file-input-width`.
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Tab | Moves focus to the input. |
+| Enter or Space | Opens the browser's file dialog. |
+
+## Accessibility
+
+- It is one control with the role the browser gives a file input. Name it with a label, or with `aria-label`.
+- To send a file, its form needs `enctype="multipart/form-data"` and `method="post"`.

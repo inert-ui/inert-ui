@@ -1,0 +1,44 @@
+The width of a page. It is centred, no wider than is comfortable, and keeps room at its sides, so nothing touches the edge of a phone.
+
+## Basic example
+
+```example Container
+<Container>
+  <h1>Subscribers</h1>
+  <p>Everyone who gets your messages.</p>
+</Container>
+```
+
+## Examples
+
+### Sizes
+
+`inSize="sm"` is for a form or an article. `lg` is for a wide screen. `full` has no limit and keeps the room at the sides.
+
+```example Container
+<Container inSize="sm">
+  <h1>Settings</h1>
+</Container>
+```
+
+Without `inSize`, `--in-container-width` sets the width to any length, and `--in-container-padding` the room at the sides.
+
+```css
+:root {
+  --in-container-width: 80rem;
+}
+```
+
+### A bar that reaches the edges
+
+Put the Container inside the thing that reaches the edges, not around it. Here the bar's background is as wide as the screen and its content lines up with the page.
+
+```tsx
+<footer className="site-footer">
+  <Container>© Acme</Container>
+</footer>
+```
+
+## Accessibility
+
+- It is a `<div>` and has no role. The main content of a page still needs its `<main>`: wrap the Container in it, or in plain HTML put the class on it: `<main class="in-container">`.

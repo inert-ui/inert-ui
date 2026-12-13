@@ -12,12 +12,14 @@ Every component has a level. It is shown on its docs page and stored as `kind` i
 
 | Group | Built | Candidates |
 |---|---|---|
-| Basics | Button, ButtonGroup, Badge, Avatar, Card, Separator, Kbd, Skeleton, Spinner, Alert, Empty, Item | |
-| Form | Field (label, hint, error), Input, InputGroup, Textarea (grows with its text), Checkbox, Radio in a Fieldset, Switch, Slider (`<input type="range">`), DatePicker (`<input type="date">` with the browser's own calendar), Progress, Meter (`<meter>`, with its good, fair and poor colours) | File input |
-| Overlay | Dialog, Drawer, Popover, Menu (a list of actions) | Toggletip, collapsible Navbar |
+| Basics | Button, ButtonGroup, Badge, Avatar, Card, Separator, Kbd, Skeleton, Spinner, Alert, Empty, Item, Stat, Chat | |
+| Layout | Grid (columns from a minimum width, no breakpoints), Stack, Container, AspectRatio | Numbered spans in a Grid, once CSS can tell how many columns there are |
+| Text | Prose (the plain elements of long text), DescriptionList (`<dl>`), Timeline and Steps (`<ol>`) | |
+| Form | Field (label, hint, error), Input, InputGroup, Textarea (grows with its text), Checkbox, Radio in a Fieldset, Switch, Slider (`<input type="range">`), DatePicker (`<input type="date">` with the browser's own calendar), Progress, Meter (`<meter>`, with its good, fair and poor colours), FileInput (`<input type="file">`, and as a dropzone) | |
+| Overlay | Dialog, Drawer, Popover, Menu (a list of actions) | |
 | Disclosure | Details, Accordion | |
-| Navigation | Breadcrumb (a list of links in a `<nav>`, collapsed pages in a Menu), Pagination | Skip link |
-| Data | Table (sticky header, density, zebra, responsive, row selection via `:has(:checked)`, server-driven sort, filter and paging through links and GET forms) | Description list, Carousel (scroll-snap) |
+| Navigation | Breadcrumb (a list of links in a `<nav>`, collapsed pages in a Menu), Pagination, SkipLink, Navbar (one row at any width: its links scroll), Sidebar, BottomNav | |
+| Data | Table (sticky header, density, zebra, responsive, row selection via `:has(:checked)`, server-driven sort, filter and paging through links and GET forms), Carousel (a box that scrolls and snaps) | |
 
 ## Enhanced
 
@@ -32,6 +34,7 @@ Every component has a level. It is shown on its docs page and stored as `kind` i
 | Listbox, single and multi | `base-select` listbox: Chrome | Native listbox | No |
 | Arrow keys in dropdowns, toolbars, tab-like groups | `focusgroup`: Chrome | Tab key | No |
 | Carousel arrows and dots | `::scroll-button`, `::scroll-marker`: Chrome | Swipe and scroll | No |
+| NumberField | A button to either side of the input that steps it: commands, answered by `inert-ui/commands` | The native number input with the browser's own arrows. Where scripting is off the buttons are not shown (`@media (scripting: none)`) | Yes |
 | ScrollArea | Edges that fade while there is more to scroll, by a scroll-driven animation: Baseline since October 2026 | Sharp edges | Yes |
 | The gliding line of Tabs and thumb of Segmented | CSS anchor positioning with `anchor-scope`: Baseline since January 2026 | The picked option draws its own, and nothing glides | Yes |
 
@@ -46,9 +49,10 @@ Every component has a level. It is shown on its docs page and stored as `kind` i
 | Segmented | Radio group with a thumb that glides | None of note | Yes |
 | Toggle | A checkbox drawn as a button that stays pressed; several join in a ButtonGroup | Announced as a checkbox, not a pressed button | Yes |
 | Toast | A `<dialog open>` that is not modal, printed by the server in a fixed Toaster; closes through `<form method="dialog">` | Announced as a dialog. On a page the server just sent it is read in page order, not at once. Showing one from a click needs the `--in-show` command | Yes |
-| Rating | Radio group | None of note | No |
+| Rating | A range input drawn as stars: a star mask on the track, and the thumb paints the filled colour to its left and the empty one to its right | Announced as a slider. Nothing previews on hover. In forced colours it is the browser's slider | Yes |
+| OtpField | One input. Its letters are spaced a cell apart over a background of cells | No one cell is marked at the caret. Focus is a line under the cells, not a ring. In forced colours it is a plain field | Yes |
 | Combobox, no JS | `<input list>` + `<datalist>` | Popup is unstylable | No |
-| Tree view | Nested `<details>` | No arrow-key tree navigation | No |
+| Tree | A list of lists, where a branch is a `<details>` | Announced as a list, not a tree: Tab and Enter, no arrow keys | Yes |
 | Theme switch | `:root:has(:checked)` + `color-scheme` | No persistence without a server | No |
 | Stepper | One step per page, or a radio switcher | No client validation between steps | No |
 | Expandable rows, column toggles | Checkbox + `:has()` | Extra markup per row | No |
@@ -63,6 +67,7 @@ A component does the wiring for whatever it holds. In HTML these are ids and att
 | Dialog | A heading inside | An id on the heading and `aria-labelledby` on the dialog |
 | Dialog | A Button in `<form method="dialog">` | `type="submit"` on it, so it closes the dialog |
 | Field | One control as its child, and `inLabel`, `inHint`, `inInvalid`, `inError` | `id`, `for`, `aria-describedby`, `aria-invalid` |
+| NumberField | One `Input` as its child, and `inDecrease`, `inIncrease` | An id on the input, and a button before and after it with `command` and `commandfor` pointed at that id |
 | Popover, Dropdown menu | `inTrigger` | An id on the popover; `commandfor` and `command="toggle-popover"` on the trigger |
 | Tooltip | `inTrigger`, an element or text | An id on the tooltip; `commandfor`, `command="show-popover"` and `interestfor` on the trigger. Text becomes a small ghost Button. |
 | Dialog | `inTitle`, `inDescription` | The header, ids on the heading and the line, and `aria-labelledby` and `aria-describedby` on the dialog |

@@ -162,6 +162,12 @@ When a click opens the dialog, use `inTrigger`: no state and no script. `inOpen`
 - **Tabs are a `Tab`, then its `TabPanel`, then the next `Tab`,** all with the same `name`. The tabs are radios: no state, no `role="tablist"`. `onInValueChange` on `Tabs` gives the value that was picked.
 - **One choice of a few is a `Segmented` of `Segment`s. A button that stays pressed is a `Toggle`,** and several join in a `ButtonGroup`. Radios and a checkbox: a form sends them.
 - **A message after an action is a `Toast` in a `Toaster`,** printed by the server when there is something to say. Its own button closes it. Do not build one from a positioned element and a timer.
+- **Lay a page out with `Container`, `Stack` and `Grid`, not with flex and grid of your own.** A `Grid` has no breakpoints: `inCols="3"` is the most columns there may be, and a column drops to the next row when it would be narrower than `--in-grid-min`. `data-span="full"` goes on the child itself. The gap is `inGap`, a share of `--in-gap`.
+- **Set a variable on one element to fit a component to its place:** `style={{ "--in-grid-min": "18rem" }}`. Every component page lists its variables.
+- **A top bar is a `Navbar`, the app's pages are a `Sidebar` of `SidebarGroup`s, and on a phone a `BottomNav`.** Mark the current link with `aria-current="page"`. Do not write a menu button for a phone: a Navbar's links scroll.
+- **A score is a `Rating`, a code is one `OtpField`, and a number with buttons is a `NumberField` around an `Input`.** They are a range input, a text input and a number input: a form sends each. A NumberField's buttons are commands.
+- **Steps mark only the current one:** `aria-current="step"` on that `Step`. The ones before it are drawn as done.
+- **Long text from Markdown goes in `Prose`.** Do not style its headings and lists yourself.
 - **To copy, show a password, step a number or clear a field, use a command:** `<Button commandfor="id" command="--in-copy">`, with `listen()` from `inert-ui/commands` called once in the browser.
 - **Callbacks need the browser, and so does `inOpen`.** `onInValueChange`, `onInCheckedChange` and `onInOpenChange` give you the value, not the event. In React pass them only from a client component; without them the component stays on the server.
 

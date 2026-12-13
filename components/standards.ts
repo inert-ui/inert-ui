@@ -288,3 +288,106 @@ export const meter = [
 
 export const group = div;
 export const scrollArea = div;
+
+/** A property of CSS, on MDN. */
+const css = (name: string): Standard => ({
+  url: `${MDN}CSS/Reference/Properties/${name}`,
+  title: `MDN: ${name}`,
+  relation: "reference",
+});
+
+const list = (name: "ol" | "ul" | "dl"): Standard[] => [
+  spec("grouping-content.html", `the-${name}-element`, `the ${name} element`),
+  element(name),
+];
+
+const nav: Standard[] = [
+  spec("sections.html", "the-nav-element", "the nav element"),
+  element("nav"),
+];
+
+const current: Standard = {
+  url: `${MDN}Accessibility/ARIA/Reference/Attributes/aria-current`,
+  title: "MDN: aria-current",
+  relation: "reference",
+};
+
+export const grid: Standard[] = [...div, css("grid-template-columns")];
+export const stack: Standard[] = [...div, css("gap")];
+export const container = div;
+export const aspectRatio: Standard[] = [...div, css("aspect-ratio")];
+export const stat = div;
+export const descriptionList = list("dl");
+export const timeline = list("ol");
+export const steps: Standard[] = [...list("ol"), current];
+export const prose = div;
+export const chat = div;
+
+export const carousel: Standard[] = [
+  ...div,
+  css("scroll-snap-type"),
+  differs(
+    "carousel/",
+    "Carousel (Slide Show or Image Rotator)",
+    "The pattern has buttons for the next and the previous slide, and for stopping a slide show. This one is a box that scrolls, and it never moves by itself.",
+  ),
+];
+
+export const skipLink: Standard[] = [
+  spec("text-level-semantics.html", "the-a-element", "the a element"),
+  element("a"),
+  {
+    url: "https://www.w3.org/WAI/WCAG22/Techniques/general/G1",
+    title: "WCAG technique G1: a link at the top of the page that goes to the main content",
+    relation: "follows",
+  },
+];
+
+export const navbar: Standard[] = [
+  spec("sections.html", "the-header-element", "the header element"),
+  element("header"),
+  current,
+];
+
+export const sidebar: Standard[] = [...nav, current];
+export const bottomNav: Standard[] = [...nav, current];
+
+export const tree: Standard[] = [
+  ...list("ul"),
+  element("details"),
+  differs(
+    "treeview/",
+    "Tree View",
+    "A tree view is moved through with the arrow keys, which need script. This is a list of `<details>`, reached with Tab and opened with Enter, and it is announced as a list.",
+  ),
+];
+
+export const fileInput = [
+  spec("input.html", "file-upload-state-(type=file)", "the file upload state of the input element"),
+  {
+    url: `${MDN}HTML/Reference/Elements/input/file`,
+    title: 'MDN: <input type="file">',
+    relation: "reference",
+  },
+] satisfies Standard[];
+
+export const numberField = [
+  spec("input.html", "number-state-(type=number)", "the number state of the input element"),
+  {
+    url: `${MDN}HTML/Reference/Elements/input/number`,
+    title: 'MDN: <input type="number">',
+    relation: "reference",
+  },
+  follows("spinbutton/", "Spinbutton"),
+] satisfies Standard[];
+
+export const otpField = [
+  ...input,
+  {
+    url: `${MDN}HTML/Reference/Attributes/autocomplete`,
+    title: "MDN: the autocomplete attribute, and its one-time-code value",
+    relation: "reference",
+  },
+] satisfies Standard[];
+
+export const rating = [...slider, follows("slider/", "Slider")] satisfies Standard[];

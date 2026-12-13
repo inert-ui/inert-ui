@@ -26,14 +26,18 @@ export const ROLES: Record<string, string> = {
   "--in-overlay":
     "The ground of everything that floats over the page: Popover, Menu, Tooltip, the Select's list, Dialog, Toast.",
   "--in-info": "The colour of the `info` tone of an Alert and a Toast.",
-  "--in-heading-font": "The typeface of titles: Dialog, Card, Alert, Toast, Empty.",
-  "--in-heading-weight": "The weight of those titles.",
+  "--in-heading-font":
+    "The typeface of titles: Dialog, Card, Alert, Toast, Empty, the number of a Stat and the headings of Prose.",
+  "--in-heading-weight": "The weight of those titles, and of the name in a Navbar.",
+  "--in-gap":
+    "The space between the things in a Grid and in a Stack. Their `sm`, `lg` and `xl` gaps are shares of it.",
   "--in-duration-slow":
     "How long a state takes to leave, and how long a large surface or a sliding thumb takes to move.",
   "--in-motion":
     "How much things move. `0` turns movement off and keeps the fades; reduced motion sets it to `0` on every component.",
   "--in-press": "How far a pressed control shrinks, as a share of its size. `0` for none.",
-  "--in-backdrop-blur": "How much the page is blurred behind a Dialog with the blurred backdrop.",
+  "--in-backdrop-blur":
+    "How much the page is blurred behind a Dialog with the blurred backdrop, and under a sticky Navbar.",
   "--in-sheet-height":
     "How tall a sheet may be: a Dialog or a Drawer on a narrow screen, and a Drawer at the bottom. Past it the content scrolls.",
 };

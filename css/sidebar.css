@@ -1,0 +1,142 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  The pages of an app, down its side: a `<nav>` of links, in groups with a
+  label over each. A group in a `<details>` opens and closes. On a phone, put
+  the same Sidebar in a Drawer.
+*/
+@layer inert.components {
+  :where(.in-sidebar) {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: calc(var(--in-space) * 4 * var(--in-density));
+    inline-size: var(--in-sidebar-width, calc(var(--in-measure) / 2));
+    max-inline-size: 100%;
+    padding: calc(var(--in-space) * 3 * var(--in-density));
+    border-inline-end: var(--in-border-width) solid var(--in-border);
+    background-color: var(--in-sidebar-bg, var(--in-surface));
+    color: var(--in-fg);
+    font-family: var(--in-font);
+    font-size: var(--in-text);
+    line-height: var(--in-leading);
+  }
+
+  /* As tall as the window, and still when the page scrolls. What is too long for it scrolls inside. */
+  :where(.in-sidebar[data-position="sticky"]) {
+    position: sticky;
+    inset-block-start: 0;
+    block-size: 100dvb;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  :where(.in-sidebar :is(ul, ol)) {
+    display: grid;
+    gap: calc(var(--in-space) * 0.5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Pages under a page: set in, with a line down their side. */
+  :where(.in-sidebar li > :is(ul, ol)) {
+    margin-block-start: calc(var(--in-space) * 0.5);
+    margin-inline-start: calc(var(--in-space) * 4);
+    padding-inline-start: calc(var(--in-space) * 2);
+    border-inline-start: var(--in-border-width) solid var(--in-border);
+  }
+
+  :where(.in-sidebar-group) {
+    display: grid;
+    gap: calc(var(--in-space) * 0.5);
+  }
+
+  /* The label over a group, and the summary of a group that opens. */
+  :where(.in-sidebar-label, .in-sidebar summary) {
+    display: flex;
+    align-items: center;
+    min-block-size: calc(var(--in-control) * 0.8);
+    padding-inline: calc(var(--in-space) * 3 * var(--in-density));
+    color: var(--in-fg-muted);
+    font-size: var(--in-text-sm);
+    font-weight: var(--in-weight-strong);
+  }
+
+  :where(.in-sidebar summary) {
+    justify-content: space-between;
+    border-radius: var(--in-radius);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  :where(.in-sidebar summary)::-webkit-details-marker {
+    display: none;
+  }
+
+  /* The chevron of a group that opens: two borders of a small box, turned. */
+  :where(.in-sidebar summary)::after {
+    content: "";
+    flex: none;
+    inline-size: 0.45em;
+    block-size: 0.45em;
+    border: solid var(--in-fg-muted);
+    border-width: 0 calc(var(--in-border-width) * 1.5) calc(var(--in-border-width) * 1.5) 0;
+    rotate: -45deg;
+    transition: rotate
+      calc(var(--in-duration-slow, calc(var(--in-duration) * 2.5)) * var(--in-motion, 1))
+      var(--in-ease);
+  }
+
+  :where(.in-sidebar details[open] > summary)::after {
+    rotate: 45deg;
+  }
+
+  :where(.in-sidebar a) {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--in-space) * 2);
+    min-block-size: calc(var(--in-control) * 0.9);
+    padding-inline: calc(var(--in-space) * 3 * var(--in-density));
+    border-radius: var(--in-radius);
+    color: var(--in-fg-muted);
+    text-decoration: none;
+    transition-property: background-color, color;
+    transition-duration: var(--in-duration-slow, calc(var(--in-duration) * 2.5));
+    transition-timing-function: var(--in-ease);
+  }
+
+  :where(.in-sidebar :is(a, summary):is(:hover, :focus-visible)) {
+    color: var(--in-fg);
+    transition-duration: var(--in-duration);
+  }
+
+  :where(.in-sidebar :is(a, summary):hover) {
+    background-color: color-mix(in oklab, var(--in-fill), var(--in-fg) var(--in-hover-mix));
+  }
+
+  /* The page you are on. */
+  :where(.in-sidebar a[aria-current="page"]) {
+    background-color: var(--in-sidebar-current, var(--in-fill));
+    color: var(--in-fg);
+    font-weight: var(--in-weight-strong);
+  }
+
+  :where(.in-sidebar :is(a, summary):focus-visible) {
+    outline: var(--in-ring-width) solid var(--in-ring);
+    outline-offset: calc(var(--in-ring-width) * -1);
+  }
+
+  @media (pointer: coarse) {
+    :where(.in-sidebar a, .in-sidebar summary) {
+      min-block-size: var(--in-hit);
+    }
+  }
+
+  @media (forced-colors: active) {
+    :where(.in-sidebar a[aria-current="page"]) {
+      text-decoration: underline;
+    }
+  }
+}

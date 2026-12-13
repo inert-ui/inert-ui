@@ -14,13 +14,14 @@
 import {
   code,
   dataAttribute,
+  type Description,
   headNames,
   headParts,
   headSuffix,
-  isVoid,
-  stylesheets,
-  type Description,
   type Inner,
+  isVoid,
+  NUMERIC,
+  stylesheets,
 } from "../components/describe.ts";
 
 /** The native event behind a callback, as a Solid prop. */
@@ -217,7 +218,9 @@ export function solid(d: Description, all: readonly Description[]): string {
     ...(opens ? [`props.${opens.prop} !== undefined`] : []),
   ];
   const attributes = [
-    ...Object.entries(d.attrs ?? {}).map(([name, value]) => `${name}=${literal(value)}`),
+    ...Object.entries(d.attrs ?? {}).map(([name, value]) =>
+      NUMERIC.has(name) ? `${name}={${value}}` : `${name}=${literal(value)}`,
+    ),
     "{...rest}",
     ...(pointedAt.length ? [`id={${pointedAt.join(" || ")} ? target() : props.id}`] : []),
     ...(needsId && !pointedAt.length ? ["id={props.id}"] : []),

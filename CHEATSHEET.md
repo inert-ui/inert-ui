@@ -86,6 +86,31 @@ Plain HTML: `<link rel="stylesheet" href="inert-ui.css">` and the markup under "
 | `InputGroupText` | `<span class="in-input-group-text">` | none of its own | Text at the start or the end of an InputGroup that is not typed: a unit, a currency. |
 | `Toaster` | `<div class="in-toaster" role="region" aria-label="Notifications">` | `inSide`: `"top"` → `data-side` | The corner of the screen that Toasts stack in, over the page. Put it once in the layout and print the Toasts inside it. Where toasts are added to a page that is already open, give it `role="status"` so they are read out. |
 | `Toast` | `<dialog class="in-toast" open>` | `inVariant`: `"info"`, `"danger"`, `"success"`, `"warning"` → `data-variant`<br>`inDismiss`: `"auto"` → `data-dismiss`<br>`inTitle`: content → `<strong>`<br>`onInOpenChange`: called with true or false | A short message over the page, such as the result of what was just done. The server prints it open, as a dialog that is not modal, and its button closes it with no script. Give it `inTitle` and it prints the title and the close button; what you write inside goes under the title. |
+| `Grid` | `<div class="in-grid">` | `inCols`: `"1"`, `"2"`, `"3"`, `"4"`, `"5"`, `"6"` → `data-cols`<br>`inMin`: `"none"`, `"sm"`, `"lg"` → `data-min`<br>`inGap`: `"none"`, `"sm"`, `"lg"`, `"xl"` → `data-gap`<br>`inAlign`: `"start"`, `"center"`, `"end"` → `data-align` | Equal columns that fit the room there is, with no breakpoints. A column is never narrower than a minimum, and drops to the next row when it would be, down to one column on a phone. `data-span="full"` on anything inside lays it across every column. |
+| `Stack` | `<div class="in-stack">` | `inDirection`: `"row"` → `data-direction`<br>`inGap`: `"none"`, `"sm"`, `"lg"`, `"xl"` → `data-gap`<br>`inAlign`: `"start"`, `"center"`, `"end"`, `"stretch"`, `"baseline"` → `data-align`<br>`inJustify`: `"center"`, `"end"`, `"between"` → `data-justify` | Things one after another with the same space between them: down the page, or with `inDirection="row"` along a line that wraps when it runs out of room. The gap is the only space: what is inside loses its own margins. |
+| `Container` | `<div class="in-container">` | `inSize`: `"sm"`, `"lg"`, `"full"` → `data-size` | The width of a page: centred, no wider than is comfortable, with room at the sides so that nothing touches the edge of a phone. |
+| `AspectRatio` | `<div class="in-aspect-ratio">` | `inRatio`: `"1/1"`, `"4/3"`, `"3/2"`, `"16/9"`, `"21/9"`, `"3/4"`, `"9/16"` → `data-ratio` | A box that keeps its shape: as wide as the room it has and as tall as its ratio says. A picture, a video or a frame inside fills it and is cropped to fit, so nothing moves when it loads. |
+| `Stat` | `<div class="in-stat">` | `inLabel`: content → `<span>`<br>`inValue`: content → `<strong>` | One number that matters, with what it counts over it. Write how it moved inside, with a StatChange. It has no box of its own: put it in a Card, and several in a Grid. |
+| `StatChange` | `<span class="in-stat-change">` | `inTrend`: `"up"`, `"down"` → `data-trend` | How the number of a Stat moved, such as `4.2%`: an arrow and the amount, in the colour of the direction. |
+| `DescriptionList` | `<dl class="in-description-list">` | `inLayout`: `"stacked"` → `data-layout` | Names and their values, side by side, the values lined up: the native `<dl>`. Write a `<dt>` and its `<dd>`, and wrap each pair in a `<div>` for a line between them. |
+| `Timeline` | `<ol class="in-timeline">` | none of its own | What happened, in order: an ordered list with a dot for each entry and a line that joins them. Fill it with TimelineItem. |
+| `TimelineItem` | `<li class="in-timeline-item">` | `inVariant`: `"accent"`, `"success"`, `"warning"`, `"danger"` → `data-variant`<br>`inTitle`: content → `<strong>`<br>`inTime`: content → `<span>` | One entry of a Timeline. Give it `inTitle`, and `inTime` if wanted, and write any more inside. |
+| `Steps` | `<ol class="in-steps">` | `inOrientation`: `"vertical"` → `data-orientation` | Where someone is in a task of a few steps: an ordered list, numbered by the stylesheet. Fill it with Step and give the one they are on `aria-current="step"`. The steps before that one are drawn as done. |
+| `Step` | `<li class="in-steps-item">` | `inTitle`: content → `<strong>`<br>`inDescription`: content → `<span>` | One step of a Steps. Give it `inTitle`. `aria-current="step"` marks the step someone is on. |
+| `Prose` | `<div class="in-prose">` | none of its own | Long text that is written, not laid out: an article, or what a Markdown file or an editor produced. It styles the plain elements inside it, from headings to tables, and leaves alone anything that has a class. |
+| `Carousel` | `<div class="in-carousel" role="region" tabindex="0">` | `inShow`: `"2"`, `"3"`, `"4"`, `"auto"` → `data-show` | Slides side by side that scroll sideways and stop on a slide. Each thing inside is a slide. A swipe, a wheel and the scrollbar move it, and the arrow keys once it has focus. Name it with `aria-label`. |
+| `Chat` | `<div class="in-chat">` | none of its own | A conversation: ChatBubbles one under another. Where new messages arrive while someone reads, give it `role="log"`, so a screen reader says them. |
+| `ChatBubble` | `<div class="in-chat-bubble">` | `inSide`: `"end"` → `data-side`<br>`inVariant`: `"typing"` → `data-variant`<br>`inAuthor`: content → `<strong>`<br>`inTime`: content → `<span>` | One message of a Chat, as wide as what it says. The other person's is at the start of the line; `inSide="end"` is your own. |
+| `SkipLink` | `<a class="in-skip-link">` | none of its own | The first link on a page, for someone using a keyboard: it jumps past the navigation to the content. It is off the top of the screen until it has focus. Point its `href` at the `id` of the main content. |
+| `Navbar` | `<header class="in-navbar">` | `inPosition`: `"sticky"` → `data-position` | The bar across the top of a page. Write the name of the site as a link, then the links in a `<nav>`, then whatever goes at the end. Mark the page you are on with `aria-current="page"`. It is always one row: links that do not fit scroll sideways. |
+| `Sidebar` | `<nav class="in-sidebar">` | `inPosition`: `"sticky"` → `data-position` | The pages of an app, down its side: a `<nav>` of links. Group them with SidebarGroup, or with a `<details>` for a group that opens. Mark the page you are on with `aria-current="page"`, and name the Sidebar with `aria-label`. On a phone, put it in a Drawer. |
+| `SidebarGroup` | `<div class="in-sidebar-group">` | `inLabel`: content → `<strong>` | Links of a Sidebar that belong together, under a label. |
+| `Tree` | `<ul class="in-tree">` | none of its own | Things inside things, such as folders and files: a list of lists. Write a `<li>` for each; a branch is a `<details>` with its `<summary>` and a `<ul>` inside, and a leaf is a link, a button or a `<span>`. A branch opens with a click or Enter. It is announced as a list, not as a tree, because that role promises arrow keys. |
+| `BottomNav` | `<nav class="in-bottom-nav">` | none of its own | The few places of an app, along the bottom of a phone's screen. A `<nav>` of two to five links, each an icon over a word. Mark the one you are in with `aria-current="page"`. Put it last in the page: it sticks to the bottom and covers nothing. |
+| `FileInput` | `<input class="in-input in-file-input" type="file">` | `inVariant`: `"dropzone"` → `data-variant` | The native file input, with the box of an Input and a small button inside it. Choosing a file, dropping one on it and the keyboard are the browser's own; `accept` and `multiple` are its own attributes. |
+| `NumberField` | `<div class="in-number-field">` | `inDecrease`: content → `<button class="in-number-field-step">`<br>`inIncrease`: content → `<button class="in-number-field-step">` | A number input with a button to either side that steps it down and up. Give it an `<Input type="number">` as its child, and the two names. The buttons are commands, answered by `inert-ui/commands`: where scripting is off they are not shown, and the input keeps the arrows the browser draws. |
+| `OtpField` | `<input class="in-otp-field" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6">` | `onInValueChange`: called with the new value, a string | A code of a few digits, each drawn in its own cell. It is one input, so pasting, the code a phone offers from a text message and a screen reader work as in any field. `maxlength` is how many cells there are, `4` to `8`. |
+| `Rating` | `<input class="in-rating" type="range" min="0" max="5">` | `onInValueChange`: called with the new value, a string | A score out of a few stars. It is a range input drawn as stars, so a click, a drag and the arrow keys set it, it can go back to none, and a form sends the number. `max` is how many stars there are, `3` to `10`; `step="0.5"` gives half stars. Name it with `aria-label`. |
 
 Every component also takes every attribute of the element it prints.
 
@@ -265,6 +290,15 @@ No framework: one stylesheet, then markup. Each block works as pasted. Ids are y
 </div>
 ```
 
+### Aspect Ratio
+
+```html
+<!-- data-ratio: 1/1, 4/3, 3/2, 16/9, 21/9, 3/4 or 9/16. Without it, 16/9. -->
+<div class="in-aspect-ratio" data-ratio="4/3">
+  <img src="/photos/office.jpg" alt="The office, from the street">
+</div>
+```
+
 ### Avatar
 
 ```html
@@ -277,6 +311,18 @@ No framework: one stylesheet, then markup. Each block works as pasted. Ids are y
 
 ```html
 <span class="in-badge">Active</span>
+```
+
+### Bottom Nav
+
+```html
+<!-- Last in the page. Each link may hold an icon over its word. -->
+<nav class="in-bottom-nav" aria-label="App">
+  <a href="/" aria-current="page">Home</a>
+  <a href="/search">Search</a>
+  <a href="/inbox">Inbox</a>
+  <a href="/profile">Profile</a>
+</nav>
 ```
 
 ### Breadcrumb
@@ -395,6 +441,32 @@ No framework: one stylesheet, then markup. Each block works as pasted. Ids are y
 </div>
 ```
 
+### Carousel
+
+```html
+<!-- Each thing inside is a slide. data-show: 2, 3, 4 or auto. -->
+<div class="in-carousel" role="region" tabindex="0" aria-label="Plans">
+  <div class="in-card"><p>Starter: 1,000 messages a month.</p></div>
+  <div class="in-card"><p>Pro: 20,000 messages a month.</p></div>
+  <div class="in-card"><p>Scale: as many as you send.</p></div>
+</div>
+```
+
+### Chat
+
+```html
+<div class="in-chat">
+  <div class="in-chat-bubble">
+    <div class="in-chat-header"><strong>Anna</strong><span>10:42</span></div>
+    <p>Did the digest go out?</p>
+  </div>
+  <!-- Your own. -->
+  <div class="in-chat-bubble" data-side="end"><p>It did, at nine.</p></div>
+  <!-- Someone is writing. -->
+  <div class="in-chat-bubble" data-variant="typing" role="status" aria-label="Anna is writing"></div>
+</div>
+```
+
 ### Checkbox
 
 ```html
@@ -422,6 +494,16 @@ No framework: one stylesheet, then markup. Each block works as pasted. Ids are y
 </dialog>
 ```
 
+### Container
+
+```html
+<!-- data-size: sm for a form or an article, lg, or full. -->
+<div class="in-container" data-size="sm">
+  <h1>Settings</h1>
+  <p>Centred, and never touching the edge of the screen.</p>
+</div>
+```
+
 ### Date Picker
 
 ```html
@@ -429,6 +511,17 @@ No framework: one stylesheet, then markup. Each block works as pasted. Ids are y
   <label class="in-label" for="start">Start date</label>
   <input class="in-input in-date-picker" type="date" id="start" name="start">
 </div>
+```
+
+### Description List
+
+```html
+<!-- data-layout="stacked" puts each name over its value. -->
+<dl class="in-description-list">
+  <div><dt>Plan</dt><dd>Pro, billed yearly</dd></div>
+  <div><dt>Seats</dt><dd>5 of 8 taken</dd></div>
+  <div><dt>Next invoice</dt><dd>1 January 2027</dd></div>
+</dl>
 ```
 
 ### Dialog
@@ -515,6 +608,29 @@ No framework: one stylesheet, then markup. Each block works as pasted. Ids are y
   <label class="in-label" for="username">Username</label>
   <input class="in-input" id="username" name="username" value="vlad" aria-invalid="true" aria-describedby="username-error">
   <p class="in-error" id="username-error" data-source="server">That name is already taken.</p>
+</div>
+```
+
+### File Input
+
+```html
+<input class="in-input in-file-input" type="file" name="avatar" accept="image/*" aria-label="Avatar">
+
+<!-- A large area to drop files on. -->
+<input class="in-input in-file-input" type="file" name="attachments" data-variant="dropzone" multiple aria-label="Attachments">
+```
+
+### Grid
+
+```html
+<!-- As many columns as fit. data-cols: 1 to 6, the most there may be. -->
+<!-- data-min: none, sm or lg. data-gap: none, sm, lg or xl. data-align: start, center or end. -->
+<div class="in-grid" data-cols="3">
+  <div class="in-card"><p>Starter</p></div>
+  <div class="in-card"><p>Pro</p></div>
+  <div class="in-card"><p>Scale</p></div>
+  <!-- Across every column. -->
+  <div class="in-card" data-span="full"><p>Every plan has a 30-day trial.</p></div>
 </div>
 ```
 
@@ -608,6 +724,39 @@ No framework: one stylesheet, then markup. Each block works as pasted. Ids are y
 </div>
 ```
 
+### Navbar
+
+```html
+<!-- data-position="sticky" keeps it at the top while the page scrolls. -->
+<header class="in-navbar">
+  <a href="/">Acme</a>
+  <nav aria-label="Main">
+    <a href="/" aria-current="page">Overview</a>
+    <a href="/subscribers">Subscribers</a>
+    <a href="/campaigns">Campaigns</a>
+  </nav>
+  <button class="in-button" type="button" data-size="sm">Sign out</button>
+</header>
+```
+
+### Number Field
+
+```html
+<!-- The buttons are commands: they need inert-ui/commands. With scripting off they are not shown. -->
+<div class="in-number-field">
+  <button class="in-number-field-step" type="button" command="--in-step-down" commandfor="seats">One seat fewer</button>
+  <input class="in-input" type="number" id="seats" name="seats" value="2" min="1" max="10" aria-label="Seats">
+  <button class="in-number-field-step" type="button" command="--in-step-up" commandfor="seats">One seat more</button>
+</div>
+```
+
+### Otp Field
+
+```html
+<!-- One input. maxlength is how many cells are drawn: 4 to 8. -->
+<input class="in-otp-field" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" name="code" required aria-label="Verification code">
+```
+
 ### Pagination
 
 ```html
@@ -641,6 +790,20 @@ No framework: one stylesheet, then markup. Each block works as pasted. Ids are y
 <progress class="in-progress" aria-label="Loading"></progress>
 ```
 
+### Prose
+
+```html
+<!-- Plain elements inside are styled. Anything with a class is left alone. -->
+<div class="in-prose">
+  <h1>Sending your first campaign</h1>
+  <p>A campaign is one message to <a href="/lists">a list of people</a>.</p>
+  <ul>
+    <li>Check the subject line.</li>
+    <li>Send a test to yourself with <code>Send test</code>.</li>
+  </ul>
+</div>
+```
+
 ### Radio
 
 ```html
@@ -650,6 +813,13 @@ No framework: one stylesheet, then markup. Each block works as pasted. Ids are y
   <label class="in-choice"><input class="in-radio" type="radio" name="plan" value="pro"> Pro</label>
   <label class="in-choice"><input class="in-radio" type="radio" name="plan" value="team"> Team</label>
 </fieldset>
+```
+
+### Rating
+
+```html
+<!-- A range input. max is how many stars: 3 to 10. step="0.5" gives half stars. -->
+<input class="in-rating" type="range" min="0" max="5" value="4" name="score" aria-label="Score">
 ```
 
 ### Scroll Area
@@ -687,11 +857,41 @@ No framework: one stylesheet, then markup. Each block works as pasted. Ids are y
 </div>
 ```
 
+### Sidebar
+
+```html
+<!-- data-position="sticky" keeps it in view, as tall as the window. -->
+<nav class="in-sidebar" aria-label="Workspace">
+  <div class="in-sidebar-group">
+    <strong class="in-sidebar-label">Audience</strong>
+    <a href="/subscribers" aria-current="page">Subscribers</a>
+    <a href="/segments">Segments</a>
+  </div>
+  <!-- A group that opens and closes. -->
+  <details open>
+    <summary>Settings</summary>
+    <ul>
+      <li><a href="/team">Team</a></li>
+      <li><a href="/billing">Billing</a></li>
+    </ul>
+  </details>
+</nav>
+```
+
 ### Skeleton
 
 ```html
 <!-- Size it yourself: it stands where the content will be. -->
 <div class="in-skeleton" aria-hidden="true" style="inline-size: 12rem"></div>
+```
+
+### Skip Link
+
+```html
+<!-- First in the body. Hidden until it has focus. Point it at the id of your <main>. -->
+<a class="in-skip-link" href="#content">Skip to content</a>
+
+<div id="content" tabindex="-1">…</div>
 ```
 
 ### Slider
@@ -707,6 +907,44 @@ No framework: one stylesheet, then markup. Each block works as pasted. Ids are y
 
 ```html
 <span class="in-spinner" role="status" aria-label="Loading"></span>
+```
+
+### Stack
+
+```html
+<!-- Down the page. data-gap: none, sm, lg or xl. -->
+<div class="in-stack">
+  <h3>Billing</h3>
+  <p>You are on the Pro plan.</p>
+
+  <!-- Side by side, wrapping. data-align: start, center, end, stretch or baseline. data-justify: center, end or between. -->
+  <div class="in-stack" data-direction="row" data-gap="sm">
+    <button class="in-button" type="button" data-variant="primary">Change plan</button>
+    <button class="in-button" type="button">See invoices</button>
+  </div>
+</div>
+```
+
+### Stat
+
+```html
+<div class="in-stat">
+  <div class="in-stat-header"><span>Subscribers</span><strong>12,480</strong></div>
+  <!-- data-trend: up or down. -->
+  <p><span class="in-stat-change" data-trend="up">4.2%</span> since last month</p>
+</div>
+```
+
+### Steps
+
+```html
+<!-- aria-current="step" marks the step someone is on. The ones before it are drawn as done. -->
+<!-- data-orientation="vertical" puts each step on a row of its own. -->
+<ol class="in-steps">
+  <li class="in-steps-item"><div class="in-steps-header"><strong>Account</strong></div></li>
+  <li class="in-steps-item" aria-current="step"><div class="in-steps-header"><strong>Plan</strong></div></li>
+  <li class="in-steps-item"><div class="in-steps-header"><strong>Payment</strong></div></li>
+</ol>
 ```
 
 ### Switch
@@ -771,6 +1009,21 @@ No framework: one stylesheet, then markup. Each block works as pasted. Ids are y
 <textarea class="in-input" name="bio" aria-label="Bio"></textarea>
 ```
 
+### Timeline
+
+```html
+<ol class="in-timeline">
+  <!-- data-variant: accent, success, warning or danger. -->
+  <li class="in-timeline-item" data-variant="success">
+    <div class="in-timeline-header"><strong>Campaign sent</strong><span>Today, 09:00</span></div>
+    <p>1,204 subscribers got it.</p>
+  </li>
+  <li class="in-timeline-item">
+    <div class="in-timeline-header"><strong>Scheduled</strong><span>Yesterday</span></div>
+  </li>
+</ol>
+```
+
 ### Toast
 
 ```html
@@ -804,6 +1057,24 @@ No framework: one stylesheet, then markup. Each block works as pasted. Ids are y
 <!-- A click opens it everywhere. Hover and focus open it where the browser has interest invokers. -->
 <button class="in-button" type="button" data-size="sm" data-variant="ghost" aria-label="About seats" commandfor="seats-tip" command="show-popover" interestfor="seats-tip">?</button>
 <span class="in-tooltip" id="seats-tip" popover role="tooltip">Everyone who can sign in counts as a seat.</span>
+```
+
+### Tree
+
+```html
+<!-- A branch is a <details>. A leaf is a link, a button or a <span>. -->
+<ul class="in-tree" aria-label="Files">
+  <li>
+    <details open>
+      <summary>src</summary>
+      <ul>
+        <li><a href="/src/index.ts" aria-current="page">index.ts</a></li>
+        <li><a href="/src/styles.css">styles.css</a></li>
+      </ul>
+    </details>
+  </li>
+  <li><a href="/README.md">README.md</a></li>
+</ul>
 ```
 
 ## Watch out

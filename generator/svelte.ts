@@ -15,12 +15,13 @@
 import {
   code,
   dataAttribute,
+  type Description,
   headNames,
   headParts,
   headSuffix,
   isVoid,
+  NUMERIC,
   stylesheets,
-  type Description,
 } from "../components/describe.ts";
 
 /** Default attributes that are booleans in HTML. In a description they are written as HTML writes them: `open: ""`. */
@@ -179,7 +180,11 @@ export function svelte(d: Description): string {
   const attributes = [
     ...Object.entries(d.attrs ?? {}).map(([name, value]) =>
       // Svelte types a boolean attribute as one, so it is written bare.
-      value === "" && BOOLEAN.has(name) ? name : `${name}=${literal(value)}`,
+      value === "" && BOOLEAN.has(name)
+        ? name
+        : NUMERIC.has(name)
+          ? `${name}={${value}}`
+          : `${name}=${literal(value)}`,
     ),
     "{...rest}",
     ...(takes === "trigger" ? ["{...trigger?.()}"] : []),
@@ -258,7 +263,12 @@ export function svelte(d: Description): string {
       })
       .join("");
 
-  const open = `${wireMarkup("before")}<${d.element}\n  ${attributes.join("\n  ")}\n`;
+  // A box that scrolls takes focus so that the keyboard can scroll it. Svelte's
+  // checker would call that a mistake on an element with no action of its own.
+  const scrolls = d.attrs?.tabindex
+    ? "<!-- svelte-ignore a11y_no_noninteractive_tabindex -->\n"
+    : "";
+  const open = `${wireMarkup("before")}${scrolls}<${d.element}\n  ${attributes.join("\n  ")}\n`;
   let element = isVoid(d)
     ? `${open}/>`
     : `${open}>${holdsContent ? inside : ""}</${d.element}>${wireMarkup("after")}`;

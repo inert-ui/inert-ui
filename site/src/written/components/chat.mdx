@@ -1,0 +1,52 @@
+A conversation. `Chat` holds the messages one under another, and each `ChatBubble` is one message, as wide as what it says. The other person's bubbles sit at the start of the line. Your own sit at the end, in the accent colour.
+
+## Basic example
+
+```example Chat, ChatBubble
+<Chat>
+  <ChatBubble inAuthor="Anna" inTime="10:42">
+    <p>Did the digest go out?</p>
+  </ChatBubble>
+  <ChatBubble inSide="end">
+    <p>It did, at nine. 1,204 people got it.</p>
+  </ChatBubble>
+</Chat>
+```
+
+## Examples
+
+### Someone is writing
+
+`inVariant="typing"` draws three dots that rise one after another. Leave the bubble empty, and say who is writing with `aria-label`.
+
+```example ChatBubble
+<ChatBubble inVariant="typing" role="status" aria-label="Anna is writing" />
+```
+
+With reduced motion the dots are still.
+
+### A picture beside a message
+
+A bubble is only the bubble. Put an [Avatar](/docs/components/avatar/) beside it with a [Stack](/docs/components/stack/).
+
+```example Stack, Avatar, ChatBubble
+<Stack inDirection="row" inAlign="end" inGap="sm">
+  <Avatar inSize="sm">AK</Avatar>
+  <ChatBubble inAuthor="Anna" inTime="10:42">
+    <p>Did the digest go out?</p>
+  </ChatBubble>
+</Stack>
+```
+
+### An answer from a model
+
+A bubble holds anything. For an answer with headings, lists and code, put [Prose](/docs/components/prose/) inside it.
+
+### Colours and width
+
+`--in-chat-bg` is the colour of the other person's bubbles and `--in-chat-own` of your own. `--in-chat-width` is the widest a bubble may be, and `--in-chat-radius` how round it is.
+
+## Accessibility
+
+- Where new messages arrive while someone reads, give the `Chat` `role="log"`. A screen reader then reads each new message without moving focus.
+- Which side a bubble is on is not read out. `inAuthor` says who is speaking. For your own messages, where no name is shown, add `aria-label="You"` or a hidden name.

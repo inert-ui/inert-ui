@@ -1,0 +1,69 @@
+The pages of an app, down its side. It is a `<nav>` of links. Group them with `SidebarGroup`, which prints a label over them, or with a `<details>` for a group that opens and closes.
+
+## Basic example
+
+```example Sidebar, SidebarGroup
+<Sidebar aria-label="Workspace">
+  <SidebarGroup inLabel="Audience">
+    <a href="/subscribers" aria-current="page">Subscribers</a>
+    <a href="/segments">Segments</a>
+  </SidebarGroup>
+  <SidebarGroup inLabel="Sending">
+    <a href="/campaigns">Campaigns</a>
+    <a href="/templates">Templates</a>
+  </SidebarGroup>
+</Sidebar>
+```
+
+## Examples
+
+### A group that opens
+
+A `<details>` inside the Sidebar is drawn as a group with a chevron. The browser opens and closes it. Add `open` for one that starts open.
+
+```tsx
+<Sidebar aria-label="Workspace">
+  <details open>
+    <summary>Settings</summary>
+    <ul>
+      <li><a href="/team">Team</a></li>
+      <li><a href="/billing">Billing</a></li>
+    </ul>
+  </details>
+</Sidebar>
+```
+
+A list inside a list is set in, with a line down its side.
+
+### Beside the page
+
+The Sidebar is only the bar. To put it beside the page, lay the two out yourself:
+
+```css
+.app {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+}
+```
+
+`inPosition="sticky"` keeps the Sidebar in view while the page scrolls. It is as tall as the window, and what is too long for it scrolls inside.
+
+### On a phone
+
+Put the same Sidebar in a [Drawer](/docs/components/drawer/), and hide the one beside the page below the width you choose. The Drawer opens from a Button with no script.
+
+### Its width and colour
+
+`--in-sidebar-width` and `--in-sidebar-bg`.
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Tab | Moves from link to link. |
+| Enter or Space | On a group that opens: opens or closes it. |
+
+## Accessibility
+
+- It is a `<nav>`. Name it with `aria-label`, so it can be told from the top bar's.
+- Give the link of the page you are on `aria-current="page"`.

@@ -1,0 +1,35 @@
+<section>
+  <h2>File input</h2>
+  <div class="in-stack">
+    <input class="in-input in-file-input" type="file" aria-label="Avatar" id="file">
+    <input class="in-input in-file-input" type="file" disabled aria-label="Locked" id="file-disabled">
+    <input class="in-input in-file-input" type="file" data-variant="dropzone" multiple aria-label="Attachments" id="dropzone">
+  </div>
+</section>
+
+<section>
+  <h2>Number field</h2>
+  <form action="/fields" method="get" class="in-stack" data-direction="row">
+    <div class="in-number-field" id="seats-field"><button class="in-number-field-step" type="button" command="--in-step-down" commandfor="seats">One seat fewer</button><input class="in-input" type="number" id="seats" name="seats" value="2" min="1" max="10" aria-label="Seats"><button class="in-number-field-step" type="button" command="--in-step-up" commandfor="seats">One seat more</button></div>
+    <button class="in-button" type="submit" id="save-seats">Save</button>
+  </form>
+</section>
+
+<section>
+  <h2>OTP field</h2>
+  <form action="/fields" method="get" class="in-stack" data-align="start">
+    <input class="in-otp-field" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6" name="code" required aria-label="Verification code" id="code">
+    <input class="in-otp-field" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="4" name="pin" value="48" aria-label="PIN" id="pin">
+    <button class="in-button" type="submit" id="verify">Verify</button>
+  </form>
+</section>
+
+<section>
+  <h2>Rating</h2>
+  <form action="/fields" method="get" class="in-stack" data-align="start">
+    <input class="in-rating" type="range" min="0" max="5" value="4" name="score" aria-label="Score" id="score">
+    <input class="in-rating" type="range" min="0" max="5" step="0.5" value="2.5" aria-label="Average score" id="score-half">
+    <input class="in-rating" type="range" min="0" max="10" value="7" disabled aria-label="Out of ten" id="score-ten">
+    <button class="in-button" type="submit" id="rate">Rate</button>
+  </form>
+</section>

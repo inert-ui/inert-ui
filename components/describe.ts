@@ -242,6 +242,13 @@ export function dataAttribute(prop: string): string {
   return `data-${name.replace(/[A-Z]/g, (c, i: number) => (i ? "-" : "") + c.toLowerCase())}`;
 }
 
+/**
+ * Default attributes whose value is a number. A description writes every
+ * value as HTML does, as text; a framework that types these as numbers is
+ * given a number.
+ */
+export const NUMERIC: ReadonlySet<string> = new Set(["maxlength", "tabindex"]);
+
 const VOID = new Set(["input", "img", "hr", "br"]);
 export const isVoid = (description: Description): boolean => VOID.has(description.element);
 

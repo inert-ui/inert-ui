@@ -40,6 +40,10 @@ Structure is not a variable. The docs must say so plainly.
 
 Nothing is worked out ahead on `:root`: a fallback is resolved on the element that reads it. So any element can restyle what is inside it by setting tokens, and `color-scheme` on an element flips its `light-dark()` values.
 
+A variant never sets one of these tokens. `inGap="xl"` on a Stack sets the gap itself, and a Grid keeps what it was told in working values that are registered as not inherited. Otherwise a Stack inside that Stack, or a Grid inside that Grid, would be given the same.
+
+`--in-gap` is the gap of every Grid and Stack. In React and Solid the library's variables are typed in `style`, so `style={{ "--in-gap": "1.5rem" }}` needs no cast.
+
 ## Motion
 
 One curve, two speeds, one dial.

@@ -1,0 +1,28 @@
+The first link on a page, for someone who moves through it with the keyboard. It jumps past the navigation to the content. It is off the top of the screen until it has focus. Then it is shown in the top corner, over the page.
+
+## Basic example
+
+Write it first in the `<body>`, and point it at the `id` of your main content.
+
+```example SkipLink
+<SkipLink href="#main">Skip to content</SkipLink>
+```
+
+```html
+<main id="main" tabindex="-1">…</main>
+```
+
+`tabindex="-1"` on the target lets it take focus in every browser, so the next press of Tab goes on from the content and not from the top again.
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Tab | From the top of the page, moves focus to the link and shows it. |
+| Enter | Goes to the content. |
+
+## Accessibility
+
+- It is a plain link, so it works with scripting off and in every screen reader.
+- It is hidden by being moved off the screen, not by `display: none`, which would take it out of the Tab order.
+- One skip link is enough for most pages. A page with a long sidebar after the top bar may have a second.

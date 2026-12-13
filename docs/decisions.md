@@ -25,6 +25,7 @@ The principles come first: [principles.md](principles.md). Naming is in [convent
 | 30 Nov 2026 | Web components are a place to use the library, not a fifth set of components. `inert-ui/shadow` gives a shadow root the stylesheet. There is no `<in-button>`. | A custom tag is not the native element. |
 | 12 Dec 2026 | 0.1.1 is the base 1.0 is built on. The library is four small things that compose: HTML holds the state, CSS and the tokens hold the look, the browser's own API does the behaviour, and script is the last and optional layer. Each can be used without the next. | Asked for by the maintainer: a foundation that lasts, as small tools do, for server pages and client apps alike. |
 | 12 Dec 2026 | The optional script is commands, not custom elements. `inert-ui/commands` answers a few commands of the page's own (`command="--in-copy"`) for what HTML cannot do yet. A command of your own is one function, or the platform's `command` event with no module at all. | HTML already has the extension point: a button, `commandfor`, and a command that starts with `--`. The markup stays HTML, nothing wraps it, and it reads the same in every framework. This replaces the earlier proposal of a custom element around working markup. |
+| 13 Dec 2026 | Layout is part of the library: Grid, Stack, Container and AspectRatio. They place what is inside them and draw nothing. | Other libraries count them and people look for them. They were left out of 0.1.1-alpha.0 as "not components", and the maintainer asked for them. |
 
 ## Naming
 
@@ -35,6 +36,8 @@ The principles come first: [principles.md](principles.md). Naming is in [convent
 | 28 Nov 2026 | The prefix stays, as a trade-off the README admits to. It is paid for by keeping the `in` list short: use a native attribute, with its native type, wherever one exists. | It reads a little odd, and it removes a question from every line. |
 | 28 Nov 2026 | No shortcut component for one line of HTML. There is no `DialogClose`. | A Button in a closing form already closes the dialog. |
 | 29 Nov 2026 | Prop comments begin `inert-ui:`. The first sentence says what the prop is; a boolean starts "Whether", a callback "Called with". | After Headless UI's API tables. |
+| 13 Dec 2026 | `data-span="full"` goes on the thing itself, inside a Grid, and has no prop and no wrapper component. | A wrapper would be a second box around every Card that spans. A plain attribute passes through every component. |
+| 13 Dec 2026 | A count is written as text, as HTML writes an attribute: `inCols="3"`, `inShow="2"`. | A variant prop is one of a list of values and renders `data-cols="3"`. One rule for every variant. |
 
 ## Wiring and props
 
@@ -60,6 +63,8 @@ The principles come first: [principles.md](principles.md). Naming is in [convent
 | 12 Dec 2026 | One way to ask and one way to hear, for each of three kinds of state. Open: `inOpen` and `onInOpenChange`. Checked: the native `checked` and `onInCheckedChange`. Value: the native `value` and `onInValueChange`. The same on every component and in every framework. | A client app has to be able to use the library as easily as a server page does. A reader learns it once. |
 | 12 Dec 2026 | `inOpen` and `onInOpenChange` on Popover and Menu, through `showPopover()` and `hidePopover()`. It is the same effect file as the dialogs', and still the only one. `onInOpenChange` on Details and Toast, which take the native `open`. | The second prop like `inOpen` was the maintainer's to decide (rule 7), and it was asked for as part of the state contract. HTML has no attribute that opens a popover either. |
 | 12 Dec 2026 | A component that is a group of controls hears them as their event bubbles: `onInValueChange` on Tabs and Segmented reads the control that changed. | One callback on the group, not one on every radio. |
+| 13 Dec 2026 | NumberField is a component: it takes one `Input` as its child and prints a button to either side, each a command pointed at the input. This replaces "a number field is an InputGroup and two commands" of 12 Dec. | The maintainer asked for it. The component writes the id and the two `commandfor`s, names the buttons for a screen reader, and hides them where scripting is off. |
+| 13 Dec 2026 | Timeline, Steps, Chat and Sidebar repeat a part component (`TimelineItem`, `Step`, `ChatBubble`, `SidebarGroup`) that takes its text as props. DescriptionList and Tree take native children. None has an `inItems` form yet. | As Tabs and Segmented do. An `inItems` form is written by hand once per framework, and can be added later without breaking this one. |
 
 ## Frameworks
 
@@ -73,6 +78,8 @@ The principles come first: [principles.md](principles.md). Naming is in [convent
 | 28 Nov 2026 | In Svelte an element is handed over in a snippet. The holder offers the wiring through context and our component inside takes it. Nothing keeps count of who took it. | Counting broke a trigger that was swapped for another. |
 | 28 Nov 2026 | In Svelte a Dialog does not retype the Button in its closing form and is not named from its heading. The consumer writes both; debug rule `IN011` outlines the first mistake. | Neither can be done without seeing what is inside. |
 | 28 Nov 2026 | Angular is not a target until it exists. It would be directives on native elements. | An Angular component always has an element of its own, which is against "native element first". |
+| 13 Dec 2026 | The library's variables are typed in React's `style`: `types/react.d.ts` adds `--in-${string}` to `CSSProperties`. | Setting a token on one element is how a component is fitted to its place. It should not need a cast. Solid's types already allowed it. |
+| 13 Dec 2026 | A description's default attributes may be numbers. `NUMERIC` names them (`maxlength`, `tabindex`), and each template writes them as its framework types them. | React and Svelte type them as numbers, and a description writes every value as text. |
 
 ## Components
 
@@ -95,6 +102,14 @@ The principles come first: [principles.md](principles.md). Naming is in [convent
 | 12 Dec 2026 | Meter, ButtonGroup, InputGroup and ScrollArea are added. A ScrollArea's edges fade by a scroll-driven animation of a mask, with no fallback but sharp edges. A number field is an InputGroup and two commands. | Parity with Base UI and shadcn for what the platform can do. |
 | 12 Dec 2026 | An Alert's tone is a small drawn mark, a faint tint and a border a shade toward the colour. The title stays in the text colour. `info` joins `danger`, `success` and `warning`. A Toast draws its tone the same way. | A block of colour reads as an error whatever it says. |
 | 12 Dec 2026 | A Dialog's footer runs edge to edge under a line, on a tinted ground, and its title is larger and heavier. Both read tokens of their own. A closing form written straight into a Dialog is drawn as its footer. | Asked for by the maintainer. |
+| 13 Dec 2026 | A Grid has no breakpoints. Its columns come from the narrowest a column may be (`--in-grid-min`, `inMin`) and the most there may be (`inCols`). Without `inCols` the columns stretch to fill the row; with it a short last row keeps its columns' width. | It fits the room it is in, not the screen, so it is right in a sidebar and in a dialog with nothing more to write. |
+| 13 Dec 2026 | No span of two or three columns in a Grid. Only `data-span="full"`. | A grid that drops columns by itself cannot promise that two are there, and a span wider than the grid makes a column of its own. CSS cannot yet tell how many columns there are. |
+| 13 Dec 2026 | A Rating is a range input drawn as stars, not a group of radios. | One native element. It can go back to none, takes half stars, and is the rating slider of the ARIA practices guide. The trade-off is in docs/components.md. |
+| 13 Dec 2026 | An OtpField is one input drawn as cells, not an input for each digit. | Pasting, the code a phone offers, and a screen reader work as in any field. Moving from one input to the next would need script. |
+| 13 Dec 2026 | A Tree is a list of `<details>` and does not take the `tree` role. A Carousel is a box that scrolls and has no buttons or dots. A Navbar is always one row, and its links scroll. | Each role or control would need script to keep its promise. |
+| 13 Dec 2026 | A Steps marks only the current step, with `aria-current="step"`. The stylesheet draws the steps before it as done. | One attribute, which is also what a screen reader reads. Nothing to keep in step by hand. |
+| 13 Dec 2026 | A Carousel is a region that takes focus by default (`role="region"`, `tabindex="0"`). | Without focus the keyboard cannot scroll it in every browser. A ScrollArea still leaves this to the consumer. |
+| 13 Dec 2026 | BottomNav is added, and Toggletip is not. | A Tooltip already opens on a click, which is what a toggletip is. A bar along the bottom is what a phone needs with a Sidebar. |
 
 ## Styling
 
@@ -113,6 +128,10 @@ The principles come first: [principles.md](principles.md). Naming is in [convent
 | 12 Dec 2026 | `docs/tokens.md` is written from the CSS by `pnpm tokens`. A test fails when it is out of date, or when one token has two fallbacks. | A list kept by hand goes stale. |
 | 12 Dec 2026 | Motion is one curve and two speeds. `--in-ease` is `cubic-bezier(0.2, 0.8, 0.2, 1)`. A state arrives in `--in-duration` and leaves in `--in-duration-slow`, 2.5 times as long: the short time is on the state's rule and the long one on the resting rule. A surface leaves faster than it came. What lands uses `--in-ease-spring`. Only named properties are transitioned. | From the thread the maintainer gave: the curve matters more than the keyframes, 150ms in and 400ms out, and `transition: all` is the giveaway of a default. |
 | 12 Dec 2026 | Reduced motion turns movement off and keeps the fades. `--in-motion` is the one dial every distance and every moving duration is multiplied by, and `base.css` sets it to `0` on each component. It replaces setting `--in-duration` to near zero. | It answers the roadmap's open question: a fade is not motion, and losing it made an open dialog pop. A theme still cannot bring movement back. |
+| 13 Dec 2026 | `--in-gap` is a role token: the gap of every Grid and Stack. `inGap` is a share of it. | One variable changes the rhythm of a whole page. |
+| 13 Dec 2026 | A variant never sets a token that is read with a fallback. It sets the property itself, or a working value registered with `@property` as not inherited. | A custom property is inherited. A Stack with `inGap="xl"` handed its gap to every Stack inside it, and a Grid with `inMin="none"` to every Grid inside it. |
+| 13 Dec 2026 | The rules of Prose for plain elements are in the base layer, and skip any element with a class. | A component placed in the text keeps its own look whatever the load order. |
+| 13 Dec 2026 | The star of a Rating is an SVG in a data URL, used as a mask, and `--in-rating-shape` replaces it. | A mask has a shape and no colour, so no raw colour enters the stylesheet. CSS cannot draw a row of stars another way. |
 
 ## Rejected
 
@@ -128,3 +147,5 @@ The principles come first: [principles.md](principles.md). Naming is in [convent
 | 12 Dec 2026 | Registering the colour tokens with `@property` | A registered colour resolves `light-dark()` where it is declared, so a dark section inside a light page would stay light. |
 | 12 Dec 2026 | A whole palette worked out from one seed colour on `:root` | A value worked out on `:root` does not follow a token set further down, so a part of a page could not have its own accent. |
 | 12 Dec 2026 | An ARIA tab list, and a toggle button with `aria-pressed` | Each needs script to keep its promise. Radios and a checkbox keep theirs. |
+| 13 Dec 2026 | A Navbar's or a Sidebar's `inItems`, and a responsive `inCols={{ sm: 1, lg: 3 }}` | The first would be written by hand in four frameworks before anyone asked. The second is breakpoints, which the Grid is built not to need. |
+| 13 Dec 2026 | Buttons and dots on a Carousel through `::scroll-button()` and `::scroll-marker` | Limited availability, and they have to be placed with anchor positioning. It stays on the roadmap as an enhancement. |

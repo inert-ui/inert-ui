@@ -60,7 +60,7 @@ Kept small on purpose. Adding a name is a decision to record in `decisions.md`.
 | `inTrigger` | Dialog, Popover, Tooltip, HoverCard, Dropdown menu | The element that opens it. The component gives itself an id and points the trigger at it. On HoverCard it is the link the card is about, and opens it by interest. |
 | `inOpen` | Dialog, Drawer, ConfirmDialog, Popover, Menu | Whether it is open: `true` opens it, `false` closes it. A dialog opens as a modal. The one prop that needs script. Native `open` remains the browser's, and on a dialog it means open and not modal. In Astro it is read once, when the page loads. |
 | `inTitle`, `inDescription`, `inConfirmLabel`, `inCancelLabel` | ConfirmDialog | Its fixed text. Prefixed because `title` is a native attribute. `inTitle` and `inConfirmLabel` are required; the cancel button says "Cancel" unless told otherwise. On ConfirmDialog `inVariant` is the look of the button that goes ahead, and the native `action` and `method` are its form's. |
-| `onInValueChange` | Select, Input, Textarea, Slider, DatePicker, Tabs, Segmented, Calendar | The new value, a string. With `inMultiple`, an array of strings. On Tabs and Segmented, the value of the radio that was picked. |
+| `onInValueChange` | Select, Input, Textarea, Slider, DatePicker, Tabs, Segmented, Calendar, OtpField, Rating | The new value, a string. With `inMultiple`, an array of strings. On Tabs and Segmented, the value of the radio that was picked. |
 | `onInCheckedChange` | Checkbox, Switch, Toggle | `true` or `false`. |
 | `onInOpenChange` | Dialog, Drawer, ConfirmDialog, Popover, Menu, Details, Toast | `true` when it opens and `false` when it closes, however that happened. |
 | `onInConfirm`, `onInCancel` | ConfirmDialog | The user pressed that button. |

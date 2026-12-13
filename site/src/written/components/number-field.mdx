@@ -1,0 +1,65 @@
+A number input with a button to either side that steps it down and up. The input is the native one: typing, the arrow keys, `min`, `max` and `step` are the browser's own.
+
+The two buttons are [commands](/docs/commands/), answered by the optional script `inert-ui/commands`. Where scripting is off the buttons are not shown, and the input keeps the arrows the browser draws inside it. So the field works either way, and never shows a button that does nothing.
+
+## Basic example
+
+Give it an `Input` of type `number` as its child, and a name for each button. A screen reader reads the names. The buttons show a minus and a plus sign.
+
+```example NumberField, Input
+<NumberField inDecrease="One seat fewer" inIncrease="One seat more">
+  <Input type="number" name="seats" defaultValue="2" min="1" max="10" aria-label="Seats" />
+</NumberField>
+--- solid
+<NumberField inDecrease="One seat fewer" inIncrease="One seat more">
+  <Input type="number" name="seats" value="2" min="1" max="10" aria-label="Seats" />
+</NumberField>
+--- astro
+<NumberField inDecrease="One seat fewer" inIncrease="One seat more">
+  <Input type="number" name="seats" value="2" min="1" max="10" aria-label="Seats" />
+</NumberField>
+--- svelte
+<NumberField inDecrease="One seat fewer" inIncrease="One seat more">
+  <Input type="number" name="seats" value="2" min="1" max="10" aria-label="Seats" />
+</NumberField>
+```
+
+The NumberField points both buttons at the input. You write no `id`.
+
+## Examples
+
+### Loading the commands
+
+Once, anywhere in the app's client code:
+
+```ts
+import "inert-ui/commands/auto";
+```
+
+In React this line belongs in a client file. The NumberField itself stays a Server Component.
+
+### Without the buttons
+
+Leave out `inDecrease` and `inIncrease` and no button is printed. What is left is a plain number input with the browser's own arrows. An app that loads no script should use it this way.
+
+### Limits and steps
+
+`min`, `max` and `step` go on the Input. A button stops at the limit, as the arrow keys do.
+
+### Its width
+
+`--in-number-field-width` is the width of the input between the buttons.
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Up and Down arrow | In the input: step the number up or down. |
+| Tab | Moves through the minus button, the input and the plus button. |
+| Enter or Space | On a button: steps the number. |
+
+## Accessibility
+
+- The input is a native number input, which a screen reader announces as a spin button with its value and limits. Name it with a label or `aria-label`.
+- Each button's text is its name, such as "One seat more". The sign is drawn, so the name is what is read.
+- A [Field](/docs/components/field/) labels the one control it is given. Around a NumberField, write the `<label>` yourself with `for` and give the Input the `id`.

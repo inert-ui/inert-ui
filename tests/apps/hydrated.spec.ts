@@ -279,3 +279,24 @@ test("a Details says when it opens and when it closes", async ({ page }) => {
   await page.getByText("More about this").click();
   await expect(page.locator("#disclosed")).toHaveText("false");
 });
+
+test("a Rating says its score as it is set, and a NumberField's buttons point at its input", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await hydrated(page);
+  const rating = page.getByRole("slider", { name: "Stars" });
+  await expect(page.locator("#stars")).toHaveText("4");
+  await rating.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page.locator("#stars")).toHaveText("5");
+  await page.keyboard.press("Home");
+  await expect(page.locator("#stars")).toHaveText("0");
+
+  // The id is one the field made up, and both buttons carry it after hydration.
+  const id = (await page.getByLabel("Places", { exact: true }).getAttribute("id")) ?? "";
+  expect(id).not.toBe("");
+  for (const name of ["One place fewer", "One place more"]) {
+    await expect(page.locator(`button[commandfor="${id}"]`, { hasText: name })).toHaveCount(1);
+  }
+});

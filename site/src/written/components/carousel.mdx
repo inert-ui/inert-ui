@@ -1,0 +1,63 @@
+Slides side by side that scroll sideways and stop on a slide. It is a box that scrolls, with [scroll snap](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll_snap), so the browser does the moving: a swipe, a wheel or trackpad, the scrollbar, and the arrow keys once it has focus.
+
+Each thing inside is a slide. It never moves by itself.
+
+## Basic example
+
+```example Carousel, Card
+<Carousel aria-label="Plans">
+  <Card inTitle="Starter" inDescription="1,000 messages a month." />
+  <Card inTitle="Pro" inDescription="20,000 messages a month." />
+  <Card inTitle="Scale" inDescription="As many as you send." />
+</Carousel>
+```
+
+## Examples
+
+### Several at once
+
+`inShow` is how many slides are seen at once: `2`, `3` or `4`. The slides share the width and the gaps between them.
+
+```example Carousel, AspectRatio
+<Carousel inShow="3" aria-label="Photos">
+  <AspectRatio inRatio="4/3">…</AspectRatio>
+  <AspectRatio inRatio="4/3">…</AspectRatio>
+  <AspectRatio inRatio="4/3">…</AspectRatio>
+  <AspectRatio inRatio="4/3">…</AspectRatio>
+</Carousel>
+```
+
+`--in-carousel-show` takes any number, such as `1.2` to show a part of the next slide.
+
+### Each slide its own width
+
+`inShow="auto"` leaves every slide the width it has. Use it for a row of things of different widths that may not fit, such as filters.
+
+```example Carousel, Badge
+<Carousel inShow="auto" aria-label="Topics">
+  <Badge>Deliverability</Badge>
+  <Badge>Segments</Badge>
+  <Badge>Templates</Badge>
+</Carousel>
+```
+
+### The gap
+
+`--in-carousel-gap` is the space between two slides.
+
+### Buttons and dots
+
+There are none. A button that scrolls a box needs script, or the `::scroll-button()` and `::scroll-marker` parts of CSS, which are not in every browser yet. The scrollbar is kept thin and in the library's colours so that a mouse can still reach every slide.
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Tab | Moves focus to the carousel, then to what is inside it. |
+| Left and Right arrow | Scroll to the slide before or after. |
+
+## Accessibility
+
+- It has `role="region"` and `tabindex="0"`, so it can take focus and the keyboard can scroll it. Name it with `aria-label`.
+- Every slide is in the page, whether it is seen or not. A screen reader reads them all in order.
+- With reduced motion the browser jumps to a slide and does not glide.

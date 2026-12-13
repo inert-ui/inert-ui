@@ -13,13 +13,14 @@
 import {
   code,
   dataAttribute,
+  type Description,
   headNames,
   headParts,
   headSuffix,
-  isVoid,
-  stylesheets,
-  type Description,
   type Inner,
+  isVoid,
+  NUMERIC,
+  stylesheets,
 } from "../components/describe.ts";
 
 /** React calls the native `input` event `onChange`, and warns about a `value` without one. */
@@ -46,7 +47,14 @@ const NEEDS_CLIENT =
 const BOOLEAN = new Set(["open"]);
 
 /** HTML attribute names that JSX spells differently. */
-const JSX_NAME: Record<string, string> = { for: "htmlFor", class: "className" };
+const JSX_NAME: Record<string, string> = {
+  for: "htmlFor",
+  class: "className",
+  maxlength: "maxLength",
+  inputmode: "inputMode",
+  autocomplete: "autoComplete",
+  tabindex: "tabIndex",
+};
 const jsxName = (name: string): string => JSX_NAME[name] ?? name;
 
 const doc = (text: string, indent = ""): string => `${indent}/** inert-ui: ${text} */\n`;
@@ -220,7 +228,11 @@ export function react(d: Description): string {
   const attributes = [
     ...Object.entries(d.attrs ?? {}).map(([name, value]) =>
       // React drops a boolean attribute it knows when it is given an empty string.
-      value === "" && BOOLEAN.has(name) ? name : `${jsxName(name)}=${literal(value)}`,
+      value === "" && BOOLEAN.has(name)
+        ? name
+        : NUMERIC.has(name)
+          ? `${jsxName(name)}={${value}}`
+          : `${jsxName(name)}=${literal(value)}`,
     ),
     "{...rest}",
     ...(pointedAt.length ? [`id={${pointedAt.join(" || ")} ? target : id}`] : []),

@@ -1,0 +1,126 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  Things inside things: folders and files, sections and pages. A list of
+  lists, where a branch is a `<details>` that opens and closes by itself and
+  a leaf is a link, a button or plain text.
+
+  It is not announced as a tree. That role promises arrow keys, and the
+  browser gives a `<details>` none without script. Tab and Enter work.
+*/
+@layer inert.components {
+  :where(.in-tree, .in-tree ul) {
+    display: grid;
+    gap: calc(var(--in-space) * 0.5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  :where(.in-tree) {
+    color: var(--in-fg);
+    font-family: var(--in-font);
+    font-size: var(--in-text);
+    line-height: var(--in-leading);
+  }
+
+  /* What is inside a branch is set in, under a line that starts below its chevron. */
+  :where(.in-tree ul) {
+    margin-block-start: calc(var(--in-space) * 0.5);
+    margin-inline-start: calc(var(--in-space) * 2 + var(--in-tree-indent, var(--in-icon)) / 2);
+    padding-inline-start: calc(var(--in-tree-indent, var(--in-icon)) / 2);
+    border-inline-start: var(--in-border-width) solid var(--in-border);
+  }
+
+  /* A row: the summary of a branch, or a leaf. */
+  :where(.in-tree :is(summary, li > a, li > button, li > span)) {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--in-space) * 1.5);
+    min-block-size: calc(var(--in-control) * 0.8);
+    padding-inline: calc(var(--in-space) * 2);
+    border: 0;
+    border-radius: var(--in-radius);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    transition: background-color var(--in-duration-slow, calc(var(--in-duration) * 2.5))
+      var(--in-ease);
+  }
+
+  :where(.in-tree li > button) {
+    inline-size: 100%;
+  }
+
+  /* A leaf has no chevron, and its text starts where a branch's does. */
+  :where(.in-tree :is(li > a, li > button, li > span)) {
+    padding-inline-start: calc(var(--in-space) * 3.5 + var(--in-tree-indent, var(--in-icon)));
+  }
+
+  :where(.in-tree :is(summary, li > a, li > button)) {
+    cursor: pointer;
+  }
+
+  :where(.in-tree :is(summary, li > a, li > button):hover) {
+    background-color: color-mix(in oklab, var(--in-fill), var(--in-fg) var(--in-hover-mix));
+    transition-duration: var(--in-duration);
+  }
+
+  :where(.in-tree :is(summary, li > a, li > button):focus-visible) {
+    outline: var(--in-ring-width) solid var(--in-ring);
+    outline-offset: calc(var(--in-ring-width) * -1);
+  }
+
+  /* The page you are on, or the thing that is picked. */
+  :where(.in-tree :is(a, button)[aria-current]) {
+    background-color: var(--in-fill);
+    font-weight: var(--in-weight-strong);
+  }
+
+  :where(.in-tree summary) {
+    font-weight: var(--in-weight-strong);
+    list-style: none;
+  }
+
+  :where(.in-tree summary)::-webkit-details-marker {
+    display: none;
+  }
+
+  /* The chevron: two borders of a small box, in a square as wide as an icon. It turns when the branch opens. */
+  :where(.in-tree summary)::before {
+    content: "";
+    flex: none;
+    box-sizing: border-box;
+    inline-size: 0.45em;
+    block-size: 0.45em;
+    margin-inline: calc((var(--in-tree-indent, var(--in-icon)) - 0.45em) / 2);
+    border: solid var(--in-fg-muted);
+    border-width: 0 calc(var(--in-border-width) * 1.5) calc(var(--in-border-width) * 1.5) 0;
+    rotate: -45deg;
+    transition: rotate
+      calc(var(--in-duration-slow, calc(var(--in-duration) * 2.5)) * var(--in-motion, 1))
+      var(--in-ease);
+  }
+
+  :where(.in-tree:dir(rtl) summary)::before {
+    rotate: 135deg;
+  }
+
+  :where(.in-tree details[open] > summary)::before {
+    rotate: 45deg;
+  }
+
+  @media (pointer: coarse) {
+    :where(.in-tree :is(summary, li > a, li > button, li > span)) {
+      min-block-size: var(--in-hit);
+    }
+  }
+
+  @media (forced-colors: active) {
+    :where(.in-tree :is(a, button)[aria-current]) {
+      text-decoration: underline;
+    }
+  }
+}

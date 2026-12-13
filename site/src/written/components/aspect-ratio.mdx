@@ -1,0 +1,49 @@
+A box that keeps its shape. It is as wide as the room it has and as tall as its ratio says. A picture, a video or a frame inside fills it and is cropped to fit.
+
+The room is kept before the picture loads, so the page does not move when it arrives.
+
+## Basic example
+
+```example AspectRatio
+<AspectRatio inRatio="4/3">
+  <img src="/photos/office.jpg" alt="The office, from the street" />
+</AspectRatio>
+```
+
+## Examples
+
+### Ratios
+
+`inRatio` is width to height: `1/1`, `4/3`, `3/2`, `16/9`, `21/9`, `3/4` or `9/16`. Without it the box is `16/9`.
+
+For any other shape, set `--in-aspect-ratio` and leave `inRatio` out:
+
+```example AspectRatio
+<AspectRatio style={{ "--in-aspect-ratio": "5 / 4" }}>…</AspectRatio>
+--- astro
+<AspectRatio style="--in-aspect-ratio: 5 / 4">…</AspectRatio>
+--- svelte
+<AspectRatio style="--in-aspect-ratio: 5 / 4">…</AspectRatio>
+```
+
+### A video or a map
+
+An `<iframe>` or a `<video>` fills the box the same way.
+
+```tsx
+<AspectRatio>
+  <iframe src="https://example.com/embed/42" title="How to send a campaign" />
+</AspectRatio>
+```
+
+### Showing the whole picture
+
+A picture is cropped to fill the box. `--in-aspect-ratio-fit: contain` shows all of it, with the box's background around it.
+
+### A placeholder
+
+An empty AspectRatio is a grey box of the right shape. It stands in for a picture that has not been chosen yet.
+
+## Accessibility
+
+- The box has no role. A picture inside still needs its `alt`, and a frame its `title`.

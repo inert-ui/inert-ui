@@ -3,15 +3,22 @@
 import type { ReactElement } from "react";
 import {
   Accordion,
+  AspectRatio,
   Button,
   Calendar,
+  Carousel,
   Details,
   Dialog,
   Field,
+  Grid,
   Input,
   MenuItem,
+  NumberField,
   Option,
+  Rating,
   Select,
+  Stack,
+  Step,
   Table,
 } from "../../generated/react/index.ts";
 
@@ -156,4 +163,25 @@ export const bad: ReactElement[] = [
   </Accordion>,
   // @ts-expect-error a form is sent by post or get
   <MenuItem action="/archive" method="put" />,
+  // @ts-expect-error a grid has one to six columns
+  <Grid inCols="7" />,
+  // @ts-expect-error the count is written as HTML writes it, as text
+  <Grid inCols={3} />,
+  // @ts-expect-error a gap is none, sm, lg or xl
+  <Stack inGap="md" />,
+  // @ts-expect-error a stack runs down the page or in a row
+  <Stack inDirection="column" />,
+  // @ts-expect-error a ratio is one of the listed ones; any other is set with the variable
+  <AspectRatio inRatio="5/4" />,
+  // @ts-expect-error a carousel shows 2, 3 or 4 slides, or leaves them their width
+  <Carousel inShow="5" />,
+  // @ts-expect-error a number field is around one control
+  <NumberField inIncrease="More" />,
+  // @ts-expect-error a callback gives the value, not the event
+  <Rating onInValueChange={(event: Event) => event} />,
+  <Step inTitle="Plan" aria-current="step" />,
+  // A variable of the library is set in `style` with no cast.
+  <Grid style={{ "--in-grid-min": "18rem", "--in-gap": 8 }} />,
+  // @ts-expect-error any other custom property is still React's to refuse
+  <Grid style={{ "--brand": "red" }} />,
 ];

@@ -7,10 +7,12 @@ import {
   Details,
   Dialog,
   Field,
+  Grid,
   Input,
   MenuItem,
   Option,
   Select,
+  Stack,
   Table,
 } from "../../generated/solid/index.ts";
 
@@ -94,4 +96,10 @@ export const bad: (() => JSX.Element)[] = [
   ),
   // @ts-expect-error a form is sent by post or get
   () => <MenuItem action="/archive" method="put" />,
+  // @ts-expect-error a grid has one to six columns
+  () => <Grid inCols="7" />,
+  // @ts-expect-error a gap is none, sm, lg or xl
+  () => <Stack inGap="md" />,
+  // A variable of the library is set in `style` with no cast.
+  () => <Grid style={{ "--in-grid-min": "18rem" }} />,
 ];
