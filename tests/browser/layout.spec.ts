@@ -81,6 +81,19 @@ test("data-min=none keeps the count of columns on any screen", async ({ page }) 
   await expect(page.locator("#grid-fixed")).toHaveCSS("align-items", "center");
 });
 
+test("a grid is as wide as its place, also where a block would shrink to what it holds", async ({
+  page,
+}) => {
+  await page.goto("/layout");
+  // The stack around it starts its things at the start, so a plain block would be as narrow as a badge.
+  const [stack, grid] = await Promise.all([
+    box(page.locator("#stack-start")),
+    box(page.locator("#grid-in-start")),
+  ]);
+  expect(Math.abs(grid.width - stack.width)).toBeLessThan(1);
+  expect(await firstRow(page.locator("#grid-in-start"))).toBe(3);
+});
+
 test("a stack spaces its things by its gap alone, and a row puts them side by side", async ({
   page,
 }) => {

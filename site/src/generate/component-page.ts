@@ -189,9 +189,14 @@ function prints(d: Description): string[][] {
 
 /** The variables that belong to these components, each with what is used when it is not set. */
 function variables(css: string, own: readonly string[]): string[][] {
-  const names = [...new Set([...css.matchAll(/var\((--in-[a-z0-9-]+)/g)].map((m) => m[1] ?? ""))];
+  const names = [
+    ...new Set([...css.matchAll(/var\(\s*(--in-[a-z0-9-]+)/g)].map((m) => m[1] ?? "")),
+  ];
+  // A value a stylesheet registers is its own working value, not one to set.
+  const working = new Set([...css.matchAll(/@property\s+(--in-[a-z0-9-]+)/g)].map((m) => m[1]));
   return names
-    .filter((name) => own.some((o) => name.startsWith(`--in-${o}-`)))
+    .filter((name) => !working.has(name))
+    .filter((name) => own.some((o) => name === `--in-${o}` || name.startsWith(`--in-${o}-`)))
     .map((name) => {
       // `var(--in-button-radius, var(--in-radius))`: the second is the default.
       const fallback = FALLBACKS.get(name);
