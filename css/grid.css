@@ -46,6 +46,12 @@
     );
 
     display: grid;
+    /*
+      As wide as its place. Left to itself in a flex row, or in a column that
+      does not stretch, a grid is as wide as what it holds, and one whose
+      columns come from its width would be a single column there.
+    */
+    inline-size: 100%;
     gap: var(--in-grid-space);
     grid-template-columns: repeat(
       auto-fit,

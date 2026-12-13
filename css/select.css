@@ -20,6 +20,16 @@
     );
   }
 
+  /*
+    A select is pressed like a button, and gives as one does. Where the list
+    is the browser's own to style, it opens as the press begins, in the top
+    layer, so it does not shrink with the control. A press on an option is not
+    a press on the select.
+  */
+  :where(.in-select:active:not(:disabled, [multiple], [size])) {
+    scale: calc(1 - var(--in-press, 0.03) * var(--in-motion, 1));
+  }
+
   /* The same invalid look as an Input: after the person has tried, or when the server says so. */
   :where(.in-select:user-invalid, .in-select[aria-invalid="true"]) {
     border-color: var(--in-danger);

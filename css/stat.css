@@ -73,11 +73,106 @@
     clip-path: polygon(0 0, 100% 0, 50% 100%);
   }
 
+  /*
+    An icon for what is counted. It is beside the label and the number, on a
+    tinted tile. `data-position` moves it and `data-variant` changes the tile.
+  */
+  :where(.in-stat:has(> .in-stat-icon)) {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: calc(var(--in-space) * 3);
+    align-items: center;
+  }
+
+  :where(.in-stat:has(> .in-stat-icon) > *) {
+    grid-column: 1 / -1;
+  }
+
+  :where(.in-stat:has(> .in-stat-icon) > .in-stat-header) {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  :where(.in-stat-icon) {
+    display: grid;
+    grid-row: 1;
+    grid-column: 1;
+    place-items: center;
+    inline-size: var(--in-stat-icon-size, var(--in-control));
+    block-size: var(--in-stat-icon-size, var(--in-control));
+    border: var(--in-border-width) solid transparent;
+    border-radius: var(--in-stat-icon-radius, var(--in-radius));
+    background-color: color-mix(
+      in oklab,
+      var(--in-stat-icon-tone, var(--in-accent)),
+      var(--in-surface) 88%
+    );
+    color: var(--in-stat-icon-tone, var(--in-accent));
+  }
+
+  /* The drawing is a share of the tile, so one variable sizes both. */
+  :where(.in-stat-icon > svg) {
+    inline-size: calc(var(--in-stat-icon-size, var(--in-control)) * 0.5);
+    block-size: calc(var(--in-stat-icon-size, var(--in-control)) * 0.5);
+  }
+
+  :where(.in-stat-icon[data-variant="solid"]) {
+    background-color: var(--in-stat-icon-tone, var(--in-accent));
+    color: var(--in-accent-fg);
+  }
+
+  :where(.in-stat-icon[data-variant="outline"]) {
+    border-color: var(--in-border);
+    background-color: transparent;
+  }
+
+  /* No tile: the drawing alone, as large as the tile was. */
+  :where(.in-stat-icon[data-variant="plain"]) {
+    background-color: transparent;
+  }
+
+  :where(.in-stat-icon[data-variant="plain"] > svg) {
+    inline-size: var(--in-stat-icon-size, var(--in-control));
+    block-size: var(--in-stat-icon-size, var(--in-control));
+  }
+
+  /* At the far side, level with the label: the usual place on a dashboard. */
+  :where(.in-stat:has(> .in-stat-icon[data-position="end"])) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+
+  :where(.in-stat:has(> .in-stat-icon[data-position="end"]) > .in-stat-header) {
+    grid-column: 1;
+  }
+
+  :where(.in-stat-icon[data-position="end"]) {
+    grid-column: 2;
+  }
+
+  /* Over the label, on a row of its own. */
+  :where(.in-stat:has(> .in-stat-icon[data-position="top"])) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :where(.in-stat:has(> .in-stat-icon[data-position="top"]) > .in-stat-header) {
+    grid-row: 2;
+    grid-column: 1;
+  }
+
+  :where(.in-stat-icon[data-position="top"]) {
+    justify-self: start;
+  }
+
   /* Forced colours drop backgrounds, and the arrow is one. It is drawn in the text's colour there. */
   @media (forced-colors: active) {
     :where(.in-stat-change[data-trend])::before {
       background-color: CanvasText;
       forced-color-adjust: none;
+    }
+
+    /* The tile is a background too. Its edge is drawn in its place. */
+    :where(.in-stat-icon:not([data-variant="plain"])) {
+      border-color: CanvasText;
     }
   }
 }

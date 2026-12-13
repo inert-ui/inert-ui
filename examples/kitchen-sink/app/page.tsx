@@ -59,6 +59,7 @@ import {
   Stack,
   Stat,
   StatChange,
+  StatIcon,
   Step,
   Steps,
   Switch,
@@ -289,6 +290,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
           <Grid inCols="3">
             <Card>
               <Stat inLabel="On the list" inValue={everyone.length.toLocaleString("en")}>
+                <StatIcon inPosition="end">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z" />
+                  </svg>
+                </StatIcon>
                 <p>
                   <StatChange inTrend="up">{everyone.filter((s) => s.active).length}</StatChange>{" "}
                   read the last message

@@ -80,6 +80,7 @@ const PARTS = new Set([
   "TabPanel",
   "InputGroupText",
   "StatChange",
+  "StatIcon",
   "TimelineItem",
   "Step",
   "ChatBubble",

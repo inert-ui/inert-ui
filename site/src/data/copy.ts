@@ -57,8 +57,16 @@ export const hero = {
   headline: "An HTML-first interactive UI",
   // The end of the headline, in a quieter colour.
   tagline: "for server-rendered apps.",
+  // The README's opening, so the two say the same thing.
   sentence:
-    "Interactivity where you thought you needed JS. Dialogs, tabs, toasts and selects run on modern HTML and stay server components. Good defaults, 40 CSS variables to make them yours, callbacks when your app needs them.",
+    "A UI library rebuilt from first principles, with server and agentic context in mind. Dialogs, dropdowns, popovers and selects open, close and submit on modern HTML and the browser's API. No JS by default.",
+  // What it is at its core, in one line under the buttons: the README's list, a few words each.
+  points: [
+    { label: "Server-first" },
+    { label: "Opt-in JS", href: "/docs/commands/" },
+    { label: "Adapts to your DESIGN.md", href: "/docs/styling/" },
+    { label: "For humans and agents", href: "/docs/agents/" },
+  ] as { label: string; href?: string }[],
   // The title of the table beside it.
   facts: "In short",
   install: "npm i inert-ui",

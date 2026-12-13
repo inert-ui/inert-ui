@@ -88,6 +88,8 @@ Tried on 13 Dec 2026 in Chrome for Testing 158, on the fixtures. WebKit and Fire
 - A range input whose track has a mask is still drawn by its thumb: the thumb's border image paints the filled colour to its left and the empty one to its right, through the mask.
 - `text-align: center` does not centre what is inside a file input, so a dropzone's button is at the start.
 - `1ch` in a registered length is the element's own, so an OtpField's cells follow its font.
+- `interest-delay-start` is supported, and `normal` is half a second: a Tooltip opens that long after the pointer arrives. Chromium only, as `interestfor` is.
+- A select with `appearance: base-select` opens as a press begins, not as it ends. It matches `:active` while the button is held, and does not while an option is pressed.
 
 ## Select
 

@@ -16,6 +16,7 @@ Each of these cost a red build or a wrong component. Read before you repeat one.
 - **A hidden radio or checkbox of no size.** A tab's radio that was `inline-size: 0` could not be clicked by a test or found by a finger on a screen reader. It covers its label instead, at `opacity: 0`.
 - **A percentage height inside a `<meter>`.** Chrome drew the value at half height. The track is given the meter's height again.
 - **A variant that set a token.** `data-gap="xl"` on a Stack set `--in-stack-gap`, and every Stack inside inherited it. A variant sets the property, or a working value registered as not inherited.
+- **A grid whose columns come from its width, in a flex row.** There it is as wide as what it holds, which is one column. The docs page showed the Grid that way. It has `inline-size: 100%`.
 - **A flex row that cannot shrink, in a grid.** A Navbar's buttons made it as wide as all of them, and the grid column it sat in grew past the screen with the whole page in it. The bar has `min-inline-size: 0` and scrolls itself.
 - **Two rules of an app's own stylesheet in the wrong order.** A rule that hid something on a phone came after the media query that showed it on a desk, and won. Write the narrow case inside its own media query.
 - **`var()` with a fallback as a whole colour stop, beside a second image.** `css/no-invalid-properties` cannot read it. A working value registered with `@property` needs no fallback.

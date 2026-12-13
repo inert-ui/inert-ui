@@ -16,6 +16,7 @@ import {
   SidebarGroup,
   Stat,
   StatChange,
+  StatIcon,
   Step,
   Steps,
   TimelineItem,
@@ -39,6 +40,17 @@ test("Grid prints its attributes from its props", () => {
 
 test("Stat, TimelineItem, Step and ChatBubble print their headers from props", () => {
   const html = fixture("content");
+  expect(html).toContain(
+    render(() => (
+      <Stat id="stat-icon-top" inLabel="Subscribers" inValue="12,480">
+        <StatIcon inVariant="outline" inPosition="top">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z" />
+          </svg>
+        </StatIcon>
+      </Stat>
+    )),
+  );
   expect(html).toContain(
     render(() => (
       <Stat id="stat" inLabel="Subscribers" inValue="12,480">

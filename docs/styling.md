@@ -32,7 +32,7 @@ Derived, not tokens: hover and pressed shades (`color-mix()`), small and large c
 2. **Optional tokens**, read with a fallback where they are used and declared nowhere. They cost nothing until someone sets one.
    - A **role token** is read by several components: `--in-overlay` is the ground of everything that floats and falls back to `--in-surface`; `--in-info` falls back to `--in-accent`; `--in-heading-font` to `--in-font`.
    - A **component token** belongs to one: `border-radius: var(--in-button-radius, var(--in-radius))`. This covers "pill buttons, square inputs".
-3. **Plain CSS** for structural differences, such as underline-only inputs. It always wins, because the library sits in a cascade layer with zero-specificity selectors. The docs say we avoid it: a rule of your own does not follow the tokens.
+3. **Plain CSS** for structural differences, such as underline-only inputs. It always wins, because the library sits in a cascade layer with zero-specificity selectors. The docs say to prefer a variable where one fits: a value derived from the tokens changes with them, and a rule of your own stays as written.
 
 Structure is not a variable. The docs must say so plainly.
 
