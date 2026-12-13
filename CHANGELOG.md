@@ -4,7 +4,9 @@ Until 1.0, a minor version may break. Each breaking change is marked.
 
 ## Unreleased
 
-- **Dialog, changed:** below 48rem (768 px) a dialog is a sheet against the bottom edge of the screen, as wide as the screen. A Drawer is as it was.
+- **Dialog and Drawer, changed:** below 48rem (768 px) both are a sheet against the bottom edge of the screen, as wide as the screen, whatever side a Drawer has. A sheet is at most three quarters of the screen tall: its content scrolls and its footer stays in view. `--in-sheet-height` sets the height, and a Drawer at the bottom follows it on a wide screen too.
+
+- **Fields on a touch screen:** the text of an Input, a Textarea and a Select is never smaller than `--in-text-lg`, 16 px by default, so iOS does not zoom the page when one takes focus.
 
 ## 0.1.1-alpha.0
 

@@ -481,7 +481,7 @@ No framework: one stylesheet, then markup. Each block works as pasted. Ids are y
     <label class="in-choice"><input class="in-checkbox" type="checkbox" name="active"> Active only</label>
   </div>
   <footer class="in-dialog-footer">
-    <form method="dialog"><button class="in-button" type="submit">Close</button></form>
+    <form method="dialog"><button class="in-button" type="submit" autofocus>Close</button></form>
   </footer>
   <button class="in-dialog-close" type="button" commandfor="filters" command="close" aria-label="Close"></button>
 </dialog>

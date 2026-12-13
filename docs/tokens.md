@@ -20,6 +20,7 @@ Read by more than one component.
 | `--in-motion` | How much things move. `0` turns movement off and keeps the fades; reduced motion sets it to `0` on every component. | `1` | button, checkbox, details, dialog, drawer, mark, meter, multiselect, popover, radio, segmented, select, switch, tabs, toast, toggle, tooltip |
 | `--in-overlay` | The ground of everything that floats over the page: Popover, Menu, Tooltip, the Select's list, Dialog, Toast. | `var(--in-surface)` | dialog, popover, select, toast, tooltip |
 | `--in-press` | How far a pressed control shrinks, as a share of its size. `0` for none. | `0.03` | button, dialog, mark, toast, toggle |
+| `--in-sheet-height` | How tall a sheet may be: a Dialog or a Drawer on a narrow screen, and a Drawer at the bottom. Past it the content scrolls. | `75dvb` | dialog, drawer |
 
 ## Component tokens
 

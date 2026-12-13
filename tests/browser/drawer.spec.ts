@@ -113,3 +113,34 @@ test.describe("with motion", () => {
     expect(await closed(page, "#share")).toBe("0px 100%");
   });
 });
+
+test.describe("on a narrow screen", () => {
+  test.use({ viewport: { width: 390, height: 780 } });
+
+  for (const [name, button, id] of [
+    ["at the end", "#open-filters", "#filters"],
+    ["at the start", "#open-nav", "#nav"],
+    ["at the bottom", "#open-share", "#share"],
+  ] as const) {
+    test(`a drawer ${name} is a sheet against the bottom edge`, async ({ page }) => {
+      await page.locator(button).click();
+      const { rect } = await box(page, id);
+      expect(rect.x).toBe(0);
+      expect(rect.width).toBe(390);
+      expect(rect.y + rect.height).toBe(780);
+      expect(rect.height).toBeLessThanOrEqual(780 * 0.75);
+    });
+  }
+
+  test("--in-sheet-height sets how tall it may be", async ({ page }) => {
+    await page.locator("#open-filters").click();
+    await page.locator("#filters").evaluate((el) => {
+      el.style.setProperty("--in-sheet-height", "50dvb");
+      const filler = document.createElement("div");
+      filler.style.blockSize = "1200px";
+      el.prepend(filler);
+    });
+    const { rect } = await box(page, "#filters");
+    expect(rect.height).toBe(390);
+  });
+});

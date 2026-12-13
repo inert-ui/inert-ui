@@ -273,8 +273,12 @@
     like a handle to drag: the cross, a button in the footer, Esc, and a tap
     outside where the dialog has `closedby="any"` close it, as on a wide screen.
 
+    A sheet is no taller than `--in-sheet-height` of the screen, three quarters
+    unless it is set. Past that what it holds scrolls, and the footer stays in
+    view under it, so the buttons are always there.
+
     A media query cannot read a variable, so the width is written once, here.
-    A Drawer keeps its own edge: its rules are in a later layer.
+    A Drawer becomes the same sheet: its rules are in `drawer.css`.
   */
   @media (width < 48rem) {
     :where(.in-dialog) {
@@ -282,7 +286,7 @@
       margin-inline: 0;
       inline-size: 100%;
       max-inline-size: 100%;
-      max-block-size: calc(100dvb - var(--in-space) * 12);
+      max-block-size: var(--in-sheet-height, 75dvb);
       border-block-end-width: 0;
       border-end-start-radius: 0;
       border-end-end-radius: 0;
@@ -315,6 +319,19 @@
       );
       padding-block-end: calc(
         var(--in-space) * 3 * var(--in-density) + env(safe-area-inset-bottom)
+      );
+    }
+
+    /* With no body the sheet itself scrolls, and its footer stays at the bottom edge. */
+    :where(.in-dialog:not(:has(> .in-dialog-body)) > .in-dialog-footer),
+    :where(.in-dialog:not(:has(> .in-dialog-body)) > form[method="dialog"]) {
+      position: sticky;
+      inset-block-end: calc(
+        (
+            var(--in-dialog-padding, calc(var(--in-space) * 6 * var(--in-density))) +
+              env(safe-area-inset-bottom)
+          ) *
+          -1
       );
     }
 

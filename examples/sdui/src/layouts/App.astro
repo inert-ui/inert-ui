@@ -591,6 +591,13 @@ const usage = SOURCES.usage();
     font-size: var(--in-text-sm);
   }
 
+  /* The editor is a field: on a touch screen it keeps the size the library gives one, so iOS does not zoom. */
+  @media (pointer: coarse) {
+    #json {
+      font-size: var(--in-text-lg);
+    }
+  }
+
   /* As tall as a screen's worth of JSON, and no taller: it scrolls. */
   #json {
     block-size: 26rem;
