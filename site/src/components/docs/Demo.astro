@@ -31,3 +31,9 @@ const html = snippet
 ---
 
 <div class="example not-content" set:html={html} />
+
+<script>
+  // A few components hold a button that is a command, such as the steps of a
+  // NumberField. This is the optional script that answers them.
+  import "inert-ui/commands/auto";
+</script>

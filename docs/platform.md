@@ -70,6 +70,25 @@ Tried on 12 Dec 2026 in Chrome for Testing 158, on the fixtures. WebKit and Fire
 - With scripting on, `showPopover()` and `hidePopover()` called after hydration open and close a popover from React 19, Solid 2 and Svelte 5, and its `toggle` event reports each change.
 - Chrome draws a `<meter>`'s value at half height when its track is `block-size: 100%`. The track is given the meter's height again.
 
+## What the layout primitives and the components of 13 Dec rest on
+
+Checked on **13 Dec 2026**.
+
+| Feature | Used for | Checked how | Without it |
+|---|---|---|---|
+| `@media (scripting)` | A NumberField does not show its step buttons where scripting is off | MDN: Baseline since December 2023 | The buttons are shown, and do nothing without the script |
+| `@property`, not inherited | What a Grid is told is not handed down to a Grid inside it. The working lengths of an OtpField | Baseline since July 2024 (above) | A Grid inside a Grid with `data-cols`, `data-min` or `data-gap` takes the outer one's |
+| Subgrid, `:has()`, `aspect-ratio`, scroll snap, the `lh` unit, `backdrop-filter`, `::file-selector-button`, `mask-image`, `text-wrap: balance`, `fit-content()` | DescriptionList, Steps, AspectRatio, Carousel, Timeline, Navbar, FileInput, Rating, Prose | `css/use-baseline`, set to "newly available", accepts each | |
+| `::scroll-button()`, `::scroll-marker` | Not used. A Carousel has no buttons or dots | Limited availability (above) | |
+
+Tried on 13 Dec 2026 in Chrome for Testing 158, on the fixtures. WebKit and Firefox run the same tests in CI.
+
+- With scripting disabled, `(scripting: none)` matches and a NumberField's buttons are not shown.
+- A scroll container with mandatory scroll snap that has focus moves one slide for one press of an arrow key.
+- A range input whose track has a mask is still drawn by its thumb: the thumb's border image paints the filled colour to its left and the empty one to its right, through the mask.
+- `text-align: center` does not centre what is inside a file input, so a dropzone's button is at the start.
+- `1ch` in a registered length is the element's own, so an OtpField's cells follow its font.
+
 ## Select
 
 **Single select, fully styled.** Supported, with the native select as automatic fallback.

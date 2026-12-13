@@ -1,7 +1,8 @@
 /*
   The app's own layout: a side with the pages, a bar across the top, the list,
   and a rail beside it. It reads the library's variables, so a theme that
-  changes them changes this page with it. No component is restyled here.
+  changes them changes this page with it. Where a component is fitted to its
+  place, it is by setting a variable of its own.
 */
 :root {
   color-scheme: light dark;
@@ -75,8 +76,9 @@ h2 {
     overflow: auto;
   }
 
-  .side nav {
-    flex-direction: column;
+  /* With room, the links are in the side. Along the bottom is for a phone. */
+  .in-bottom-nav {
+    display: none;
   }
 
   /* The plan sits at the foot of the side. */
@@ -94,45 +96,59 @@ h2 {
   text-decoration: none;
 }
 
-.side nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--in-space);
+/*
+  The Sidebar is the side's own list here. The side already has the room, the
+  ground and the edge, so the Sidebar's are taken away: by its variables, and
+  by a line each for the two it has none for, which wins because the library's
+  rules weigh nothing.
+  On a narrow screen it is not shown, and the BottomNav has the same links.
+*/
+.side .in-sidebar {
+  --in-sidebar-width: 100%;
+  --in-sidebar-bg: transparent;
+  /* The side is on the fill colour already, so the page you are on is on the surface. */
+  --in-sidebar-current: var(--in-surface);
+
+  padding: 0;
+  border: 0;
 }
 
-.side nav a {
-  padding: calc(var(--in-space) * 1.5) calc(var(--in-space) * 3);
-  border-radius: var(--in-radius);
-  color: var(--in-fg-muted);
-  text-decoration: none;
+@media (width < 56rem) {
+  .side .in-sidebar {
+    display: none;
+  }
 }
 
-.side nav a:hover,
-.side nav [aria-current="page"] {
-  background: var(--in-surface);
-  color: var(--in-fg);
-}
-
-.side nav [aria-current="page"] {
-  box-shadow: var(--in-shadow-sm);
-  font-weight: var(--in-weight-strong);
-}
-
-.side a:focus-visible {
+.brand:focus-visible {
   outline: var(--in-ring-width) solid var(--in-ring);
   outline-offset: var(--in-ring-offset);
 }
 
-/* The bar across the top: where this page is, and help. */
+/* The bar across the top: about this example, and help. Its ends line up with the page under it. */
 .top {
-  padding: calc(var(--in-space) * 2) calc(var(--in-space) * 6);
-  border-block-end: var(--in-border-width) solid var(--in-border);
-  background: var(--in-surface);
+  --in-navbar-padding: calc(var(--in-space) * 6);
+}
+
+/* The foot of the screen. */
+.foot {
+  padding-block: calc(var(--in-space) * 4);
+  border-block-start: var(--in-border-width) solid var(--in-border);
+}
+
+.foot .in-container {
+  --in-container-padding: calc(var(--in-space) * 6);
+}
+
+/* A template's name, in the middle of its box. */
+.template {
+  display: grid;
+  place-items: center;
+  color: var(--in-fg-muted);
 }
 
 .screen {
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto 1fr auto;
   min-inline-size: 0;
 }
 

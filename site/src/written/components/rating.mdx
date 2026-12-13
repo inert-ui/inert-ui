@@ -1,0 +1,73 @@
+A score out of a few stars. It is the native range input, drawn as stars. The browser owns all of it: a click or a drag sets the score, the arrow keys move it, and a form sends the number.
+
+Being a range, it can do two things that a row of radio buttons cannot: go back to no stars, and take half stars.
+
+## Basic example
+
+```example Rating
+<Rating name="score" defaultValue="4" aria-label="Score" />
+--- solid
+<Rating name="score" value="4" aria-label="Score" />
+--- astro
+<Rating name="score" value="4" aria-label="Score" />
+--- svelte
+<Rating name="score" value="4" aria-label="Score" />
+```
+
+## Examples
+
+### How many stars
+
+`max` is how many stars there are: `3` to `10`. Without it there are five.
+
+```example Rating
+<Rating max="10" name="score" aria-label="Score out of ten" />
+```
+
+### Half stars
+
+`step="0.5"`.
+
+```example Rating
+<Rating step="0.5" defaultValue="2.5" name="score" aria-label="Score" />
+--- solid
+<Rating step="0.5" value="2.5" name="score" aria-label="Score" />
+--- astro
+<Rating step="0.5" value="2.5" name="score" aria-label="Score" />
+--- svelte
+<Rating step="0.5" value="2.5" name="score" aria-label="Score" />
+```
+
+### A score that only shows
+
+`disabled` shows a score that cannot be changed, dimmed. A disabled input is not sent with its form and is skipped by the Tab key, so say the score in text beside it.
+
+### Reading the score in the browser
+
+`onInValueChange` is called with the score, as a string, while it is being set. It is available in React, Solid and Svelte. In React it needs a client component.
+
+### Another shape, colour or size
+
+`--in-rating-on` is the colour of a filled star and `--in-rating-off` of an empty one. `--in-rating-size` is the size of a star. `--in-rating-shape` is the shape itself, as a mask image: any picture with a clear background.
+
+```css
+.likes {
+  --in-rating-on: var(--in-danger);
+  --in-rating-shape: url("/heart.svg");
+}
+```
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Right and Up arrow | One step more. |
+| Left and Down arrow | One step fewer. |
+| Home | No stars. |
+| End | Every star. |
+
+## Accessibility
+
+- It is announced as a slider with its value, as the ARIA practices guide's rating slider is. Name it with `aria-label`, and say the scale in the name where it is not five: "Score out of ten".
+- Hovering does not preview a score. The stars show the value the input has.
+- In forced colours the stars are not drawn. The browser shows its own slider.

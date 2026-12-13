@@ -1,0 +1,40 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  The first link on a page, for someone using a keyboard: it jumps past the
+  navigation to the content. It is off the top of the screen until it has
+  focus, and then it is the first thing anyone sees.
+*/
+@layer inert.components {
+  :where(.in-skip-link) {
+    position: fixed;
+    inset-block-start: calc(var(--in-space) * 2);
+    inset-inline-start: calc(var(--in-space) * 2);
+    z-index: 10;
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--in-control);
+    padding-inline: calc(var(--in-space) * 4 * var(--in-density));
+    border-radius: var(--in-radius);
+    background-color: var(--in-fg);
+    color: var(--in-bg);
+    box-shadow: var(--in-shadow);
+    font-family: var(--in-font);
+    font-size: var(--in-text);
+    font-weight: var(--in-weight-strong);
+    line-height: var(--in-leading);
+    text-decoration: none;
+    transition: translate calc(var(--in-duration) * var(--in-motion, 1)) var(--in-ease);
+  }
+
+  :where(.in-skip-link:focus-visible) {
+    outline: var(--in-ring-width) solid var(--in-ring);
+    outline-offset: var(--in-ring-offset);
+  }
+
+  /* Shown is the resting state. Without focus it is moved off the top, where it can still take focus. */
+  :where(.in-skip-link:not(:focus, :focus-visible)) {
+    box-shadow: none;
+    translate: 0 calc(-100% - var(--in-space) * 4);
+  }
+}

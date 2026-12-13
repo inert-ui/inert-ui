@@ -1,0 +1,156 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  Equal columns that fit the room there is, with no breakpoints. A column is
+  never narrower than `--in-grid-min`: when the next one would be, it drops to
+  a new row, down to one column on a phone.
+
+  `data-cols` is the most columns there may be. A track is the larger of the
+  minimum and its share of the row, so three columns stay three until a third
+  of the row is narrower than the minimum.
+
+  Without `data-cols` the columns that are there stretch to fill the row. With
+  it the row keeps its count, and a short last row leaves room at its end.
+*/
+@layer inert.components {
+  /*
+    What a grid works with: the most columns, the narrowest one, and the gap.
+    Each is taken from its token, or from an attribute. They are registered so
+    that they are not inherited: a grid inside a grid starts from the tokens
+    again, not from what the outer one was told.
+  */
+  @property --in-grid-count {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 12;
+  }
+
+  @property --in-grid-floor {
+    syntax: "<length-percentage>";
+    inherits: false;
+    initial-value: 0%;
+  }
+
+  @property --in-grid-space {
+    syntax: "<length-percentage>";
+    inherits: false;
+    initial-value: 0%;
+  }
+
+  :where(.in-grid) {
+    --in-grid-count: var(--in-grid-cols, 12);
+    --in-grid-floor: var(--in-grid-min, calc(var(--in-measure) * 0.4));
+    --in-grid-space: var(
+      --in-grid-gap,
+      var(--in-gap, calc(var(--in-space) * 4 * var(--in-density)))
+    );
+
+    display: grid;
+    gap: var(--in-grid-space);
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(
+        min(
+          100%,
+          max(
+            var(--in-grid-floor),
+            (100% - (var(--in-grid-count) - 1) * var(--in-grid-space)) / var(--in-grid-count)
+          )
+        ),
+        1fr
+      )
+    );
+  }
+
+  :where(.in-grid[data-cols]) {
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(
+        min(
+          100%,
+          max(
+            var(--in-grid-floor),
+            (100% - (var(--in-grid-count) - 1) * var(--in-grid-space)) / var(--in-grid-count)
+          )
+        ),
+        1fr
+      )
+    );
+  }
+
+  /* What is inside may be wider than its column, such as a long word or a table. It shrinks, not the grid. */
+  :where(.in-grid > *) {
+    min-inline-size: 0;
+  }
+
+  /* One thing across every column, however many there are. */
+  :where(.in-grid > [data-span="full"]) {
+    grid-column: 1 / -1;
+  }
+
+  :where(.in-grid[data-cols="1"]) {
+    --in-grid-count: 1;
+  }
+
+  :where(.in-grid[data-cols="2"]) {
+    --in-grid-count: 2;
+  }
+
+  :where(.in-grid[data-cols="3"]) {
+    --in-grid-count: 3;
+  }
+
+  :where(.in-grid[data-cols="4"]) {
+    --in-grid-count: 4;
+  }
+
+  :where(.in-grid[data-cols="5"]) {
+    --in-grid-count: 5;
+  }
+
+  :where(.in-grid[data-cols="6"]) {
+    --in-grid-count: 6;
+  }
+
+  /* The narrowest a column may be. `none` never drops a column: the count is fixed. */
+  :where(.in-grid[data-min="none"]) {
+    --in-grid-floor: 0%;
+  }
+
+  :where(.in-grid[data-min="sm"]) {
+    --in-grid-floor: calc(var(--in-measure) * 0.2);
+  }
+
+  :where(.in-grid[data-min="lg"]) {
+    --in-grid-floor: calc(var(--in-measure) * 0.6);
+  }
+
+  :where(.in-grid[data-gap="none"]) {
+    --in-grid-space: 0%;
+  }
+
+  :where(.in-grid[data-gap="sm"]) {
+    --in-grid-space: calc(var(--in-gap, calc(var(--in-space) * 4 * var(--in-density))) * 0.5);
+  }
+
+  :where(.in-grid[data-gap="lg"]) {
+    --in-grid-space: calc(var(--in-gap, calc(var(--in-space) * 4 * var(--in-density))) * 1.5);
+  }
+
+  :where(.in-grid[data-gap="xl"]) {
+    --in-grid-space: calc(var(--in-gap, calc(var(--in-space) * 4 * var(--in-density))) * 2);
+  }
+
+  /* Things in a row are as tall as the tallest unless this says otherwise. */
+  :where(.in-grid[data-align="start"]) {
+    align-items: start;
+  }
+
+  :where(.in-grid[data-align="center"]) {
+    align-items: center;
+  }
+
+  :where(.in-grid[data-align="end"]) {
+    align-items: end;
+  }
+}

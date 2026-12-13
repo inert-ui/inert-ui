@@ -2,21 +2,30 @@
 import {
   Accordion,
   Alert,
+  AspectRatio,
   Avatar,
   Badge,
+  BottomNav,
   Breadcrumb,
   Button,
   ButtonGroup,
   Calendar,
   Card,
+  Carousel,
+  Chat,
+  ChatBubble,
   Checkbox,
   ConfirmDialog,
+  Container,
   DatePicker,
+  DescriptionList,
   Dialog,
   DialogBody,
   DialogFooter,
   Drawer,
   Empty,
+  FileInput,
+  Grid,
   HoverCard,
   Input,
   InputGroup,
@@ -27,28 +36,44 @@ import {
   MenuItem,
   MenuLink,
   Meter,
+  Navbar,
+  NumberField,
   Option,
+  OtpField,
   Pagination,
   Popover,
   Progress,
+  Prose,
+  Rating,
   ScrollArea,
   Segment,
   Segmented,
   Select,
   Separator,
+  Sidebar,
+  SidebarGroup,
   Skeleton,
+  SkipLink,
   Slider,
   Spinner,
+  Stack,
+  Stat,
+  StatChange,
+  Step,
+  Steps,
   Switch,
   Tab,
   Table,
   TableScroll,
   TabPanel,
   Tabs,
+  Timeline,
+  TimelineItem,
   Toast,
   Toaster,
   Toggle,
   Tooltip,
+  Tree,
 } from "inert-ui/react";
 import { removeEveryone, removeSelected, startAgain } from "./actions";
 import { AddForm } from "./add-form";
@@ -101,23 +126,32 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
     .filter((s) => !since || s.joined >= since)
     .filter((s) => s.messages >= least)
     .sort((a, b) => a.name.localeCompare(b.name) * (descending ? -1 : 1));
-  const sent = all().reduce((sum, s) => sum + s.messages, 0);
+  const everyone = all();
+  const sent = everyone.reduce((sum, s) => sum + s.messages, 0);
 
   return (
     <div className="app">
+      {/* The first thing the Tab key reaches. It is off the screen until then. */}
+      <SkipLink href="#main">Skip to the list</SkipLink>
+
       {/* The side of the app: where you are, and how much of the plan is used. */}
       <aside className="side">
         <a className="brand" href="/">
           Letters
         </a>
-        <nav aria-label="Main">
-          <a href="/" aria-current="page">
-            Subscribers
-          </a>
-          <a href="#newsletters">Newsletters</a>
-          <a href="#segments">Segments</a>
-          <a href="#settings">Settings</a>
-        </nav>
+        {/* On a phone the same four links are along the bottom, in a BottomNav. */}
+        <Sidebar aria-label="Main">
+          <SidebarGroup inLabel="Audience">
+            <a href="/" aria-current="page">
+              Subscribers
+            </a>
+            <a href="#segments">Segments</a>
+          </SidebarGroup>
+          <SidebarGroup inLabel="Messages">
+            <a href="#newsletters">Newsletters</a>
+            <a href="#settings">Settings</a>
+          </SidebarGroup>
+        </Sidebar>
         <Card inTitle="Pro plan" inDescription="20,000 messages a month, 5 seats.">
           <Progress value={sent} max={20000} aria-label="Messages sent this month" />
           <p className="muted">{sent.toLocaleString("en")} of 20,000 messages sent this month.</p>
@@ -132,23 +166,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
       </aside>
 
       <div className="screen">
-        <header className="top row">
-          {/* The last item is this page. The two in the middle open from a menu. */}
-          <Breadcrumb
-            inItems={[
-              { content: "Home", href: "/" },
-              {
-                collapsed: [
-                  { content: "Workspace", href: "/" },
-                  { content: "Audience", href: "/" },
-                ],
-              },
-              { content: "Lists", href: "/" },
-              "Subscribers",
-            ]}
-          />
-
-          <span className="push" />
+        {/* One row at any width: the links take the room that is left, and scroll when there is none. */}
+        <Navbar className="top">
+          <nav aria-label="About this example">
+            <a href="https://inertui.dev/docs/kitchen-sink/">About this screen</a>
+            <a href="https://github.com/inert-ui/inert-ui/tree/main/examples/kitchen-sink">
+              Source
+            </a>
+          </nav>
 
           {/* The shortest Calendar: this month, no arrows and no form. Picking a
               day ticks its radio in the page, and nothing is sent or reloaded. */}
@@ -184,9 +209,44 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
               </Item>
             </DialogBody>
           </Drawer>
-        </header>
 
-        <main>
+          {/* A conversation. The last bubble is someone still writing. */}
+          <Drawer
+            closedby="any"
+            inTrigger={<Button inVariant="ghost">Team chat</Button>}
+            inTitle="Team chat"
+            inDescription="Nothing here is sent. It shows the bubbles."
+          >
+            <DialogBody>
+              <Chat>
+                <ChatBubble inAuthor="Marta" inTime="10:42">
+                  <p>Did the weekly digest go out?</p>
+                </ChatBubble>
+                <ChatBubble inSide="end" aria-label="You">
+                  <p>It did, at nine. {sent.toLocaleString("en")} messages so far this month.</p>
+                </ChatBubble>
+                <ChatBubble inVariant="typing" role="status" aria-label="Marta is writing" />
+              </Chat>
+            </DialogBody>
+          </Drawer>
+        </Navbar>
+
+        <main id="main" tabIndex={-1}>
+          {/* The last item is this page. The two in the middle open from a menu. */}
+          <Breadcrumb
+            inItems={[
+              { content: "Home", href: "/" },
+              {
+                collapsed: [
+                  { content: "Workspace", href: "/" },
+                  { content: "Audience", href: "/" },
+                ],
+              },
+              { content: "Lists", href: "/" },
+              "Subscribers",
+            ]}
+          />
+
           <header className="row">
             <h1>Subscribers</h1>
             <span className="push" />
@@ -224,6 +284,33 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
               </DialogFooter>
             </Dialog>
           </header>
+
+          {/* Three across with room, fewer without: the Grid drops a column when one would be too narrow. */}
+          <Grid inCols="3">
+            <Card>
+              <Stat inLabel="On the list" inValue={everyone.length.toLocaleString("en")}>
+                <p>
+                  <StatChange inTrend="up">{everyone.filter((s) => s.active).length}</StatChange>{" "}
+                  read the last message
+                </p>
+              </Stat>
+            </Card>
+            <Card>
+              <Stat inLabel="Messages this month" inValue={sent.toLocaleString("en")}>
+                <p>of 20,000 in the plan</p>
+              </Stat>
+            </Card>
+            <Card>
+              <Stat
+                inLabel="Not reading"
+                inValue={everyone.filter((s) => !s.active).length.toLocaleString("en")}
+              >
+                <p>
+                  <StatChange inTrend="down">0</StatChange> fewer than last month
+                </p>
+              </Stat>
+            </Card>
+          </Grid>
 
           <Alert inTitle="The list is kept in the server's memory">
             <p>It starts again when the server does, or from Start again in the Options menu.</p>
@@ -384,7 +471,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
                     <Tab
                       name="tab"
                       value="sending"
-                      defaultChecked={one(query, "tab") !== "activity"}
+                      defaultChecked={!["activity", "sign-in"].includes(one(query, "tab"))}
                       inLabel="Sending"
                     />
                     <TabPanel>
@@ -398,6 +485,19 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
                           />
                           <InputGroupText>@letters.example</InputGroupText>
                         </InputGroup>
+                        {/* Its step buttons are commands, which need the optional script. This
+                            app loads none, so it leaves them out and the browser's arrows stay. */}
+                        <NumberField>
+                          <Input
+                            type="number"
+                            name="limit"
+                            aria-label="Messages a day, at most"
+                            defaultValue={one(query, "limit") || "500"}
+                            min="100"
+                            max="2000"
+                            step="100"
+                          />
+                        </NumberField>
                         {/* One of a few: a radio group, with a thumb that slides to the one picked. */}
                         <Segmented aria-label="How often">
                           <Segment
@@ -445,10 +545,32 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
                     <TabPanel>
                       {/* The browser's own scrolling. The edges fade while there is more past them. */}
                       <ScrollArea tabIndex={0} role="region" aria-label="Activity">
-                        {ACTIVITY.map(([what, when]) => (
-                          <Item key={what} inTitle={what} inDescription={when} />
-                        ))}
+                        <Timeline>
+                          {ACTIVITY.map(([what, when], index) => (
+                            <TimelineItem
+                              key={what}
+                              inTitle={what}
+                              inTime={when}
+                              inVariant={index === 0 ? "success" : undefined}
+                            />
+                          ))}
+                        </Timeline>
                       </ScrollArea>
+                    </TabPanel>
+                    <Tab
+                      name="tab"
+                      value="sign-in"
+                      defaultChecked={one(query, "tab") === "sign-in"}
+                      inLabel="Sign-in"
+                    />
+                    <TabPanel>
+                      <Stack inAlign="start">
+                        <p className="muted">
+                          The code from your authenticator app. It is one input, drawn as six cells.
+                        </p>
+                        <OtpField name="code" aria-label="Sign-in code" />
+                        <Button type="submit">Check the code</Button>
+                      </Stack>
                     </TabPanel>
                   </Tabs>
                 </form>
@@ -496,8 +618,19 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
 
             {/* Beside the list: what goes out next, and who is on the team. */}
             <aside className="rail">
-              <section>
+              <section id="newsletters">
                 <h2>Next newsletter</h2>
+                {/* Names and their values, lined up. */}
+                <DescriptionList>
+                  <div>
+                    <dt>Subject</dt>
+                    <dd>The December digest</dd>
+                  </div>
+                  <div>
+                    <dt>To</dt>
+                    <dd>Everyone on the list</dd>
+                  </div>
+                </DescriptionList>
                 {/* A radio for each day, so the date is a plain form field. The arrows
             are links to the month before and after. */}
                 <form className="row" action="/">
@@ -510,6 +643,88 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
                     required
                   />
                   <Button type="submit">Schedule</Button>
+                </form>
+              </section>
+
+              <section>
+                <h2>Getting started</h2>
+                {/* Only the current step is marked. The stylesheet draws the ones before it as done. */}
+                <Steps inOrientation="vertical">
+                  <Step inTitle="Import a list" inDescription="A CSV file is enough." />
+                  <Step
+                    inTitle="Write the first message"
+                    inDescription="Start from a template."
+                    aria-current="step"
+                  />
+                  <Step inTitle="Send it" inDescription="Now, or on a day you pick." />
+                </Steps>
+              </section>
+
+              <section>
+                <h2>Templates</h2>
+                {/* Two at a time, and the rest a swipe away. Each box keeps its shape. */}
+                <Carousel inShow="2" aria-label="Templates">
+                  {["Digest", "Welcome", "Offer", "Receipt"].map((name) => (
+                    <AspectRatio key={name} inRatio="4/3" className="template">
+                      {name}
+                    </AspectRatio>
+                  ))}
+                </Carousel>
+              </section>
+
+              <section id="segments">
+                <h2>Segments</h2>
+                {/* A list of lists. A branch is a <details>, so it opens by itself. */}
+                <Tree aria-label="Segments">
+                  <li>
+                    <details open>
+                      <summary>Everyone</summary>
+                      <ul>
+                        <li>
+                          <a href="/?active=1">Reading</a>
+                        </li>
+                        <li>
+                          <details>
+                            <summary>By plan</summary>
+                            <ul>
+                              {Object.entries(PLANS).map(([plan, name]) => (
+                                <li key={plan}>
+                                  <a href={`/?plan=${plan}`}>The {name} plan</a>
+                                </li>
+                              ))}
+                            </ul>
+                          </details>
+                        </li>
+                      </ul>
+                    </details>
+                  </li>
+                </Tree>
+              </section>
+
+              <section id="import">
+                <h2>Import a list</h2>
+                {/* The native file input. A file dropped anywhere on it is taken. */}
+                <form action="/">
+                  <FileInput
+                    inVariant="dropzone"
+                    name="list"
+                    accept=".csv"
+                    aria-label="A CSV file of addresses"
+                  />
+                  <Button type="submit">Import</Button>
+                </form>
+              </section>
+
+              <section>
+                <h2>How is it going?</h2>
+                {/* A range input drawn as stars. The form sends the number. */}
+                <form action="/">
+                  <Rating
+                    name="score"
+                    defaultValue={one(query, "score") || "4"}
+                    aria-label="Your score, out of five"
+                  />
+                  <Button type="submit">Send the score</Button>
                 </form>
               </section>
 
@@ -545,7 +760,30 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
             </aside>
           </div>
         </main>
+
+        <footer className="foot">
+          <Container inSize="full">
+            {/* Plain elements, styled as text. The variable makes it small print. */}
+            <Prose style={{ "--in-prose-size": "var(--in-text-sm)", "--in-prose-width": "none" }}>
+              <p>
+                Every <a href="https://inertui.dev/docs/components/">inert-ui component</a> on one
+                screen. The page is a Server Component, and <code>app/</code> holds no client
+                component.
+              </p>
+            </Prose>
+          </Container>
+        </footer>
       </div>
+
+      {/* The same four places as the Sidebar, where a thumb reaches. Shown on a narrow screen only. */}
+      <BottomNav aria-label="Main">
+        <a href="/" aria-current="page">
+          Subscribers
+        </a>
+        <a href="#segments">Segments</a>
+        <a href="#newsletters">Newsletters</a>
+        <a href="#settings">Settings</a>
+      </BottomNav>
 
       {/* What the last action did. The server prints each toast open, and its
           button closes it with no script. */}

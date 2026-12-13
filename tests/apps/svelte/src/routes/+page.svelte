@@ -10,8 +10,10 @@
     Menu,
     MenuItem,
     MenuLink,
+    NumberField,
     Option,
     Popover,
+    Rating,
     Select,
     Switch,
     Tab,
@@ -31,6 +33,7 @@
   let notice = $state(false);
   let hint = $state(false);
   let tab = $state("one");
+  let stars = $state("4");
   let more = $state(false);
   let late = $state(false);
   let leaving = $state(false);
@@ -173,12 +176,21 @@
     <TabPanel>Second panel</TabPanel>
   </Tabs>
 
+  <!-- A range input drawn as stars: its callback gets the value as it is set. -->
+  <Rating value="4" aria-label="Stars" onInValueChange={(value) => (stars = value)} />
+
+  <!-- The field prints the two buttons and points them at the input it holds. -->
+  <NumberField inDecrease="One place fewer" inIncrease="One place more">
+    <Input type="number" value="2" min="1" aria-label="Places" />
+  </NumberField>
+
   <Details inSummary="More about this" onInOpenChange={(open) => (more = open)}>
     <p>The rest.</p>
   </Details>
 
   <output id="hint">{String(hint)}</output>
   <output id="tab">{tab}</output>
+  <output id="stars">{stars}</output>
   <output id="disclosed">{String(more)}</output>
   <output id="notice">{String(notice)}</output>
   <output id="name">{name}</output>

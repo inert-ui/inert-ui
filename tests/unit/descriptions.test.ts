@@ -79,6 +79,11 @@ const PARTS = new Set([
   "TableScroll",
   "TabPanel",
   "InputGroupText",
+  "StatChange",
+  "TimelineItem",
+  "Step",
+  "ChatBubble",
+  "SidebarGroup",
 ]);
 
 test("every component but a part links to the spec of what it prints", () => {

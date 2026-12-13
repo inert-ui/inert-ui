@@ -1,0 +1,56 @@
+A code of a few digits, such as the one sent in a text message, with each digit drawn in its own cell.
+
+It is one input, not one for each digit. So pasting a code works, a phone can offer the code from the message it just received, and a screen reader hears one field. The cells are drawn by the stylesheet: the digits are spaced to sit one in each.
+
+## Basic example
+
+```example OtpField
+<OtpField name="code" required aria-label="Verification code" />
+```
+
+It prints `inputmode="numeric"`, so a phone shows its number keys, and `autocomplete="one-time-code"`, so the phone can offer the code.
+
+## Examples
+
+### How many digits
+
+`maxlength` is how many cells are drawn: `4` to `8`. Without it there are six.
+
+```example OtpField
+<OtpField maxLength={4} name="pin" aria-label="PIN" />
+--- solid
+<OtpField maxlength="4" name="pin" aria-label="PIN" />
+--- astro
+<OtpField maxlength="4" name="pin" aria-label="PIN" />
+--- svelte
+<OtpField maxlength={4} name="pin" aria-label="PIN" />
+```
+
+### Letters as well as digits
+
+The defaults are for digits. For a code with letters, change the two attributes that say so:
+
+```tsx
+<OtpField inputMode="text" pattern="[A-Z0-9]*" name="code" aria-label="Recovery code" />
+```
+
+### Reading the code as it is typed
+
+`onInValueChange` is called with the code typed so far. It is available in React, Solid and Svelte. In React it needs a client component.
+
+```tsx
+<OtpField name="code" aria-label="Verification code" onInValueChange={setCode} />
+```
+
+A form sends the code with no script.
+
+### The size of the cells
+
+`--in-otp-field-size` is the width and height of a cell, `--in-otp-field-gap` the space between two, and `--in-otp-field-bg` their colour.
+
+## Accessibility
+
+- It is a native text input. Name it with a label or `aria-label`.
+- Focus is shown as a line under the cells, in the colour of the focus ring. An outline would be cut off with the room the input keeps for its caret.
+- The caret is at the next digit, but no single cell is highlighted: CSS cannot tell where the caret is.
+- In forced colours the cells are not drawn. It is a plain field with its digits spaced.

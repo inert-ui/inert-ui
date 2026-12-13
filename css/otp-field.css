@@ -1,0 +1,147 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  A code of a few digits, each in its own cell. It is one input, so pasting,
+  the code a phone offers from a text message, and a screen reader all work
+  as they do in any field. The cells are drawn: the letters are spaced to sit
+  one in each, and a striped background makes the boxes.
+
+  `maxlength` is how many cells there are: 4 to 8, and 6 without it.
+
+  In forced colours the drawing is left out and it is a plain field with its
+  digits spaced.
+*/
+@layer inert.components {
+  :where(.in-otp-field) {
+    font-family: var(--in-font-mono);
+    font-size: calc(var(--in-text-lg) * 1.25);
+    font-weight: var(--in-weight-strong);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.5em;
+    /* A code reads left to right in every language. */
+    direction: ltr;
+  }
+
+  :where(.in-otp-field:disabled) {
+    opacity: var(--in-disabled-opacity);
+    cursor: not-allowed;
+  }
+
+  @media (forced-colors: none) {
+    /*
+      Working lengths, worked out once on the input from its tokens: a
+      cell, a cell with the gap after it, and how far into its cell a letter
+      starts. They are registered so that `1ch` in them is this input's.
+    */
+    @property --in-otp-field-cell {
+      syntax: "<length-percentage>";
+      inherits: false;
+      initial-value: 0%;
+    }
+
+    @property --in-otp-field-pitch {
+      syntax: "<length-percentage>";
+      inherits: false;
+      initial-value: 0%;
+    }
+
+    @property --in-otp-field-inset {
+      syntax: "<length-percentage>";
+      inherits: false;
+      initial-value: 0%;
+    }
+
+    /* How many cells: from `maxlength`, or from the token for a number not listed here. */
+    @property --in-otp-field-count {
+      syntax: "<number>";
+      inherits: false;
+      initial-value: 6;
+    }
+
+    /* The colour of the line under the cells: clear at rest. Registered, so it fades in. */
+    @property --in-otp-field-line {
+      syntax: "<color>";
+      inherits: false;
+      initial-value: transparent;
+    }
+
+    /*
+      A letter is 1ch wide, so the letters are spaced a cell and a gap apart
+      and the first starts half the difference in. The caret after the last
+      letter needs room past the last cell: the input is wider than it looks,
+      the extra is cut off, and a margin gives the room back to what follows.
+    */
+    :where(.in-otp-field) {
+      --in-otp-field-count: var(--in-otp-field-length, 6);
+      --in-otp-field-cell: var(--in-otp-field-size, calc(var(--in-control) * 1.2));
+      --in-otp-field-pitch: calc(
+        var(--in-otp-field-cell) + var(--in-otp-field-gap, calc(var(--in-space) * 1.5))
+      );
+      --in-otp-field-inset: calc((var(--in-otp-field-cell) - 1ch) / 2);
+
+      inline-size: calc(
+        var(--in-otp-field-inset) + var(--in-otp-field-count) * var(--in-otp-field-pitch) +
+          var(--in-otp-field-cell)
+      );
+      block-size: var(--in-otp-field-cell);
+      margin: 0;
+      margin-inline-end: calc((var(--in-otp-field-inset) + var(--in-otp-field-pitch)) * -1);
+      padding: 0;
+      padding-inline-start: var(--in-otp-field-inset);
+      border: 0;
+      border-radius: 0;
+      outline: 0;
+      background-color: transparent;
+      /* A line along the bottom, over a tile that is one cell and one gap wide. */
+      background-image:
+        linear-gradient(var(--in-otp-field-line), var(--in-otp-field-line)),
+        linear-gradient(
+          to right,
+          var(--in-otp-field-bg, var(--in-fill)) var(--in-otp-field-cell),
+          transparent var(--in-otp-field-cell)
+        );
+      background-repeat: no-repeat, repeat-x;
+      background-position:
+        0 100%,
+        0 0;
+      background-size:
+        100% var(--in-ring-width),
+        var(--in-otp-field-pitch) 100%;
+      clip-path: inset(
+        0 calc(var(--in-otp-field-inset) + var(--in-otp-field-pitch)) 0 0 round var(--in-radius)
+      );
+      color: var(--in-fg);
+      letter-spacing: calc(var(--in-otp-field-pitch) - 1ch);
+      caret-color: var(--in-accent);
+      transition: --in-otp-field-line var(--in-duration-slow, calc(var(--in-duration) * 2.5))
+        var(--in-ease);
+    }
+
+    :where(.in-otp-field[maxlength="4"]) {
+      --in-otp-field-count: 4;
+    }
+
+    :where(.in-otp-field[maxlength="5"]) {
+      --in-otp-field-count: 5;
+    }
+
+    :where(.in-otp-field[maxlength="7"]) {
+      --in-otp-field-count: 7;
+    }
+
+    :where(.in-otp-field[maxlength="8"]) {
+      --in-otp-field-count: 8;
+    }
+
+    /* The cut hides an outline, so focus is a line under the cells in the ring's colour. */
+    :where(.in-otp-field:focus-visible) {
+      --in-otp-field-line: var(--in-ring);
+
+      transition-duration: var(--in-duration);
+    }
+
+    :where(.in-otp-field:user-invalid, .in-otp-field[aria-invalid="true"]) {
+      --in-otp-field-line: var(--in-danger);
+    }
+  }
+}

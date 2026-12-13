@@ -1,0 +1,57 @@
+One number that matters, with what it counts over it and, under it, how it moved. The digits are all one width, so the number does not shift when it changes.
+
+A Stat has no box of its own. Put it in a [Card](/docs/components/card/), and several in a [Grid](/docs/components/grid/).
+
+## Basic example
+
+```example Stat, StatChange
+<Stat inLabel="Subscribers" inValue="12,480">
+  <p>
+    <StatChange inTrend="up">4.2%</StatChange> since last month
+  </p>
+</Stat>
+```
+
+## Examples
+
+### Several in a row
+
+A Grid keeps three across where there is room, and drops to two and then one where there is not.
+
+```example Grid, Card, Stat, StatChange
+<Grid inCols="3">
+  <Card>
+    <Stat inLabel="Subscribers" inValue="12,480">
+      <p>
+        <StatChange inTrend="up">4.2%</StatChange> since last month
+      </p>
+    </Stat>
+  </Card>
+  <Card>
+    <Stat inLabel="Open rate" inValue="61%" />
+  </Card>
+  <Card>
+    <Stat inLabel="Unsubscribed" inValue="38" />
+  </Card>
+</Grid>
+```
+
+### When up is the bad news
+
+`inTrend` is the way the arrow points. `up` is drawn in the colour of success and `down` in the colour of danger. For a number where more is worse, such as people who left, swap the two colours where that Stat is:
+
+```css
+.churn {
+  --in-stat-up: var(--in-danger);
+  --in-stat-down: var(--in-success);
+}
+```
+
+### A larger number
+
+`--in-stat-size` sets the size of the number.
+
+## Accessibility
+
+- The arrow is drawn and is not read out, and the colour is not either. Say the direction in the words beside it: "4.2% more than last month".
+- The label comes before the number in the markup, so a screen reader says what is counted first.

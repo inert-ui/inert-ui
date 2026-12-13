@@ -1,0 +1,92 @@
+---
+import {
+  Badge,
+  Card,
+  Carousel,
+  ChatBubble,
+  Grid,
+  Input,
+  NumberField,
+  OtpField,
+  Rating,
+  SidebarGroup,
+  Stat,
+  StatChange,
+  Step,
+  Steps,
+  TimelineItem,
+} from "../../../generated/astro/index.ts";
+---
+
+<test-case name="grid">
+  <Grid inCols="4" inMin="none" inGap="sm" inAlign="center" id="grid-fixed">
+    <Badge>One</Badge>
+    <Badge>Two</Badge>
+    <Badge>Three</Badge>
+    <Badge>Four</Badge>
+  </Grid>
+</test-case>
+<test-case name="stat">
+  <Stat id="stat" inLabel="Subscribers" inValue="12,480">
+    <p>
+      <StatChange inTrend="up" id="stat-up">
+        4.2%
+      </StatChange>{" "}
+      since last month
+    </p>
+  </Stat>
+</test-case>
+<test-case name="timeline-item">
+  <TimelineItem inVariant="success" id="event-sent" inTitle="Campaign sent" inTime="Today, 09:00">
+    <p>1,204 subscribers got it.</p>
+  </TimelineItem>
+</test-case>
+<test-case name="steps">
+  <Steps id="steps">
+    <Step id="step-account" inTitle="Account" />
+    <Step aria-current="step" id="step-plan" inTitle="Plan" />
+    <Step id="step-payment" inTitle="Payment" />
+  </Steps>
+</test-case>
+<test-case name="chat-bubble">
+  <ChatBubble id="bubble-theirs" inAuthor="Anna" inTime="10:42">
+    <p>Did the digest go out?</p>
+  </ChatBubble>
+</test-case>
+<test-case name="sidebar-group">
+  <SidebarGroup id="side-audience" inLabel="Audience">
+    <a href="#sidebar" aria-current="page" id="side-subscribers">
+      Subscribers
+    </a>
+    <a href="#sidebar" id="side-segments">
+      Segments
+    </a>
+  </SidebarGroup>
+</test-case>
+<test-case name="carousel">
+  <Carousel aria-label="Plans" id="carousel">
+    <Card id="slide-1">
+      <p>Starter: 1,000 messages a month.</p>
+    </Card>
+    <Card id="slide-2">
+      <p>Pro: 20,000 messages a month.</p>
+    </Card>
+    <Card id="slide-3">
+      <p>Scale: as many as you send.</p>
+    </Card>
+  </Carousel>
+</test-case>
+<test-case name="otp">
+  <OtpField name="code" required aria-label="Verification code" id="code" />
+</test-case>
+<test-case name="otp-four">
+  <OtpField maxlength="4" name="pin" value="48" aria-label="PIN" id="pin" />
+</test-case>
+<test-case name="rating">
+  <Rating value="4" name="score" aria-label="Score" id="score" />
+</test-case>
+<test-case name="number-field">
+  <NumberField id="seats-field" inDecrease="One seat fewer" inIncrease="One seat more">
+    <Input type="number" id="seats" name="seats" value="2" min="1" max="10" aria-label="Seats" />
+  </NumberField>
+</test-case>

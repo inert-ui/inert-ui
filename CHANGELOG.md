@@ -4,6 +4,13 @@ Until 1.0, a minor version may break. Each breaking change is marked.
 
 ## Unreleased
 
+- **Layout, four primitives:** Grid, Stack, Container and AspectRatio. A Grid has no breakpoints: a column is never narrower than `--in-grid-min` and drops to the next row when it would be, and `inCols` is the most columns there may be. `data-span="full"` lays one thing across them all. `--in-gap` is one variable for the gap of every Grid and Stack, and `inGap` is a share of it.
+- **Sixteen more components:** Stat, DescriptionList, Timeline, Steps, Prose, Carousel and Chat; SkipLink, Navbar, Sidebar, Tree and BottomNav; FileInput, NumberField, OtpField and Rating. Each works with JavaScript disabled. A Rating is a range input drawn as stars, an OtpField is one input drawn as cells, and a Steps marks only the current step and draws the ones before it as done.
+- **NumberField** prints a button to either side of a number input. The buttons are commands, so they need `inert-ui/commands`; where scripting is off they are not shown and the input keeps the browser's own arrows.
+- **The library's variables are typed in `style`** in React: `style={{ "--in-grid-min": "18rem" }}` needs no cast. Solid already allowed it.
+- **47 more optional variables,** one or more for nearly every new component. `docs/tokens.md` lists all 109.
+- **For whoever works on the library:** a description's default attributes may be numbers (`maxlength`, `tabindex`), and the React template spells `maxLength`, `inputMode`, `autoComplete` and `tabIndex`.
+
 - **Dialog and Drawer, changed:** below 48rem (768 px) both are a sheet against the bottom edge of the screen, as wide as the screen, whatever side a Drawer has. A sheet is at most three quarters of the screen tall: its content scrolls and its footer stays in view. `--in-sheet-height` sets the height, and a Drawer at the bottom follows it on a wide screen too.
 
 - **Sheets:** the buttons in the footer of a sheet are stacked, each as wide as the sheet, with the last one in the markup on top.

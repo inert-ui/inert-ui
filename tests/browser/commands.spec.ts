@@ -107,3 +107,28 @@ test.describe("without the script", () => {
     await expect(page.locator("#seats")).toHaveValue("3");
   });
 });
+
+test("a number field's buttons step its input, and each is named for a screen reader", async ({
+  page,
+}) => {
+  await page.goto("/fields");
+  await page.addScriptTag({ type: "module", content: `${source}\nlisten();` });
+  const seats = page.getByLabel("Seats", { exact: true });
+  const more = page.getByRole("button", { name: "One seat more" });
+  const fewer = page.getByRole("button", { name: "One seat fewer" });
+  // With scripting on the buttons are offered, each as tall as the input and joined to it.
+  await expect(more).toBeVisible();
+  const [input, button] = await Promise.all([seats.boundingBox(), more.boundingBox()]);
+  expect(button?.height).toBe(input?.height);
+  expect(Math.abs((input?.x ?? 0) + (input?.width ?? 0) - (button?.x ?? 0))).toBeLessThanOrEqual(1);
+  await more.click();
+  await expect(seats).toHaveValue("3");
+  await fewer.click();
+  await fewer.click();
+  await expect(seats).toHaveValue("1");
+  // `min` is the input's own, and the command keeps to it.
+  await fewer.click();
+  await expect(seats).toHaveValue("1");
+  await page.locator("#save-seats").click();
+  await expect(page).toHaveURL(/[?&]seats=1(&|$)/);
+});

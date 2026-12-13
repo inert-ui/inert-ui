@@ -15,9 +15,9 @@ What is not built yet, roughly in the order it is likely to come. Nothing here i
 
 Each one needs an issue first. The levels are in [docs/components.md](docs/components.md).
 
-- **Native:** File input, Toggletip, Navbar, Sidebar, Skip link, Description list, Stat, Carousel, Prose for long text.
-- **Enhancements:** `focusgroup` for arrow keys in menus, carousel arrows and dots, `popover="hint"` for tooltips, tabs written as links whose line glides from page to page with a view transition.
-- **Composed:** OTP field, Rating, Tree view, Theme switch, Stepper, expandable rows, chat bubbles.
+- **Enhancements:** `focusgroup` for arrow keys in menus, carousel arrows and dots, `popover="hint"` for tooltips, tabs written as links whose line glides from page to page with a view transition, a span of two or three columns in a Grid once CSS can tell how many there are.
+- **Composed:** Theme switch, Stepper, expandable rows.
+- **As data:** `inItems` on Timeline, Steps, Tree, DescriptionList and Sidebar, as Breadcrumb and Accordion have.
 
 ## Optional JS
 

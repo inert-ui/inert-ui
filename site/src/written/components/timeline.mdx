@@ -1,0 +1,42 @@
+What happened, in order: an ordered list with a dot for each entry and a line that joins them.
+
+## Basic example
+
+```example Timeline, TimelineItem
+<Timeline>
+  <TimelineItem inVariant="success" inTitle="Campaign sent" inTime="Today, 09:00">
+    <p>1,204 subscribers got it.</p>
+  </TimelineItem>
+  <TimelineItem inTitle="Scheduled" inTime="Yesterday" />
+  <TimelineItem inTitle="Draft written" inTime="Monday">
+    <p>By Anna Kowalska.</p>
+  </TimelineItem>
+</Timeline>
+```
+
+## Examples
+
+### The colour of a dot
+
+`inVariant` on a `TimelineItem` is `accent`, `success`, `warning` or `danger`. Without it the dot is grey.
+
+### What an entry holds
+
+`inTitle` is what happened and `inTime` is when, at the end of the title's line. What you write inside comes under them, in muted text: a sentence, a link, a Button.
+
+For a date a program can read, write the `<time>` yourself and leave `inTime` out:
+
+```tsx
+<TimelineItem inTitle="Campaign sent">
+  <time dateTime="2026-12-12T09:00">Today, 09:00</time>
+</TimelineItem>
+```
+
+### The size of the dots
+
+`--in-timeline-dot` is the width of a dot.
+
+## Accessibility
+
+- It is an `<ol>`, so a screen reader says how many entries there are and where it is among them.
+- The colour of a dot is not read out. Say what it means in the title.

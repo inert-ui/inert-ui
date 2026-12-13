@@ -1,0 +1,44 @@
+The bar across the top of a page. Write the name of the site as a link, then the links of the site in a `<nav>`, then whatever goes at the end, such as a Button or an Avatar.
+
+It is always one row. Where the links do not fit, they scroll sideways under a finger, so a phone can reach every link with no menu button and no script.
+
+## Basic example
+
+```example Navbar, Button
+<Navbar>
+  <a href="/">Acme</a>
+  <nav aria-label="Main">
+    <a href="/" aria-current="page">Overview</a>
+    <a href="/subscribers">Subscribers</a>
+    <a href="/campaigns">Campaigns</a>
+  </nav>
+  <Button inSize="sm">Sign out</Button>
+</Navbar>
+```
+
+## Examples
+
+### The page you are on
+
+Give its link `aria-current="page"`. It is drawn on a filled ground, and a screen reader says "current page".
+
+### Staying at the top
+
+`inPosition="sticky"` keeps the bar at the top while the page scrolls under it. The page shows through it a little, blurred. `--in-backdrop-blur` sets how much.
+
+```example Navbar
+<Navbar inPosition="sticky">…</Navbar>
+```
+
+### A menu on a phone
+
+The links scroll, so a menu is not needed. Where you want one anyway, put the same links in a [Drawer](/docs/components/drawer/) and its trigger in the bar. A Drawer opens with no script.
+
+### Its height and colour
+
+`--in-navbar-height` is the least height of the bar, `--in-navbar-padding` the room at its ends and `--in-navbar-bg` its ground.
+
+## Accessibility
+
+- The bar is a `<header>`. The links are in a `<nav>`: name it with `aria-label`, so it can be told from a Sidebar or a Breadcrumb on the same page.
+- The links that scroll out of sight are still in the Tab order, and focus brings one into view.

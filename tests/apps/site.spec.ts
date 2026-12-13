@@ -269,6 +269,8 @@ test.describe("a component page", () => {
   test("every component is on a page, and every prop of its own is shown there", async ({
     page,
   }) => {
+    // One visit for every page: the time it may take grows with their number.
+    test.setTimeout(30_000 + pages.length * 1_000);
     const documented = new Set(pages.flatMap((p) => p.components));
     expect(descriptions.map((d) => d.name).filter((name) => !documented.has(name))).toEqual([]);
     for (const p of pages) {
@@ -311,6 +313,8 @@ test.describe("a component page", () => {
   test("every component page has what a person writes: an example per framework", async ({
     page,
   }) => {
+    // One visit for every page: the time it may take grows with their number.
+    test.setTimeout(30_000 + pages.length * 1_000);
     for (const p of pages) {
       await page.goto(`/docs/components/${p.name}/`);
       const first = page.locator("main starlight-tabs").first();
@@ -512,6 +516,7 @@ test("llms.txt has a title, a summary, and every page of the docs with a link an
     "Frameworks",
     "Components",
     "Forms",
+    "Layout",
     "htmx recipes",
     "Reference",
     "Full text",

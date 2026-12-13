@@ -1,0 +1,76 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  Things one after another with the same space between them: down the page,
+  or with `data-direction="row"` along a line that wraps when it runs out of
+  room. The gap is the only space: what is inside loses its own margins.
+*/
+@layer inert.components {
+  :where(.in-stack) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--in-stack-gap, var(--in-gap, calc(var(--in-space) * 4 * var(--in-density))));
+  }
+
+  :where(.in-stack > *) {
+    min-inline-size: 0;
+    margin-block: 0;
+  }
+
+  /* A row centres what it holds, so a button and the text beside it line up. */
+  :where(.in-stack[data-direction="row"]) {
+    flex-flow: row wrap;
+    align-items: center;
+  }
+
+  /* A size of gap is a share of `--in-gap`. It sets the gap itself, so a stack inside is not given it too. */
+  :where(.in-stack[data-gap="none"]) {
+    gap: 0;
+  }
+
+  :where(.in-stack[data-gap="sm"]) {
+    gap: calc(var(--in-gap, calc(var(--in-space) * 4 * var(--in-density))) * 0.5);
+  }
+
+  :where(.in-stack[data-gap="lg"]) {
+    gap: calc(var(--in-gap, calc(var(--in-space) * 4 * var(--in-density))) * 1.5);
+  }
+
+  :where(.in-stack[data-gap="xl"]) {
+    gap: calc(var(--in-gap, calc(var(--in-space) * 4 * var(--in-density))) * 2);
+  }
+
+  /* Across the direction it runs in. */
+  :where(.in-stack[data-align="start"]) {
+    align-items: start;
+  }
+
+  :where(.in-stack[data-align="center"]) {
+    align-items: center;
+  }
+
+  :where(.in-stack[data-align="end"]) {
+    align-items: end;
+  }
+
+  :where(.in-stack[data-align="stretch"]) {
+    align-items: stretch;
+  }
+
+  :where(.in-stack[data-align="baseline"]) {
+    align-items: baseline;
+  }
+
+  /* Along the direction it runs in. */
+  :where(.in-stack[data-justify="center"]) {
+    justify-content: center;
+  }
+
+  :where(.in-stack[data-justify="end"]) {
+    justify-content: end;
+  }
+
+  :where(.in-stack[data-justify="between"]) {
+    justify-content: space-between;
+  }
+}

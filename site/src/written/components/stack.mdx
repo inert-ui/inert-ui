@@ -1,0 +1,65 @@
+Things one after another with the same space between them. Down the page by default, or side by side with `inDirection="row"`. The gap is the only space: what is inside loses its own margins, so a heading and a paragraph sit a gap apart and no more.
+
+It places what is inside it and draws nothing itself.
+
+## Basic example
+
+```example Stack, Button
+<Stack>
+  <h3>Billing</h3>
+  <p>You are on the Pro plan.</p>
+  <Stack inDirection="row" inGap="sm">
+    <Button inVariant="primary">Change plan</Button>
+    <Button>See invoices</Button>
+  </Stack>
+</Stack>
+```
+
+## Examples
+
+### A row
+
+`inDirection="row"` puts things side by side, centred on each other, so a button and the text beside it line up. A row wraps when it runs out of room, so it is safe on a phone.
+
+### A title at one end and a button at the other
+
+`inJustify="between"` pushes the first and the last thing to the ends. `center` and `end` move them all.
+
+```example Stack, Button
+<Stack inDirection="row" inJustify="between">
+  <strong>Subscribers</strong>
+  <Button>Export</Button>
+</Stack>
+```
+
+### Alignment
+
+`inAlign` places things across the stack's direction: `start`, `center`, `end`, `stretch` or `baseline`. Down the page the default is `stretch`, so a Button in a Stack is as wide as the Stack. `inAlign="start"` keeps each thing its own width.
+
+```example Stack, Button, Input
+<Stack inAlign="start">
+  <Input name="email" type="email" aria-label="Email" />
+  <Button inVariant="primary">Subscribe</Button>
+</Stack>
+```
+
+### The gap
+
+`inGap` is `none`, `sm`, `lg` or `xl`, each a share of `--in-gap`. A Stack inside a Stack starts from `--in-gap` again: the size of the outer one is not handed down.
+
+`--in-stack-gap` sets the gap to any length:
+
+```example Stack
+<Stack style={{ "--in-stack-gap": "0.25rem" }}>…</Stack>
+--- astro
+<Stack style="--in-stack-gap: 0.25rem">…</Stack>
+--- svelte
+<Stack style="--in-stack-gap: 0.25rem">…</Stack>
+```
+
+Set `--in-gap` once and every Stack and [Grid](/docs/components/grid/) follows.
+
+## Accessibility
+
+- A Stack changes where things are shown, never their order.
+- It is a `<div>` and has no role. In plain HTML the class works on any element, such as `<form class="in-stack">`.

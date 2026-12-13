@@ -1,0 +1,138 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  A conversation: messages one under another, the other person's at the start
+  of the line and your own at the end. A bubble is as wide as what it says,
+  up to a width that is still easy to read.
+*/
+@layer inert.components {
+  :where(.in-chat) {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--in-space) * 3 * var(--in-density));
+    color: var(--in-fg);
+    font-family: var(--in-font);
+    font-size: var(--in-text);
+    line-height: var(--in-leading);
+  }
+
+  /* The corner nearest whoever is speaking is the tight one. A clear border keeps its shape in forced colours. */
+  :where(.in-chat-bubble) {
+    display: grid;
+    gap: calc(var(--in-space) * 0.5);
+    align-self: flex-start;
+    inline-size: fit-content;
+    max-inline-size: min(100%, var(--in-chat-width, calc(var(--in-measure) * 0.85)));
+    padding: calc(var(--in-space) * 2.5 * var(--in-density))
+      calc(var(--in-space) * 3.5 * var(--in-density));
+    border: var(--in-border-width) solid transparent;
+    border-radius: var(--in-chat-radius, calc(var(--in-radius-lg) * 1.5));
+    border-end-start-radius: calc(var(--in-radius) / 2);
+    background-color: var(--in-chat-bg, var(--in-fill));
+    color: var(--in-fg);
+    font-family: var(--in-font);
+    font-size: var(--in-text);
+    line-height: var(--in-leading);
+    overflow-wrap: anywhere;
+  }
+
+  :where(.in-chat-bubble > *) {
+    margin-block: 0;
+  }
+
+  /* Your own. */
+  :where(.in-chat-bubble[data-side="end"]) {
+    align-self: flex-end;
+    margin-inline-start: auto;
+    border-end-start-radius: var(--in-chat-radius, calc(var(--in-radius-lg) * 1.5));
+    border-end-end-radius: calc(var(--in-radius) / 2);
+    background-color: var(--in-chat-own, var(--in-accent));
+    color: var(--in-accent-fg);
+  }
+
+  /* Who said it and when, in small text over the message. */
+  :where(.in-chat-header) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: calc(var(--in-space) * 2);
+    font-size: var(--in-text-sm);
+  }
+
+  :where(.in-chat-header > strong) {
+    font-weight: var(--in-weight-strong);
+  }
+
+  :where(.in-chat-header > span) {
+    opacity: 0.7;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Someone is writing: three dots that rise one after another. */
+  :where(.in-chat-bubble[data-variant="typing"])::before {
+    content: "";
+    inline-size: 2.25em;
+    block-size: 1lh;
+    opacity: 0.6;
+    background-image:
+      radial-gradient(circle closest-side, currentColor 85%, transparent),
+      radial-gradient(circle closest-side, currentColor 85%, transparent),
+      radial-gradient(circle closest-side, currentColor 85%, transparent);
+    background-repeat: no-repeat;
+    background-position:
+      0% 50%,
+      50% 50%,
+      100% 50%;
+    background-size: 0.45em 0.45em;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(.in-chat-bubble[data-variant="typing"])::before {
+      animation: in-chat-typing calc(var(--in-duration) * 8) var(--in-ease) infinite;
+    }
+  }
+
+  @keyframes in-chat-typing {
+    0%,
+    60%,
+    100% {
+      background-position:
+        0% 50%,
+        50% 50%,
+        100% 50%;
+    }
+
+    15% {
+      background-position:
+        0% 15%,
+        50% 50%,
+        100% 50%;
+    }
+
+    30% {
+      background-position:
+        0% 50%,
+        50% 15%,
+        100% 50%;
+    }
+
+    45% {
+      background-position:
+        0% 50%,
+        50% 50%,
+        100% 15%;
+    }
+  }
+
+  /* Forced colours drop the dots, which are backgrounds. Three written ones stand in. */
+  @media (forced-colors: active) {
+    :where(.in-chat-bubble[data-variant="typing"])::before {
+      content: "…";
+      inline-size: auto;
+    }
+
+    :where(.in-chat-bubble) {
+      border-color: CanvasText;
+    }
+  }
+}

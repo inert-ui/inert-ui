@@ -11,7 +11,10 @@ test("one import line brought the styles", async ({ page }) => {
   // From tokens.css and button.css, which nothing in the app imports by name.
   await expect(button).toHaveCSS("border-radius", "8px");
   await expect(button).toHaveCSS("min-block-size", "36px");
-  await expect(page.locator(".in-input")).toHaveCSS("min-block-size", "36px");
+  // Every input on the page, the one in the NumberField too.
+  const inputs = await page.locator(".in-input").all();
+  expect(inputs.length).toBeGreaterThan(0);
+  for (const input of inputs) await expect(input).toHaveCSS("min-block-size", "36px");
 });
 
 test("the dialog opens, is named, and its Cancel closes it", async ({ page }) => {

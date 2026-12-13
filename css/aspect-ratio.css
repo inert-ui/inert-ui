@@ -1,0 +1,58 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  A box that keeps its shape: as wide as the room it has, and as tall as its
+  ratio says. A picture, a video or a frame inside fills it and is cropped to
+  fit, so nothing moves when it loads.
+*/
+@layer inert.components {
+  :where(.in-aspect-ratio) {
+    display: block;
+    aspect-ratio: var(--in-aspect-ratio, 16 / 9);
+    overflow: hidden;
+    border-radius: var(--in-aspect-ratio-radius, var(--in-radius));
+    background-color: var(--in-fill);
+  }
+
+  :where(.in-aspect-ratio > :is(img, video, iframe, picture, canvas, svg, embed, object)) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    border: 0;
+    object-fit: var(--in-aspect-ratio-fit, cover);
+  }
+
+  :where(.in-aspect-ratio > picture > img) {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: var(--in-aspect-ratio-fit, cover);
+  }
+
+  :where(.in-aspect-ratio[data-ratio="1/1"]) {
+    aspect-ratio: 1;
+  }
+
+  :where(.in-aspect-ratio[data-ratio="4/3"]) {
+    aspect-ratio: 4 / 3;
+  }
+
+  :where(.in-aspect-ratio[data-ratio="3/2"]) {
+    aspect-ratio: 3 / 2;
+  }
+
+  :where(.in-aspect-ratio[data-ratio="16/9"]) {
+    aspect-ratio: 16 / 9;
+  }
+
+  :where(.in-aspect-ratio[data-ratio="21/9"]) {
+    aspect-ratio: 21 / 9;
+  }
+
+  :where(.in-aspect-ratio[data-ratio="3/4"]) {
+    aspect-ratio: 3 / 4;
+  }
+
+  :where(.in-aspect-ratio[data-ratio="9/16"]) {
+    aspect-ratio: 9 / 16;
+  }
+}

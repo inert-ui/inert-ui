@@ -1,0 +1,107 @@
+Equal columns that fit the room there is. There are no breakpoints to write: a column is never narrower than a minimum, and when the next column would be, it drops to a new row. On a phone that leaves one column.
+
+It places what is inside it and draws nothing itself.
+
+## Basic example
+
+Without `inCols` there are as many columns as fit, and they stretch to fill the row.
+
+```example Grid, Card
+<Grid>
+  <Card inTitle="Starter" />
+  <Card inTitle="Pro" />
+  <Card inTitle="Scale" />
+</Grid>
+```
+
+## Examples
+
+### The most columns
+
+`inCols` is the most columns there may be, `1` to `6`. Three columns stay three until a third of the row is narrower than the minimum. Then there are two, then one. A short last row keeps the width of its columns.
+
+```example Grid, Card
+<Grid inCols="3">
+  <Card inTitle="Starter" />
+  <Card inTitle="Pro" />
+  <Card inTitle="Scale" />
+  <Card inTitle="Enterprise" />
+</Grid>
+```
+
+The count is written as text, as HTML writes it: `inCols="3"`.
+
+### The narrowest column
+
+`inMin` sets how narrow a column may get before it drops: `sm` for small tiles, `lg` for wide content. The default suits a Card.
+
+`inMin="none"` never drops a column. Use it where the count has to hold at any width, such as four small numbers in a row.
+
+```example Grid, Stat
+<Grid inCols="4" inMin="none" inGap="sm">
+  <Stat inLabel="Sent" inValue="1,204" />
+  <Stat inLabel="Opened" inValue="734" />
+  <Stat inLabel="Clicked" inValue="210" />
+  <Stat inLabel="Bounced" inValue="3" />
+</Grid>
+```
+
+For any other width, set `--in-grid-min` on the Grid or on anything around it. In React and Solid the library's variables are typed in `style`.
+
+```example Grid
+<Grid style={{ "--in-grid-min": "18rem" }}>…</Grid>
+--- astro
+<Grid style="--in-grid-min: 18rem">…</Grid>
+--- svelte
+<Grid style="--in-grid-min: 18rem">…</Grid>
+```
+
+### Across every column
+
+`data-span="full"` on anything inside lays it across the whole row, however many columns there are at that width. It is a plain attribute, so it goes on the thing itself and needs no wrapper.
+
+```example Grid, Card
+<Grid inCols="3">
+  <Card inTitle="Starter" />
+  <Card inTitle="Pro" />
+  <Card inTitle="Scale" />
+  <Card data-span="full" inTitle="Every plan has a 30-day trial" />
+</Grid>
+```
+
+There is no span of two or three columns. A grid that drops columns by itself cannot promise that two are there.
+
+### The gap, and one variable for all of them
+
+`inGap` is `none`, `sm`, `lg` or `xl`. Each is a share of `--in-gap`, which is one rem unless it is set. Set `--in-gap` once, on `:root` or on any element, and every Grid and Stack inside follows.
+
+```css
+:root {
+  --in-gap: 1.5rem;
+}
+```
+
+`--in-grid-gap` sets the gap of a Grid alone, to any length.
+
+### Alignment
+
+Things in a row are as tall as the tallest. `inAlign` is `start`, `center` or `end` where they should keep their own height.
+
+### Your own CSS
+
+Every rule of the library has no specificity, so one line of your own wins without `!important`. That is how to do what the props do not: two columns of different widths, for example.
+
+```css
+.page {
+  grid-template-columns: 16rem 1fr;
+}
+```
+
+```tsx
+<Grid className="page">…</Grid>
+```
+
+## Accessibility
+
+- A Grid changes where things are shown, never their order. A screen reader and the Tab key follow the order in the markup.
+- It is a `<div>` and has no role.

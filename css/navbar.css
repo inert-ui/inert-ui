@@ -1,0 +1,116 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  The bar across the top of a page: a name or a logo, the links of the site in
+  a `<nav>`, and whatever comes last at the end. It is always one row. Where
+  the links do not fit, they scroll sideways under a finger, so a phone needs
+  no menu button to reach them.
+
+  The links give way first, down to a third of the bar. If what is around them
+  still does not fit, the bar itself scrolls. It never makes the page wider.
+*/
+@layer inert.components {
+  :where(.in-navbar) {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--in-space) * 4 * var(--in-density));
+    /* In a grid or a flex row it is as wide as its place, not as wide as what it holds. */
+    min-inline-size: 0;
+    min-block-size: var(--in-navbar-height, calc(var(--in-control) * 1.5));
+    padding-inline: var(--in-navbar-padding, calc(var(--in-space) * 4 * var(--in-density)));
+    border-block-end: var(--in-border-width) solid var(--in-border);
+    overflow: auto;
+    overscroll-behavior: contain auto;
+    scrollbar-width: none;
+    background-color: var(--in-navbar-bg, var(--in-surface));
+    color: var(--in-fg);
+    font-family: var(--in-font);
+    font-size: var(--in-text);
+    line-height: var(--in-leading);
+  }
+
+  /* What is not the links keeps its width. */
+  :where(.in-navbar > *) {
+    flex: none;
+  }
+
+  /* The name of the site: a link straight inside the bar. */
+  :where(.in-navbar > a) {
+    display: inline-flex;
+    align-items: center;
+    gap: calc(var(--in-space) * 2);
+    border-radius: calc(var(--in-radius) / 2);
+    color: inherit;
+    font-weight: var(--in-heading-weight, 600);
+    text-decoration: none;
+  }
+
+  /*
+    The links take the room that is left, and scroll when there is not enough.
+    A scroll container clips a focus ring, so it keeps room for one all round
+    and takes the same room back with a margin.
+  */
+  :where(.in-navbar > nav) {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    gap: var(--in-space);
+    min-inline-size: 33%;
+    margin: calc((var(--in-ring-width) + var(--in-ring-offset)) * -1);
+    padding: calc(var(--in-ring-width) + var(--in-ring-offset));
+    overflow: auto;
+    overscroll-behavior: contain auto;
+    scrollbar-width: none;
+  }
+
+  :where(.in-navbar > nav > a) {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    min-block-size: calc(var(--in-control) * 0.85);
+    padding-inline: calc(var(--in-space) * 3 * var(--in-density));
+    border-radius: var(--in-radius);
+    color: var(--in-fg-muted);
+    font-weight: var(--in-weight-strong);
+    text-decoration: none;
+    white-space: nowrap;
+    transition-property: background-color, color;
+    transition-duration: var(--in-duration-slow, calc(var(--in-duration) * 2.5));
+    transition-timing-function: var(--in-ease);
+  }
+
+  :where(.in-navbar > nav > a:is(:hover, :focus-visible)) {
+    color: var(--in-fg);
+    transition-duration: var(--in-duration);
+  }
+
+  :where(.in-navbar > nav > a:hover) {
+    background-color: color-mix(in oklab, var(--in-fill), var(--in-fg) var(--in-hover-mix));
+  }
+
+  /* The page you are on. */
+  :where(.in-navbar > nav > a[aria-current="page"]) {
+    background-color: var(--in-fill);
+    color: var(--in-fg);
+  }
+
+  :where(.in-navbar a:focus-visible) {
+    outline: var(--in-ring-width) solid var(--in-ring);
+    outline-offset: var(--in-ring-offset);
+  }
+
+  /* It stays at the top while the page scrolls under it, and lets the page show through a little. */
+  :where(.in-navbar[data-position="sticky"]) {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 1;
+    background-color: color-mix(in oklab, var(--in-navbar-bg, var(--in-surface)), transparent 15%);
+    backdrop-filter: blur(var(--in-backdrop-blur, calc(var(--in-space) * 2)));
+  }
+
+  @media (forced-colors: active) {
+    :where(.in-navbar > nav > a[aria-current="page"]) {
+      text-decoration: underline;
+    }
+  }
+}

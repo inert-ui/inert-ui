@@ -1,0 +1,161 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  A score out of a few stars. It is a range input, so the browser owns all of
+  it: a click or a drag sets it, the arrow keys move it, it can go back to
+  none, `step="0.5"` gives half stars, and a form sends the number.
+
+  The stars are a mask on the track. As in the Slider, the thumb draws the
+  colours: the filled one to its left and the empty one to its right, as far
+  as the input reaches. The thumb itself is a sliver, narrower than the room
+  between two stars, so the edge between the colours always falls there.
+
+  `max` is how many stars there are: 3 to 10, and 5 without it.
+
+  In forced colours all of it is left out, and the browser draws its slider.
+*/
+@layer inert.components {
+  /* How many stars: from `max`, or from the token for a number not listed here. Not inherited. */
+  @property --in-rating-stars {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 5;
+  }
+
+  :where(.in-rating) {
+    --in-rating-stars: var(--in-rating-count, 5);
+
+    display: inline-block;
+    inline-size: calc(var(--in-rating-size, calc(var(--in-icon) * 1.5)) * var(--in-rating-stars));
+    max-inline-size: 100%;
+    margin: 0;
+    cursor: pointer;
+    vertical-align: middle;
+  }
+
+  :where(.in-rating[max="3"]) {
+    --in-rating-stars: 3;
+  }
+
+  :where(.in-rating[max="4"]) {
+    --in-rating-stars: 4;
+  }
+
+  :where(.in-rating[max="6"]) {
+    --in-rating-stars: 6;
+  }
+
+  :where(.in-rating[max="7"]) {
+    --in-rating-stars: 7;
+  }
+
+  :where(.in-rating[max="8"]) {
+    --in-rating-stars: 8;
+  }
+
+  :where(.in-rating[max="9"]) {
+    --in-rating-stars: 9;
+  }
+
+  :where(.in-rating[max="10"]) {
+    --in-rating-stars: 10;
+  }
+
+  :where(.in-rating:disabled) {
+    opacity: var(--in-disabled-opacity);
+    cursor: not-allowed;
+  }
+
+  :where(.in-rating:focus-visible) {
+    outline: var(--in-ring-width) solid var(--in-ring);
+    outline-offset: var(--in-ring-offset);
+    border-radius: calc(var(--in-radius) / 2);
+  }
+
+  @media (forced-colors: none) {
+    :where(.in-rating) {
+      appearance: none;
+      block-size: var(--in-rating-size, calc(var(--in-icon) * 1.5));
+      overflow: hidden;
+      background: none;
+    }
+
+    :where(.in-rating)::-webkit-slider-runnable-track {
+      block-size: 100%;
+      background: none;
+      mask-image: var(
+        --in-rating-shape,
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.6l2.75 6.05 6.6.72-4.92 4.46 1.36 6.5L12 17.04 6.21 20.33l1.36-6.5L2.65 9.37l6.6-.72z'/%3E%3C/svg%3E")
+      );
+      mask-size: var(--in-rating-size, calc(var(--in-icon) * 1.5)) 100%;
+      mask-repeat: repeat-x;
+    }
+
+    :where(.in-rating)::-webkit-slider-thumb {
+      appearance: none;
+      inline-size: calc(var(--in-rating-size, calc(var(--in-icon) * 1.5)) / 8);
+      block-size: 100%;
+      background-image: linear-gradient(
+        to right,
+        var(--in-rating-on, var(--in-warning)) 50%,
+        var(--in-rating-off, color-mix(in oklab, var(--in-fg-muted), transparent 70%)) 50%
+      );
+      border-image-source: linear-gradient(
+        to right,
+        var(--in-rating-on, var(--in-warning)) 50%,
+        var(--in-rating-off, color-mix(in oklab, var(--in-fg-muted), transparent 70%)) 50%
+      );
+      border-image-slice: 0 1;
+      border-image-width: 0 100vi;
+      border-image-outset: 0 100vi;
+    }
+
+    /* The filled part comes first in reading order. */
+    :where(.in-rating:dir(rtl))::-webkit-slider-thumb {
+      background-image: linear-gradient(
+        to left,
+        var(--in-rating-on, var(--in-warning)) 50%,
+        var(--in-rating-off, color-mix(in oklab, var(--in-fg-muted), transparent 70%)) 50%
+      );
+      border-image-source: linear-gradient(
+        to left,
+        var(--in-rating-on, var(--in-warning)) 50%,
+        var(--in-rating-off, color-mix(in oklab, var(--in-fg-muted), transparent 70%)) 50%
+      );
+    }
+
+    /* Firefox has a part for the filled stretch, so the track and that part are each masked. */
+    :where(.in-rating)::-moz-range-track {
+      block-size: 100%;
+      background-color: var(
+        --in-rating-off,
+        color-mix(in oklab, var(--in-fg-muted), transparent 70%)
+      );
+      mask-image: var(
+        --in-rating-shape,
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.6l2.75 6.05 6.6.72-4.92 4.46 1.36 6.5L12 17.04 6.21 20.33l1.36-6.5L2.65 9.37l6.6-.72z'/%3E%3C/svg%3E")
+      );
+      mask-size: var(--in-rating-size, calc(var(--in-icon) * 1.5)) 100%;
+      mask-repeat: repeat-x;
+    }
+
+    :where(.in-rating)::-moz-range-progress {
+      block-size: 100%;
+      background-color: var(--in-rating-on, var(--in-warning));
+      mask-image: var(
+        --in-rating-shape,
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.6l2.75 6.05 6.6.72-4.92 4.46 1.36 6.5L12 17.04 6.21 20.33l1.36-6.5L2.65 9.37l6.6-.72z'/%3E%3C/svg%3E")
+      );
+      mask-size: var(--in-rating-size, calc(var(--in-icon) * 1.5)) 100%;
+      mask-repeat: repeat-x;
+    }
+
+    :where(.in-rating)::-moz-range-thumb {
+      inline-size: calc(var(--in-rating-size, calc(var(--in-icon) * 1.5)) / 8);
+      block-size: 100%;
+      border: 0;
+      border-radius: 0;
+      background: none;
+    }
+  }
+}

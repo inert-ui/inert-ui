@@ -7,7 +7,7 @@ export interface Group {
   items: { label: string; slug: string }[];
 }
 
-const group = (name: "Components" | "Forms"): Group["items"] =>
+const group = (name: "Components" | "Forms" | "Layout"): Group["items"] =>
   pages
     .filter((page) => page.group === name)
     .map((page) => ({ label: page.title, slug: slug(page) }));
@@ -44,6 +44,7 @@ export const sidebar: Group[] = [
     items: [{ label: "All components", slug: "docs/components" }, ...group("Components")],
   },
   { label: "Forms", items: group("Forms") },
+  { label: "Layout", items: group("Layout") },
   {
     label: "htmx recipes",
     items: [

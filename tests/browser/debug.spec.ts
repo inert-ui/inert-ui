@@ -42,6 +42,11 @@ for (const fixture of [
   "tabs",
   "toast",
   "scroll-area",
+  "layout",
+  "content",
+  "navigation",
+  "fields",
+  "carousel",
   "demo",
   // Every copy-paste block from snippets/, on one page.
   "snippets",

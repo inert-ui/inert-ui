@@ -9,8 +9,10 @@ import {
   Menu,
   MenuItem,
   MenuLink,
+  NumberField,
   Option,
   Popover,
+  Rating,
   Select,
   Switch,
   Tab,
@@ -32,6 +34,7 @@ export function App() {
   const [leaving, setLeaving] = useState(false);
   const [hint, setHint] = useState(false);
   const [tab, setTab] = useState("one");
+  const [stars, setStars] = useState("4");
   const [more, setMore] = useState(false);
   // Open from the start, when the address asks. The server does not know the
   // address here, and prints the same markup either way.
@@ -154,12 +157,21 @@ export function App() {
         <TabPanel>Second panel</TabPanel>
       </Tabs>
 
+      {/* A range input drawn as stars: its callback gets the value as it is set. */}
+      <Rating defaultValue="4" aria-label="Stars" onInValueChange={setStars} />
+
+      {/* The field prints the two buttons and points them at the input it holds. */}
+      <NumberField inDecrease="One place fewer" inIncrease="One place more">
+        <Input type="number" defaultValue="2" min="1" aria-label="Places" />
+      </NumberField>
+
       <Details inSummary="More about this" onInOpenChange={setMore}>
         <p>The rest.</p>
       </Details>
 
       <output id="hint">{String(hint)}</output>
       <output id="tab">{tab}</output>
+      <output id="stars">{stars}</output>
       <output id="disclosed">{String(more)}</output>
       <output id="leaving">{String(leaving)}</output>
       <output id="late">{String(late)}</output>

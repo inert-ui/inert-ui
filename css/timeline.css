@@ -1,0 +1,101 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  What happened, in order: an ordered list with a dot for each entry and a
+  line that joins them. The dot and the line are borders, so they are still
+  there in forced colours.
+*/
+@layer inert.components {
+  :where(.in-timeline) {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    color: var(--in-fg);
+    font-family: var(--in-font);
+    font-size: var(--in-text);
+    line-height: var(--in-leading);
+    list-style: none;
+  }
+
+  :where(.in-timeline-item) {
+    position: relative;
+    display: grid;
+    gap: var(--in-space);
+    padding-block-end: calc(var(--in-space) * 6 * var(--in-density));
+    padding-inline-start: calc(
+      var(--in-timeline-dot, calc(var(--in-space) * 2.5)) + var(--in-space) * 4
+    );
+  }
+
+  :where(.in-timeline-item:last-child) {
+    padding-block-end: 0;
+  }
+
+  :where(.in-timeline-item > *) {
+    margin-block: 0;
+  }
+
+  /* The dot, level with the first line of text. */
+  :where(.in-timeline-item)::before {
+    content: "";
+    position: absolute;
+    inset-block-start: calc((1lh - var(--in-timeline-dot, calc(var(--in-space) * 2.5))) / 2);
+    inset-inline-start: 0;
+    border: calc(var(--in-timeline-dot, calc(var(--in-space) * 2.5)) / 2) solid
+      var(--in-timeline-tone, var(--in-fg-muted));
+    border-radius: 50%;
+  }
+
+  /* The line down to the next dot. It stops short of both. */
+  :where(.in-timeline-item:not(:last-child))::after {
+    content: "";
+    position: absolute;
+    inset-block: calc(
+        (1lh + var(--in-timeline-dot, calc(var(--in-space) * 2.5))) / 2 + var(--in-space)
+      )
+      calc(var(--in-space) - (1lh - var(--in-timeline-dot, calc(var(--in-space) * 2.5))) / 2);
+    inset-inline-start: calc(
+      (var(--in-timeline-dot, calc(var(--in-space) * 2.5)) - var(--in-border-width)) / 2
+    );
+    border-inline-start: var(--in-border-width) solid var(--in-border);
+  }
+
+  /* The title, with when it happened at the end of its line. */
+  :where(.in-timeline-header) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: calc(var(--in-space) * 3);
+  }
+
+  :where(.in-timeline-header > strong) {
+    font-weight: var(--in-weight-strong);
+  }
+
+  :where(.in-timeline-header > span) {
+    color: var(--in-fg-muted);
+    font-size: var(--in-text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where(.in-timeline-item > :not(.in-timeline-header)) {
+    color: var(--in-fg-muted);
+  }
+
+  :where(.in-timeline-item[data-variant="accent"])::before {
+    border-color: var(--in-accent);
+  }
+
+  :where(.in-timeline-item[data-variant="success"])::before {
+    border-color: var(--in-success);
+  }
+
+  :where(.in-timeline-item[data-variant="warning"])::before {
+    border-color: var(--in-warning);
+  }
+
+  :where(.in-timeline-item[data-variant="danger"])::before {
+    border-color: var(--in-danger);
+  }
+}

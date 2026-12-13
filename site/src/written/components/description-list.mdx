@@ -1,0 +1,61 @@
+Names and their values, side by side: a plan and its name, a date and its day. It is the native `<dl>`. The column of names is as wide as the widest name, so the values line up.
+
+## Basic example
+
+Write a `<dt>` and its `<dd>`. Wrap each pair in a `<div>` to draw a line between pairs.
+
+```example DescriptionList
+<DescriptionList>
+  <div>
+    <dt>Plan</dt>
+    <dd>Pro, billed yearly</dd>
+  </div>
+  <div>
+    <dt>Seats</dt>
+    <dd>5 of 8 taken</dd>
+  </div>
+  <div>
+    <dt>Next invoice</dt>
+    <dd>1 January 2027</dd>
+  </div>
+</DescriptionList>
+```
+
+## Examples
+
+### Each name over its value
+
+`inLayout="stacked"` puts the name above the value. Use it in a narrow place, such as a Drawer, or where the values are long.
+
+```example DescriptionList
+<DescriptionList inLayout="stacked">
+  <dt>Email</dt>
+  <dd>anna@example.com</dd>
+  <dt>Joined</dt>
+  <dd>March 2024</dd>
+</DescriptionList>
+```
+
+### The width of the names
+
+The names take up to 40% of the list. `--in-description-list-term` sets the column to any width a grid column can have: `10rem`, `max-content`, `1fr`.
+
+### Anything as a value
+
+A `<dd>` holds anything: a Badge, a link, a Button.
+
+```example DescriptionList, Badge
+<DescriptionList>
+  <div>
+    <dt>Status</dt>
+    <dd>
+      <Badge>Active</Badge>
+    </dd>
+  </div>
+</DescriptionList>
+```
+
+## Accessibility
+
+- A screen reader announces a description list and reads each name with its value.
+- HTML allows a `<div>` around each pair in a `<dl>`, and nothing else between them.

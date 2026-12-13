@@ -1,0 +1,71 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+@import "./control.css";
+
+/*
+  The native file input, with the box of an Input and a small button inside
+  it. Choosing, dropping a file on it and the keyboard are the browser's own.
+  `data-variant="dropzone"` makes it a large dashed area to drop a file on.
+*/
+@layer inert.components {
+  :where(.in-file-input) {
+    inline-size: 100%;
+    max-inline-size: var(--in-file-input-width, var(--in-measure));
+    padding-block: var(--in-space);
+    padding-inline: var(--in-space) calc(var(--in-space) * 3 * var(--in-density));
+    color: var(--in-fg-muted);
+    cursor: pointer;
+  }
+
+  :where(.in-file-input:disabled) {
+    cursor: not-allowed;
+  }
+
+  /* The button fills the height of the input, less the room around it. */
+  :where(.in-file-input)::file-selector-button {
+    box-sizing: border-box;
+    min-block-size: calc(var(--in-control) - var(--in-space) * 2 - var(--in-border-width) * 2);
+    margin-inline: 0 calc(var(--in-space) * 3);
+    padding-block: 0;
+    padding-inline: calc(var(--in-space) * 2.5 * var(--in-density));
+    border: var(--in-border-width) solid var(--in-border);
+    border-radius: calc(var(--in-radius) - var(--in-space) / 2);
+    background-color: var(--in-fill);
+    color: var(--in-fg);
+    font: inherit;
+    font-size: var(--in-text-sm);
+    font-weight: var(--in-weight-strong);
+    cursor: inherit;
+    transition: background-color var(--in-duration-slow, calc(var(--in-duration) * 2.5))
+      var(--in-ease);
+  }
+
+  :where(.in-file-input:hover:not(:disabled))::file-selector-button {
+    background-color: color-mix(in oklab, var(--in-fill), var(--in-fg) var(--in-hover-mix));
+    transition-duration: var(--in-duration);
+  }
+
+  @media (pointer: coarse) {
+    :where(.in-file-input)::file-selector-button {
+      min-block-size: calc(
+        max(var(--in-control), var(--in-hit)) - var(--in-space) * 2 - var(--in-border-width) * 2
+      );
+    }
+  }
+
+  /* A place to drop a file: the browser takes a file dropped anywhere on the input. */
+  :where(.in-file-input[data-variant="dropzone"]) {
+    display: block;
+    max-inline-size: none;
+    padding: calc(var(--in-space) * 8 * var(--in-density))
+      calc(var(--in-space) * 4 * var(--in-density));
+    border-style: dashed;
+    border-color: color-mix(in oklab, var(--in-border), var(--in-fg) calc(var(--in-hover-mix) * 2));
+    border-radius: var(--in-radius-lg);
+    background-color: color-mix(in oklab, var(--in-fill), transparent 50%);
+  }
+
+  :where(.in-file-input[data-variant="dropzone"]:hover:not(:disabled)) {
+    border-color: var(--in-fg-muted);
+    background-color: var(--in-fill);
+  }
+}

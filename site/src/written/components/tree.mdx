@@ -1,0 +1,56 @@
+Things inside things: folders and files, sections and pages. It is a list of lists. A branch is a `<details>`, which the browser opens and closes, and a leaf is a link, a button or plain text.
+
+## Basic example
+
+Write a `<li>` for each thing. A branch holds a `<details>` with its `<summary>` and a `<ul>` of what is inside.
+
+```example Tree
+<Tree aria-label="Files">
+  <li>
+    <details open>
+      <summary>src</summary>
+      <ul>
+        <li>
+          <a href="/src/index.ts" aria-current="page">index.ts</a>
+        </li>
+        <li>
+          <a href="/src/styles.css">styles.css</a>
+        </li>
+      </ul>
+    </details>
+  </li>
+  <li>
+    <a href="/README.md">README.md</a>
+  </li>
+</Tree>
+```
+
+## Examples
+
+### What a leaf is
+
+A leaf is the one thing in its `<li>`: an `<a>` to go somewhere, a `<button>` to do something, or a `<span>` for text that does nothing. Each is drawn as a row.
+
+### The one that is picked
+
+`aria-current` on a link or a button draws it on a filled ground: `aria-current="page"` for the page you are on, `aria-current="true"` for anything else that is picked.
+
+### A branch that starts open
+
+`open` on its `<details>`. A branch remembers nothing between pages: the server prints the branches that lead to the current page with `open`.
+
+### The size of a level
+
+`--in-tree-indent` is how far each level is set in.
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Tab | Moves to the next branch or leaf that takes focus. |
+| Enter or Space | On a branch: opens or closes it. |
+
+## Accessibility
+
+- It is announced as a list, and each branch as a button that says whether it is open. It does not take the `tree` role. That role tells a screen reader user that the arrow keys move through it, and the browser gives a `<details>` no arrow keys without script.
+- Name the list with `aria-label`.

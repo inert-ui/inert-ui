@@ -1,0 +1,51 @@
+The few places of an app, along the bottom of a phone's screen, where a thumb reaches. It is a `<nav>` of two to five links, each an icon over a word.
+
+It sticks to the bottom of what it is in. It takes its own room there, so it covers nothing and the page needs no padding to make room for it. It also stays clear of the bar a phone draws at the bottom of the screen.
+
+## Basic example
+
+Write it last in the page.
+
+```example BottomNav
+<BottomNav aria-label="App">
+  <a href="/" aria-current="page">Home</a>
+  <a href="/search">Search</a>
+  <a href="/inbox">Inbox</a>
+  <a href="/profile">Profile</a>
+</BottomNav>
+```
+
+## Examples
+
+### Icons
+
+Put an `<svg>` or an `<img>` before the word in each link. It is set to one size, whatever its file says.
+
+```tsx
+<a href="/inbox">
+  <svg viewBox="0 0 24 24" aria-hidden="true">…</svg>
+  Inbox
+</a>
+```
+
+### Only on a phone
+
+A BottomNav is shown at every width. Hide it above the width where your [Navbar](/docs/components/navbar/) or [Sidebar](/docs/components/sidebar/) takes over:
+
+```css
+@media (width >= 48rem) {
+  .in-bottom-nav {
+    display: none;
+  }
+}
+```
+
+### Its colours
+
+`--in-bottom-nav-tone` is the colour of the place you are in, and `--in-bottom-nav-bg` the ground of the bar.
+
+## Accessibility
+
+- It is a `<nav>`. Name it with `aria-label`.
+- Give the link of the place you are in `aria-current="page"`. It has a line over it as well as its colour.
+- Keep the word under each icon. An icon alone is a guess for many people.

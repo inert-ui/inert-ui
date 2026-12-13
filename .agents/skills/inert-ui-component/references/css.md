@@ -20,6 +20,8 @@
 13. Single-line controls take their box from the `control.css` recipe so they share one height. Ticked controls take theirs from `mark.css`.
 14. A CSS counter counts only what is rendered. Where CSS must count hidden things (the multi-select's ticked options), hide the list with `visibility: hidden`, not `display: none`.
 15. Direction: use logical properties, and `:dir(rtl)` where a side has to flip (the Drawer).
+16. A variant never sets a token that is read with a fallback: a custom property is inherited, and the same component inside would be given it. Set the property itself, or a working value registered with `@property` and `inherits: false`, as `grid.css` does.
+17. A font size comes from a token, also worked out with `calc()`. The lint refuses `em` and `%` for `font-size`.
 
 ## Tokens
 

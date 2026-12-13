@@ -27,7 +27,7 @@ Because everything is layered, any unlayered CSS the consumer writes wins withou
 
 1. **Zero specificity.** Wrap every selector in `:where()`: `:where(.in-button:hover)`. Pseudo-elements cannot go inside `:where()`, so write `:where(.in-select)::picker(select)`.
 2. **Tokens only.** No literal colour and no literal length, except `0`, `1px` hairlines expressed through `--in-border-width`, percentages, and unitless numbers. The token test enforces this.
-3. **Component tokens read with a fallback at the point of use:** `border-radius: var(--in-button-radius, var(--in-radius))`. Never declare a component token on the component itself; that would stop it inheriting from an ancestor.
+3. **Component tokens read with a fallback at the point of use:** `border-radius: var(--in-button-radius, var(--in-radius))`. Never declare a component token on the component itself; that would stop it inheriting from an ancestor. A variant does not set one either: a custom property is inherited, so the same component inside would be given it too. A variant sets the property itself (`gap`, `max-inline-size`), or, where a formula needs the value, a working value registered with `@property` as not inherited (`--in-grid-count`).
 4. **State from the platform.** `:hover`, `:active`, `:focus-visible`, `:disabled`, `:checked`, `:indeterminate`, `:user-invalid`, `:open`, `[open]`, `:popover-open`, `:modal`, `:has()`. Never a state class.
 5. **Variants from attributes.** `[data-variant="danger"]`, `[data-size="sm"]`.
 6. **Logical properties.** `inline-size`, `padding-inline`, `margin-block`. The library must work right-to-left.

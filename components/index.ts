@@ -6,14 +6,18 @@ import button from "./button.ts";
 import calendar from "./calendar.ts";
 import choice from "./choice.ts";
 import confirmDialog from "./confirm-dialog.ts";
+import content from "./content.ts";
 import datePicker from "./date-picker.ts";
 import details from "./details.ts";
 import display from "./display.ts";
 import dialog from "./dialog.ts";
 import field from "./field.ts";
+import fields from "./fields.ts";
 import group from "./group.ts";
 import hoverCard from "./hover-card.ts";
 import input from "./input.ts";
+import layout from "./layout.ts";
+import navigation from "./navigation.ts";
 import option from "./option.ts";
 import popover from "./popover.ts";
 import select from "./select.ts";
@@ -48,4 +52,8 @@ export const descriptions: readonly Description[] = [
   ...tabs,
   ...group,
   ...toast,
+  ...layout,
+  ...content,
+  ...navigation,
+  ...fields,
 ];

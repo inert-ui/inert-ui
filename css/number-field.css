@@ -1,0 +1,145 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  A number input with a button to either side that steps it down and up.
+  The input is the native one: typing, the arrow keys, `min`, `max` and
+  `step` are the browser's. The buttons are commands, answered by the
+  optional script. Where scripting is off they are not shown, and the input
+  keeps the arrows the browser draws in it.
+*/
+@layer inert.components {
+  :where(.in-number-field) {
+    display: inline-flex;
+    isolation: isolate;
+    max-inline-size: 100%;
+    vertical-align: middle;
+  }
+
+  /*
+    A step button. The word that names it is its text, for a screen reader and
+    for anyone who reads the markup; it is set at no size, and the sign is drawn.
+  */
+  :where(.in-number-field-step) {
+    position: relative;
+    display: grid;
+    flex: none;
+    /* The text is a row of its own, of no height: the rows are packed in the middle, not stretched. */
+    place-content: center;
+    place-items: center;
+    inline-size: var(--in-control);
+    min-block-size: var(--in-control);
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    border: var(--in-border-width) solid var(--in-input-border, var(--in-border));
+    background-color: var(--in-surface);
+    color: var(--in-fg);
+    font-size: 0;
+    cursor: pointer;
+    transition: background-color var(--in-duration-slow, calc(var(--in-duration) * 2.5))
+      var(--in-ease);
+  }
+
+  :where(.in-number-field-step:first-child) {
+    border-start-start-radius: var(--in-radius);
+    border-end-start-radius: var(--in-radius);
+  }
+
+  :where(.in-number-field-step:last-child) {
+    border-start-end-radius: var(--in-radius);
+    border-end-end-radius: var(--in-radius);
+  }
+
+  :where(.in-number-field-step:hover) {
+    background-color: color-mix(in oklab, var(--in-surface), var(--in-fg) var(--in-hover-mix));
+    transition-duration: var(--in-duration);
+  }
+
+  :where(.in-number-field-step:active) {
+    background-color: color-mix(
+      in oklab,
+      var(--in-surface),
+      var(--in-fg) calc(var(--in-hover-mix) * 2)
+    );
+  }
+
+  :where(.in-number-field-step:focus-visible) {
+    z-index: 1;
+    outline: var(--in-ring-width) solid var(--in-ring);
+    outline-offset: var(--in-ring-offset);
+  }
+
+  /* The signs are borders, so forced colours keep them. A minus is one line; a plus has a second across it. */
+  :where(.in-number-field-step)::before {
+    content: "";
+    grid-area: 1 / 1;
+    inline-size: calc(var(--in-icon) * 0.625);
+    border-block-start: calc(var(--in-border-width) * 1.5) solid currentColor;
+  }
+
+  :where(.in-number-field-step[command="--in-step-up"])::after {
+    content: "";
+    grid-area: 1 / 1;
+    block-size: calc(var(--in-icon) * 0.625);
+    border-inline-start: calc(var(--in-border-width) * 1.5) solid currentColor;
+  }
+
+  @media (pointer: coarse) {
+    :where(.in-number-field-step) {
+      inline-size: max(var(--in-control), var(--in-hit));
+      min-block-size: max(var(--in-control), var(--in-hit));
+    }
+  }
+
+  /* Without script a command does nothing, so its button is not offered. */
+  @media (scripting: none) {
+    :where(.in-number-field-step) {
+      display: none;
+    }
+  }
+}
+
+/*
+  It reaches into the Input it holds, so these rules hold whatever order the
+  files were loaded in. They apply while the buttons are there: an input with
+  no buttons around it is left as it is.
+*/
+@layer inert.context {
+  :where(.in-number-field:has(> .in-number-field-step) > .in-input) {
+    flex: 0 1 var(--in-number-field-width, calc(var(--in-control) * 2.5));
+    min-inline-size: 0;
+    margin-inline: calc(var(--in-border-width) * -1);
+    border-radius: 0;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+
+  :where(.in-number-field > .in-input:is(:hover, :focus-visible)) {
+    z-index: 1;
+  }
+
+  :where(.in-number-field:has(> .in-input:disabled) > .in-number-field-step) {
+    opacity: var(--in-disabled-opacity);
+    pointer-events: none;
+  }
+
+  /* With the buttons there, the arrows the browser draws inside the input would be a second pair. */
+  @media (scripting: enabled) {
+    :where(.in-number-field:has(> .in-number-field-step) > .in-input) {
+      appearance: textfield;
+    }
+
+    :where(.in-number-field:has(> .in-number-field-step) > .in-input)::-webkit-inner-spin-button {
+      appearance: none;
+    }
+  }
+
+  /* Without them, the input is a whole control again. */
+  @media (scripting: none) {
+    :where(.in-number-field:has(> .in-number-field-step) > .in-input) {
+      margin-inline: 0;
+      border-radius: var(--in-radius);
+      text-align: start;
+    }
+  }
+}

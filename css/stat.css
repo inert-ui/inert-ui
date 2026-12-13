@@ -1,0 +1,83 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  One number that matters, with what it counts above it and, under it, how it
+  moved. It has no box of its own: put it in a Card, or several in a Grid.
+*/
+@layer inert.components {
+  :where(.in-stat) {
+    display: grid;
+    gap: calc(var(--in-space) * 1.5);
+    color: var(--in-fg-muted);
+    font-family: var(--in-font);
+    font-size: var(--in-text-sm);
+    line-height: var(--in-leading);
+  }
+
+  :where(.in-stat > *) {
+    margin-block: 0;
+  }
+
+  :where(.in-stat-header) {
+    display: grid;
+    gap: var(--in-space);
+  }
+
+  /* What is counted. */
+  :where(.in-stat-header > span) {
+    font-weight: var(--in-weight-strong);
+  }
+
+  /* The number. Its digits are all one width, so it does not shift as it changes. */
+  :where(.in-stat-header > strong) {
+    color: var(--in-fg);
+    font-family: var(--in-heading-font, var(--in-font));
+    font-size: var(--in-stat-size, calc(var(--in-text-lg) * 1.75));
+    font-weight: var(--in-heading-weight, 600);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  /* How it moved: a small arrow and the amount, in the colour of good or bad news. */
+  :where(.in-stat-change) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    font-weight: var(--in-weight-strong);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where(.in-stat-change[data-trend])::before {
+    content: "";
+    flex: none;
+    inline-size: 0.6em;
+    block-size: 0.5em;
+    background-color: currentColor;
+  }
+
+  /* The colour is mixed toward the text's, so it is easy to read as text. */
+  :where(.in-stat-change[data-trend="up"]) {
+    color: color-mix(in oklab, var(--in-stat-up, var(--in-success)), var(--in-fg) 25%);
+  }
+
+  :where(.in-stat-change[data-trend="up"])::before {
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+
+  :where(.in-stat-change[data-trend="down"]) {
+    color: color-mix(in oklab, var(--in-stat-down, var(--in-danger)), var(--in-fg) 25%);
+  }
+
+  :where(.in-stat-change[data-trend="down"])::before {
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+
+  /* Forced colours drop backgrounds, and the arrow is one. It is drawn in the text's colour there. */
+  @media (forced-colors: active) {
+    :where(.in-stat-change[data-trend])::before {
+      background-color: CanvasText;
+      forced-color-adjust: none;
+    }
+  }
+}
