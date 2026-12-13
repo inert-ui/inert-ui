@@ -246,6 +246,24 @@ test.describe("on a narrow screen", () => {
     expect(new Set(heights).size).toBe(1);
   });
 
+  test("its buttons are stacked, each as wide as the sheet, the confirming one on top", async ({
+    page,
+  }) => {
+    await page.locator("#open-edit").click();
+    const boxes = await page.locator("#edit .in-dialog-footer .in-button").evaluateAll((buttons) =>
+      buttons.map((button) => {
+        const { x, y, width } = button.getBoundingClientRect();
+        return { id: button.id, x, y, width };
+      }),
+    );
+    const [cancel, save] = boxes;
+    if (!cancel || !save) throw new Error("two buttons were expected");
+    expect(cancel.width).toBe(save.width);
+    expect(cancel.x).toBe(save.x);
+    expect(save.width).toBeGreaterThan(300);
+    expect(save.y, "Save is above Cancel").toBeLessThan(cancel.y);
+  });
+
   // What a long form or a long text does to a sheet. Added from here because no fixture is that long.
   const lengthen = (page: Page, selector: string) =>
     page.locator(selector).evaluate((el) => {

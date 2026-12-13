@@ -210,6 +210,8 @@ Below 48rem (768 px) a dialog is a sheet: as wide as the screen and against its 
 
 It closes as it does on a wide screen: the cross, a button in the footer, Esc, and a tap outside when the dialog has `closedby="any"`. HTML has no gesture that closes a dialog, so it cannot be dragged down without script.
 
+The buttons in its footer are stacked, each as wide as the sheet. The last one in your markup is on top, so write the confirming button last, as on a wide screen.
+
 A sheet is at most three quarters of the screen tall. Past that its content scrolls and the footer stays in view, so the buttons are always there. `--in-sheet-height` sets another height, for example `--in-sheet-height: 90dvb`.
 
 The width is written in the stylesheet, not in a variable, because a media query cannot read one. A Drawer becomes the same sheet.
