@@ -157,6 +157,7 @@ export const search = {
     docs: "Docs",
     "docs/components": "Components",
     "docs/compare": "Comparison",
+    "docs/guides": "Guides",
     "docs/recipes": "htmx recipes",
   } as Record<string, string>,
   /** What the library is written in. */

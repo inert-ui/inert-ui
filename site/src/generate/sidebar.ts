@@ -42,6 +42,13 @@ export const sidebar: Group[] = [
     ],
   },
   {
+    label: "Guides",
+    items: [
+      { label: "All guides", slug: "docs/guides" },
+      { label: "A bottom sheet", slug: "docs/guides/bottom-sheet" },
+    ],
+  },
+  {
     label: "Components",
     items: [{ label: "All components", slug: "docs/components" }, ...group("Components")],
   },

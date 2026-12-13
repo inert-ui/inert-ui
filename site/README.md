@@ -70,6 +70,8 @@ It does not say "works in Safari" for anything that was only run in Playwright's
 
 A page is named for what people search for. A framework's page has its own `<title>` in its frontmatter (`head`), such as "A React UI library for Server Components and Next.js". A recipe is named after htmx's example of the same pattern, with "with htmx": "Click to edit with htmx", not "A card that turns into its form". The sidebar's labels are shorter.
 
+A guide, in `src/content/docs/docs/guides/`, builds one pattern in HTML and CSS with no library, and is named for the search: "A bottom sheet in HTML and CSS". Its headings end with "Browser support", "The whole page" and "With inert-ui". "The whole page" is one complete file in a code block, and a test opens that file with scripting off. The guides' overview lists every guide.
+
 The comparison states facts about other libraries, on its overview and on a page each for shadcn/ui and daisyUI. Check them against those libraries' documentation when you change one, and update the month it names. Each page says when the other library is the better choice.
 
 The words in titles and descriptions come from keyword data (Google's Keyword Planner, December 2026). People search for a "UI component library", an "HTML" or "CSS" one, a "React UI library", and for a library by its name. Almost nobody searches for "HTML-first" or "no-JS", so those are not what a title leads with. "Without client-side JavaScript" stays in descriptions, because it is what sets the library apart.
