@@ -503,6 +503,35 @@ site-theme-toggle:not(:defined) {
   font-weight: 700;
 }
 
+/* What it is at its core: one line of a few words each, a square before every one. */
+.home-points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-points li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.home-points li::before {
+  content: "";
+  inline-size: 7px;
+  block-size: 7px;
+  background-color: var(--in-accent);
+}
+
+.home-points a {
+  color: inherit;
+  text-decoration-color: var(--in-accent);
+  text-underline-offset: 0.3em;
+}
+
 /* A narrow table: the labels share one column, as wide as the longest of them. */
 .home-facts {
   display: grid;

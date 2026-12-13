@@ -13,6 +13,7 @@
     SidebarGroup,
     Stat,
     StatChange,
+    StatIcon,
     Step,
     Steps,
     TimelineItem,
@@ -30,6 +31,15 @@
 <test-case name="stat">
   <Stat id="stat" inLabel="Subscribers" inValue="12,480">
     <p><StatChange inTrend="up" id="stat-up">4.2%</StatChange> since last month</p>
+  </Stat>
+</test-case>
+<test-case name="stat-icon">
+  <Stat id="stat-icon-top" inLabel="Subscribers" inValue="12,480">
+    <StatIcon inVariant="outline" inPosition="top">
+      <svg viewBox="0 0 24 24" fill="currentColor">
+        <path d="M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z"></path>
+      </svg>
+    </StatIcon>
   </Stat>
 </test-case>
 <test-case name="timeline-item">

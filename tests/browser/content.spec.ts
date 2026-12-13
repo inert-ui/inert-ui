@@ -47,6 +47,58 @@ test("a change in a stat draws an arrow, up or down, in the colour of its direct
   expect(upArrow).not.toBe(downArrow);
 });
 
+test("an icon in a stat is beside the header, at the far side, or over it", async ({ page }) => {
+  const at = async (id: string) =>
+    Promise.all([
+      box(page.locator(`#${id} .in-stat-icon`)),
+      box(page.locator(`#${id} .in-stat-header`)),
+    ]);
+  const [icon, header] = await at("stat-icon");
+  expect(icon.x + icon.width).toBeLessThanOrEqual(header.x);
+  expect(Math.abs(icon.y + icon.height / 2 - (header.y + header.height / 2))).toBeLessThan(2);
+  const [endIcon, endHeader] = await at("stat-icon-end");
+  expect(endIcon.x).toBeGreaterThanOrEqual(endHeader.x + endHeader.width);
+  expect(Math.abs(endIcon.y - endHeader.y)).toBeLessThan(2);
+  // What is written after the icon is under both, from the start of the stat.
+  const change = await box(page.locator("#stat-icon-end > p"));
+  expect(change.x).toBe(endHeader.x);
+  expect(change.y).toBeGreaterThanOrEqual(endHeader.y + endHeader.height);
+  const [topIcon, topHeader] = await at("stat-icon-top");
+  expect(topIcon.y + topIcon.height).toBeLessThanOrEqual(topHeader.y);
+  expect(topIcon.x).toBe(topHeader.x);
+});
+
+test("the tile of a stat's icon is tinted, filled, outlined or left out", async ({ page }) => {
+  const tile = (id: string) => page.locator(`#${id} .in-stat-icon`);
+  const soft = await style(tile("stat-icon"), "background-color");
+  const solid = await style(tile("stat-icon-end"), "background-color");
+  expect(soft).not.toBe(solid);
+  expect(await style(tile("stat-icon-plain"), "background-color")).toBe("rgba(0, 0, 0, 0)");
+  expect(await style(tile("stat-icon-top"), "background-color")).toBe("rgba(0, 0, 0, 0)");
+  expect(await style(tile("stat-icon-top"), "border-top-color")).not.toBe("rgba(0, 0, 0, 0)");
+  // Without a tile the drawing is as large as the tile was.
+  const [drawing, plain] = await Promise.all([
+    box(page.locator("#stat-icon svg")),
+    box(page.locator("#stat-icon-plain svg")),
+  ]);
+  expect(plain.width).toBeCloseTo(drawing.width * 2, 0);
+  await expect(tile("stat-icon")).toHaveAttribute("aria-hidden", "true");
+});
+
+test("a step's line is never drawn through its words, however narrow the list", async ({
+  page,
+}) => {
+  await page.locator("#steps").evaluate((list) => {
+    list.style.inlineSize = "max-content";
+  });
+  for (const item of await page.locator("#steps > .in-steps-item:not(:last-child)").all()) {
+    const words = await box(item.locator(".in-steps-header"));
+    const end = await item.evaluate((el) => el.getBoundingClientRect().right);
+    // The line is what is left of the step after its words, and it has a least length.
+    expect(end - (words.x + words.width)).toBeGreaterThanOrEqual(16);
+  }
+});
+
 test("a description list lines its values up beside their names", async ({ page }) => {
   const names = page.locator("#details dt");
   const values = page.locator("#details dd");

@@ -28,6 +28,7 @@ import {
   Stack,
   Stat,
   StatChange,
+  StatIcon,
   Step,
   Steps,
   Timeline,
@@ -89,6 +90,20 @@ test("Stat prints its label and its number from props, and StatChange its direct
     ),
   );
   expect(html).toContain(render(<Stat id="stat-plain" inLabel="Open rate" inValue="61%" />));
+});
+
+test("StatIcon prints a span hidden from a screen reader, with its tile and its place", () => {
+  expect(fixture("content")).toContain(
+    render(
+      <Stat id="stat-icon-top" inLabel="Subscribers" inValue="12,480">
+        <StatIcon inVariant="outline" inPosition="top">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z" />
+          </svg>
+        </StatIcon>
+      </Stat>,
+    ),
+  );
 });
 
 test("DescriptionList, Timeline and Steps print the fixture's markup", () => {

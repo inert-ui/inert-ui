@@ -18,9 +18,10 @@ Read by more than one component.
 | `--in-heading-font` | The typeface of titles: Dialog, Card, Alert, Toast, Empty, the number of a Stat and the headings of Prose. | `var(--in-font)` | alert, card, dialog, empty, prose, stat, toast |
 | `--in-heading-weight` | The weight of those titles, and of the name in a Navbar. | `600` | alert, card, dialog, empty, navbar, prose, stat, toast |
 | `--in-info` | The colour of the `info` tone of an Alert and a Toast. | `var(--in-accent)` | alert, toast |
+| `--in-interest-delay` | How long a Tooltip and a HoverCard wait after the pointer or focus arrives before they open, where the browser opens them on hover. `0s` for at once. | `normal` | base |
 | `--in-motion` | How much things move. `0` turns movement off and keeps the fades; reduced motion sets it to `0` on every component. | `1` | button, checkbox, details, dialog, drawer, mark, meter, multiselect, popover, radio, segmented, select, sidebar, skip-link, switch, tabs, toast, toggle, tooltip, tree |
 | `--in-overlay` | The ground of everything that floats over the page: Popover, Menu, Tooltip, the Select's list, Dialog, Toast. | `var(--in-surface)` | dialog, popover, select, toast, tooltip |
-| `--in-press` | How far a pressed control shrinks, as a share of its size. `0` for none. | `0.03` | button, dialog, mark, toast, toggle |
+| `--in-press` | How far a pressed control shrinks, as a share of its size. `0` for none. | `0.03` | button, dialog, mark, select, toast, toggle |
 | `--in-sheet-height` | How tall a sheet may be: a Dialog or a Drawer on a narrow screen, and a Drawer at the bottom. Past it the content scrolls. | `75dvb` | dialog, drawer |
 
 ## Component tokens
@@ -110,6 +111,9 @@ Each belongs to the component it is named after.
 | `--in-slider-width` | `calc(var(--in-measure) / 2)` | slider |
 | `--in-stack-gap` | `var(--in-gap, calc(var(--in-space) * 4 * var(--in-density)))` | stack |
 | `--in-stat-down` | `var(--in-danger)` | stat |
+| `--in-stat-icon-radius` | `var(--in-radius)` | stat |
+| `--in-stat-icon-size` | `var(--in-control)` | stat |
+| `--in-stat-icon-tone` | `var(--in-accent)` | stat |
 | `--in-stat-size` | `calc(var(--in-text-lg) * 1.75)` | stat |
 | `--in-stat-up` | `var(--in-success)` | stat |
 | `--in-steps-size` | `calc(var(--in-control) * 0.8)` | steps |

@@ -9,7 +9,7 @@ export default [
     standards: standards.stat,
     kind: "native",
     summary:
-      "One number that matters, with what it counts over it. Write how it moved inside, with a StatChange. It has no box of its own: put it in a Card, and several in a Grid.",
+      "One number that matters, with what it counts over it. Write how it moved inside, with a StatChange, and an icon with a StatIcon. It has no box of its own: put it in a Card, and several in a Grid.",
     element: "div",
     class: "in-stat",
     css: "stat.css",
@@ -22,6 +22,26 @@ export default [
           element: "strong",
           doc: "The number itself, written as it should be read: `12,480`, `61%`.",
         },
+      },
+    },
+  }),
+  component({
+    name: "StatIcon",
+    kind: "native",
+    summary:
+      "An icon for what a Stat counts: put an `<svg>` inside. It sits beside the label and the number, on a tinted tile, and is hidden from a screen reader, which has the label.",
+    element: "span",
+    class: "in-stat-icon",
+    css: "stat.css",
+    attrs: { "aria-hidden": "true" },
+    variants: {
+      inVariant: {
+        values: ["solid", "outline", "plain"],
+        doc: "The tile under the icon: `solid` fills it with the icon's colour, `outline` draws its edge only, `plain` leaves the icon alone and larger. Defaults to a tint of the icon's colour. The colour is `--in-stat-icon-tone`.",
+      },
+      inPosition: {
+        values: ["end", "top"],
+        doc: "Where the icon is: `end` puts it at the far side, level with the label, `top` over the label. Defaults to before the label and the number.",
       },
     },
   }),

@@ -17,6 +17,17 @@
     }
   }
 
+  /*
+    What opens by interest, a Tooltip or a HoverCard, waits before it shows, so
+    that a pointer crossing the page opens nothing. The wait is the browser's,
+    half a second in Chrome, until `--in-interest-delay` is set.
+  */
+  @supports (interest-delay-start: 0s) {
+    :where([interestfor]) {
+      interest-delay-start: var(--in-interest-delay, normal);
+    }
+  }
+
   /* A page behind a modal dialog should not scroll. */
   :where(:root:has(.in-dialog:modal)) {
     overflow: hidden;

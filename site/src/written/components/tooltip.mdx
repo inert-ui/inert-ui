@@ -46,6 +46,16 @@ Without `inTrigger`, only the tooltip is printed. Give it an `id` and point a bu
 <Tooltip id="seats">Everyone who can sign in counts as a seat.</Tooltip>
 ```
 
+### How soon it opens on hover
+
+Where the browser opens a tooltip on hover, it waits first, half a second in Chrome, so that a pointer crossing the page opens nothing. A click opens it at once. `--in-interest-delay` sets the wait for everything inside the element it is set on:
+
+```css
+:root {
+  --in-interest-delay: 0.15s;
+}
+```
+
 ## Keyboard
 
 | Key | Action |

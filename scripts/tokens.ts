@@ -36,6 +36,8 @@ export const ROLES: Record<string, string> = {
   "--in-motion":
     "How much things move. `0` turns movement off and keeps the fades; reduced motion sets it to `0` on every component.",
   "--in-press": "How far a pressed control shrinks, as a share of its size. `0` for none.",
+  "--in-interest-delay":
+    "How long a Tooltip and a HoverCard wait after the pointer or focus arrives before they open, where the browser opens them on hover. `0s` for at once.",
   "--in-backdrop-blur":
     "How much the page is blurred behind a Dialog with the blurred backdrop, and under a sticky Navbar.",
   "--in-sheet-height":

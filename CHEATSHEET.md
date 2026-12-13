@@ -90,7 +90,8 @@ Plain HTML: `<link rel="stylesheet" href="inert-ui.css">` and the markup under "
 | `Stack` | `<div class="in-stack">` | `inDirection`: `"row"` → `data-direction`<br>`inGap`: `"none"`, `"sm"`, `"lg"`, `"xl"` → `data-gap`<br>`inAlign`: `"start"`, `"center"`, `"end"`, `"stretch"`, `"baseline"` → `data-align`<br>`inJustify`: `"center"`, `"end"`, `"between"` → `data-justify` | Things one after another with the same space between them: down the page, or with `inDirection="row"` along a line that wraps when it runs out of room. The gap is the only space: what is inside loses its own margins. |
 | `Container` | `<div class="in-container">` | `inSize`: `"sm"`, `"lg"`, `"full"` → `data-size` | The width of a page: centred, no wider than is comfortable, with room at the sides so that nothing touches the edge of a phone. |
 | `AspectRatio` | `<div class="in-aspect-ratio">` | `inRatio`: `"1/1"`, `"4/3"`, `"3/2"`, `"16/9"`, `"21/9"`, `"3/4"`, `"9/16"` → `data-ratio` | A box that keeps its shape: as wide as the room it has and as tall as its ratio says. A picture, a video or a frame inside fills it and is cropped to fit, so nothing moves when it loads. |
-| `Stat` | `<div class="in-stat">` | `inLabel`: content → `<span>`<br>`inValue`: content → `<strong>` | One number that matters, with what it counts over it. Write how it moved inside, with a StatChange. It has no box of its own: put it in a Card, and several in a Grid. |
+| `Stat` | `<div class="in-stat">` | `inLabel`: content → `<span>`<br>`inValue`: content → `<strong>` | One number that matters, with what it counts over it. Write how it moved inside, with a StatChange, and an icon with a StatIcon. It has no box of its own: put it in a Card, and several in a Grid. |
+| `StatIcon` | `<span class="in-stat-icon" aria-hidden="true">` | `inVariant`: `"solid"`, `"outline"`, `"plain"` → `data-variant`<br>`inPosition`: `"end"`, `"top"` → `data-position` | An icon for what a Stat counts: put an `<svg>` inside. It sits beside the label and the number, on a tinted tile, and is hidden from a screen reader, which has the label. |
 | `StatChange` | `<span class="in-stat-change">` | `inTrend`: `"up"`, `"down"` → `data-trend` | How the number of a Stat moved, such as `4.2%`: an arrow and the amount, in the colour of the direction. |
 | `DescriptionList` | `<dl class="in-description-list">` | `inLayout`: `"stacked"` → `data-layout` | Names and their values, side by side, the values lined up: the native `<dl>`. Write a `<dt>` and its `<dd>`, and wrap each pair in a `<div>` for a line between them. |
 | `Timeline` | `<ol class="in-timeline">` | none of its own | What happened, in order: an ordered list with a dot for each entry and a line that joins them. Fill it with TimelineItem. |
@@ -931,6 +932,8 @@ No framework: one stylesheet, then markup. Each block works as pasted. Ids are y
 <div class="in-stat">
   <div class="in-stat-header"><span>Subscribers</span><strong>12,480</strong></div>
   <!-- data-trend: up or down. -->
+  <!-- An icon is optional. data-variant: solid, outline or plain. data-position: end or top. -->
+  <span class="in-stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z"></path></svg></span>
   <p><span class="in-stat-change" data-trend="up">4.2%</span> since last month</p>
 </div>
 ```

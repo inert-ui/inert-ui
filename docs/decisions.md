@@ -133,6 +133,10 @@ The principles come first: [principles.md](principles.md). Naming is in [convent
 | 13 Dec 2026 | A Grid and an AspectRatio are as wide as their place (`inline-size: 100%`). | Left to itself in a flex row, or in a column that does not stretch, a block is as wide as what it holds. A Grid whose columns come from its width was one column there, and an AspectRatio had no width at all. |
 | 13 Dec 2026 | The rules of Prose for plain elements are in the base layer, and skip any element with a class. | A component placed in the text keeps its own look whatever the load order. |
 | 13 Dec 2026 | The star of a Rating is an SVG in a data URL, used as a mask, and `--in-rating-shape` replaces it. | A mask has a shape and no colour, so no raw colour enters the stylesheet. CSS cannot draw a row of stars another way. |
+| 13 Dec 2026 | A Stat's icon is a part, StatIcon, with `inVariant` for its tile and `inPosition` for its place. It is not an `inIcon` prop. | Asked for by the maintainer. A prop that holds an `<svg>` cannot be passed in Astro or Svelte, where a content prop is text. A part is written the same in every framework and in plain HTML. |
+| 13 Dec 2026 | A select is pressed like a button: it gives by `--in-press`. | A multi-select's control is a button and already did, so the two selects of one form differed. |
+| 13 Dec 2026 | `--in-interest-delay` sets how long a Tooltip and a HoverCard wait before they open on hover. Until it is set the wait is the browser's. | The wait is right as a default: a pointer crossing the page opens nothing. One variable changes it for a whole app, in place of `interest-delay-start` on every button. |
+| 13 Dec 2026 | A Steps is as wide as its place, and a step is never narrower than its words. | From nothing, a step's line was drawn through its words where the list was narrow, as in a row of other things. |
 
 ## Rejected
 

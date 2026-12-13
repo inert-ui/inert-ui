@@ -22,6 +22,11 @@ import Marks from "../Marks.astro";
         {hero.docs.text}
       </a>
     </div>
+    <ul class="home-points site-label">
+      {hero.points.map(({ label, href }) => (
+        <li>{href ? <a href={href}>{label}</a> : label}</li>
+      ))}
+    </ul>
   </div>
   <div class="home-facts">
     <div class="home-facts-title site-label">

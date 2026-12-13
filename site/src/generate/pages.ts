@@ -64,7 +64,7 @@ export const pages: readonly Page[] = [
   page("Components", "skeleton", "Skeleton", ["Skeleton"]),
   page("Components", "skip-link", "Skip link", ["SkipLink"]),
   page("Components", "spinner", "Spinner", ["Spinner"]),
-  page("Components", "stat", "Stat", ["Stat", "StatChange"]),
+  page("Components", "stat", "Stat", ["Stat", "StatIcon", "StatChange"]),
   page("Components", "steps", "Steps", ["Steps", "Step"]),
   page("Components", "table", "Table", ["Table", "TableScroll"]),
   page("Components", "tabs", "Tabs", ["Tabs", "Tab", "TabPanel"]),

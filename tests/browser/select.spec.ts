@@ -113,3 +113,24 @@ test("the picker opens above a select that has no room below", async ({ page }) 
   await expect(page.locator("#plan option").first()).toBeVisible();
   expect(await sides(page)).toEqual({ below: false, above: true });
 });
+
+test("a pressed select gives like a button, and a press on an option leaves it still", async ({
+  page,
+}) => {
+  // Where the list is the system's own, a press hands the pointer to it, and there is nothing to measure.
+  if (!(await stylesPicker(page))) return;
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const select = page.locator("#plan");
+  const scale = () => select.evaluate((el) => getComputedStyle(el).scale);
+  const edge = await select.boundingBox();
+  await page.mouse.move((edge?.x ?? 0) + 20, (edge?.y ?? 0) + (edge?.height ?? 0) / 2);
+  await page.mouse.down();
+  await expect.poll(scale).toBe("0.97");
+  await page.mouse.up();
+  await expect.poll(scale).toBe("none");
+  const option = await page.locator('#plan option[value="pro"]').boundingBox();
+  await page.mouse.move((option?.x ?? 0) + 10, (option?.y ?? 0) + (option?.height ?? 0) / 2);
+  await page.mouse.down();
+  expect(await scale()).toBe("none");
+  await page.mouse.up();
+});

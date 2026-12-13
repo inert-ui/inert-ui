@@ -9,6 +9,8 @@
   :where(.in-steps) {
     display: flex;
     gap: calc(var(--in-space) * 2);
+    /* As wide as its place, in a row of other things too: the lines take what the words leave. */
+    inline-size: 100%;
     margin: 0;
     padding: 0;
     color: var(--in-fg-muted);
@@ -19,11 +21,15 @@
     counter-reset: in-steps;
   }
 
-  /* Every step but the last grows, and its line takes the room. */
+  /*
+    Every step but the last grows, and its line takes the room. A step starts
+    from the width of its words: from nothing, the line was drawn through them
+    where the list was narrow.
+  */
   :where(.in-steps-item) {
     position: relative;
     display: flex;
-    flex: 1 1 0;
+    flex: 1 1 auto;
     align-items: center;
     gap: calc(var(--in-space) * 2);
     min-inline-size: 0;
@@ -65,9 +71,12 @@
     transition: border-color var(--in-duration-slow, calc(var(--in-duration) * 2.5)) var(--in-ease);
   }
 
+  /* Where there is no room, the words wrap. They are never under the line. */
   :where(.in-steps-header) {
     display: grid;
+    flex: 0 1 auto;
     min-inline-size: 0;
+    overflow-wrap: anywhere;
   }
 
   :where(.in-steps-header > strong) {
