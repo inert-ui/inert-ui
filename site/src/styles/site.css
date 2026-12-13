@@ -764,7 +764,17 @@ site-theme-toggle:not(:defined) {
     .in-fieldset,
     .in-table-scroll,
     .in-breadcrumb,
-    .in-pagination
+    .in-pagination,
+    .in-stack,
+    .in-description-list,
+    .in-timeline,
+    .in-steps,
+    .in-prose,
+    .in-carousel,
+    .in-chat,
+    .in-navbar,
+    .in-tree,
+    .in-bottom-nav
   ) {
   flex: 1 1 100%;
 }
