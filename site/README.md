@@ -55,7 +55,7 @@ They are developer documentation, not a landing page.
 6. Where frameworks differ, say how in one sentence and show the code per framework.
 7. Every claim can be checked in the repository or in a browser. A claim about focus or the keyboard is tested or tried before it is written.
 
-Words: say "server-safe" or "stays a server component", not "no-JS" or "zero JavaScript". Say "client-side JavaScript" when the browser is what is meant, "opt-in JS", "plain HTML", "40 CSS variables", "composed". The pitch is never "no JavaScript": a server component can run plenty of it.
+Words: say "UI library", "component library", "HTML and CSS", and a framework by its name: these are what people search with (see "What a search engine reads"). Say "without client-side JavaScript" when the browser is what is meant, "server-safe" or "stays a server component", "opt-in JS", "plain HTML", "40 CSS variables", "composed". A page never counts the JavaScript on it ("JavaScript: 0"): a server component can run plenty of it.
 
 It does not say "works in Safari" for anything that was only run in Playwright's WebKit.
 
@@ -63,16 +63,16 @@ It does not say "works in Safari" for anything that was only run in Playwright's
 
 `src/head.ts` runs for every page and changes its head:
 
-- **Title.** The home page has its own. A component page is "Dialog component for React, Solid, Astro and Svelte". Every other page keeps "Title | inert-ui".
+- **Title.** The home page has its own. A component page is "Dialog UI component in HTML and CSS, for React, Solid, Astro and Svelte". Every other page keeps "Title | inert-ui".
 - **Description.** A component page's description is the opening a person wrote for it, in whole sentences, and ends with "Works without client-side JavaScript in …". `llms.txt` has the same opening without that ending.
 - **Picture.** Every page has `og:image`, which is `public/og.png`. Run `pnpm og` after the hero changes.
 - **JSON-LD.** The home page describes the site and the library. A docs page describes itself and the pages above it. The FAQ also lists its questions and answers.
 
-A page is named for what people search for. A framework's page has its own `<title>` in its frontmatter (`head`), such as "UI components for React Server Components and Next.js". A recipe is named after htmx's example of the same pattern, with "with htmx": "Click to edit with htmx", not "A card that turns into its form". The sidebar's labels are shorter.
+A page is named for what people search for. A framework's page has its own `<title>` in its frontmatter (`head`), such as "A React UI library for Server Components and Next.js". A recipe is named after htmx's example of the same pattern, with "with htmx": "Click to edit with htmx", not "A card that turns into its form". The sidebar's labels are shorter.
 
-The comparison states facts about other libraries. Check them against those libraries' documentation when you change it, and update the month it names.
+The comparison states facts about other libraries, on its overview and on a page each for shadcn/ui and daisyUI. Check them against those libraries' documentation when you change one, and update the month it names. Each page says when the other library is the better choice.
 
-The pitch in the copy is still "server-safe". Titles and descriptions also say "without client-side JavaScript", because that is what people type into a search. They never say "no JavaScript".
+The words in titles and descriptions come from keyword data (Google's Keyword Planner, December 2026). People search for a "UI component library", an "HTML" or "CSS" one, a "React UI library", and for a library by its name. Almost nobody searches for "HTML-first" or "no-JS", so those are not what a title leads with. "Without client-side JavaScript" stays in descriptions, because it is what sets the library apart.
 
 The sitemap has a date for each page: the last commit that touched the files the page is made from (`src/generate/modified.ts`). It needs the repository's history, so `site.yml` checks out all of it. A checkout of one commit builds a sitemap without dates.
 

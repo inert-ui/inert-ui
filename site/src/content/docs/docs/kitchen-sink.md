@@ -1,6 +1,9 @@
 ---
 title: Kitchen sink
 description: A Next.js example app that uses every component in one screen, with no client component. The htmx example runs live at htmx.inertui.dev.
+head:
+  - tag: title
+    content: Kitchen sink, a Next.js admin UI example with every component | inert-ui
 ---
 
 The kitchen sink is an example app in the repository that uses every component in one screen: a list of subscribers that can be filtered, added to and removed from.

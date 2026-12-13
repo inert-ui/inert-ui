@@ -1,0 +1,46 @@
+---
+title: inert-ui and daisyUI
+description: "inert-ui next to daisyUI: with or without Tailwind, class names or typed components, how a modal opens, themes, and when to choose each."
+head:
+  - tag: title
+    content: A daisyUI alternative without Tailwind | inert-ui
+---
+
+import { gzipped } from "../../../../data/size.ts";
+
+[daisyUI](https://daisyui.com) is a plugin for Tailwind CSS that adds component class names, such as `btn` and `modal`. inert-ui is one stylesheet with no dependencies, and typed components that print its HTML. This page says where they differ and when each is the better choice. The facts about daisyUI were checked against the documentation of daisyUI 5 in December 2026.
+
+## At a glance
+
+| | inert-ui | daisyUI |
+|---|---|---|
+| What it is | A stylesheet, and typed components that print its HTML | A plugin for Tailwind CSS |
+| Needs Tailwind | No | Yes. From a CDN it loads with Tailwind's browser script |
+| Install | One stylesheet from a CDN, or `npm install inert-ui` | `npm i -D daisyui`, then `@plugin "daisyui"` in a Tailwind stylesheet |
+| Styled with | 40 CSS variables | Tailwind's utility classes, and themes |
+| Themes | One default look and one example theme | 35 built-in themes |
+| Components for a framework | React, Solid, Astro and Svelte, typed | Class names, the same in any HTML |
+| A modal opens with | HTML: `commandfor` on a button | `showModal()` in script, a hidden checkbox or a link |
+| The stylesheet from a CDN | {gzipped} kB, minified and gzipped | 50 kB compressed |
+
+## When daisyUI is the better choice
+
+- You already use Tailwind CSS and want component class names beside its utilities.
+- You want many ready-made themes to pick from.
+- You want to change one component in the markup, with a utility class.
+
+## When inert-ui fits
+
+- You do not use Tailwind, or you have no build step. One stylesheet is all there is to load.
+- You want typed components. A Dialog writes the ids that connect its button, its title and its description, and a Field connects a label, a control and its error.
+- You want a dialog, a menu and a popover that a button opens with an HTML attribute, and no line of script in the markup.
+- You want to match a design by setting variables once, not by adding classes to each element.
+
+## Without Tailwind
+
+inert-ui does not use Tailwind and does not need it. Where a page already has Tailwind, the two work side by side: the library's styles are in CSS layers of their own. [Styling](/docs/styling/#with-tailwind-or-another-layered-stylesheet) says how to order them.
+
+## More
+
+- [Comparison](/docs/compare/): shadcn/ui, Base UI, Radix, Basecoat, Oat UI and Pico CSS.
+- [Plain HTML](/docs/html/): the stylesheet from a CDN, with no build step.

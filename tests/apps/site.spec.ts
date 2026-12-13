@@ -25,7 +25,7 @@ test.describe("the home page, with scripting off", () => {
   test("the hero has its two links", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "An HTML-first interactive UI for server-rendered apps.",
+      "An HTML and CSS UI library for server-rendered apps.",
     );
     await expect(page.getByRole("link", { name: "Get started" })).toHaveAttribute(
       "href",
@@ -171,7 +171,12 @@ test("each framework has a page of its own, with its import and a title that nam
   page,
 }) => {
   const frameworks = [
-    ["react", "React and Next.js", "inert-ui/react", /React Server Components and Next\.js/],
+    [
+      "react",
+      "React and Next.js",
+      "inert-ui/react",
+      /React UI library for Server Components and Next\.js/,
+    ],
     ["solid", "Solid", "inert-ui/solid", /Solid 2/],
     ["astro", "Astro", "inert-ui/astro", /Astro/],
     ["svelte", "Svelte", "inert-ui/svelte", /Svelte 5 and SvelteKit/],
@@ -225,6 +230,8 @@ test("the comparison names each library and links to it", async ({ page }) => {
     "shadcn/ui",
     "Base UI and Radix",
     "daisyUI",
+    "Basecoat",
+    "Oat UI",
     "Pico CSS",
     "When inert-ui fits",
   ]);
@@ -233,8 +240,42 @@ test("the comparison names each library and links to it", async ({ page }) => {
     "shadcn/ui",
     "Base UI, Radix",
     "daisyUI",
+    "Basecoat",
+    "Oat UI",
     "Pico CSS",
   ]);
+});
+
+test("shadcn/ui and daisyUI each have a comparison of their own, named for what people search", async ({
+  page,
+}) => {
+  const own = [
+    [
+      "shadcn",
+      "inert-ui and shadcn/ui",
+      /shadcn\/ui alternative without Tailwind/,
+      "ui.shadcn.com",
+    ],
+    ["daisyui", "inert-ui and daisyUI", /daisyUI alternative without Tailwind/, "daisyui.com"],
+  ] as const;
+  for (const [address, heading, title, home] of own) {
+    await page.goto(`/docs/compare/${address}/`);
+    await expect(page.getByRole("heading", { level: 1 }), address).toHaveText(heading);
+    await expect(page, address).toHaveTitle(title);
+    await expect(page.locator(`main a[href^="https://${home}"]`).first(), address).toBeVisible();
+    // Each says when the other library is the better choice, and names the month its facts were checked.
+    await expect(page.locator("main .sl-heading-wrapper h2"), address).toContainText([
+      "At a glance",
+      "is the better choice",
+      "When inert-ui fits",
+    ]);
+    await expect(page.locator("main"), address).toContainText(
+      /checked against .* in December 2026/,
+    );
+    // The overview links to it.
+    await page.goto("/docs/compare/");
+    await expect(page.locator(`main a[href="/docs/compare/${address}/"]`).first()).toBeVisible();
+  }
 });
 
 test("robots.txt allows everything, and the files for agents exist", async ({ request }) => {
@@ -625,6 +666,8 @@ test.describe("what a search engine and a link preview read", () => {
     "docs/react",
     "docs/html",
     "docs/compare",
+    "docs/compare/shadcn",
+    "docs/compare/daisyui",
     "docs/components",
     ...pages.map((p) => `docs/components/${p.name}`),
   ];
@@ -633,6 +676,7 @@ test.describe("what a search engine and a link preview read", () => {
     const html = built("");
     expect(read(html, "title")).toBe(search.title);
     expect(read(html, "description")).toBe(search.description);
+    expect(search.title).toContain("UI component library");
     expect(search.description).toContain("without client-side JavaScript");
     expect(read(html, "og:type")).toBe("website");
   });
@@ -641,7 +685,7 @@ test.describe("what a search engine and a link preview read", () => {
     for (const p of pages) {
       const html = built(`docs/components/${p.name}`);
       expect(read(html, "title"), p.name).toBe(
-        `${p.title} component for React, Solid, Astro and Svelte | inert-ui`,
+        `${p.title} UI component in HTML and CSS, for React, Solid, Astro and Svelte | inert-ui`,
       );
       const description = read(html, "description") ?? "";
       expect(description, p.name).toMatch(

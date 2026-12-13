@@ -1,12 +1,21 @@
 ---
 title: Plain HTML
-description: Use inert-ui without a framework or a build step. Load one stylesheet and write HTML with a class, from any server that prints HTML.
+description: A CSS component library for plain HTML. Load one stylesheet from a CDN and write HTML with a class. No Node, no npm, no build step and no script.
 head:
   - tag: title
-    content: A CSS component library for plain HTML, with no build step | inert-ui
+    content: A CSS component library for plain HTML, from a CDN with no build step | inert-ui
 ---
 
+import { gzipped } from "../../../data/size.ts";
+
 A component is its HTML element with a class. Without a framework you load one stylesheet and write that markup yourself. It works from any server that prints HTML, and it needs no build step and no script.
+
+## What you need
+
+- One stylesheet, from a CDN or from the package. Minified and gzipped it is {gzipped} kB, and it has no dependencies.
+- No Node, no npm and no bundler, unless you want them.
+- No script. The browser opens a dialog or a popover, switches a tab and submits a form. [Commands](/docs/commands/) are an optional script for what HTML cannot do yet, such as copying to the clipboard.
+- No Tailwind and no other CSS framework. The library is its own CSS, and it can sit [beside Tailwind](/docs/styling/#with-tailwind-or-another-layered-stylesheet).
 
 ## Set up
 
@@ -52,7 +61,7 @@ npm install inert-ui
 
 The framework components write the ids that connect elements. In plain HTML you write them: `commandfor` and `id` for a button and the dialog or popover it opens, `for` and `id` for a label and its control, `aria-labelledby` for a dialog and its heading.
 
-Each [component page](/docs/components/) has the complete markup to copy, under "Plain HTML". The [Cheatsheet](/docs/cheatsheet/) lists what every component prints on one page.
+Each [component page](/docs/components/) has the complete markup to copy and paste, under "Plain HTML". The [Cheatsheet](/docs/cheatsheet/) lists what every component prints on one page.
 
 ## Checking your markup
 
