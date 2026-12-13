@@ -322,6 +322,20 @@
       );
     }
 
+    /*
+      The buttons are stacked, each as wide as the sheet, and the last one in
+      the markup is on top: that is the one that confirms, and it is the
+      nearest to what was just read. A form that wraps a button is as wide.
+    */
+    :where(.in-dialog-footer, .in-dialog > form[method="dialog"]) {
+      flex-flow: column-reverse nowrap;
+      align-items: stretch;
+    }
+
+    :where(.in-dialog-footer > form) {
+      display: grid;
+    }
+
     /* With no body the sheet itself scrolls, and its footer stays at the bottom edge. */
     :where(.in-dialog:not(:has(> .in-dialog-body)) > .in-dialog-footer),
     :where(.in-dialog:not(:has(> .in-dialog-body)) > form[method="dialog"]) {
