@@ -54,7 +54,7 @@ export const theme = {
 };
 
 export const hero = {
-  headline: "An HTML-first interactive UI",
+  headline: "An HTML and CSS UI library",
   // The end of the headline, in a quieter colour.
   tagline: "for server-rendered apps.",
   sentence:
@@ -121,16 +121,19 @@ export const footer = {
 };
 
 // What a search engine and a link preview read: a page's title and
-// description in its head (src/head.ts). The pitch stays "server-safe". These
-// lines also say "without client-side JavaScript", which is what people search for.
+// description in its head (src/head.ts). They use the words people search
+// with, taken from keyword data in December 2026: "UI component library",
+// "HTML", "CSS", and a framework's name. "Without client-side JavaScript" says
+// what sets the library apart.
 export const search = {
   /** The home page's title. */
-  title: "inert-ui: UI components that need no client-side JavaScript",
+  title: "inert-ui: an HTML and CSS UI component library",
   /** The home page's description, and the one a page without its own gets. */
   description:
-    "An HTML-first interactive UI library for server-rendered apps. Dialogs, menus and selects work without client-side JavaScript and stay server components.",
+    "An HTML and CSS UI component library for server-rendered apps. Dialogs, tabs, toasts and selects work without client-side JavaScript in React, Next.js, Astro, Svelte, Solid and htmx.",
   /** A component page's title. `frameworks` is "React, Solid, Astro and Svelte". */
-  component: (name: string, frameworks: string): string => `${name} component for ${frameworks}`,
+  component: (name: string, frameworks: string): string =>
+    `${name} UI component in HTML and CSS, for ${frameworks}`,
   /** The end of every component page's description. `where` also names plain HTML. */
   everyComponent: (where: string): string => `Works without client-side JavaScript in ${where}.`,
   plain: "plain HTML",
@@ -139,12 +142,13 @@ export const search = {
     path: "/og.png",
     width: 1200,
     height: 630,
-    alt: "The top of inert-ui's home page: an HTML-first interactive UI for server-rendered apps.",
+    alt: "The top of inert-ui's home page: an HTML and CSS UI library for server-rendered apps.",
   },
   /** The pages above a page, as a trail of breadcrumbs shows them. */
   trail: {
     docs: "Docs",
     "docs/components": "Components",
+    "docs/compare": "Comparison",
     "docs/recipes": "htmx recipes",
   } as Record<string, string>,
   /** What the library is written in. */
@@ -174,7 +178,7 @@ export const faq = [
 export const llms = {
   title: site.name,
   summary:
-    "An HTML-first interactive UI library for server-rendered apps. Dialogs, tabs, toasts, menus and selects run on modern HTML and stay server components, and 40 CSS variables set the look.",
+    "An HTML and CSS UI component library for server-rendered apps. Dialogs, tabs, toasts, menus and selects run on modern HTML without client-side JavaScript and stay server components, and 40 CSS variables set the look.",
   notes: [
     "It has components for React, Solid, Astro and Svelte. As plain HTML and one stylesheet it also works in a web component and with htmx.",
     "A prop that starts with `in` is the library's own. Every other prop is a native HTML attribute and keeps its meaning.",

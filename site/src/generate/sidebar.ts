@@ -23,6 +23,8 @@ export const sidebar: Group[] = [
       { label: "Commands", slug: "docs/commands" },
       { label: "Agents", slug: "docs/agents" },
       { label: "Comparison", slug: "docs/compare" },
+      { label: "inert-ui and shadcn/ui", slug: "docs/compare/shadcn" },
+      { label: "inert-ui and daisyUI", slug: "docs/compare/daisyui" },
       { label: "FAQ", slug: "docs/faq" },
     ],
   },

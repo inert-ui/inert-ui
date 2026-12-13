@@ -13,19 +13,24 @@ export interface Question {
 export const page = {
   title: "Frequently asked questions",
   description:
-    "Short answers about inert-ui: Server Components, JavaScript, Tailwind, frameworks, htmx, browsers, styling and accessibility.",
+    "Short answers about inert-ui: React Server Components, JavaScript, Tailwind, a CDN, frameworks, htmx, browsers, styling and accessibility.",
 };
 
 export const questions: Question[] = [
   {
     question: "What is inert-ui?",
     answer:
-      "An HTML-first interactive UI library for server-rendered apps. A component is a native HTML element with a class and a look: a dialog is a `<dialog>`, a select is a `<select>`. The browser opens, closes and submits them, so they work without client-side JavaScript. See the [Introduction](/docs/).",
+      "An HTML and CSS UI component library for server-rendered apps. A component is a native HTML element with a class and a look: a dialog is a `<dialog>`, a select is a `<select>`. The browser opens, closes and submits them, so they work without client-side JavaScript. See the [Introduction](/docs/).",
   },
   {
     question: "Does it work in a React Server Component?",
     answer:
       'Yes. Every component in `inert-ui/react` is a Server Component. A file needs `"use client"` only when it passes a callback, such as `onInValueChange`, or `inOpen` to a Dialog. See [React and Next.js](/docs/react/).',
+  },
+  {
+    question: "Is it a React UI library?",
+    answer:
+      "Yes. `inert-ui/react` is a React component library for React 19 and Next.js, and every component in it is a Server Component. The same components exist for Solid, Astro and Svelte, and as plain HTML. See [React and Next.js](/docs/react/).",
   },
   {
     question: "Does it work with JavaScript turned off?",
@@ -41,6 +46,11 @@ export const questions: Question[] = [
     question: "Do I need Tailwind?",
     answer:
       "No. The library ships its own styles as plain CSS and has no dependencies. 40 CSS variables change the look. See [Styling](/docs/styling/).",
+  },
+  {
+    question: "Is it a CSS framework like Tailwind?",
+    answer:
+      "No. It is a component library: finished components, such as a dialog, tabs and a select, styled by one stylesheet. It has no utility classes. It takes the place of a component library built on Tailwind, such as daisyUI or shadcn/ui, and it can sit beside Tailwind on the same page. See the [Comparison](/docs/compare/).",
   },
   {
     question: "Which frameworks does it support?",
@@ -65,7 +75,12 @@ export const questions: Question[] = [
   {
     question: "Can I use it without a framework or a build step?",
     answer:
-      "Yes. Load one stylesheet and write the HTML of each component. See [Plain HTML](/docs/html/).",
+      "Yes. Load one stylesheet from a CDN and write the HTML of each component. It needs no Node, no npm and no script. See [Plain HTML](/docs/html/).",
+  },
+  {
+    question: "Does it have a bottom sheet?",
+    answer:
+      "Yes. On a screen narrower than 48rem (768 px) every Dialog and every Drawer opens as a bottom sheet: as wide as the screen, against its bottom edge, with its buttons stacked. It needs no script and no extra markup. See [Drawer](/docs/components/drawer/).",
   },
   {
     question: "Which browsers does it support?",
@@ -90,7 +105,7 @@ export const questions: Question[] = [
   {
     question: "When is it the wrong choice?",
     answer:
-      "For a heavy client-side app, where the UX depends on `document`, `window` or `localStorage`. It also builds only what the browser can do without script, so it has no command palette and no toast. See the [Comparison](/docs/compare/).",
+      "For a heavy client-side app, where the UX depends on `document`, `window` or `localStorage`. It also builds only what the browser can do without script, so it has no command palette and no combobox that filters as you type. See the [Comparison](/docs/compare/).",
   },
   {
     question: "Is it free?",

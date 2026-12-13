@@ -1,4 +1,4 @@
-A dialog that slides in from an edge of the screen and fills that edge. It is the same modal dialog as [Dialog](/docs/components/dialog/): the trigger, the closing form, `inTitle`, `inDescription`, `inOpen`, `DialogBody` and `DialogFooter` work the same way.
+A dialog that slides in from an edge of the screen and fills that edge. On a narrow screen it is a bottom sheet. It is the same modal dialog as [Dialog](/docs/components/dialog/): the trigger, the closing form, `inTitle`, `inDescription`, `inOpen`, `DialogBody` and `DialogFooter` work the same way.
 
 ## Basic example
 
@@ -81,9 +81,9 @@ Add the native `closedby="any"` attribute. Chrome 134 and Firefox 141 support it
 </Drawer>
 ```
 
-### On a narrow screen
+### A bottom sheet on a narrow screen
 
-Below 48rem (768 px) every drawer is a sheet against the bottom edge, whatever its side, as a Dialog is there. It is at most three quarters of the screen tall: its content scrolls and its footer stays in view. `--in-sheet-height` sets another height.
+Below 48rem (768 px) every drawer is a bottom sheet: a sheet against the bottom edge, whatever its side, as a Dialog is there. It is at most three quarters of the screen tall: its content scrolls and its footer stays in view. `--in-sheet-height` sets another height.
 
 ## Keyboard
 
