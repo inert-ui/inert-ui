@@ -94,7 +94,7 @@
     inset-block: auto 0;
     inset-inline: 0;
     block-size: auto;
-    max-block-size: calc(100dvb - var(--in-space) * 12);
+    max-block-size: var(--in-sheet-height, 75dvb);
     inline-size: 100%;
     border-inline-width: 0;
     border-block-start-width: var(--in-border-width);
@@ -109,6 +109,34 @@
 
   :where(.in-drawer[data-side="bottom"]:not([open])) {
     translate: 0 calc(100% * var(--in-motion, 1));
+  }
+
+  /*
+    On a narrow screen every drawer is the bottom one, whatever its side: the
+    same sheet a Dialog becomes there, as wide as the screen and no taller than
+    `--in-sheet-height` of it. These rules come after the sides so they win.
+  */
+  @media (width < 48rem) {
+    :where(.in-drawer) {
+      inset-block: auto 0;
+      inset-inline: 0;
+      block-size: auto;
+      max-block-size: var(--in-sheet-height, 75dvb);
+      inline-size: 100%;
+      border-inline-width: 0;
+      border-block-start-width: var(--in-border-width);
+      border-radius: 0;
+      border-start-start-radius: var(--in-dialog-radius, var(--in-radius-lg));
+      border-start-end-radius: var(--in-dialog-radius, var(--in-radius-lg));
+
+      @starting-style {
+        translate: 0 calc(100% * var(--in-motion, 1));
+      }
+    }
+
+    :where(.in-drawer:not([open])) {
+      translate: 0 calc(100% * var(--in-motion, 1));
+    }
   }
 
   /* Without `overlay` a closing drawer drops out of the top layer at once. Close it at once too. */

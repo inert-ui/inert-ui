@@ -55,11 +55,13 @@ Use the Dialog parts for scrolling content and for buttons at the end.
   </DialogBody>
   <DialogFooter>
     <form method="dialog">
-      <Button>Close</Button>
+      <Button autoFocus>Close</Button>
     </form>
   </DialogFooter>
 </Drawer>
 ```
+
+When it opens, a drawer gives focus to the first control inside, which here would be the checkbox. `autoFocus` on Close starts there instead, so no field is focused on opening and a phone does not open its keyboard for one.
 
 ### Closing on a click outside
 
@@ -78,6 +80,10 @@ Add the native `closedby="any"` attribute. Chrome 134 and Firefox 141 support it
   …
 </Drawer>
 ```
+
+### On a narrow screen
+
+Below 48rem (768 px) every drawer is a sheet against the bottom edge, whatever its side, as a Dialog is there. It is at most three quarters of the screen tall: its content scrolls and its footer stays in view. `--in-sheet-height` sets another height.
 
 ## Keyboard
 

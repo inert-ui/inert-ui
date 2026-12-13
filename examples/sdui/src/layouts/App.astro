@@ -2,7 +2,7 @@
 // The app around every page: a side with the pages and the plan, a bar across
 // the top with the account being looked at, and the page. The side and the
 // bar are ordinary markup. Only the page's screen is described by the server.
-import { Breadcrumb, Button, Progress } from "inert-ui/astro";
+import { Breadcrumb, Button, Menu, MenuItem, MenuLink, Progress } from "inert-ui/astro";
 import { address } from "../act.ts";
 import { ACCOUNTS, SOURCES, state } from "../state.ts";
 
@@ -44,6 +44,14 @@ const usage = SOURCES.usage();
     <meta property="og:description" content={about.description} />
     <meta property="og:url" content={here} />
     <meta property="og:type" content="website" />
+    <meta property="og:image" content={new URL("/og.png", Astro.site)} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="The Home screen of Letters: an upgrade offer, three numbers, a usage bar and a table of subscribers."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
   <body>
@@ -67,6 +75,16 @@ const usage = SOURCES.usage();
             </a>
           ))}
         </nav>
+        <!-- On a narrow screen the bar is one row: what is at the foot of the side goes in a menu. -->
+        <div class="more">
+          <Menu>
+            <Button slot="trigger" inVariant="ghost" inSize="sm">
+              More
+            </Button>
+            <MenuLink href={about.docs}>How it works</MenuLink>
+            <MenuItem action="/reset">Reset</MenuItem>
+          </Menu>
+        </div>
         <!-- The plan. It is outside the screen, and follows the same account. -->
         <div class="plan" id="plan">
           <div>
@@ -171,12 +189,12 @@ const usage = SOURCES.usage();
     min-block-size: 100dvh;
   }
 
+  /* On a narrow screen the side is a bar of one row. Pages that do not fit scroll inside it. */
   .side {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    gap: calc(var(--in-space) * 2) calc(var(--in-space) * 4);
-    padding: calc(var(--in-space) * 3) calc(var(--in-space) * 4);
+    gap: calc(var(--in-space) * 2);
+    padding: calc(var(--in-space) * 2) calc(var(--in-space) * 4);
     border-block-end: var(--in-border-width) solid var(--in-border);
     background: var(--in-fill);
   }
@@ -193,11 +211,12 @@ const usage = SOURCES.usage();
   }
 
   .about {
-    margin-inline-start: auto;
+    display: none;
   }
 
-  .about p {
-    display: none;
+  .more {
+    flex: none;
+    margin-inline-start: auto;
   }
 
   .row {
@@ -229,6 +248,11 @@ const usage = SOURCES.usage();
 
     .side nav {
       flex-direction: column;
+      overflow: visible;
+    }
+
+    .more {
+      display: none;
     }
 
     .plan {
@@ -256,10 +280,6 @@ const usage = SOURCES.usage();
       padding-inline: calc(var(--in-space) * 3);
     }
 
-    .about p {
-      display: block;
-    }
-
     .about .row {
       justify-content: space-between;
     }
@@ -275,8 +295,11 @@ const usage = SOURCES.usage();
 
   .side nav {
     display: flex;
-    flex-wrap: wrap;
+    flex: 1;
     gap: var(--in-space);
+    min-inline-size: 0;
+    overflow-x: auto;
+    white-space: nowrap;
   }
 
   .side nav a {
@@ -326,6 +349,25 @@ const usage = SOURCES.usage();
     gap: calc(var(--in-space) * 3);
     color: var(--in-fg-muted);
     font-size: var(--in-text-sm);
+  }
+
+  /* On a narrow screen the bar has one row: the page's title is right under it, so the breadcrumb goes. */
+  @media (width < 40rem) {
+    .brand {
+      padding-inline: var(--in-space);
+    }
+
+    .top {
+      padding-inline: calc(var(--in-space) * 4);
+    }
+
+    .side nav a {
+      padding-inline: calc(var(--in-space) * 2);
+    }
+
+    .top .in-breadcrumb {
+      display: none;
+    }
   }
 
   .screen {
@@ -547,6 +589,13 @@ const usage = SOURCES.usage();
   .code {
     font-family: var(--in-font-mono);
     font-size: var(--in-text-sm);
+  }
+
+  /* The editor is a field: on a touch screen it keeps the size the library gives one, so iOS does not zoom. */
+  @media (pointer: coarse) {
+    #json {
+      font-size: var(--in-text-lg);
+    }
   }
 
   /* As tall as a screen's worth of JSON, and no taller: it scrolls. */

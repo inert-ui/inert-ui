@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { style, withCss } from "./support.ts";
 
 test.beforeEach(async ({ page }) => {
@@ -216,4 +216,81 @@ test("the title is larger and heavier than the text, and tokens restyle it and t
     "background-color",
     "rgb(1, 2, 3)",
   );
+});
+
+test.describe("on a narrow screen", () => {
+  test.use({ viewport: { width: 390, height: 780 } });
+
+  test("it is a sheet: as wide as the screen, against its bottom edge", async ({ page }) => {
+    await page.locator("#open-edit").click();
+    const dialog = page.locator("#edit");
+    await expect(dialog).toBeVisible();
+    const box = await dialog.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      return { left: rect.left, width: rect.width, bottom: rect.bottom, top: rect.top };
+    });
+    expect(box.left).toBe(0);
+    expect(box.width).toBe(390);
+    expect(box.bottom).toBe(780);
+    expect(box.top, "the page still shows above it").toBeGreaterThan(0);
+  });
+
+  test("its footer reaches the bottom edge, and its buttons share a height", async ({ page }) => {
+    await page.locator("#open-edit").click();
+    const footer = page.locator("#edit .in-dialog-footer");
+    await expect(footer).toBeVisible();
+    expect(await footer.evaluate((el) => el.getBoundingClientRect().bottom)).toBe(780);
+    const heights = await footer
+      .locator(".in-button")
+      .evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().height));
+    expect(new Set(heights).size).toBe(1);
+  });
+
+  // What a long form or a long text does to a sheet. Added from here because no fixture is that long.
+  const lengthen = (page: Page, selector: string) =>
+    page.locator(selector).evaluate((el) => {
+      const filler = document.createElement("div");
+      filler.style.blockSize = "1200px";
+      el.prepend(filler);
+    });
+
+  test("it is no taller than three quarters of the screen: the body scrolls, the footer stays", async ({
+    page,
+  }) => {
+    await page.locator("#open-edit").click();
+    await lengthen(page, "#edit .in-dialog-body");
+    const dialog = page.locator("#edit");
+    const rect = await dialog.evaluate((el) => {
+      const { height, bottom } = el.getBoundingClientRect();
+      return { height, bottom };
+    });
+    expect(rect.height).toBe(780 * 0.75);
+    expect(rect.bottom).toBe(780);
+    await page.locator("#edit .in-dialog-body").evaluate((el) => el.scrollTo(0, 400));
+    const footer = await page
+      .locator("#edit .in-dialog-footer")
+      .evaluate((el) => el.getBoundingClientRect().bottom);
+    expect(footer).toBe(780);
+  });
+
+  test("with no body the sheet scrolls and its closing form stays at the bottom edge", async ({
+    page,
+  }) => {
+    await page.locator("#open-delete").click();
+    await lengthen(page, "#delete");
+    const dialog = page.locator("#delete");
+    expect(await dialog.evaluate((el) => el.getBoundingClientRect().height)).toBe(780 * 0.75);
+    const buttons = page.locator("#delete > form[method=dialog]");
+    for (const top of [0, 300, 5000]) {
+      await dialog.evaluate((el, y) => el.scrollTo(0, y), top);
+      expect(await buttons.evaluate((el) => el.getBoundingClientRect().bottom)).toBe(780);
+    }
+  });
+
+  test("a tap outside closes one with closedby=any", async ({ page }) => {
+    await page.locator("#open-edit").click();
+    await expect(page.locator("#edit")).toBeVisible();
+    await page.mouse.click(195, 20);
+    await expect(page.locator("#edit")).toBeHidden();
+  });
 });

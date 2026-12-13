@@ -44,6 +44,18 @@
     font-size: var(--in-text-lg);
   }
 
+  /*
+    On a touch screen a field's text is never smaller than `--in-text-lg`,
+    16px unless it is set. iOS zooms the page when a field with smaller text
+    takes focus, and does not zoom back. Every size of field follows; a Button
+    is not typed in, so it keeps its size.
+  */
+  @media (pointer: coarse) {
+    :where(.in-input, .in-select, :is(.in-input, .in-select)[data-size]) {
+      font-size: max(var(--in-text), var(--in-text-lg));
+    }
+  }
+
   :where(:is(.in-button, .in-input, .in-select):focus-visible) {
     outline: var(--in-ring-width) solid var(--in-ring);
     outline-offset: var(--in-ring-offset);

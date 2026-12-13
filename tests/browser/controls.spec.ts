@@ -23,3 +23,21 @@ test("no script runs on a fixture page", async ({ page }) => {
   await page.goto("/controls");
   await expect(page.locator("script")).toHaveCount(0);
 });
+
+test.describe("on a touch screen", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 780 } });
+
+  test("a field's text is 16px or more, so iOS does not zoom on focus", async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName === "firefox", "Playwright cannot make Firefox a touch device");
+    await page.goto("/controls");
+    expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
+    const sizes = await page
+      .locator(".in-input, .in-select")
+      .evaluateAll((fields) => fields.map((field) => parseFloat(getComputedStyle(field).fontSize)));
+    expect(sizes.length).toBeGreaterThan(0);
+    expect(Math.min(...sizes)).toBeGreaterThanOrEqual(16);
+  });
+});

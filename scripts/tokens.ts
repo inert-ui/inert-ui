@@ -34,6 +34,8 @@ export const ROLES: Record<string, string> = {
     "How much things move. `0` turns movement off and keeps the fades; reduced motion sets it to `0` on every component.",
   "--in-press": "How far a pressed control shrinks, as a share of its size. `0` for none.",
   "--in-backdrop-blur": "How much the page is blurred behind a Dialog with the blurred backdrop.",
+  "--in-sheet-height":
+    "How tall a sheet may be: a Dialog or a Drawer on a narrow screen, and a Drawer at the bottom. Past it the content scrolls.",
 };
 
 const tokensFile = path.join(root, "docs", "tokens.md");
