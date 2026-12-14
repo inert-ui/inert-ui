@@ -2,7 +2,9 @@
 
 Until 1.0, a minor version may break. Each breaking change is marked.
 
-## Unreleased
+## 0.1.1
+
+Published under `latest`: `npm i inert-ui`. It holds what is listed here and everything in 0.1.1-alpha.0 below, so coming from 0.1.0, read both.
 
 - **Layout, four primitives:** Grid, Stack, Container and AspectRatio. A Grid has no breakpoints: a column is never narrower than `--in-grid-min` and drops to the next row when it would be, and `inCols` is the most columns there may be. `data-span="full"` lays one thing across them all. `--in-gap` is one variable for the gap of every Grid and Stack, and `inGap` is a share of it.
 - **Sixteen more components:** Stat, DescriptionList, Timeline, Steps, Prose, Carousel and Chat; SkipLink, Navbar, Sidebar, Tree and BottomNav; FileInput, NumberField, OtpField and Rating. Each works with JavaScript disabled. A Rating is a range input drawn as stars, an OtpField is one input drawn as cells, and a Steps marks only the current step and draws the ones before it as done.
@@ -14,9 +16,7 @@ Until 1.0, a minor version may break. Each breaking change is marked.
 - **`--in-interest-delay`** sets how long a Tooltip and a HoverCard wait before they open on hover. Until it is set, the wait is the browser's, half a second in Chrome.
 - **Fixed:** the line of a step in a Steps was drawn through its words where the list was narrow. A Steps is now as wide as its place.
 - **For whoever works on the library:** a description's default attributes may be numbers (`maxlength`, `tabindex`), and the React template spells `maxLength`, `inputMode`, `autoComplete` and `tabIndex`.
-
 - **Dialog and Drawer, changed:** below 48rem (768 px) both are a sheet against the bottom edge of the screen, as wide as the screen, whatever side a Drawer has. A sheet is at most three quarters of the screen tall: its content scrolls and its footer stays in view. `--in-sheet-height` sets the height, and a Drawer at the bottom follows it on a wide screen too.
-
 - **Sheets:** the buttons in the footer of a sheet are stacked, each as wide as the sheet, with the last one in the markup on top.
 - **Fields on a touch screen:** the text of an Input, a Textarea and a Select is never smaller than `--in-text-lg`, 16 px by default, so iOS does not zoom the page when one takes focus.
 
