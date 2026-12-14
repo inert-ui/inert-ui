@@ -58,17 +58,24 @@ const settled = (page: Page): Promise<void> =>
 test("a dialog is opened by the browser and filled by htmx", async ({ page }) => {
   const problems = watch(page);
   await page.goto("/subscribers");
-  await page.getByRole("button", { name: "View Anna Kowalska" }).click();
-  const dialog = page.getByRole("dialog", { name: "Subscriber" });
+  await page.getByRole("button", { name: "Rename Anna Kowalska" }).click();
+  const dialog = page.getByRole("dialog", { name: "Rename subscriber" });
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText("Wrocław, Poland");
   await expect(dialog.getByLabel("Name")).toHaveValue("Anna Kowalska");
 
   // Another row fills the same dialog.
   await page.keyboard.press("Escape");
-  await page.getByRole("button", { name: "View Haruto Sato" }).click();
+  await page.getByRole("button", { name: "Rename Haruto Sato" }).click();
   await expect(dialog).toContainText("Osaka, Japan");
   expect(problems).toEqual([]);
+});
+
+test("View goes to the subscriber's page", async ({ page }) => {
+  await page.goto("/subscribers");
+  await page.getByRole("link", { name: "View Anna Kowalska" }).click();
+  await expect(page).toHaveURL(/\/subscribers\/\d+\/details$/);
+  await expect(page.getByRole("heading", { name: "Anna Kowalska" })).toBeVisible();
 });
 
 test("the second select is filled from the first", async ({ page }) => {
@@ -121,8 +128,8 @@ test("renaming in the fetched dialog closes it with one hx-on line and refreshes
   await page.goto("/subscribers");
   const name = fresh(browserName);
   await addSubscriber(page, name);
-  await page.getByRole("button", { name: `View ${name}` }).click();
-  const dialog = page.getByRole("dialog", { name: "Subscriber" });
+  await page.getByRole("button", { name: `Rename ${name}` }).click();
+  const dialog = page.getByRole("dialog", { name: "Rename subscriber" });
 
   await dialog.getByLabel("Name").fill("Jan Nowak");
   await dialog.getByRole("button", { name: "Rename" }).click();
@@ -481,8 +488,8 @@ test("nothing on the Subscribers page moves when the server answers", async ({
     await new Promise((resolve) => setTimeout(resolve, 300));
     await route.continue();
   });
-  await page.getByRole("button", { name: `View ${name}` }).click();
-  const view = page.getByRole("dialog", { name: "Subscriber" });
+  await page.getByRole("button", { name: `Rename ${name}` }).click();
+  const view = page.getByRole("dialog", { name: "Rename subscriber" });
   await expect(view).toContainText("Loading");
   const loading = await place(view);
   await expect(view.getByLabel("Name")).toHaveValue(name);
@@ -568,8 +575,8 @@ test("no hx- attribute on any page is misspelt", async ({ page }) => {
 
   await page.goto("/subscribers");
   await expect(numbers(page)).toHaveCount(3);
-  await page.getByRole("button", { name: "View Anna Kowalska" }).click();
-  await expect(page.getByRole("dialog", { name: "Subscriber" }).getByLabel("Name")).toBeVisible();
+  await page.getByRole("button", { name: "Rename Anna Kowalska" }).click();
+  await expect(page.getByRole("dialog", { name: "Rename subscriber" }).getByLabel("Name")).toBeVisible();
   await collect();
   for (const address of ["/messages", "/sender", "/stats"]) {
     await page.goto(address);
@@ -694,7 +701,7 @@ test("pausing on a subscriber's page keeps the open tab, and focus on the button
   page,
 }) => {
   await page.goto("/subscribers");
-  await page.getByRole("link", { name: "Jan Nowak" }).click();
+  await page.getByRole("link", { name: "Jan Nowak", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Jan Nowak" })).toBeVisible();
 
   // The second tab is opened by the browser. It holds a list while Jan is active.
