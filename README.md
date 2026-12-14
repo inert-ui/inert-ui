@@ -95,7 +95,7 @@ The same HTML works in a web component and with htmx. [Frameworks](https://inert
 
 The browser opens the dialog, htmx fills it. No component changes for htmx: there's no state in script to lose, so `hx-*` goes straight on a component and the HTML a server sends back needs no script to start working.
 
-[Twelve recipes](https://inertui.dev/docs/recipes/), typed down to the `hx-*` attributes, in the [htmx kitchen sink](examples/htmx).
+[Twelve recipes](https://inertui.dev/docs/recipes/), typed down to the `hx-*` attributes, in the [htmx kitchen sink](https://htmx.inertui.dev/).
 
 The same parts make [server-driven UI](https://inertui.dev/docs/server-driven-ui/): the server describes a screen as JSON and prints one component for each block. It runs at [sdui.inertui.dev](https://sdui.inertui.dev), from [`examples/sdui`](examples/sdui).
 
