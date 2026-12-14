@@ -34,6 +34,7 @@ const page = (
 export const pages: readonly Page[] = [
   page("Components", "accordion", "Accordion", ["Accordion", "Details", "DetailsContent"]),
   page("Components", "alert", "Alert", ["Alert"]),
+  page("Components", "ambient", "Ambient", ["Ambient"]),
   page("Components", "avatar", "Avatar", ["Avatar"]),
   page("Components", "badge", "Badge", ["Badge"]),
   page("Components", "bottom-nav", "Bottom nav", ["BottomNav"]),
@@ -49,6 +50,7 @@ export const pages: readonly Page[] = [
   page("Components", "dialog", "Dialog", ["Dialog", "DialogHeader", "DialogBody", "DialogFooter"]),
   page("Components", "drawer", "Drawer", ["Drawer"]),
   page("Components", "empty", "Empty", ["Empty"]),
+  page("Components", "halo", "Halo", ["Halo"]),
   page("Components", "hover-card", "Hover card", ["HoverCard"]),
   page("Components", "item", "Item", ["Item"]),
   page("Components", "kbd", "Kbd", ["Kbd"]),

@@ -90,6 +90,8 @@ Plain HTML: `<link rel="stylesheet" href="inert-ui.css">` and the markup under "
 | `Stack` | `<div class="in-stack">` | `inDirection`: `"row"` → `data-direction`<br>`inGap`: `"none"`, `"sm"`, `"lg"`, `"xl"` → `data-gap`<br>`inAlign`: `"start"`, `"center"`, `"end"`, `"stretch"`, `"baseline"` → `data-align`<br>`inJustify`: `"center"`, `"end"`, `"between"` → `data-justify` | Things one after another with the same space between them: down the page, or with `inDirection="row"` along a line that wraps when it runs out of room. The gap is the only space: what is inside loses its own margins. |
 | `Container` | `<div class="in-container">` | `inSize`: `"sm"`, `"lg"`, `"full"` → `data-size` | The width of a page: centred, no wider than is comfortable, with room at the sides so that nothing touches the edge of a phone. |
 | `AspectRatio` | `<div class="in-aspect-ratio">` | `inRatio`: `"1/1"`, `"4/3"`, `"3/2"`, `"16/9"`, `"21/9"`, `"3/4"`, `"9/16"` → `data-ratio` | A box that keeps its shape: as wide as the room it has and as tall as its ratio says. A picture, a video or a frame inside fills it and is cropped to fit, so nothing moves when it loads. |
+| `Ambient` | `<div class="in-ambient">` | `inShape`: `"cone"`, `"spot"`, `"beam"`, `"wash"` → `data-shape`<br>`inTo`: `"bottom-end"`, `"bottom-start"`, `"top-end"`, `"top-start"` → `data-to`<br>`inMotion`: `"still"` → `data-motion` | A surface lit from one corner by the colours of a picture, or by one colour. Hand it the picture as `--in-ambient-image`, or a colour as `--in-ambient-color`; with neither the light is the accent colour. It draws only the light, behind what it holds. |
+| `Halo` | `<div class="in-halo">` | `inShape`: `"circle"` → `data-shape` | A ring of light around what it wraps, in that thing's own colours. It reads the pixels, so nothing is passed in, and it follows a picture, plain markup, an animation or a form control. |
 | `Stat` | `<div class="in-stat">` | `inLabel`: content → `<span>`<br>`inValue`: content → `<strong>` | One number that matters, with what it counts over it. Write how it moved inside, with a StatChange, and an icon with a StatIcon. It has no box of its own: put it in a Card, and several in a Grid. |
 | `StatIcon` | `<span class="in-stat-icon" aria-hidden="true">` | `inVariant`: `"solid"`, `"outline"`, `"plain"` → `data-variant`<br>`inPosition`: `"end"`, `"top"` → `data-position` | An icon for what a Stat counts: put an `<svg>` inside. It sits beside the label and the number, on a tinted tile, and is hidden from a screen reader, which has the label. |
 | `StatChange` | `<span class="in-stat-change">` | `inTrend`: `"up"`, `"down"` → `data-trend` | How the number of a Stat moved, such as `4.2%`: an arrow and the amount, in the colour of the direction. |
@@ -288,6 +290,18 @@ No framework: one stylesheet, then markup. Each block works as pasted. Ids are y
 <div class="in-alert" data-variant="danger" role="alert">
   <strong class="in-alert-title">Payment failed</strong>
   <p>Your card was declined. Try another one.</p>
+</div>
+```
+
+### Ambient
+
+```html
+<!-- The picture a second time, as a variable: the light takes its colours from it. -->
+<!-- data-shape: cone, spot, beam or wash. data-to: bottom-end, bottom-start, top-end or top-start. -->
+<div class="in-ambient" style="--in-ambient-image: url(/covers/dune.jpg)">
+  <span class="in-avatar" data-size="lg"><img src="/covers/dune.jpg" alt=""></span>
+  <h3>Dune Radio</h3>
+  <p>Slow desert guitar, recorded at dusk and played back at dawn.</p>
 </div>
 ```
 
@@ -632,6 +646,19 @@ No framework: one stylesheet, then markup. Each block works as pasted. Ids are y
   <div class="in-card"><p>Scale</p></div>
   <!-- Across every column. -->
   <div class="in-card" data-span="full"><p>Every plan has a 30-day trial.</p></div>
+</div>
+```
+
+### Halo
+
+```html
+<div class="in-halo">
+  <img src="/covers/dusk-session.jpg" alt="Dusk session, the cover" width="128" height="128">
+</div>
+
+<!-- data-shape="circle" around something round. -->
+<div class="in-halo" data-shape="circle">
+  <span class="in-avatar" data-size="lg"><img src="/people/anna.jpg" alt="Anna Kowalska"></span>
 </div>
 ```
 

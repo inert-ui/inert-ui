@@ -1,0 +1,113 @@
+A surface lit from one corner. The light takes its colours from a picture, or is one colour, and it is drawn behind what the surface holds.
+
+CSS cannot read a colour out of a picture. So the surface is given the picture a second time, as a variable, and the picture is blurred until only its colours are left. No script works anything out, on the server or in the browser.
+
+An Ambient draws only the light. It has no padding, border or background of its own: put it around a part of a page, or give it a class of yours.
+
+## Basic example
+
+Pass the picture as `--in-ambient-image`. In React and Solid the library's variables are typed in `style`.
+
+```example Ambient, Avatar
+<Ambient style={{ "--in-ambient-image": "url(/covers/dune.jpg)" }}>
+  <Avatar inSize="lg">
+    <img src="/covers/dune.jpg" alt="" />
+  </Avatar>
+  <h3>Dune Radio</h3>
+  <p>Slow desert guitar, recorded at dusk and played back at dawn.</p>
+</Ambient>
+--- astro
+<Ambient style="--in-ambient-image: url(/covers/dune.jpg)">
+  <Avatar inSize="lg">
+    <img src="/covers/dune.jpg" alt="" />
+  </Avatar>
+  <h3>Dune Radio</h3>
+  <p>Slow desert guitar, recorded at dusk and played back at dawn.</p>
+</Ambient>
+--- svelte
+<Ambient style="--in-ambient-image: url(/covers/dune.jpg)">
+  <Avatar inSize="lg">
+    <img src="/covers/dune.jpg" alt="" />
+  </Avatar>
+  <h3>Dune Radio</h3>
+  <p>Slow desert guitar, recorded at dusk and played back at dawn.</p>
+</Ambient>
+```
+
+## Examples
+
+### A colour in place of the picture
+
+Where the server already knows a colour, pass it as `--in-ambient-color` and leave the picture out. The light runs from that colour into one a little lighter, worked out from it.
+
+```example Ambient
+<Ambient style={{ "--in-ambient-color": "#78381a" }}>…</Ambient>
+--- astro
+<Ambient style="--in-ambient-color: #78381a">…</Ambient>
+--- svelte
+<Ambient style="--in-ambient-color: #78381a">…</Ambient>
+```
+
+With neither variable the light is `--in-accent`.
+
+`--in-ambient-image` takes any CSS image, so a smaller copy of the picture or a gradient works too.
+
+### Shapes
+
+`inShape` is the shape of the light.
+
+| Value | The light |
+|---|---|
+| `cone` | A wedge from the corner. The default. |
+| `spot` | In every direction from the corner. |
+| `beam` | A straight shaft from one corner to the opposite one. |
+| `wash` | The whole surface, fading along the diagonal. |
+
+```tsx
+<Ambient inShape="wash">…</Ambient>
+```
+
+### Directions
+
+`inTo` is the corner the light travels to: `bottom-end`, `bottom-start`, `top-end` or `top-start`. It leaves the opposite corner. The default is `bottom-end`, so the light leaves the top corner where a line of text starts.
+
+```tsx
+<Ambient inShape="beam" inTo="top-end">…</Ambient>
+```
+
+The names are logical: on a page that reads from right to left, `end` is the left side.
+
+### Motion
+
+The light drifts. Its reach grows and settles over about 25 seconds and its strength over about 11, so the two rarely line up the same way. Only `scale` and `opacity` are animated.
+
+`inMotion="still"` holds it in place. It also stands still when the user has asked for reduced motion.
+
+```tsx
+<Ambient inMotion="still">…</Ambient>
+```
+
+`--in-ambient-pace` sets the time of one swell.
+
+### Strength
+
+The light is faint by default, so that text on it keeps its contrast. `--in-ambient-strength` is its opacity, `--in-ambient-blur` how far the picture is blurred, and `--in-ambient-saturate` how much its colours are deepened.
+
+```css
+.profile {
+  --in-ambient-strength: 0.4;
+}
+```
+
+### What to know
+
+- The surface clips what is inside it (`overflow: clip`), so the light stops at its edges. Round the surface's corners and the light is rounded with them. A focus ring at the very edge is clipped too: give the surface padding.
+- The light is behind everything the surface holds. Something inside with a background of its own, such as a Card, covers it.
+- The picture is stretched over the surface before it is blurred, so the colours on its left light the left of the surface.
+
+## Accessibility
+
+- The light is decoration. It is drawn by a pseudo-element, so there is nothing for a screen reader to read and nothing to focus.
+- Text on the surface has to keep its contrast with the light on. Check it with the strongest colours you expect, and lower `--in-ambient-strength` if it does not hold.
+- In forced colours the light is not drawn.
+- With reduced motion the light does not move.

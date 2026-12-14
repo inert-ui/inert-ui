@@ -47,6 +47,8 @@ for (const fixture of [
   "navigation",
   "fields",
   "carousel",
+  "ambient",
+  "halo",
   "demo",
   // Every copy-paste block from snippets/, on one page.
   "snippets",

@@ -19,7 +19,7 @@ Read by more than one component.
 | `--in-heading-weight` | The weight of those titles, and of the name in a Navbar. | `600` | alert, card, dialog, empty, navbar, prose, stat, toast |
 | `--in-info` | The colour of the `info` tone of an Alert and a Toast. | `var(--in-accent)` | alert, toast |
 | `--in-interest-delay` | How long a Tooltip and a HoverCard wait after the pointer or focus arrives before they open, where the browser opens them on hover. `0s` for at once. | `normal` | base |
-| `--in-motion` | How much things move. `0` turns movement off and keeps the fades; reduced motion sets it to `0` on every component. | `1` | button, checkbox, details, dialog, drawer, mark, meter, multiselect, popover, radio, segmented, select, sidebar, skip-link, switch, tabs, toast, toggle, tooltip, tree |
+| `--in-motion` | How much things move. `0` turns movement off and keeps the fades; reduced motion sets it to `0` on every component. | `1` | ambient, button, checkbox, details, dialog, drawer, mark, meter, multiselect, popover, radio, segmented, select, sidebar, skip-link, switch, tabs, toast, toggle, tooltip, tree |
 | `--in-overlay` | The ground of everything that floats over the page: Popover, Menu, Tooltip, the Select's list, Dialog, Toast. | `var(--in-surface)` | dialog, popover, select, toast, tooltip |
 | `--in-press` | How far a pressed control shrinks, as a share of its size. `0` for none. | `0.03` | button, dialog, mark, select, toast, toggle |
 | `--in-sheet-height` | How tall a sheet may be: a Dialog or a Drawer on a narrow screen, and a Drawer at the bottom. Past it the content scrolls. | `75dvb` | dialog, drawer |
@@ -33,6 +33,12 @@ Each belongs to the component it is named after.
 | `--in-alert-padding` | `calc(var(--in-space) * 3 * var(--in-density)) calc(var(--in-space) * 4 * var(--in-density))` | alert |
 | `--in-alert-radius` | `var(--in-radius)` | alert |
 | `--in-alert-tone` | `var(--in-border)` | alert |
+| `--in-ambient-blur` | `calc(var(--in-space) * 20)` | ambient |
+| `--in-ambient-color` | `var(--in-accent)` | ambient |
+| `--in-ambient-image` | `linear-gradient(100deg, var(--in-ambient-tint), oklch(from var(--in-ambient-tint) calc(l + 0.1) c calc(h + 30)))` | ambient |
+| `--in-ambient-pace` | `calc(var(--in-duration) * 170)` | ambient |
+| `--in-ambient-saturate` | `1.25` | ambient |
+| `--in-ambient-strength` | `0.28` | ambient |
 | `--in-aspect-ratio` | `16 / 9` | aspect-ratio |
 | `--in-aspect-ratio-fit` | `cover` | aspect-ratio |
 | `--in-aspect-ratio-radius` | `var(--in-radius)` | aspect-ratio |
@@ -67,6 +73,9 @@ Each belongs to the component it is named after.
 | `--in-grid-cols` | `12` | grid |
 | `--in-grid-gap` | `var(--in-gap, calc(var(--in-space) * 4 * var(--in-density)))` | grid |
 | `--in-grid-min` | `calc(var(--in-measure) * 0.4)` | grid |
+| `--in-halo-blur` | `calc(var(--in-space) * 7)` | halo |
+| `--in-halo-radius` | `var(--in-radius)` | halo |
+| `--in-halo-saturate` | `1.7` | halo |
 | `--in-hover-card-width` | `calc(var(--in-measure) * 0.625)` | hover-card |
 | `--in-input-bg` | `var(--in-surface)` | input, select |
 | `--in-input-border` | `var(--in-border)` | input-group, input, number-field, select |
