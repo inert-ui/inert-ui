@@ -8,7 +8,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { pixels, showsBackdrop, withCss, type Rgb } from "./support.ts";
 
 const unread =
-  "a screenshot in this engine does not show a backdrop-filter, so the ring cannot be read";
+  "a screenshot in this engine does not show a backdrop-filter, so the ring cannot be read; how it is set up is tested instead";
 
 async function box(locator: Locator) {
   const found = await locator.boundingBox();
@@ -34,7 +34,10 @@ test("a screenshot shows a backdrop-filter in Chromium, where the ring is read",
   page,
   browserName,
 }) => {
-  test.skip(browserName !== "chromium", "the ring is read in Chromium");
+  test.skip(
+    browserName !== "chromium",
+    "only Chromium's screenshots have to show a backdrop-filter; the other engines are measured, and skip the ring where theirs do not",
+  );
   expect(await showsBackdrop(page)).toBe(true);
 });
 
