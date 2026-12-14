@@ -90,15 +90,24 @@ const { rows } = Astro.props;
           </td>
           <td data-align="end">
             <div class="row">
+              <a
+                class="in-button"
+                data-size="sm"
+                href={`/subscribers/${row.id}/details`}
+                aria-label={`View ${row.name}`}
+              >
+                View
+              </a>
               <Button
                 inSize="sm"
+                inVariant="ghost"
                 commandfor="subscriber"
                 command="show-modal"
                 hx-get={`/subscribers/${row.id}`}
                 hx-target="#subscriber-body"
-                aria-label={`View ${row.name}`}
+                aria-label={`Rename ${row.name}`}
               >
-                View
+                Rename
               </Button>
               {/* Two attributes around it: the ConfirmDialog itself is untouched. */}
               <span
