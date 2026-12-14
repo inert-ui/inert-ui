@@ -518,7 +518,29 @@ const pages = [
     gap: calc(var(--in-space) * 4);
   }
 
-  .person > div {
+  .person {
+    padding: calc(var(--in-space) * 6);
+    border: var(--in-border-width) solid var(--in-border);
+    border-radius: var(--in-radius-lg);
+  }
+
+  /* The avatar takes the subscriber's colour, the one the light behind it has. */
+  .person .in-avatar {
+    background-color: var(--in-ambient-color);
+    color: var(--in-accent-fg);
+  }
+
+  .plan {
+    display: grid;
+    gap: calc(var(--in-space) * 2);
+  }
+
+  .plan > p {
+    margin: 0;
+    color: var(--in-fg-muted);
+  }
+
+  .person > div:not(.in-halo) {
     display: grid;
     flex: 1;
     gap: var(--in-space);

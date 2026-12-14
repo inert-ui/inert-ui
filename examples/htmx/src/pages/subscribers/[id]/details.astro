@@ -4,10 +4,12 @@
 // message and an event, and the part that shows the status asks for itself
 // again. Without it the form comes back to this page.
 import {
+  Ambient,
   Avatar,
   Badge,
   Button,
   DescriptionList,
+  Halo,
   Tab,
   TabPanel,
   Tabs,
@@ -21,6 +23,8 @@ import Page from "../../../layouts/Page.astro";
 const person = get(Number(Astro.params.id));
 if (!person) return Astro.redirect("/subscribers", 303);
 const received = person.active ? latest(5) : [];
+// A colour of their own for each subscriber, worked out from their number. The light behind the name is this colour.
+const colour = `oklch(0.62 0.17 ${String((person.id * 67) % 360)})`;
 ---
 
 <Page title={person.name}>
@@ -36,18 +40,21 @@ const received = person.active ? latest(5) : [];
       are not among them. Which tab is open is held by the browser, in a radio,
       and a radio that is swapped comes back as the server printed it.
     -->
-    <div
+    <Ambient
       id="person"
       class="person"
+      inShape="wash"
+      style={`--in-ambient-color: ${colour}`}
       hx-get=""
       hx-trigger="subscribers-changed from:document"
       hx-select="#person"
       hx-select-oob="#received,#details"
       hx-swap="outerHTML"
     >
-      <Avatar inSize="lg" aria-hidden="true">
-        {initials(person.name)}
-      </Avatar>
+      {/* The ring is the avatar's own colour, read off its pixels: nothing is passed to the Halo. */}
+      <Halo inShape="circle" aria-hidden="true">
+        <Avatar inSize="lg">{initials(person.name)}</Avatar>
+      </Halo>
       <div>
         <h1>{person.name}</h1>
         <Badge>{person.active ? "Active" : "Paused"}</Badge>
@@ -58,7 +65,7 @@ const received = person.active ? latest(5) : [];
           {person.active ? "Pause" : "Resume"}
         </Button>
       </form>
-    </div>
+    </Ambient>
 
     <div class="columns">
       <Tabs class="panel pad">

@@ -3,6 +3,7 @@
 // period that is picked, and htmx swaps them in place. Everything else on the
 // page is read off the subscribers and the messages, so it changes as they do.
 import {
+  Ambient,
   Badge,
   Button,
   Card,
@@ -138,10 +139,12 @@ const percent = (share: number) => `${String(Math.round(share * 100))}%`;
 
   <div class="columns">
     <div class="stack">
-      <Card
-        inTitle="This month"
-        inDescription={`${PLAN.name} plan: ${String(PLAN.allowance)} deliveries a month.`}
-      >
+      {/* A surface lit from its corner in the accent colour. It draws only the light: the box is this app's. */}
+      <Ambient class="panel pad plan">
+        <h2>This month</h2>
+        <p>
+          {PLAN.name} plan: {PLAN.allowance} deliveries a month.
+        </p>
         <div class="usage">
           <Meter
             min="0"
@@ -156,7 +159,7 @@ const percent = (share: number) => `${String(Math.round(share * 100))}%`;
             <strong>{plan.used}</strong> of {plan.allowance} used
           </p>
         </div>
-      </Card>
+      </Ambient>
 
       <!-- Tabs are radios: the browser shows the panel of the one that is checked. -->
       <Tabs class="panel pad">
