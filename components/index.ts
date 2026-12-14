@@ -17,6 +17,7 @@ import group from "./group.ts";
 import hoverCard from "./hover-card.ts";
 import input from "./input.ts";
 import layout from "./layout.ts";
+import light from "./light.ts";
 import navigation from "./navigation.ts";
 import option from "./option.ts";
 import popover from "./popover.ts";
@@ -53,6 +54,7 @@ export const descriptions: readonly Description[] = [
   ...group,
   ...toast,
   ...layout,
+  ...light,
   ...content,
   ...navigation,
   ...fields,

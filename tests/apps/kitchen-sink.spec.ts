@@ -74,6 +74,23 @@ test.describe("scripting off", () => {
   test.use({ javaScriptEnabled: false });
   test.beforeEach(async ({ page }) => startAgain(page));
 
+  test("the top of the page is a lit surface, and the owner's picture has a ring", async ({
+    page,
+  }) => {
+    const top = page.locator(".in-ambient");
+    await expect(top.getByRole("heading", { name: "Subscribers" })).toBeVisible();
+    // Each is drawn by a pseudo-element: the light behind what the surface holds, the ring around the picture.
+    const drawn = (locator: Locator, pseudo: string, property: string) =>
+      locator.evaluate(
+        (el, [p, name]) => getComputedStyle(el, p).getPropertyValue(name ?? ""),
+        [pseudo, property],
+      );
+    expect(await drawn(top, "::before", "mask-image")).toContain("linear-gradient");
+    const ring = page.locator(".in-halo");
+    await expect(ring.getByText("MZ")).toBeVisible();
+    expect(await drawn(ring, "::after", "backdrop-filter")).toContain("blur");
+  });
+
   test("a drawer opens from the edge of the screen, over a page that still shows", async ({
     page,
   }) => {

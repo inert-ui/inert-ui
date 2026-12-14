@@ -1,6 +1,6 @@
 # Platform support
 
-Facts last checked: **25–26 Nov 2026**; the switch row and the note on anchoring, 28 Nov 2026; what is behind `inOpen`, 7 Dec 2026; what 0.1.1 rests on, 12 Dec 2026. Browser support moves; re-check before relying on any row, and update the date.
+Facts last checked: **25–26 Nov 2026**; the switch row and the note on anchoring, 28 Nov 2026; what is behind `inOpen`, 7 Dec 2026; what 0.1.1 rests on, 12 Dec 2026; the layout primitives, 13 Dec 2026; Ambient and Halo, 14 Dec 2026. Browser support moves; re-check before relying on any row, and update the date.
 
 ## The support rule
 
@@ -90,6 +90,29 @@ Tried on 13 Dec 2026 in Chrome for Testing 158, on the fixtures. WebKit and Fire
 - `1ch` in a registered length is the element's own, so an OtpField's cells follow its font.
 - `interest-delay-start` is supported, and `normal` is half a second: a Tooltip opens that long after the pointer arrives. Chromium only, as `interestfor` is.
 - A select with `appearance: base-select` opens as a press begins, not as it ends. It matches `:active` while the button is held, and does not while an option is pressed.
+
+## What Ambient and Halo rest on
+
+Checked on **14 Dec 2026**, and `backdrop-filter` on 13 Dec.
+
+| Feature | Used for | Checked how | Without it |
+|---|---|---|---|
+| `backdrop-filter` | The ring of a Halo | web-features: Baseline since September 2024 (Chrome 76, Firefox 103, Safari 18) | No ring |
+| Masks: `mask-image`, `mask-clip`, `mask-origin`, `mask-composite` | The shape of an Ambient's light. The hole in a Halo's ring, and its soft outer edge | MDN and web-features: Baseline since December 2023 | An Ambient's light fills its surface. A Halo blurs what it holds |
+| Relative colour syntax: `oklch(from …)` | The second colour of an Ambient that is given one colour | web-features: Baseline since September 2024 | No light, where a colour is given and no picture |
+| `@property`, not inherited, also with the syntax `"*"` | The working values of both. An Ambient inside an Ambient starts again | Baseline since July 2024 (above) | |
+| `conic-gradient()`, `filter`, `scale` as a property, `overflow: clip`, `:dir()`, `:has()`, `color-mix()` | The cone, the blur and the drift of an Ambient, its sides from right to left, and the box of a Halo around something with a size of its own | `css/use-baseline`, set to "newly available", accepts each | |
+| The backdrop root | A Halo is one, so its ring reads only what the Halo holds | MDN describes it under `backdrop-filter`. WebKit's bug 261717, "Implement the 'backdrop root' concept", is marked fixed; which Safari has the fix was not found | The ring blurs the page around the Halo too |
+
+Tried on 14 Dec 2026 in Chrome for Testing 158, on the fixtures. WebKit and Firefox run the same tests in CI.
+
+- A mask is laid on after a filter. A picture that is blurred and then masked keeps a sharp edge where the mask has one, so every shape of an Ambient is soft by its own stops, and the point of its cone is outside the surface.
+- `mask-clip: content-box` follows `border-radius`: the content box of a box with a radius and padding is rounded by the radius less the padding. That is what makes the hole in a Halo's ring the shape of what it holds.
+- A custom property can hold the direction of a gradient as words, `to bottom right`. A linear gradient written with them meets the corners of a box of any shape, which an angle does not.
+- An element with `filter: opacity(1)` is a backdrop root. A `backdrop-filter` inside it leaves the page behind it sharp, and what it draws is laid over the page.
+- `isolation: isolate` is not a backdrop root.
+- A screenshot clipped to a small area does not draw a `backdrop-filter`: what the blur would read is outside the clip. The browser tests read pixels from a screenshot of the whole viewport.
+- An Ambient's light, scaled from the corner it leaves to both ends of its drift, still covers the surface in each of the four directions.
 
 ## Select
 

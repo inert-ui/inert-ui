@@ -24,6 +24,14 @@ test("Grid, Stat, TimelineItem, Steps and ChatBubble print the fixture's markup"
   }
 });
 
+test("Ambient prints a variable set in style, and Halo wraps what it is given", async () => {
+  const c = await cases();
+  for (const name of ["ambient", "ambient-to"]) {
+    expect(fixture("ambient"), name).toContain(c[name]);
+  }
+  expect(fixture("halo")).toContain(c.halo);
+});
+
 test("SidebarGroup prints its label, and a Carousel takes focus", async () => {
   const c = await cases();
   expect(fixture("navigation")).toContain(c["sidebar-group"]);

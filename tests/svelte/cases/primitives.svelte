@@ -1,11 +1,14 @@
 <!-- Each <test-case> is rendered and compared with the markup in html/. -->
 <script lang="ts">
   import {
+    Ambient,
     Badge,
+    Button,
     Card,
     Carousel,
     ChatBubble,
     Grid,
+    Halo,
     Input,
     NumberField,
     OtpField,
@@ -27,6 +30,22 @@
     <Badge>Three</Badge>
     <Badge>Four</Badge>
   </Grid>
+</test-case>
+<test-case name="ambient">
+  <Ambient class="lit" id="ambient-color" style="--in-ambient-color:#18587a">
+    <h3>Tide Tapes</h3>
+    <p>Field recordings from cold harbours, cut to cassette.</p>
+  </Ambient>
+</test-case>
+<test-case name="ambient-to">
+  <Ambient class="lit" inShape="spot" inTo="top-start" id="to-top-start">
+    <p>To the top, at the start</p>
+  </Ambient>
+</test-case>
+<test-case name="halo">
+  <Halo id="halo-button">
+    <Button inVariant="primary">Upgrade</Button>
+  </Halo>
 </test-case>
 <test-case name="stat">
   <Stat id="stat" inLabel="Subscribers" inValue="12,480">

@@ -161,6 +161,27 @@ main {
   padding: calc(var(--in-space) * 6) calc(var(--in-space) * 6) calc(var(--in-space) * 12);
 }
 
+/* The top of the page: an Ambient has no look but its light, so the box is drawn here. */
+.lead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: calc(var(--in-space) * 6);
+  padding: calc(var(--in-space) * 5);
+  border: var(--in-border-width) solid var(--in-border);
+  border-radius: var(--in-radius-lg);
+  background: var(--in-surface);
+}
+
+/* The owner's picture is in the accent colour, and its ring is a short one. */
+.owner {
+  --in-halo-blur: calc(var(--in-space) * 2);
+}
+
+.owner .in-avatar {
+  background-color: var(--in-accent);
+  color: var(--in-accent-fg);
+}
+
 /* The list, and beside it what is next and who is here. Under it on a narrower screen. */
 .columns {
   display: grid;

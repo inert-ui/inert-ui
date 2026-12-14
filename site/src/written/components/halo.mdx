@@ -1,0 +1,60 @@
+A ring of light around what it wraps, in that thing's own colours.
+
+A Halo reads the pixels of what is inside it and spreads them outward, so nothing is passed in. It follows a picture, plain markup, an animation or a form control, and changes when they do.
+
+## Basic example
+
+```example Halo
+<Halo>
+  <img src="/covers/dusk-session.jpg" alt="Dusk session, the cover" width="128" height="128" />
+</Halo>
+```
+
+## Examples
+
+### Around something round
+
+`inShape="circle"` makes the ring round, for an Avatar or a round picture.
+
+```example Halo, Avatar
+<Halo inShape="circle">
+  <Avatar inSize="lg">
+    <img src="/people/anna.jpg" alt="Anna Kowalska" />
+  </Avatar>
+</Halo>
+```
+
+Without it the ring follows a box. `--in-halo-radius` is the radius of that box's corners, `--in-radius` by default. Set it to the radius of what is inside.
+
+### Around a button or a block
+
+A Halo is the size of what it wraps. Around a picture, a button or a field it is no wider than that. Around a block, such as an Alert or a Card, it is a block and keeps the width of its place.
+
+```example Halo, Button
+<Halo>
+  <Button inVariant="primary">Upgrade</Button>
+</Halo>
+```
+
+### How far it reaches
+
+`--in-halo-blur` is how far the edge is smeared. The ring reaches about twice that from the edge. `--in-halo-saturate` deepens its colours.
+
+```css
+.cover {
+  --in-halo-blur: 1rem;
+}
+```
+
+### What to know
+
+- The ring is light laid over what is around the Halo, so text within its reach is tinted by it. To keep text clear of the light, give the text `position: relative`: it is then painted after the ring.
+- The ring is drawn outside the Halo and takes no room. Near the edge of a page it widens the scrolling area unless something around it clips, with `overflow: clip`.
+- The ring is drawn around the Halo's own box. If a grid or a flex row stretches the Halo and what is inside does not stretch with it, the ring follows the Halo. Align the Halo to the start.
+- How a blur of the page behind an element is drawn differs a little between browsers, so the ring does too.
+
+## Accessibility
+
+- The ring is decoration. It is drawn by a pseudo-element, so there is nothing for a screen reader to read and nothing to focus, and it does not take clicks meant for what is under it.
+- A Halo adds no role and no name. What it wraps keeps its own.
+- In forced colours the ring is not drawn.

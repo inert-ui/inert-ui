@@ -4,11 +4,13 @@ import { renderToString } from "@solidjs/web";
 import type { JSX } from "@solidjs/web";
 import { expect, test } from "vitest";
 import {
+  Ambient,
   Badge,
   Card,
   Carousel,
   ChatBubble,
   Grid,
+  Halo,
   Input,
   NumberField,
   OtpField,
@@ -35,6 +37,27 @@ test("Grid prints its attributes from its props", () => {
         <Badge>Four</Badge>
       </Grid>
     )),
+  );
+});
+
+test("Ambient prints a variable set in style, and Halo its shape", () => {
+  expect(fixture("ambient")).toContain(
+    render(() => (
+      <Ambient class="lit" id="ambient-color" style={{ "--in-ambient-color": "#18587a" }}>
+        <h3>Tide Tapes</h3>
+        <p>Field recordings from cold harbours, cut to cassette.</p>
+      </Ambient>
+    )),
+  );
+  expect(fixture("ambient")).toContain(
+    render(() => (
+      <Ambient class="lit" inShape="spot" inTo="top-start" id="to-top-start">
+        <p>To the top, at the start</p>
+      </Ambient>
+    )),
+  );
+  expect(render(() => <Halo inShape="circle" />)).toBe(
+    normalise('<div class="in-halo" data-shape="circle"></div>'),
   );
 });
 

@@ -4,7 +4,9 @@ import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
 import {
+  Ambient,
   AspectRatio,
+  Avatar,
   Badge,
   BottomNav,
   Button,
@@ -16,6 +18,7 @@ import {
   DescriptionList,
   FileInput,
   Grid,
+  Halo,
   Input,
   Navbar,
   NumberField,
@@ -73,6 +76,59 @@ test("Grid, Stack, Container and AspectRatio print their attributes from their p
   expect(render(<Stack inAlign="baseline" />)).toBe(
     normalise('<div class="in-stack" data-align="baseline"></div>'),
   );
+});
+
+test("Ambient and Halo print their attributes from their props, and a variable set in style", () => {
+  const ambient = fixture("ambient");
+  expect(ambient).toContain(
+    render(
+      <Ambient className="lit" id="ambient-color" style={{ "--in-ambient-color": "#18587a" }}>
+        <h3>Tide Tapes</h3>
+        <p>Field recordings from cold harbours, cut to cassette.</p>
+      </Ambient>,
+    ),
+  );
+  expect(ambient).toContain(
+    render(
+      <Ambient className="lit" inShape="beam" id="ambient-beam">
+        <p>A beam: a straight shaft from corner to corner.</p>
+      </Ambient>,
+    ),
+  );
+  expect(ambient).toContain(
+    render(
+      <Ambient className="lit" inShape="spot" inTo="top-start" id="to-top-start">
+        <p>To the top, at the start</p>
+      </Ambient>,
+    ),
+  );
+  expect(ambient).toContain(
+    render(
+      <Ambient className="lit" inMotion="still" id="ambient-still">
+        <p>It does not drift.</p>
+      </Ambient>,
+    ),
+  );
+  const halo = fixture("halo");
+  expect(halo).toContain(
+    render(
+      <Halo id="halo-button">
+        <Button inVariant="primary">Upgrade</Button>
+      </Halo>,
+    ),
+  );
+  expect(halo).toContain(
+    render(
+      <Halo inShape="circle" id="halo-avatar">
+        <Avatar inSize="lg" style={{ backgroundColor: "#b81fc0", color: "#fff" }}>
+          OH
+        </Avatar>
+      </Halo>,
+    ),
+  );
+  // Without a prop, the element alone.
+  expect(render(<Ambient />)).toBe(normalise('<div class="in-ambient"></div>'));
+  expect(render(<Halo />)).toBe(normalise('<div class="in-halo"></div>'));
 });
 
 test("Stat prints its label and its number from props, and StatChange its direction", () => {
