@@ -1,0 +1,334 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  A surface lit from one corner. The light is a picture, blurred until only
+  its colours are left, or one colour. A mask gives it a shape, and it sits
+  behind what the surface holds.
+
+  CSS cannot read a colour out of a picture, so the surface is handed the
+  picture a second time, as `--in-ambient-image`. Where the colour is known
+  already, `--in-ambient-color` takes its place. With neither, the light is
+  the accent colour.
+
+  It is decoration. It draws nothing in forced colours, and stands still
+  under reduced motion.
+*/
+@layer inert.components {
+  /*
+    What the light works with. Each is registered so that it is not inherited,
+    and set on the pseudo-element that draws the light: a lit surface inside a
+    lit surface starts again, and is not handed the direction of the outer one.
+  */
+
+  /* The corner the light leaves: 0 or 1 across, 0 or 1 down. */
+  @property --in-ambient-x {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0;
+  }
+
+  @property --in-ambient-y {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0;
+  }
+
+  /* How far it is blurred, how strong it is, and how long one swell takes. */
+  @property --in-ambient-spread {
+    syntax: "<length-percentage>";
+    inherits: false;
+    initial-value: 0%;
+  }
+
+  @property --in-ambient-level {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0;
+  }
+
+  @property --in-ambient-clock {
+    syntax: "<time>";
+    inherits: false;
+    initial-value: 0s;
+  }
+
+  /*
+    How many times the size of the surface a mask is drawn at, around its
+    centre. See the masks below for why it is more than once.
+  */
+  @property --in-ambient-over {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 9;
+  }
+
+  /* The way it travels and the diagonal across that, as a gradient writes them. */
+  @property --in-ambient-along {
+    syntax: "*";
+    inherits: false;
+  }
+
+  @property --in-ambient-across {
+    syntax: "*";
+    inherits: false;
+  }
+
+  /* The colour it is given, what is blurred, and the masks that shape it. */
+  @property --in-ambient-tint {
+    syntax: "<color>";
+    inherits: false;
+    initial-value: transparent;
+  }
+
+  @property --in-ambient-paint {
+    syntax: "*";
+    inherits: false;
+  }
+
+  @property --in-ambient-far {
+    syntax: "*";
+    inherits: false;
+  }
+
+  @property --in-ambient-cone {
+    syntax: "*";
+    inherits: false;
+  }
+
+  @property --in-ambient-mask {
+    syntax: "*";
+    inherits: false;
+  }
+
+  :where(.in-ambient) {
+    position: relative;
+    /* The light is behind what the surface holds and in front of its own background. */
+    isolation: isolate;
+    overflow: clip;
+  }
+
+  :where(.in-ambient)::before {
+    --in-ambient-spread: var(--in-ambient-blur, calc(var(--in-space) * 20));
+    --in-ambient-level: var(--in-ambient-strength, 0.28);
+    --in-ambient-clock: var(--in-ambient-pace, calc(var(--in-duration) * 170));
+    --in-ambient-along: to bottom right;
+    --in-ambient-across: to top right;
+    /*
+      The picture, stretched over the whole surface. With a colour and no
+      picture, that colour running into one a little lighter and further
+      round the wheel, worked out from it.
+    */
+    --in-ambient-tint: var(--in-ambient-color, var(--in-accent));
+    --in-ambient-paint: var(
+      --in-ambient-image,
+      linear-gradient(
+        100deg,
+        var(--in-ambient-tint),
+        oklch(from var(--in-ambient-tint) calc(l + 0.1) c calc(h + 30))
+      )
+    );
+    /*
+      The masks. A mask is laid on after the blur, so each is soft by itself.
+
+      A browser may cut what the blur reads to the box its mask is painted in:
+      WebKit's Linux build does. A mask the size of the surface would then
+      leave the blur nothing to read past the edges, and the light would be
+      weak at the corner it leaves. So every mask is painted over the whole
+      blurred box. It is drawn `--in-ambient-over` times the size of the
+      surface around the surface's centre, which keeps the surface's
+      proportions, and with them the corner-to-corner directions. A place on
+      the surface is written on that scale: 50%, and its distance from 50%
+      divided by `--in-ambient-over`.
+
+      First, full at the corner it leaves and nothing at the far edges.
+    */
+    --in-ambient-far: radial-gradient(
+      ellipse calc(100% / var(--in-ambient-over)) calc(100% / var(--in-ambient-over)) at
+        calc(50% + (var(--in-ambient-x) - 0.5) * 100% / var(--in-ambient-over))
+        calc(50% + (var(--in-ambient-y) - 0.5) * 100% / var(--in-ambient-over)),
+      var(--in-fg),
+      color-mix(in oklab, var(--in-fg) 55%, transparent) 35%,
+      color-mix(in oklab, var(--in-fg) 18%, transparent) 65%,
+      transparent
+    );
+    /*
+      A wedge from the corner, leaning along the top or the bottom edge. A
+      conic gradient is sharp at its point, so the point is a little outside
+      the corner, where it is never seen. The quarter turn it starts from, and
+      which way the wedge leans in it, follow from the corner.
+    */
+    --in-ambient-cone:
+      conic-gradient(
+        from
+          calc(
+            90deg + 90deg * var(--in-ambient-x) + 270deg * var(--in-ambient-y) - 180deg *
+              var(--in-ambient-x) * var(--in-ambient-y)
+          )
+          at
+          calc(
+            50% + (var(--in-ambient-x) - 0.5) * 100% / var(--in-ambient-over) +
+              (var(--in-ambient-x) * 2 - 1) * var(--in-ambient-spread) * 1.5
+          )
+          calc(
+            50% + (var(--in-ambient-y) - 0.5) * 100% / var(--in-ambient-over) +
+              (var(--in-ambient-y) * 2 - 1) * var(--in-ambient-spread) * 0.75
+          ),
+        transparent,
+        var(--in-fg)
+          calc(
+            28deg + 6deg * (var(--in-ambient-x) - var(--in-ambient-y)) *
+              (var(--in-ambient-x) - var(--in-ambient-y))
+          ),
+        var(--in-fg)
+          calc(
+            56deg + 6deg * (var(--in-ambient-x) - var(--in-ambient-y)) *
+              (var(--in-ambient-x) - var(--in-ambient-y))
+          ),
+        transparent 90deg,
+        transparent
+      ),
+      var(--in-ambient-far);
+    --in-ambient-mask: var(--in-ambient-cone);
+
+    content: "";
+    position: absolute;
+    z-index: -1;
+    /*
+      Larger than the surface by the blur on every side, so the blur has colour
+      at the edges. The padding is that much again, which makes its content box
+      the surface's own box: the masks are measured from that, and painted
+      over all of it. The surface clips what is past its edges.
+    */
+    inset: calc(var(--in-ambient-spread) * -1);
+    padding: var(--in-ambient-spread);
+    background: var(--in-ambient-paint) center / 100% 100% no-repeat border-box;
+    filter: blur(var(--in-ambient-spread)) saturate(var(--in-ambient-saturate, 1.25));
+    opacity: var(--in-ambient-level);
+    mask-image: var(--in-ambient-mask);
+    mask-composite: intersect;
+    mask-origin: content-box;
+    mask-clip: border-box;
+    mask-position: center;
+    mask-size: calc(100% * var(--in-ambient-over)) calc(100% * var(--in-ambient-over));
+    mask-repeat: no-repeat;
+    pointer-events: none;
+    /*
+      The light drifts: its reach swells and settles, and its strength with it
+      on a shorter clock, so the two rarely line up the same way. Only `scale`
+      and `opacity` change, and it is scaled from the corner it leaves and
+      never below its size, which keeps the edges of the surface covered.
+    */
+    transform-origin: calc(
+        var(--in-ambient-spread) + (100% - 2 * var(--in-ambient-spread)) * var(--in-ambient-x)
+      )
+      calc(var(--in-ambient-spread) + (100% - 2 * var(--in-ambient-spread)) * var(--in-ambient-y));
+    animation-name: in-ambient-reach, in-ambient-breathe;
+    animation-duration: var(--in-ambient-clock), calc(var(--in-ambient-clock) * 0.43);
+    /* A loop has no state to arrive at, so it eases both ways and not by `--in-ease`. */
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+
+  @keyframes in-ambient-reach {
+    30% {
+      scale: calc(1 + 0.16 * var(--in-motion, 1)) calc(1 + 0.04 * var(--in-motion, 1));
+    }
+
+    65% {
+      scale: calc(1 + 0.03 * var(--in-motion, 1)) calc(1 + 0.18 * var(--in-motion, 1));
+    }
+  }
+
+  @keyframes in-ambient-breathe {
+    50% {
+      opacity: calc(var(--in-ambient-level) * 0.7);
+    }
+  }
+
+  /*
+    Where it goes. The light leaves the opposite corner. `bottom-end` is what a
+    surface gets with no `data-to`, and where the page reads from right to left
+    the two sides change places.
+  */
+  :where(
+    .in-ambient:dir(ltr)[data-to="bottom-start"],
+    .in-ambient:dir(rtl):not([data-to]),
+    .in-ambient:dir(rtl)[data-to="bottom-end"]
+  )::before {
+    --in-ambient-x: 1;
+    --in-ambient-along: to bottom left;
+    --in-ambient-across: to bottom right;
+  }
+
+  :where(
+    .in-ambient:dir(ltr)[data-to="top-end"],
+    .in-ambient:dir(rtl)[data-to="top-start"]
+  )::before {
+    --in-ambient-y: 1;
+    --in-ambient-along: to top right;
+    --in-ambient-across: to bottom right;
+  }
+
+  :where(
+    .in-ambient:dir(ltr)[data-to="top-start"],
+    .in-ambient:dir(rtl)[data-to="top-end"]
+  )::before {
+    --in-ambient-x: 1;
+    --in-ambient-y: 1;
+    --in-ambient-along: to top left;
+  }
+
+  /* The shapes. A cone is what a surface gets with no `data-shape`. */
+  :where(.in-ambient[data-shape="cone"])::before {
+    --in-ambient-mask: var(--in-ambient-cone);
+  }
+
+  /* Light in every direction from the corner. */
+  :where(.in-ambient[data-shape="spot"])::before {
+    --in-ambient-mask: var(--in-ambient-far);
+  }
+
+  /* A straight shaft from one corner to the other, whatever the shape of the surface. */
+  :where(.in-ambient[data-shape="beam"])::before {
+    --in-ambient-mask:
+      linear-gradient(
+        var(--in-ambient-across),
+        transparent calc(50% - 22% / var(--in-ambient-over)),
+        var(--in-fg) 50%,
+        transparent calc(50% + 22% / var(--in-ambient-over))
+      ),
+      linear-gradient(
+        var(--in-ambient-along),
+        var(--in-fg) calc(50% - 50% / var(--in-ambient-over)),
+        color-mix(in oklab, var(--in-fg) 50%, transparent) calc(50% - 10% / var(--in-ambient-over)),
+        transparent calc(50% + 38% / var(--in-ambient-over))
+      );
+  }
+
+  /* The whole surface, fading along the diagonal. */
+  :where(.in-ambient[data-shape="wash"])::before {
+    --in-ambient-mask: linear-gradient(
+      var(--in-ambient-along),
+      var(--in-fg) calc(50% - 50% / var(--in-ambient-over)),
+      color-mix(in oklab, var(--in-fg) 50%, transparent) calc(50% - 20% / var(--in-ambient-over)),
+      color-mix(in oklab, var(--in-fg) 15%, transparent) calc(50% + 5% / var(--in-ambient-over)),
+      transparent calc(50% + 28% / var(--in-ambient-over))
+    );
+  }
+
+  :where(.in-ambient[data-motion="still"])::before {
+    animation-name: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :where(.in-ambient)::before {
+      animation-name: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    :where(.in-ambient)::before {
+      display: none;
+    }
+  }
+}

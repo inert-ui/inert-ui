@@ -786,6 +786,7 @@ site-theme-toggle:not(:defined) {
     .in-accordion,
     .in-details,
     .in-alert,
+    .in-ambient,
     .in-card,
     .in-empty,
     .in-item,
@@ -806,6 +807,13 @@ site-theme-toggle:not(:defined) {
     .in-bottom-nav
   ) {
   flex: 1 1 100%;
+}
+
+/* A Halo's ring is drawn outside it: room for the ring, and the box keeps it off the text around. */
+.example:has(> .in-halo) {
+  gap: 6rem;
+  padding: 5rem;
+  overflow: clip;
 }
 
 /* On the Installation page the marks are cards, each a link to how it is used. */

@@ -1,0 +1,112 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  A ring of light around what it wraps, in that thing's own colours. A box
+  larger than the content blurs what is painted behind it, and a mask cuts a
+  hole the shape of the content, so the blur shows only around it, where it
+  smears the content's edge outward. Nothing is passed in: it reads the
+  pixels, so it follows a picture, plain markup, an animation or a form control.
+
+  It is decoration, and draws nothing in forced colours.
+*/
+@layer inert.components {
+  /* What the ring works with: how far it is blurred, the room it is drawn in, and how its outer edge fades. */
+  @property --in-halo-soft {
+    syntax: "<length-percentage>";
+    inherits: false;
+    initial-value: 0%;
+  }
+
+  @property --in-halo-reach {
+    syntax: "<length-percentage>";
+    inherits: false;
+    initial-value: 0%;
+  }
+
+  @property --in-halo-fade {
+    syntax: "*";
+    inherits: false;
+  }
+
+  :where(.in-halo) {
+    position: relative;
+    display: grid;
+    /*
+      A filter that changes nothing, for what it brings with it: the Halo is
+      then the root of what its ring may read. The ring blurs what the Halo
+      holds and nothing else, and is laid over the page as light. Without it
+      the ring would blur the page around the Halo too, text included.
+    */
+    filter: opacity(1);
+  }
+
+  /*
+    The ring is drawn around the Halo's own box, so the box has to be the size
+    of what it holds. Around something with a size of its own it is no wider
+    than that thing. Around anything else it is a block, and what it holds
+    fills it.
+  */
+  :where(
+    .in-halo:has(> :is(img, picture, video, canvas, svg, input, button, select, textarea, span))
+  ) {
+    display: inline-grid;
+    vertical-align: middle;
+  }
+
+  :where(.in-halo)::after {
+    --in-halo-soft: var(--in-halo-blur, calc(var(--in-space) * 7));
+    --in-halo-reach: calc(var(--in-halo-soft) * 2.5);
+    /*
+      Eased, not a straight line: a straight fade shows where the rounded
+      corner ends. And nothing at all for the last fifth, so that the light
+      ends by itself and not at the edge of this box, where a last faint step
+      would draw the box.
+    */
+    --in-halo-fade:
+      transparent, transparent calc(var(--in-halo-reach) * 0.2),
+      color-mix(in oklab, var(--in-fg) 4%, transparent) calc(var(--in-halo-reach) * 0.45),
+      color-mix(in oklab, var(--in-fg) 30%, transparent) calc(var(--in-halo-reach) * 0.72),
+      var(--in-fg) var(--in-halo-reach), var(--in-fg) calc(100% - var(--in-halo-reach)),
+      color-mix(in oklab, var(--in-fg) 30%, transparent) calc(100% - var(--in-halo-reach) * 0.72),
+      color-mix(in oklab, var(--in-fg) 4%, transparent) calc(100% - var(--in-halo-reach) * 0.45),
+      transparent calc(100% - var(--in-halo-reach) * 0.2), transparent;
+
+    content: "";
+    position: absolute;
+    /* Larger than the content by its reach, with that much padding: its content box is the content. */
+    inset: calc(var(--in-halo-reach) * -1);
+    padding: var(--in-halo-reach);
+    /* The hole below is cut to the content box, which takes this radius less the padding. */
+    border-radius: calc(var(--in-halo-radius, var(--in-radius)) + var(--in-halo-reach));
+    backdrop-filter: blur(var(--in-halo-soft)) saturate(var(--in-halo-saturate, 1.7));
+    /* The hole, then the soft outer edge across and down. */
+    mask-image:
+      linear-gradient(var(--in-fg), var(--in-fg)), linear-gradient(to right, var(--in-halo-fade)),
+      linear-gradient(to bottom, var(--in-halo-fade));
+    mask-clip: content-box, border-box, border-box;
+    mask-composite: exclude, intersect, add;
+    pointer-events: none;
+  }
+
+  /* Around something round, such as an Avatar. */
+  :where(.in-halo[data-shape="circle"])::after {
+    border-radius: 50%;
+    mask-image: radial-gradient(
+      closest-side,
+      transparent calc(100% - var(--in-halo-reach) - var(--in-border-width) / 2),
+      var(--in-fg) calc(100% - var(--in-halo-reach)),
+      color-mix(in oklab, var(--in-fg) 30%, transparent) calc(100% - var(--in-halo-reach) * 0.72),
+      color-mix(in oklab, var(--in-fg) 4%, transparent) calc(100% - var(--in-halo-reach) * 0.45),
+      transparent calc(100% - var(--in-halo-reach) * 0.2),
+      transparent
+    );
+    mask-clip: border-box;
+    mask-composite: add;
+  }
+
+  @media (forced-colors: active) {
+    :where(.in-halo)::after {
+      display: none;
+    }
+  }
+}

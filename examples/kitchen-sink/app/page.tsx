@@ -2,6 +2,7 @@
 import {
   Accordion,
   Alert,
+  Ambient,
   AspectRatio,
   Avatar,
   Badge,
@@ -26,6 +27,7 @@ import {
   Empty,
   FileInput,
   Grid,
+  Halo,
   HoverCard,
   Input,
   InputGroup,
@@ -248,75 +250,78 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
             ]}
           />
 
-          <header className="row">
-            <h1>Subscribers</h1>
-            <span className="push" />
+          {/* The top of the page, lit from its first corner. With no picture and no colour the light is the accent. */}
+          <Ambient className="lead" inShape="wash">
+            <header className="row">
+              <h1>Subscribers</h1>
+              <span className="push" />
 
-            <Menu inTrigger={<Button>Options</Button>}>
-              <MenuLink href="#import">Import a list</MenuLink>
-              <MenuLink href="#export">Export as CSV</MenuLink>
-              {/* The item sends a form of its own, to a server action. */}
-              <MenuItem action={startAgain}>Start again</MenuItem>
-              <Separator />
-              {/* A trigger that lives elsewhere points at its dialog by hand. */}
-              <MenuItem inVariant="danger" commandfor="clear" command="show-modal">
-                Remove everyone
-              </MenuItem>
-            </Menu>
+              <Menu inTrigger={<Button>Options</Button>}>
+                <MenuLink href="#import">Import a list</MenuLink>
+                <MenuLink href="#export">Export as CSV</MenuLink>
+                {/* The item sends a form of its own, to a server action. */}
+                <MenuItem action={startAgain}>Start again</MenuItem>
+                <Separator />
+                {/* A trigger that lives elsewhere points at its dialog by hand. */}
+                <MenuItem inVariant="danger" commandfor="clear" command="show-modal">
+                  Remove everyone
+                </MenuItem>
+              </Menu>
 
-            {/* The Dialog takes its trigger and writes the ids itself. The page behind is blurred. */}
-            <Dialog
-              closedby="any"
-              inBackdrop="blur"
-              inTrigger={<Button inVariant="primary">Add subscriber</Button>}
-              inTitle="Add subscriber"
-              inDescription="They get a confirmation message first."
-            >
-              <DialogBody>
-                <AddForm id="new" />
-              </DialogBody>
-              <DialogFooter>
-                <form method="dialog">
-                  <Button>Cancel</Button>
-                </form>
-                <Button type="submit" inVariant="primary" form="new">
-                  Add
-                </Button>
-              </DialogFooter>
-            </Dialog>
-          </header>
-
-          {/* Three across with room, fewer without: the Grid drops a column when one would be too narrow. */}
-          <Grid inCols="3">
-            <Card>
-              <Stat inLabel="On the list" inValue={everyone.length.toLocaleString("en")}>
-                <StatIcon inPosition="end">
-                  <svg viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z" />
-                  </svg>
-                </StatIcon>
-                <p>
-                  <StatChange inTrend="up">{everyone.filter((s) => s.active).length}</StatChange>{" "}
-                  read the last message
-                </p>
-              </Stat>
-            </Card>
-            <Card>
-              <Stat inLabel="Messages this month" inValue={sent.toLocaleString("en")}>
-                <p>of 20,000 in the plan</p>
-              </Stat>
-            </Card>
-            <Card>
-              <Stat
-                inLabel="Not reading"
-                inValue={everyone.filter((s) => !s.active).length.toLocaleString("en")}
+              {/* The Dialog takes its trigger and writes the ids itself. The page behind is blurred. */}
+              <Dialog
+                closedby="any"
+                inBackdrop="blur"
+                inTrigger={<Button inVariant="primary">Add subscriber</Button>}
+                inTitle="Add subscriber"
+                inDescription="They get a confirmation message first."
               >
-                <p>
-                  <StatChange inTrend="down">0</StatChange> fewer than last month
-                </p>
-              </Stat>
-            </Card>
-          </Grid>
+                <DialogBody>
+                  <AddForm id="new" />
+                </DialogBody>
+                <DialogFooter>
+                  <form method="dialog">
+                    <Button>Cancel</Button>
+                  </form>
+                  <Button type="submit" inVariant="primary" form="new">
+                    Add
+                  </Button>
+                </DialogFooter>
+              </Dialog>
+            </header>
+
+            {/* Three across with room, fewer without: the Grid drops a column when one would be too narrow. */}
+            <Grid inCols="3">
+              <Card>
+                <Stat inLabel="On the list" inValue={everyone.length.toLocaleString("en")}>
+                  <StatIcon inPosition="end">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z" />
+                    </svg>
+                  </StatIcon>
+                  <p>
+                    <StatChange inTrend="up">{everyone.filter((s) => s.active).length}</StatChange>{" "}
+                    read the last message
+                  </p>
+                </Stat>
+              </Card>
+              <Card>
+                <Stat inLabel="Messages this month" inValue={sent.toLocaleString("en")}>
+                  <p>of 20,000 in the plan</p>
+                </Stat>
+              </Card>
+              <Card>
+                <Stat
+                  inLabel="Not reading"
+                  inValue={everyone.filter((s) => !s.active).length.toLocaleString("en")}
+                >
+                  <p>
+                    <StatChange inTrend="down">0</StatChange> fewer than last month
+                  </p>
+                </Stat>
+              </Card>
+            </Grid>
+          </Ambient>
 
           <Alert inTitle="The list is kept in the server's memory">
             <p>It starts again when the server does, or from Start again in the Options menu.</p>
@@ -738,7 +743,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
                 <h2>Team</h2>
                 <div role="list">
                   <Item role="listitem" inTitle="Marta Zielińska" inDescription="marta@example.com">
-                    <Avatar inSize="sm">MZ</Avatar>
+                    {/* A ring in the picture's own colour. Nothing is passed in: it reads the pixels. */}
+                    <Halo inShape="circle" className="owner">
+                      <Avatar inSize="sm">MZ</Avatar>
+                    </Halo>
                     <Badge>Owner</Badge>
                   </Item>
                   {/* The text beside it says what is going on, so the spinner is not read as well. */}

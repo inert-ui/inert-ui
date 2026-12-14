@@ -3,6 +3,7 @@
 import type { ReactElement } from "react";
 import {
   Accordion,
+  Ambient,
   AspectRatio,
   Button,
   Calendar,
@@ -11,6 +12,7 @@ import {
   Dialog,
   Field,
   Grid,
+  Halo,
   Input,
   MenuItem,
   NumberField,
@@ -184,4 +186,18 @@ export const bad: ReactElement[] = [
   <Grid style={{ "--in-grid-min": "18rem", "--in-gap": 8 }} />,
   // @ts-expect-error any other custom property is still React's to refuse
   <Grid style={{ "--brand": "red" }} />,
+  // The picture that lights an Ambient is one of the library's variables.
+  <Ambient
+    inShape="wash"
+    inTo="top-end"
+    style={{ "--in-ambient-image": "url(/covers/dune.jpg)" }}
+  />,
+  // @ts-expect-error the light has four shapes
+  <Ambient inShape="ring" />,
+  // @ts-expect-error a corner is named by its block side and its inline side
+  <Ambient inTo="bottom-right" />,
+  // @ts-expect-error the light drifts unless it is told to be still
+  <Ambient inMotion="fast" />,
+  // @ts-expect-error a halo follows a box, or a circle
+  <Halo inShape="square" />,
 ];
