@@ -57,7 +57,7 @@ const settled = (page: Page): Promise<void> =>
 
 test("a dialog is opened by the browser and filled by htmx", async ({ page }) => {
   const problems = watch(page);
-  await page.goto("/");
+  await page.goto("/subscribers");
   await page.getByRole("button", { name: "View Anna Kowalska" }).click();
   const dialog = page.getByRole("dialog", { name: "Subscriber" });
   await expect(dialog).toBeVisible();
@@ -72,7 +72,7 @@ test("a dialog is opened by the browser and filled by htmx", async ({ page }) =>
 });
 
 test("the second select is filled from the first", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/subscribers");
   await page.getByRole("button", { name: "Add subscriber" }).click();
   const dialog = page.getByRole("dialog", { name: "Add subscriber" });
   await expect(dialog.getByLabel("City").locator("option")).toHaveText([
@@ -93,7 +93,7 @@ test("a form in a dialog shows the server's error and stays open, then closes on
   page,
   browserName,
 }) => {
-  await page.goto("/");
+  await page.goto("/subscribers");
   const taken = await addSubscriber(page, "Jan Nowak");
   await expect(taken.getByLabel("Name")).toHaveAccessibleDescription(/already subscribed/);
   await expect(taken).toBeVisible();
@@ -118,7 +118,7 @@ test("renaming in the fetched dialog closes it with one hx-on line and refreshes
   page,
   browserName,
 }) => {
-  await page.goto("/");
+  await page.goto("/subscribers");
   const name = fresh(browserName);
   await addSubscriber(page, name);
   await page.getByRole("button", { name: `View ${name}` }).click();
@@ -137,7 +137,7 @@ test("renaming in the fetched dialog closes it with one hx-on line and refreshes
 });
 
 test("the table is filtered while typing, and the address keeps up", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/subscribers");
   const search = page.getByLabel("Search by name");
   await search.pressSequentially("kowal");
   await expect(page.getByRole("rowheader")).toHaveText(["Anna Kowalska"]);
@@ -151,7 +151,7 @@ test("the table is filtered while typing, and the address keeps up", async ({ pa
 });
 
 test("a row is removed after its ConfirmDialog, with no reload", async ({ page, browserName }) => {
-  await page.goto("/");
+  await page.goto("/subscribers");
   const name = fresh(browserName);
   await addSubscriber(page, name);
   await mark(page);
@@ -167,12 +167,12 @@ test("a row is removed after its ConfirmDialog, with no reload", async ({ page, 
   await page.getByRole("button", { name: `Remove ${name}` }).click();
   await confirm.getByRole("button", { name: "Remove", exact: true }).click();
   await expect(page.getByRole("rowheader", { name })).toHaveCount(0);
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/subscribers$/);
   expect(await marked(page), "the page was not loaded again").toBe(true);
 });
 
 test("the input's suggestions come from the server", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/subscribers");
   await page.getByLabel("Find a subscriber").pressSequentially("sat");
   await expect(page.locator("#names option")).toHaveCount(1);
   await expect(page.locator("#names option")).toHaveAttribute("value", "Haruto Sato");
@@ -182,7 +182,7 @@ test("a field is checked by the server when it is left, and the form is not sent
   page,
   browserName,
 }) => {
-  await page.goto("/");
+  await page.goto("/subscribers");
   await page.getByRole("button", { name: "Add subscriber" }).click();
   const dialog = page.getByRole("dialog", { name: "Add subscriber" });
   await dialog.getByLabel("Name").fill("Jan Nowak");
@@ -201,10 +201,10 @@ test("the numbers arrive after the page and keep up with the list", async ({
   page,
   browserName,
 }) => {
-  await page.goto("/");
+  await page.goto("/subscribers");
   const [total = 0, active = 0] = await readNumbers(page);
   await expect(page, "the numbers come from another page, and its title stays there").toHaveTitle(
-    /^Letters/,
+    /^Subscribers · Letters/,
   );
   const name = fresh(browserName);
   await addSubscriber(page, name);
@@ -227,7 +227,7 @@ test("a change that arrives while the numbers are loading is asked for after the
     if (new URL(request.url()).pathname === "/stats") asked.push(request.url());
   });
   const first = page.waitForRequest((request) => new URL(request.url()).pathname === "/stats");
-  await page.goto("/");
+  await page.goto("/subscribers");
   await first;
   // The server takes 300 ms over the numbers. The list changes before they are back.
   await page.evaluate(() =>
@@ -240,7 +240,7 @@ test("a change that arrives while the numbers are loading is asked for after the
 });
 
 test("one form pauses and resumes the rows that are ticked", async ({ page, browserName }) => {
-  await page.goto("/");
+  await page.goto("/subscribers");
   const name = fresh(browserName);
   await addSubscriber(page, name);
   await expect(badge(page, name)).toHaveText("Active");
@@ -451,7 +451,7 @@ test("nothing on the Subscribers page moves when the server answers", async ({
   page,
   browserName,
 }) => {
-  await page.goto("/");
+  await page.goto("/subscribers");
   await expect(numbers(page)).toHaveCount(3);
   const stats = page.locator("#stats");
   const at = await place(stats);
@@ -507,7 +507,7 @@ test("a search engine is told what the app is, and which of its pages to list", 
   page,
   request,
 }) => {
-  await page.goto("/?q=anna");
+  await page.goto("/?period=7");
   await expect(page).toHaveTitle("Letters: a live htmx example app built with inert-ui");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute(
     "content",
@@ -523,32 +523,33 @@ test("a search engine is told what the app is, and which of its pages to list", 
     "https://inertui.dev/docs/recipes/",
   );
 
-  // A crawler is told where the two pages are.
+  // A crawler is told where the three pages are.
   expect(await (await request.get("/robots.txt")).text()).toContain(
     "Sitemap: https://htmx.inertui.dev/sitemap.xml",
   );
   const sitemap = await (await request.get("/sitemap.xml")).text();
   expect(sitemap.match(/<loc>[^<]+<\/loc>/g)).toEqual([
     "<loc>https://htmx.inertui.dev/</loc>",
+    "<loc>https://htmx.inertui.dev/subscribers</loc>",
     "<loc>https://htmx.inertui.dev/messages</loc>",
   ]);
 
-  // The two pages of the app are listed. A part, or a form of its own, is not.
-  for (const address of ["/", "/messages"])
+  // The three pages of the app are listed. A part, or a form of its own, is not.
+  for (const address of ["/", "/subscribers", "/messages"])
     expect((await request.get(address)).headers()["x-robots-tag"], address).toBeUndefined();
   for (const address of ["/sender", "/stats", "/parts/names?q=a", "/subscribers/1"])
     expect((await request.get(address)).headers()["x-robots-tag"], address).toBe("noindex");
 });
 
 test("Reset puts the data back as it was on a first visit", async ({ page, browserName }) => {
-  await page.goto("/");
+  await page.goto("/subscribers");
   const name = fresh(browserName);
   const dialog = await addSubscriber(page, name);
   await expect(dialog).toBeHidden();
   await expect(page.getByRole("row", { name })).toBeVisible();
 
   await page.getByRole("button", { name: "Reset" }).click();
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/subscribers$/);
   await expect(page.getByRole("row", { name })).toHaveCount(0);
   await expect(page.getByRole("row", { name: "Anna Kowalska" })).toBeVisible();
 });
@@ -565,7 +566,7 @@ test("no hx- attribute on any page is misspelt", async ({ page }) => {
     for (const name of names) used.add(name);
   };
 
-  await page.goto("/");
+  await page.goto("/subscribers");
   await expect(numbers(page)).toHaveCount(3);
   await page.getByRole("button", { name: "View Anna Kowalska" }).click();
   await expect(page.getByRole("dialog", { name: "Subscriber" }).getByLabel("Name")).toBeVisible();
@@ -591,12 +592,12 @@ test.describe("with scripting off", () => {
     page,
     browserName,
   }) => {
-    await page.goto("/");
+    await page.goto("/subscribers");
     await page.getByLabel("Search by name").fill("nowak");
     await page.getByRole("button", { name: "Filter" }).click();
     await expect(page.getByRole("rowheader")).toHaveText(["Jan Nowak"]);
 
-    await page.goto("/");
+    await page.goto("/subscribers");
     await page.getByRole("button", { name: "Add subscriber" }).click();
     const dialog = page.getByRole("dialog", { name: "Add subscriber" });
     await dialog.getByLabel("Name").fill("Jan Nowak");
@@ -621,13 +622,13 @@ test.describe("with scripting off", () => {
     browserName,
   }) => {
     // The placeholder holds a link to the numbers.
-    await page.goto("/");
+    await page.goto("/subscribers");
     await page.getByRole("link", { name: "See the numbers" }).click();
     await expect(page).toHaveURL(/\/stats$/);
     await expect(numbers(page)).toHaveCount(3);
 
     // The bulk form is a plain form: it comes back to the list it was sent from.
-    await page.goto("/?q=kowal");
+    await page.goto("/subscribers?q=kowal");
     await page.getByLabel("Tick Anna Kowalska").check();
     await page.getByRole("button", { name: "Pause" }).click();
     await expect(page).toHaveURL(/\?q=kowal$/);
@@ -663,4 +664,59 @@ test.describe("with scripting off", () => {
     }).toPass({ timeout: 15_000 });
     await expect(page.locator("#history tbody th").first()).toHaveText(subject);
   });
+});
+
+test("the Overview's numbers follow the period, in place, and the address keeps up", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const delivered = page.locator("#numbers strong").first();
+  const usage = page.getByRole("heading", { name: "This month" });
+  const before = await delivered.textContent();
+  const at = await place(usage);
+  await mark(page);
+
+  await page.getByLabel("7 days").check();
+  await expect(page).toHaveURL(/period=7/);
+  await expect(delivered).not.toHaveText(before ?? "");
+  await settled(page);
+  expect(await place(usage), "what is under the numbers stays where it was").toEqual(at);
+  // The radio was not swapped, so the browser still holds the choice.
+  await expect(page.getByLabel("7 days")).toBeChecked();
+  expect(await marked(page), "the page was not loaded again").toBe(true);
+
+  // An old link to the list, from when it was the first page, still leads to it.
+  await page.goto("/?q=kowal");
+  await expect(page).toHaveURL(/\/subscribers\?q=kowal$/);
+});
+
+test("pausing on a subscriber's page keeps the open tab, and focus on the button", async ({
+  page,
+}) => {
+  await page.goto("/subscribers");
+  await page.getByRole("link", { name: "Jan Nowak" }).click();
+  await expect(page.getByRole("heading", { name: "Jan Nowak" })).toBeVisible();
+
+  // The second tab is opened by the browser. It holds a list while Jan is active.
+  await page.getByLabel("Messages").check();
+  await expect(page.locator("#received li")).not.toHaveCount(0);
+  await mark(page);
+
+  await page.getByRole("button", { name: "Pause" }).click();
+  await expect(page.getByRole("status")).toHaveText("1 paused.");
+  await expect(page.locator("#received")).toContainText("Nothing is sent");
+  await expect(page.locator("#details")).toContainText("Paused");
+  await expect(page.getByLabel("Messages"), "the tab is still the open one").toBeChecked();
+  await expect(page.getByRole("button", { name: "Resume" })).toBeFocused();
+  expect(await marked(page), "the page was not loaded again").toBe(true);
+});
+
+test("the preview of a message follows what is typed, and moves nothing", async ({ page }) => {
+  await page.goto("/messages");
+  const sent = page.getByRole("heading", { name: "Sent" });
+  const at = await place(sent);
+  await page.getByLabel("Subject").pressSequentially("Hello in December");
+  await expect(page.locator("#preview strong")).toHaveText("Hello in December");
+  await expect(page.getByLabel("Subject"), "focus stays in the field").toBeFocused();
+  expect(await place(sent)).toEqual(at);
 });

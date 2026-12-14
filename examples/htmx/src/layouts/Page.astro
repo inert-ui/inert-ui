@@ -11,13 +11,14 @@ const { title } = Astro.props;
 const about = {
   name: "Letters: a live htmx example app built with inert-ui",
   description:
-    "A small app that runs the twelve htmx recipes of inert-ui: modal forms, inline validation, active search, pagination, bulk update and a progress bar. Your changes are kept in a cookie for a day.",
+    "A small app that runs the twelve htmx recipes of inert-ui: a dashboard, modal forms, inline validation, active search, pagination, bulk update and a progress bar. Your changes are kept in a cookie for a day.",
   recipes: "https://inertui.dev/docs/recipes/",
 };
 const address = new URL(Astro.url.pathname, Astro.site);
 
 const pages = [
-  { href: "/", text: "Subscribers" },
+  { href: "/", text: "Overview" },
+  { href: "/subscribers", text: "Subscribers" },
   { href: "/messages", text: "Messages" },
 ];
 ---
@@ -39,7 +40,7 @@ const pages = [
     <meta property="og:image:height" content="630" />
     <meta
       property="og:image:alt"
-      content="The Subscribers page of Letters: a table of subscribers with a search, filters and an Add subscriber button."
+      content="The Overview page of Letters: four numbers, plan usage, recent messages and a timeline of activity."
     />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -101,7 +102,7 @@ const pages = [
             list, filled by the server as you type. Sending the form shows the
             list of subscribers, filtered.
           -->
-          <form class="find" action="/" role="search">
+          <form class="find" action="/subscribers" role="search">
             <Input
               id="find"
               type="search"
@@ -472,6 +473,117 @@ const pages = [
     }
   }
 
+  /* The Overview. The period's form sits at the end of the title's row. */
+  .page-head .period {
+    grid-column: -2;
+    justify-self: end;
+  }
+
+  /* Two numbers side by side on a phone, four where there is room. */
+  #numbers {
+    --in-grid-min: 9rem;
+  }
+
+  /* A picture before a name, close to it. */
+  td.face {
+    inline-size: 0;
+    padding-inline-end: 0;
+  }
+
+  .who {
+    white-space: nowrap;
+  }
+
+  .who a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .who a:hover {
+    text-decoration: underline;
+  }
+
+  /* On a narrow screen a table keeps what is needed to act on a row. */
+  @media (width < 40rem) {
+    .wide {
+      display: none;
+    }
+  }
+
+  /* The head of a subscriber's own page: who it is, then what can be done. */
+  .person {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--in-space) * 4);
+  }
+
+  .person > div {
+    display: grid;
+    flex: 1;
+    gap: var(--in-space);
+    justify-items: start;
+  }
+
+  /* What a message will look like in an inbox. */
+  .preview {
+    display: grid;
+    gap: var(--in-space);
+    padding: calc(var(--in-space) * 4);
+    border: var(--in-border-width) dashed var(--in-border);
+    border-radius: var(--in-radius-lg);
+    color: var(--in-fg-muted);
+  }
+
+  .preview strong {
+    overflow: hidden;
+    color: var(--in-fg);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The bar, then what it says in words. */
+  .usage {
+    display: grid;
+    gap: calc(var(--in-space) * 2);
+    color: var(--in-fg-muted);
+  }
+
+  .usage strong {
+    color: var(--in-fg);
+  }
+
+  /* A list of lines: a name, then what is known about it, at the end. */
+  .lines {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .lines li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: calc(var(--in-space) * 3);
+    min-block-size: var(--in-control);
+    border-block-end: var(--in-border-width) solid var(--in-border);
+  }
+
+  .lines li:has(.in-meter) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+
+  .lines span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .lines + p {
+    margin-block: calc(var(--in-space) * 3) 0;
+  }
+
   /* A box around what belongs together, such as a table and its actions. */
   .panel {
     border: var(--in-border-width) solid var(--in-border);
@@ -553,7 +665,7 @@ const pages = [
     beside the input when a message appears under it.
   */
   #send form,
-  #send:has(> .in-progress) {
+  #send > .going {
     grid-template-rows: auto var(--in-control) minmax(var(--message-line), auto);
     gap: var(--field-gap) calc(var(--in-space) * 3);
   }
@@ -571,7 +683,8 @@ const pages = [
     grid-row: 2;
   }
 
-  #send:has(> .in-progress) {
+  #send > .going {
+    display: grid;
     align-items: center;
   }
 

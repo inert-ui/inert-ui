@@ -4,7 +4,7 @@ import { visit } from "./data.ts";
 
 // The pages a search engine may list. Every other address is a part of one, a
 // form of its own or an answer to a form.
-const LISTED = new Set(["/", "/messages"]);
+const LISTED = new Set(["/", "/subscribers", "/messages"]);
 
 export const onRequest: MiddlewareHandler = async (context, next) => {
   const answer = await visit(context.request, context.cookies.get("letters")?.value, next);

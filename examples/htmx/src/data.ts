@@ -180,6 +180,151 @@ export function numbers(): { subscribers: number; active: number; messages: numb
   };
 }
 
+// The Overview page. Everything on it is worked out from the list and the
+// history, so nothing more is kept in the cookie.
+
+export const PERIODS = { "7": "7 days", "30": "30 days", "90": "90 days" } as const;
+
+export type Period = keyof typeof PERIODS;
+
+export const isPeriod = (value: string): value is Period => value in PERIODS;
+
+/** How many of the latest messages fall in a period, and how they were read: made up, and always the same. */
+const IN_PERIOD = {
+  "7": { messages: 3, opened: 0.52, clicked: 0.14, before: 0.47 },
+  "30": { messages: 8, opened: 0.48, clicked: 0.11, before: 0.5 },
+  "90": { messages: 40, opened: 0.45, clicked: 0.09, before: 0.44 },
+} as const satisfies Record<Period, object>;
+
+/** What a plan allows in a month. */
+export const PLAN = { name: "Free", allowance: 100 } as const;
+
+export interface Overview {
+  sent: number;
+  delivered: number;
+  /** A share, 0 to 1. */
+  opened: number;
+  /** In points of a percent against the period before: 5 is "five points up". */
+  openedChange: number;
+  clicked: number;
+  active: number;
+}
+
+export function overview(period: Period): Overview {
+  const { subscribers, messages } = state();
+  const facts = IN_PERIOD[period];
+  const latest = messages.slice(-facts.messages);
+  return {
+    sent: latest.length,
+    delivered: latest.reduce((sum, message) => sum + message.recipients, 0),
+    opened: facts.opened,
+    openedChange: Math.round((facts.opened - facts.before) * 100),
+    clicked: facts.clicked,
+    active: subscribers.filter((s) => s.active).length,
+  };
+}
+
+/** How much of the month's allowance is used: every delivery of the last eight messages. */
+export function usage(): { used: number; allowance: number } {
+  const used = state()
+    .messages.slice(-IN_PERIOD["30"].messages)
+    .reduce((sum, message) => sum + message.recipients, 0);
+  return { used: Math.min(used, PLAN.allowance), allowance: PLAN.allowance };
+}
+
+/** The latest messages, newest first. */
+export const latest = (most: number): Message[] => state().messages.toReversed().slice(0, most);
+
+/** How many subscribers each country has, the largest first. Countries with nobody are left out. */
+export function byCountry(): { country: Country; count: number; active: number }[] {
+  const { subscribers } = state();
+  return COUNTRIES.map((country) => {
+    const there = subscribers.filter((s) => s.country === country);
+    return { country, count: there.length, active: there.filter((s) => s.active).length };
+  })
+    .filter((row) => row.count > 0)
+    .toSorted((a, b) => b.count - a.count);
+}
+
+export interface Happening {
+  title: string;
+  text: string;
+  when: string;
+  variant?: "accent" | "success" | "warning";
+}
+
+/** What happened lately, newest first: read off the state, so it follows what the visitor does. */
+export function activity(): Happening[] {
+  const { subscribers, messages, job, from } = state();
+  const paused = subscribers.filter((s) => !s.active);
+  const newest = subscribers.at(-1);
+  const sentLately = messages.toReversed().slice(0, 2);
+  const whens = ["Today", "Yesterday", "3 days ago", "Last week", "2 weeks ago"];
+  const rows: Omit<Happening, "when">[] = [
+    ...(job
+      ? [{ title: "Sending now", text: `“${job.subject}”`, variant: "accent" as const }]
+      : []),
+    ...sentLately.map((message) => ({
+      title: "Message sent",
+      text: `“${message.subject}” went out to ${String(message.recipients)}.`,
+      variant: "success" as const,
+    })),
+    ...(newest ? [{ title: "New subscriber", text: `${newest.name}, from ${newest.city}.` }] : []),
+    ...(paused.length > 0
+      ? [
+          {
+            title: paused.length === 1 ? "A subscriber is paused" : "Subscribers are paused",
+            text: paused.map((s) => s.name).join(", "),
+            variant: "warning" as const,
+          },
+        ]
+      : []),
+    { title: "Sender set", text: `${from.name}, replies to ${from.replyTo}.` },
+  ];
+  return rows.slice(0, whens.length).map((row, index) => ({ ...row, when: whens[index] ?? "" }));
+}
+
+/** The first letters of a name, for a picture that has none. */
+export const initials = (name: string): string =>
+  name
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word.charAt(0).toUpperCase())
+    .join("");
+
+/** What a subscriber did lately, newest first: made up from the messages, and always the same. */
+export function story(person: Subscriber): Happening[] {
+  const [last, before] = state().messages.toReversed();
+  const rows: Happening[] = [];
+  if (!person.active)
+    rows.push({
+      title: "Paused",
+      text: "Gets no messages for now.",
+      when: "Today",
+      variant: "warning",
+    });
+  if (last)
+    rows.push({
+      title: "Opened",
+      text: `“${last.subject}”`,
+      when: "Yesterday",
+      variant: "success",
+    });
+  if (before && person.id % 2 === 1)
+    rows.push({
+      title: "Clicked a link",
+      text: `“${before.subject}”`,
+      when: "Last week",
+      variant: "accent",
+    });
+  rows.push({
+    title: "Subscribed",
+    text: `From ${person.city}, ${person.country}.`,
+    when: "This year",
+  });
+  return rows;
+}
+
 // A visit: the state the functions above work on, from the visitor's cookie
 // and back into it.
 

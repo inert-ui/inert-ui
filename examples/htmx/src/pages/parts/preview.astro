@@ -1,0 +1,8 @@
+---
+// The preview of a message, for what is typed in the Subject field.
+import Preview from "../../components/Preview.astro";
+
+export const partial = true;
+---
+
+<Preview subject={Astro.url.searchParams.get("subject") ?? ""} />

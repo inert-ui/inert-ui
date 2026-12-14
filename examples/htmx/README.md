@@ -14,7 +14,7 @@ It's an Astro app on a Cloudflare Worker. Each visitor's data lives in a cookie 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../../docs/images/htmx-dark.png">
-  <img alt="The Subscribers page: a bar with the pages and a search, the numbers, a filter, and a table with a checkbox, a status and two buttons in each row" src="../../docs/images/htmx-light.png">
+  <img alt="The Overview page: four numbers with icons, a bar for the plan's usage, tabs with the latest messages, and a timeline of activity" src="../../docs/images/htmx-light.png">
 </picture>
 
 ## Run it
@@ -265,7 +265,9 @@ While a message goes out, the page prints a `<progress>` where the form was, and
 ## Where to look
 
 - `src/hx.ts`, `src/forms.ts`: the types.
-- `src/pages/index.astro`, `src/pages/messages.astro`: the two pages. Each answers its own forms.
+- `src/pages/index.astro`: the Overview. Its numbers follow a period, swapped in place.
+- `src/pages/subscribers/index.astro`, `src/pages/messages.astro`: the two pages with forms. Each answers its own.
+- `src/pages/subscribers/[id]/details.astro`: a subscriber's own page. A swap there leaves the open tab alone.
 - `src/pages/sender.astro`, `src/pages/stats.astro`: a part of a page, as a page of its own.
 - `src/pages/parts/`, `src/pages/subscribers/`: the few answers that are fragments.
 - `src/components/`: one file for each part that htmx swaps.
