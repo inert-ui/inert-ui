@@ -1,6 +1,6 @@
 {
   "name": "inert-ui",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "An HTML and CSS UI component library for server-rendered apps. No client-side JavaScript by default.",
   "license": "MIT",
   "author": "Vlad Shulha",

@@ -2,9 +2,11 @@
 
 Until 1.0, a minor version may break. Each breaking change is marked.
 
-## Unreleased
+## 0.1.2
 
-- **Ambient and Halo:** light, drawn by CSS. An Ambient is a surface lit from one corner by the colours of a picture, handed to it as `--in-ambient-image`, or by one colour. It has four shapes (`inShape`), goes to any corner (`inTo`), and drifts slowly unless `inMotion="still"` or reduced motion holds it. A Halo is a ring of light around what it wraps, in that thing's own colours: it reads the pixels, so nothing is passed in. Both are composed, and neither is drawn in forced colours.
+Published under `latest`: `npm i inert-ui`.
+
+- **Ambient and Halo:** light, drawn by CSS. An Ambient is a surface lit from one corner by the colours of a picture, handed to it as `--in-ambient-image`, or by one colour. It has four shapes (`inShape`), goes to any corner (`inTo`), and drifts slowly unless `inMotion="still"` or reduced motion holds it. A Halo is a ring of light around what it wraps, in that thing's own colours: it reads the pixels, so nothing is passed in. Both are composed, and neither is drawn in forced colours. The ring of a Halo has been checked in Chromium only.
 
 ## 0.1.1
 
