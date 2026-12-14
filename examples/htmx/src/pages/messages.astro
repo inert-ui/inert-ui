@@ -3,6 +3,7 @@
 // going out, and the page is asked for again while it does.
 import Flash from "../components/Flash.astro";
 import History from "../components/History.astro";
+import Preview from "../components/Preview.astro";
 import Send from "../components/Send.astro";
 import SenderCard from "../components/SenderCard.astro";
 import { delivered, send } from "../data.ts";
@@ -33,7 +34,8 @@ if (done) tell(Astro.response, { trigger: "messages-changed" });
     <div class="stack">
       <section aria-labelledby="new">
         <h2 id="new">Send a message</h2>
-        <Send rejected={form} />
+        <Send rejected={form} done={Boolean(done)} />
+        <Preview subject={form?.ok ? undefined : form?.sent.subject} />
       </section>
 
       <section aria-labelledby="sent">

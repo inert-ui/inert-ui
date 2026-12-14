@@ -7,7 +7,7 @@ import { tell, viaHtmx } from "../../../hx.ts";
 // to the list.
 export const POST: APIRoute = ({ params, request, redirect }) => {
   remove(Number(params.id));
-  if (!viaHtmx(request)) return redirect("/", 303);
+  if (!viaHtmx(request)) return redirect("/subscribers", 303);
   const answer = new Response("");
   tell(answer, { trigger: "subscribers-changed" });
   return answer;

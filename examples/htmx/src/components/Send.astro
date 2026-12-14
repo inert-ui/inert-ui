@@ -1,15 +1,21 @@
 ---
 // The form that sends a message, or the progress of the one going out.
-import { Button, Field, Input, Progress } from "inert-ui/astro";
+import { Button, Field, Input, Progress, Step, Steps } from "inert-ui/astro";
 import { sending } from "../data.ts";
 import type { Message, Rejected } from "../forms.ts";
 
 interface Props {
   rejected?: Rejected<typeof Message> | undefined;
+  /** A message has just gone out: the last step is the one it is on. */
+  done?: boolean;
 }
 const { sent = {}, errors = {} } = Astro.props.rejected ?? {};
 const job = sending();
+const on = job ? 1 : Astro.props.done ? 2 : 0;
+const steps = ["Write", "Sending", "Sent"];
 ---
+
+<!-- Where a message is, printed by the server in both states of this part, so it keeps its place. -->
 
 {job ? (
   // While a message goes out, this asks the page again twice a second and
@@ -23,13 +29,20 @@ const job = sending();
     hx-select-oob="#flash:innerHTML"
     hx-swap="outerHTML"
   >
-    <p id="send-label">
-      Sending “{job.subject}”: {job.sent} of {job.recipients}.
-    </p>
-    <Progress value={job.sent} max={job.recipients} aria-labelledby="send-label" />
-    <noscript>
-      <a href="/messages">Check again</a>
-    </noscript>
+    <Steps aria-label="Progress">
+      {steps.map((step, index) => (
+        <Step inTitle={step} aria-current={index === on ? "step" : undefined} />
+      ))}
+    </Steps>
+    <div class="going">
+      <p id="send-label">
+        Sending “{job.subject}”: {job.sent} of {job.recipients}.
+      </p>
+      <Progress value={job.sent} max={job.recipients} aria-labelledby="send-label" />
+      <noscript>
+        <a href="/messages">Check again</a>
+      </noscript>
+    </div>
   </div>
 ) : (
   <div
@@ -37,9 +50,25 @@ const job = sending();
     hx-boost:inherited="target:#send select:#send swap:outerHTML"
     hx-push-url:inherited="false"
   >
+    <Steps aria-label="Progress">
+      {steps.map((step, index) => (
+        <Step inTitle={step} aria-current={index === on ? "step" : undefined} />
+      ))}
+    </Steps>
     <form action="/messages" method="post">
       <Field inLabel="Subject" inInvalid="Enter a subject." inError={errors.subject}>
-        <Input id="send-subject" name="subject" required value={sent.subject} />
+        {/* What is typed is sent to the server, and the preview under the form is its answer. */}
+        <Input
+          id="send-subject"
+          name="subject"
+          required
+          value={sent.subject}
+          hx-get="/parts/preview"
+          hx-trigger="input changed delay:200ms"
+          hx-target="#preview"
+          hx-swap="outerHTML"
+          hx-push-url="false"
+        />
       </Field>
       <Button type="submit" inVariant="primary">
         Send to everyone active

@@ -1,0 +1,122 @@
+---
+// A subscriber's own page: who they are, what is known, and what they did.
+// Pause and Resume post the bulk form with one id. With htmx the answer is a
+// message and an event, and the part that shows the status asks for itself
+// again. Without it the form comes back to this page.
+import {
+  Ambient,
+  Avatar,
+  Badge,
+  Button,
+  DescriptionList,
+  Halo,
+  Tab,
+  TabPanel,
+  Tabs,
+  Timeline,
+  TimelineItem,
+} from "inert-ui/astro";
+import Flash from "../../../components/Flash.astro";
+import { get, initials, latest, story } from "../../../data.ts";
+import Page from "../../../layouts/Page.astro";
+
+const person = get(Number(Astro.params.id));
+if (!person) return Astro.redirect("/subscribers", 303);
+const received = person.active ? latest(5) : [];
+// A colour of their own for each subscriber, worked out from their number. The light behind the name is this colour.
+const colour = `oklch(0.62 0.17 ${String((person.id * 67) % 360)})`;
+---
+
+<Page title={person.name}>
+  <header class="page-head">
+    <a href="/subscribers">All subscribers</a>
+    <Flash />
+  </header>
+
+  <div class="stack">
+    <!--
+      When the list changes, this asks for the page again and takes three
+      parts out of it: itself, the list of messages and the details. The tabs
+      are not among them. Which tab is open is held by the browser, in a radio,
+      and a radio that is swapped comes back as the server printed it.
+    -->
+    <Ambient
+      id="person"
+      class="person"
+      inShape="wash"
+      style={`--in-ambient-color: ${colour}`}
+      hx-get=""
+      hx-trigger="subscribers-changed from:document"
+      hx-select="#person"
+      hx-select-oob="#received,#details"
+      hx-swap="outerHTML"
+    >
+      {/* The ring is the avatar's own colour, read off its pixels: nothing is passed to the Halo. */}
+      <Halo inShape="circle" aria-hidden="true">
+        <Avatar inSize="lg">{initials(person.name)}</Avatar>
+      </Halo>
+      <div>
+        <h1>{person.name}</h1>
+        <Badge>{person.active ? "Active" : "Paused"}</Badge>
+      </div>
+      <form action="/subscribers/bulk" method="post" hx-post="/subscribers/bulk" hx-swap="none">
+        <input type="hidden" name="ids" value={person.id} />
+        <Button id="toggle" type="submit" name="active" value={String(!person.active)}>
+          {person.active ? "Pause" : "Resume"}
+        </Button>
+      </form>
+    </Ambient>
+
+    <div class="columns">
+      <Tabs class="panel pad">
+        <Tab name="about" value="activity" inLabel="Activity" checked />
+        <TabPanel>
+          <Timeline>
+            {story(person).map((row) => (
+              <TimelineItem inTitle={row.title} inTime={row.when} inVariant={row.variant}>
+                <p>{row.text}</p>
+              </TimelineItem>
+            ))}
+          </Timeline>
+        </TabPanel>
+        <Tab name="about" value="messages" inLabel="Messages" />
+        <TabPanel id="received">
+          {received.length > 0 ? (
+            <ul class="lines">
+              {received.map((message) => (
+                <li>
+                  <span>{message.subject}</span>
+                  <Badge>Delivered</Badge>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>Nothing is sent to a subscriber who is paused.</p>
+          )}
+        </TabPanel>
+      </Tabs>
+
+      <aside aria-labelledby="details-heading">
+        <h2 id="details-heading">Details</h2>
+        <DescriptionList id="details" inLayout="stacked">
+          <div>
+            <dt>Country</dt>
+            <dd>{person.country}</dd>
+          </div>
+          <div>
+            <dt>City</dt>
+            <dd>{person.city}</dd>
+          </div>
+          <div>
+            <dt>Status</dt>
+            <dd>{person.active ? "Gets every message" : "Paused"}</dd>
+          </div>
+          <div>
+            <dt>Number</dt>
+            <dd>{person.id}</dd>
+          </div>
+        </DescriptionList>
+      </aside>
+    </div>
+  </div>
+</Page>

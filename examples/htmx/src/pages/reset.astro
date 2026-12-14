@@ -1,8 +1,12 @@
 ---
 // Reset: the visitor's data goes back to what a first visit has. A plain form
-// posts here, and the answer sends the browser to the list.
+// posts here, and the answer sends the browser back to the page it was on.
+// Only the path is taken, so the answer cannot lead to another site.
 import { reset } from "../data.ts";
 
 if (Astro.request.method === "POST") reset();
-return Astro.redirect("/", 303);
+const from = new URL(Astro.request.headers.get("Referer") ?? "/", Astro.url);
+const back = from.pathname.replace(/^\/+/, "/");
+// A subscriber's own page may be of someone who is gone after a reset.
+return Astro.redirect(/^\/subscribers\/\d/.test(back) ? "/subscribers" : back, 303);
 ---

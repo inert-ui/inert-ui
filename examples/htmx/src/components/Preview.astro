@@ -1,0 +1,19 @@
+---
+// A message as an inbox shows it: who it is from, its subject, how many get it.
+// The subject is one line that is always there, so typing moves nothing.
+import { numbers, sender } from "../data.ts";
+
+interface Props {
+  subject?: string | undefined;
+}
+const subject = Astro.props.subject?.trim();
+const { active } = numbers();
+---
+
+<div id="preview" class="preview" aria-live="polite">
+  <span>From {sender().name}</span>
+  <strong>{subject || "Your subject"}</strong>
+  <span>
+    To {active} active {active === 1 ? "subscriber" : "subscribers"}
+  </span>
+</div>
