@@ -6,6 +6,8 @@ A Toast is a `<dialog>` that is not modal: the page behind still works, focus is
 
 Put one `Toaster` in the layout, and print a `Toast` inside it when there is something to say.
 
+Put the `Toaster` last in `<body>`, outside your layout's wrappers. If a wrapper sets `isolation`, `transform`, `filter`, `contain` or a `z-index`, it makes its own layer. A Toaster inside it then stays in that layer, whatever its `z-index`, and a sidebar or header next to the wrapper can cover it.
+
 ```example Toaster, Toast
 <Toaster>
   <Toast inVariant="success" inTitle="Campaign sent">
