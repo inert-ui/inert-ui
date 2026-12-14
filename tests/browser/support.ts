@@ -39,6 +39,24 @@ export async function keyboardFocus(page: Page, locator: Locator): Promise<void>
 export type Rgb = [red: number, green: number, blue: number];
 
 /**
+ * Whether a screenshot in this engine shows a `backdrop-filter` at all. It is
+ * measured: a red page under a sheet that inverts what is behind it.
+ *
+ * Chromium's does. Firefox takes a screenshot along a path that draws none
+ * (Mozilla's bug 1657997), and Playwright's WebKit build drew none on
+ * 14 Dec 2026. That says nothing about what either shows on a screen.
+ */
+export async function showsBackdrop(page: Page): Promise<boolean> {
+  const sheet = await page.context().newPage();
+  await sheet.setContent(
+    '<body style="margin:0;background:#e11d48"><div style="position:fixed;inset:0;backdrop-filter:invert(1)"></div>',
+  );
+  const [red, green] = (await pixels(sheet))(20, 20);
+  await sheet.close();
+  return green > red;
+}
+
+/**
  * The page as it is drawn, for what CSS paints and no computed style can
  * tell: a blur, a mask. It returns a reader of the colour at a point of the
  * viewport, so scroll what is looked at into view first.

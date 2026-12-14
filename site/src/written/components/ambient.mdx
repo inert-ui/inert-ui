@@ -77,16 +77,6 @@ With neither variable the light is `--in-accent`.
 
 The names are logical: on a page that reads from right to left, `end` is the left side.
 
-### Centred on something
-
-`--in-ambient-at` moves the centre of a `cone` or a `spot`, as a position measured on the surface. Use it to put the light behind an avatar. A `beam` and a `wash` always run from corner to corner and do not read it.
-
-```css
-.profile {
-  --in-ambient-at: 3rem 50%;
-}
-```
-
 ### Motion
 
 The light drifts. Its reach grows and settles over about 25 seconds and its strength over about 11, so the two rarely line up the same way. Only `scale` and `opacity` are animated.

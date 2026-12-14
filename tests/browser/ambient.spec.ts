@@ -93,14 +93,6 @@ test("each shape is a mask of its own", async ({ page }) => {
   expect(redness(beam["bottom-left"])).toBeLessThan(8);
 });
 
-test("--in-ambient-at moves the centre of the light", async ({ page }) => {
-  await page.goto(withCss("ambient", red));
-  const surface = await look(page, page.locator("#ambient-at"));
-  // Above the text, half way across: lit. The first corner, where it would have left: not.
-  expect(redness(surface.point(surface.box.width / 2, 8))).toBeGreaterThan(10);
-  expect(redness(surface["top-left"])).toBeLessThan(8);
-});
-
 test("a surface inside a lit surface starts again from its own first corner", async ({ page }) => {
   await page.goto(withCss("ambient", red));
   expect(

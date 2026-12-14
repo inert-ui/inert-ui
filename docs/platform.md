@@ -98,13 +98,13 @@ Checked on **14 Dec 2026**, and `backdrop-filter` on 13 Dec.
 | Feature | Used for | Checked how | Without it |
 |---|---|---|---|
 | `backdrop-filter` | The ring of a Halo | web-features: Baseline since September 2024 (Chrome 76, Firefox 103, Safari 18) | No ring |
-| Masks: `mask-image`, `mask-clip`, `mask-origin`, `mask-composite` | The shape of an Ambient's light. The hole in a Halo's ring, and its soft outer edge | MDN and web-features: Baseline since December 2023 | An Ambient's light fills its surface. A Halo blurs what it holds |
+| Masks: `mask-image`, `mask-clip`, `mask-origin`, `mask-size`, `mask-composite` | The shape of an Ambient's light. The hole in a Halo's ring, and its soft outer edge | MDN and web-features: Baseline since December 2023 | An Ambient's light fills its surface. A Halo blurs what it holds |
 | Relative colour syntax: `oklch(from …)` | The second colour of an Ambient that is given one colour | web-features: Baseline since September 2024 | No light, where a colour is given and no picture |
 | `@property`, not inherited, also with the syntax `"*"` | The working values of both. An Ambient inside an Ambient starts again | Baseline since July 2024 (above) | |
 | `conic-gradient()`, `filter`, `scale` as a property, `overflow: clip`, `:dir()`, `:has()`, `color-mix()` | The cone, the blur and the drift of an Ambient, its sides from right to left, and the box of a Halo around something with a size of its own | `css/use-baseline`, set to "newly available", accepts each | |
 | The backdrop root | A Halo is one, so its ring reads only what the Halo holds | MDN describes it under `backdrop-filter`. WebKit's bug 261717, "Implement the 'backdrop root' concept", is marked fixed; which Safari has the fix was not found | The ring blurs the page around the Halo too |
 
-Tried on 14 Dec 2026 in Chrome for Testing 158, on the fixtures. WebKit and Firefox run the same tests in CI.
+Tried on 14 Dec 2026 in Chrome for Testing 158, on the fixtures. CI runs the same tests in Playwright's WebKit 27.2 and Firefox 159, both on Linux. Neither is Safari, and nothing here was tried in Safari.
 
 - A mask is laid on after a filter. A picture that is blurred and then masked keeps a sharp edge where the mask has one, so every shape of an Ambient is soft by its own stops, and the point of its cone is outside the surface.
 - `mask-clip: content-box` follows `border-radius`: the content box of a box with a radius and padding is rounded by the radius less the padding. That is what makes the hole in a Halo's ring the shape of what it holds.
@@ -113,6 +113,9 @@ Tried on 14 Dec 2026 in Chrome for Testing 158, on the fixtures. WebKit and Fire
 - `isolation: isolate` is not a backdrop root.
 - A screenshot clipped to a small area does not draw a `backdrop-filter`: what the blur would read is outside the clip. The browser tests read pixels from a screenshot of the whole viewport.
 - An Ambient's light, scaled from the corner it leaves to both ends of its drift, still covers the surface in each of the four directions.
+- Playwright's WebKit cuts what a `filter` reads to the box a `mask` on the same element is painted in, and masks the result as well. Chrome and Firefox blur the whole element and mask it after. With masks the size of its surface, an Ambient's light was a quarter as strong there at the corner it leaves: the blur had no colour to read past the edges. A mask on a parent does not cut what a child's filter reads, and neither does `clip-path` on the element itself.
+- So an Ambient's masks are painted over all of its blurred box: each is drawn nine times the size of the surface, around its centre, and its stops are written on that scale. The three engines then draw the same light, and Chrome draws what it drew before, to within three levels of 255 on the fixture.
+- A screenshot does not show a `backdrop-filter` in Firefox, which Mozilla tracks as bug 1657997, or in Playwright's WebKit. A red page under a sheet with `backdrop-filter: invert(1)` comes out red in both. So the ring of a Halo is read from pixels in Chromium only. In the other two the tests check how the ring is set up, and its look there has not been seen.
 
 ## Select
 

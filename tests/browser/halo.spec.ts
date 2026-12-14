@@ -1,7 +1,14 @@
 // Halo: a ring of light around what it wraps, read from that thing's own
 // pixels. It is drawn by a blur and a mask, so these look at pixels.
+//
+// A screenshot shows a `backdrop-filter` in Chromium only, so the ring is read
+// there. In the other engines its set-up is checked, and its look is for a
+// person to judge on a screen.
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { pixels, withCss, type Rgb } from "./support.ts";
+import { pixels, showsBackdrop, withCss, type Rgb } from "./support.ts";
+
+const unread =
+  "a screenshot in this engine does not show a backdrop-filter, so the ring cannot be read";
 
 async function box(locator: Locator) {
   const found = await locator.boundingBox();
@@ -23,7 +30,32 @@ const redness = ([red, green]: Rgb): number => red - green;
 const after = (halo: Locator, property: string): Promise<string> =>
   halo.evaluate((el, p) => getComputedStyle(el, "::after").getPropertyValue(p), property);
 
+test("a screenshot shows a backdrop-filter in Chromium, where the ring is read", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium", "the ring is read in Chromium");
+  expect(await showsBackdrop(page)).toBe(true);
+});
+
+test("the ring is set up the same in every engine", async ({ page }) => {
+  await page.goto("/halo");
+  const swatch = page.locator("#halo-swatch");
+  // A blur of what is behind it, and more colour.
+  expect(await after(swatch, "backdrop-filter")).toMatch(/^blur\(\d+px\) saturate\([\d.]+\)$/);
+  // Its box is larger than the Halo by its reach, and padded by as much: the content box is the Halo's own.
+  const [top, padding] = [await after(swatch, "top"), await after(swatch, "padding-top")];
+  expect(Number.parseFloat(padding)).toBeGreaterThan(0);
+  expect(Number.parseFloat(top)).toBe(-Number.parseFloat(padding));
+  // The first mask is that content box, cut out of the two that fade the outer edge.
+  expect(await after(swatch, "mask-clip")).toBe("content-box, border-box, border-box");
+  expect(await after(swatch, "mask-composite")).toBe("exclude, intersect, add");
+  // And the Halo is the root of what the ring reads.
+  expect(await swatch.evaluate((el) => getComputedStyle(el).filter)).toBe("opacity(1)");
+});
+
 test("the ring is in the colour of what it wraps, and fades to the page", async ({ page }) => {
+  test.skip(!(await showsBackdrop(page)), unread);
   await page.goto("/halo");
   const swatch = await look(page, page.locator("#halo-swatch"));
   const middle = swatch.box.height / 2;
@@ -33,6 +65,7 @@ test("the ring is in the colour of what it wraps, and fades to the page", async 
 });
 
 test("what it wraps is not blurred: the ring has a hole of its shape", async ({ page }) => {
+  test.skip(!(await showsBackdrop(page)), unread);
   await page.goto("/halo");
   const swatch = await look(page, page.locator("#halo-swatch"));
   // Just inside the edge the swatch is its own red, not a mix with the page.
@@ -47,6 +80,7 @@ test("what it wraps is not blurred: the ring has a hole of its shape", async ({ 
 });
 
 test("the ring is light over what is beside it, which stays sharp", async ({ page }) => {
+  test.skip(!(await showsBackdrop(page)), unread);
   await page.goto("/halo");
   const swatch = await look(page, page.locator("#halo-beside"));
   const rule = await box(page.locator("#beside"));
@@ -86,6 +120,7 @@ test("it is the size of what it wraps, and takes no room for its ring", async ({
 });
 
 test("--in-halo-blur sets how far the ring reaches", async ({ page }) => {
+  test.skip(!(await showsBackdrop(page)), unread);
   await page.goto("/halo");
   const wide = await look(page, page.locator("#halo-swatch"));
   expect(redness(wide.point(-20, wide.box.height / 2))).toBeGreaterThan(15);

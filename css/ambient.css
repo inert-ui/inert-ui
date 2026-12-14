@@ -52,6 +52,16 @@
     initial-value: 0s;
   }
 
+  /*
+    How many times the size of the surface a mask is drawn at, around its
+    centre. See the masks below for why it is more than once.
+  */
+  @property --in-ambient-over {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 9;
+  }
+
   /* The way it travels and the diagonal across that, as a gradient writes them. */
   @property --in-ambient-along {
     syntax: "*";
@@ -117,21 +127,35 @@
         oklch(from var(--in-ambient-tint) calc(l + 0.1) c calc(h + 30))
       )
     );
-    /* Full at the corner it leaves, nothing at the far edges. `--in-ambient-at` moves its centre. */
+    /*
+      The masks. A mask is laid on after the blur, so each is soft by itself.
+
+      A browser may cut what the blur reads to the box its mask is painted in:
+      WebKit's Linux build does. A mask the size of the surface would then
+      leave the blur nothing to read past the edges, and the light would be
+      weak at the corner it leaves. So every mask is painted over the whole
+      blurred box. It is drawn `--in-ambient-over` times the size of the
+      surface around the surface's centre, which keeps the surface's
+      proportions, and with them the corner-to-corner directions. A place on
+      the surface is written on that scale: 50%, and its distance from 50%
+      divided by `--in-ambient-over`.
+
+      First, full at the corner it leaves and nothing at the far edges.
+    */
     --in-ambient-far: radial-gradient(
-      ellipse farthest-side at
-        var(--in-ambient-at, calc(100% * var(--in-ambient-x)) calc(100% * var(--in-ambient-y))),
+      ellipse calc(100% / var(--in-ambient-over)) calc(100% / var(--in-ambient-over)) at
+        calc(50% + (var(--in-ambient-x) - 0.5) * 100% / var(--in-ambient-over))
+        calc(50% + (var(--in-ambient-y) - 0.5) * 100% / var(--in-ambient-over)),
       var(--in-fg),
       color-mix(in oklab, var(--in-fg) 55%, transparent) 35%,
       color-mix(in oklab, var(--in-fg) 18%, transparent) 65%,
       transparent
     );
     /*
-      A wedge from the corner, leaning along the top or the bottom edge. A mask
-      is laid on after the blur, so it has to be soft by itself, and a conic
-      gradient is sharp at its point: the point is a little outside the corner,
-      where it is never seen. The quarter turn it starts from, and which way
-      the wedge leans in it, follow from the corner.
+      A wedge from the corner, leaning along the top or the bottom edge. A
+      conic gradient is sharp at its point, so the point is a little outside
+      the corner, where it is never seen. The quarter turn it starts from, and
+      which way the wedge leans in it, follow from the corner.
     */
     --in-ambient-cone:
       conic-gradient(
@@ -142,12 +166,12 @@
           )
           at
           calc(
-            100% * var(--in-ambient-x) + (var(--in-ambient-x) * 2 - 1) * var(--in-ambient-spread) *
-              1.5
+            50% + (var(--in-ambient-x) - 0.5) * 100% / var(--in-ambient-over) +
+              (var(--in-ambient-x) * 2 - 1) * var(--in-ambient-spread) * 1.5
           )
           calc(
-            100% * var(--in-ambient-y) + (var(--in-ambient-y) * 2 - 1) * var(--in-ambient-spread) *
-              0.75
+            50% + (var(--in-ambient-y) - 0.5) * 100% / var(--in-ambient-over) +
+              (var(--in-ambient-y) * 2 - 1) * var(--in-ambient-spread) * 0.75
           ),
         transparent,
         var(--in-fg)
@@ -172,7 +196,8 @@
     /*
       Larger than the surface by the blur on every side, so the blur has colour
       at the edges. The padding is that much again, which makes its content box
-      the surface's own box: the masks are measured on that.
+      the surface's own box: the masks are measured from that, and painted
+      over all of it. The surface clips what is past its edges.
     */
     inset: calc(var(--in-ambient-spread) * -1);
     padding: var(--in-ambient-spread);
@@ -182,7 +207,9 @@
     mask-image: var(--in-ambient-mask);
     mask-composite: intersect;
     mask-origin: content-box;
-    mask-clip: content-box;
+    mask-clip: border-box;
+    mask-position: center;
+    mask-size: calc(100% * var(--in-ambient-over)) calc(100% * var(--in-ambient-over));
     mask-repeat: no-repeat;
     pointer-events: none;
     /*
@@ -264,12 +291,17 @@
   /* A straight shaft from one corner to the other, whatever the shape of the surface. */
   :where(.in-ambient[data-shape="beam"])::before {
     --in-ambient-mask:
-      linear-gradient(var(--in-ambient-across), transparent 28%, var(--in-fg) 50%, transparent 72%),
+      linear-gradient(
+        var(--in-ambient-across),
+        transparent calc(50% - 22% / var(--in-ambient-over)),
+        var(--in-fg) 50%,
+        transparent calc(50% + 22% / var(--in-ambient-over))
+      ),
       linear-gradient(
         var(--in-ambient-along),
-        var(--in-fg),
-        color-mix(in oklab, var(--in-fg) 50%, transparent) 40%,
-        transparent 88%
+        var(--in-fg) calc(50% - 50% / var(--in-ambient-over)),
+        color-mix(in oklab, var(--in-fg) 50%, transparent) calc(50% - 10% / var(--in-ambient-over)),
+        transparent calc(50% + 38% / var(--in-ambient-over))
       );
   }
 
@@ -277,10 +309,10 @@
   :where(.in-ambient[data-shape="wash"])::before {
     --in-ambient-mask: linear-gradient(
       var(--in-ambient-along),
-      var(--in-fg),
-      color-mix(in oklab, var(--in-fg) 50%, transparent) 30%,
-      color-mix(in oklab, var(--in-fg) 15%, transparent) 55%,
-      transparent 78%
+      var(--in-fg) calc(50% - 50% / var(--in-ambient-over)),
+      color-mix(in oklab, var(--in-fg) 50%, transparent) calc(50% - 20% / var(--in-ambient-over)),
+      color-mix(in oklab, var(--in-fg) 15%, transparent) calc(50% + 5% / var(--in-ambient-over)),
+      transparent calc(50% + 28% / var(--in-ambient-over))
     );
   }
 

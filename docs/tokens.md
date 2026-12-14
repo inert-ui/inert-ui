@@ -33,7 +33,6 @@ Each belongs to the component it is named after.
 | `--in-alert-padding` | `calc(var(--in-space) * 3 * var(--in-density)) calc(var(--in-space) * 4 * var(--in-density))` | alert |
 | `--in-alert-radius` | `var(--in-radius)` | alert |
 | `--in-alert-tone` | `var(--in-border)` | alert |
-| `--in-ambient-at` | `calc(100% * var(--in-ambient-x)) calc(100% * var(--in-ambient-y))` | ambient |
 | `--in-ambient-blur` | `calc(var(--in-space) * 20)` | ambient |
 | `--in-ambient-color` | `var(--in-accent)` | ambient |
 | `--in-ambient-image` | `linear-gradient(100deg, var(--in-ambient-tint), oklch(from var(--in-ambient-tint) calc(l + 0.1) c calc(h + 30)))` | ambient |

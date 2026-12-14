@@ -51,7 +51,7 @@ A Halo is the size of what it wraps. Around a picture, a button or a field it is
 - The ring is light laid over what is around the Halo, so text within its reach is tinted by it. To keep text clear of the light, give the text `position: relative`: it is then painted after the ring.
 - The ring is drawn outside the Halo and takes no room. Near the edge of a page it widens the scrolling area unless something around it clips, with `overflow: clip`.
 - The ring is drawn around the Halo's own box. If a grid or a flex row stretches the Halo and what is inside does not stretch with it, the ring follows the Halo. Align the Halo to the start.
-- How a blur of the page behind an element is drawn differs a little between browsers, so the ring does too.
+- How a blur of the page behind an element is drawn differs a little between browsers, so the ring does too. The library's tests can read the ring only in Chromium, so look at it in the browsers you support.
 
 ## Accessibility
 
