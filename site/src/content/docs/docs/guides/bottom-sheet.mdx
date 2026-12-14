@@ -1,0 +1,256 @@
+---
+title: A bottom sheet in HTML and CSS
+description: Build a bottom sheet with a dialog element and CSS. A button opens it with an HTML attribute, it slides up from the bottom edge, and it needs no JavaScript.
+head:
+  - tag: title
+    content: A bottom sheet in HTML and CSS, without JavaScript | inert-ui
+---
+
+A bottom sheet is a panel that slides up from the bottom edge of a phone's screen and holds a short task: a confirmation, a few options, a small form. HTML has every part of one. A `<dialog>` is the panel, a button opens it with an attribute, and CSS puts it against the bottom edge.
+
+This guide builds one with no JavaScript and no library. The [last section](#with-inert-ui) shows the same sheet in inert-ui, where every Dialog and Drawer is one on a narrow screen.
+
+## The markup
+
+```html
+<button type="button" commandfor="delete" command="show-modal">Delete draft</button>
+
+<dialog id="delete" class="sheet" closedby="any" aria-labelledby="delete-title">
+  <div class="sheet-body">
+    <h2 id="delete-title">Delete this draft?</h2>
+    <p>The draft and its attachments are removed. This cannot be undone.</p>
+  </div>
+  <form method="dialog" class="sheet-actions">
+    <button value="cancel">Cancel</button>
+    <button value="delete">Delete</button>
+  </form>
+</dialog>
+```
+
+- `commandfor` names the dialog and `command="show-modal"` opens it as a modal. The browser moves focus into it, keeps focus inside, and makes the page behind it inert.
+- `<form method="dialog">` closes the dialog when one of its buttons is pressed. The button's `value` becomes the dialog's `returnValue`.
+- `closedby="any"` lets a tap outside the sheet close it. Esc closes it with or without the attribute.
+- `aria-labelledby` gives the dialog its name from the heading.
+
+## Against the bottom edge
+
+A modal dialog is centred by `margin: auto`. Keep the automatic margin above it and remove the other three, and it sits on the bottom edge. Then make it as wide as the screen.
+
+```css
+@media (width < 48rem) {
+  .sheet {
+    margin: auto 0 0;
+    inline-size: 100%;
+    max-inline-size: 100%;
+    border-radius: 1rem 1rem 0 0;
+  }
+}
+```
+
+The media query keeps the sheet for narrow screens. On a wider one the same dialog stays in the centre.
+
+## Sliding up
+
+The sheet is moved below the screen while it is closed, and a transition brings it up. `@starting-style` gives the transition a place to start from on the frame the dialog opens.
+
+```css
+.sheet {
+  transition:
+    translate 0.3s ease-out,
+    overlay 0.3s allow-discrete,
+    display 0.3s allow-discrete;
+}
+
+.sheet:not([open]) {
+  translate: 0 100%;
+}
+
+@starting-style {
+  .sheet[open] {
+    translate: 0 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    transition: none;
+  }
+}
+```
+
+`overlay` and `display` in the transition keep the dialog on screen while it slides back down. Only Chromium has `overlay` today. In Safari and Firefox the sheet slides up and closes at once, which is a fine fallback.
+
+## A height limit, and buttons that stay
+
+A sheet should leave some of the page showing above it. Limit its height, let the body scroll, and keep the buttons outside the part that scrolls.
+
+```css
+.sheet {
+  max-block-size: 75dvb;
+  padding: 0;
+}
+
+.sheet[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.sheet-body {
+  overflow: auto;
+  padding: 1.5rem;
+}
+
+.sheet-actions {
+  display: flex;
+  justify-content: end;
+  gap: 0.5rem;
+  padding: 1rem 1.5rem;
+}
+
+@media (width < 48rem) {
+  .sheet-actions {
+    flex-direction: column-reverse;
+    padding-block-end: calc(1rem + env(safe-area-inset-bottom));
+  }
+}
+```
+
+- Set `display: flex` only on `.sheet[open]`. On `.sheet` alone it would show the dialog while it is closed.
+- `dvb` follows the screen as a phone's browser bar comes and goes.
+- `env(safe-area-inset-bottom)` keeps the buttons clear of the bar a phone draws over the bottom of the screen. It needs `viewport-fit=cover` in the page's viewport `<meta>`.
+- On a narrow screen `column-reverse` stacks the buttons with the last one on top, so the button that confirms is first under the text. The tab order is still the order of the markup.
+
+## What it cannot do
+
+HTML has no gesture that closes a dialog, so this sheet cannot be dragged down. That needs script. A tap outside, Esc and the buttons close it. Do not draw a handle on a sheet that cannot be dragged.
+
+## Browser support
+
+Checked in December 2026.
+
+| Feature | Chrome | Safari | Firefox | Without it |
+|---|---|---|---|---|
+| `commandfor` and `command` | 135 | 26.2 | 144 | The button does nothing. For older browsers, a script calls `showModal()` |
+| `@starting-style` | Yes | Yes | Yes | The sheet appears at once |
+| `closedby` | 134 | No | 141 | A tap outside does not close it. Esc and the buttons do |
+| `overlay` in a transition | 117 | No | No | The sheet closes at once |
+
+## The whole page
+
+One file, to copy and open in a browser.
+
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>A bottom sheet</title>
+    <style>
+      .sheet {
+        max-block-size: 75dvb;
+        border: 0;
+        padding: 0;
+      }
+
+      .sheet[open] {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .sheet-body {
+        overflow: auto;
+        padding: 1.5rem;
+      }
+
+      .sheet-actions {
+        display: flex;
+        justify-content: end;
+        gap: 0.5rem;
+        border-block-start: 1px solid rgb(0 0 0 / 0.12);
+        padding: 1rem 1.5rem;
+      }
+
+      .sheet::backdrop {
+        background: rgb(0 0 0 / 0.4);
+      }
+
+      @media (width < 48rem) {
+        .sheet {
+          margin: auto 0 0;
+          inline-size: 100%;
+          max-inline-size: 100%;
+          border-radius: 1rem 1rem 0 0;
+          transition:
+            translate 0.3s ease-out,
+            overlay 0.3s allow-discrete,
+            display 0.3s allow-discrete;
+        }
+
+        .sheet:not([open]) {
+          translate: 0 100%;
+        }
+
+        @starting-style {
+          .sheet[open] {
+            translate: 0 100%;
+          }
+        }
+
+        .sheet-actions {
+          flex-direction: column-reverse;
+          padding-block-end: calc(1rem + env(safe-area-inset-bottom));
+        }
+
+        .sheet-actions button {
+          min-block-size: 2.75rem;
+          font-size: 1rem;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .sheet {
+          transition: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <button type="button" commandfor="delete" command="show-modal">Delete draft</button>
+
+    <dialog id="delete" class="sheet" closedby="any" aria-labelledby="delete-title">
+      <div class="sheet-body">
+        <h2 id="delete-title">Delete this draft?</h2>
+        <p>The draft and its attachments are removed. This cannot be undone.</p>
+      </div>
+      <form method="dialog" class="sheet-actions">
+        <button value="cancel">Cancel</button>
+        <button value="delete">Delete</button>
+      </form>
+    </dialog>
+  </body>
+</html>
+```
+
+## With inert-ui
+
+In inert-ui every [Dialog](/docs/components/dialog/) and every [Drawer](/docs/components/drawer/) is a bottom sheet below 48rem, with no extra markup: as wide as the screen, at most three quarters of it tall, with the footer in view and its buttons stacked.
+
+```html
+<link rel="stylesheet" href="https://unpkg.com/inert-ui" />
+
+<button class="in-button" type="button" commandfor="delete" command="show-modal">Delete draft</button>
+
+<dialog class="in-dialog" id="delete" closedby="any" aria-labelledby="delete-title" aria-describedby="delete-description">
+  <header class="in-dialog-header">
+    <h2 id="delete-title">Delete this draft?</h2>
+    <p id="delete-description">The draft and its attachments are removed. This cannot be undone.</p>
+  </header>
+  <footer class="in-dialog-footer">
+    <form method="dialog"><button class="in-button" type="submit">Cancel</button></form>
+    <form method="dialog"><button class="in-button" type="submit" data-variant="danger" value="delete">Delete</button></form>
+  </footer>
+</dialog>
+```
+
+`--in-sheet-height` sets how tall a sheet may be. In React, Solid, Astro and Svelte the same sheet is a `Dialog` component, and it stays a Server Component. The [live htmx example](https://htmx.inertui.dev) has one behind "Add subscriber": open it on a phone.

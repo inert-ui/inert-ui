@@ -278,6 +278,48 @@ test("shadcn/ui and daisyUI each have a comparison of their own, named for what 
   }
 });
 
+test("a guide is named for its search, is listed, and ends with a page that works with scripting off", async ({
+  page,
+  browser,
+}) => {
+  await page.goto("/docs/guides/");
+  const links = await page
+    .locator("main table a[href^='/docs/guides/']")
+    .evaluateAll((all) => all.map((a) => a.getAttribute("href") ?? ""));
+  expect(links).toEqual(["/docs/guides/bottom-sheet/"]);
+
+  await page.goto("/docs/guides/bottom-sheet/");
+  await expect(page).toHaveTitle("A bottom sheet in HTML and CSS, without JavaScript | inert-ui");
+  const headings = await page.locator("main .sl-heading-wrapper h2").allTextContents();
+  expect(headings.slice(-3)).toEqual(["Browser support", "The whole page", "With inert-ui"]);
+
+  // The whole page, as the guide prints it, opened on a phone with scripting off.
+  const source = fs.readFileSync(
+    path.resolve(import.meta.dirname, "../../site/src/content/docs/docs/guides/bottom-sheet.mdx"),
+    "utf8",
+  );
+  const whole = /## The whole page[^]*?```html\n([^]*?)\n```/.exec(source)?.[1];
+  if (!whole) throw new Error("the guide has no whole page");
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    reducedMotion: "reduce",
+    viewport: { width: 390, height: 780 },
+  });
+  const phone = await context.newPage();
+  await phone.setContent(whole);
+  await phone.getByRole("button", { name: "Delete draft" }).click();
+  const sheet = phone.locator("dialog");
+  await expect(sheet).toBeVisible();
+  const box = await sheet.evaluate((el) => {
+    const { x, width, bottom } = el.getBoundingClientRect();
+    return { x, width, bottom };
+  });
+  expect(box).toEqual({ x: 0, width: 390, bottom: 780 });
+  await phone.getByRole("button", { name: "Cancel" }).click();
+  await expect(sheet).toBeHidden();
+  await context.close();
+});
+
 test("robots.txt allows everything, and the files for agents exist", async ({ request }) => {
   const robots = await (await request.get("/robots.txt")).text();
   expect(robots).toContain("Allow: /");
@@ -555,6 +597,7 @@ test("llms.txt has a title, a summary, and every page of the docs with a link an
   expect([...text.matchAll(/^## (.+)$/gm)].map((m) => m[1])).toEqual([
     "Getting started",
     "Frameworks",
+    "Guides",
     "Components",
     "Forms",
     "Layout",
@@ -668,6 +711,8 @@ test.describe("what a search engine and a link preview read", () => {
     "docs/compare",
     "docs/compare/shadcn",
     "docs/compare/daisyui",
+    "docs/guides",
+    "docs/guides/bottom-sheet",
     "docs/components",
     ...pages.map((p) => `docs/components/${p.name}`),
   ];
