@@ -576,7 +576,9 @@ test("no hx- attribute on any page is misspelt", async ({ page }) => {
   await page.goto("/subscribers");
   await expect(numbers(page)).toHaveCount(3);
   await page.getByRole("button", { name: "Rename Anna Kowalska" }).click();
-  await expect(page.getByRole("dialog", { name: "Rename subscriber" }).getByLabel("Name")).toBeVisible();
+  await expect(
+    page.getByRole("dialog", { name: "Rename subscriber" }).getByLabel("Name"),
+  ).toBeVisible();
   await collect();
   for (const address of ["/messages", "/sender", "/stats"]) {
     await page.goto(address);
