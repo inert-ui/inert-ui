@@ -29,7 +29,9 @@ const colour = `oklch(0.62 0.17 ${String((person.id * 67) % 360)})`;
 
 <Page title={person.name}>
   <header class="page-head">
-    <a href="/subscribers">All subscribers</a>
+    <a class="in-button" data-variant="link" href="/subscribers">
+      All subscribers
+    </a>
     <Flash />
   </header>
 

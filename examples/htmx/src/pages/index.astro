@@ -131,7 +131,9 @@ const percent = (share: number) => `${String(Math.round(share * 100))}%`;
           </svg>
         </StatIcon>
         <p>
-          <a href="/subscribers">See the list</a>
+          <a class="in-button" data-variant="link" href="/subscribers">
+            See the list
+          </a>
         </p>
       </Stat>
     </Card>
@@ -174,7 +176,9 @@ const percent = (share: number) => `${String(Math.round(share * 100))}%`;
             ))}
           </ul>
           <p>
-            <a href="/messages">All messages</a>
+            <a class="in-button" data-variant="link" href="/messages">
+              All messages
+            </a>
           </p>
         </TabPanel>
         <Tab name="lists" value="countries" inLabel="By country" />
@@ -196,7 +200,9 @@ const percent = (share: number) => `${String(Math.round(share * 100))}%`;
             ))}
           </ul>
           <p>
-            <a href="/subscribers">All subscribers</a>
+            <a class="in-button" data-variant="link" href="/subscribers">
+              All subscribers
+            </a>
           </p>
         </TabPanel>
       </Tabs>
