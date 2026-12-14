@@ -499,6 +499,11 @@ const pages = [
     text-decoration: none;
   }
 
+  /* A link on a line of its own starts where the text starts. It keeps a button's height. */
+  :is(p, .page-head) > .in-button[data-variant="link"] {
+    padding-inline: 0;
+  }
+
   .who a:hover {
     text-decoration: underline;
   }
