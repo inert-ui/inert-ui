@@ -116,10 +116,10 @@ One dialog for the whole table. The browser opens it, htmx fills it.
 ```astro
 <Button commandfor="subscriber" command="show-modal"
         hx-get={`/subscribers/${row.id}`} hx-target="#subscriber-body">
-  View
+  Rename
 </Button>
 
-<Dialog id="subscriber" inTitle="Subscriber">
+<Dialog id="subscriber" inTitle="Rename subscriber">
   <DialogBody id="subscriber-body">Loading…</DialogBody>
 </Dialog>
 ```
