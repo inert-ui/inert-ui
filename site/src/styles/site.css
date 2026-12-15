@@ -809,6 +809,15 @@ site-theme-toggle:not(:defined) {
   flex: 1 1 100%;
 }
 
+/* A Toaster is fixed to the corner of the screen. In the example box it stays in the box, on the right. */
+.example > .in-toaster {
+  position: relative;
+  inset: auto;
+  z-index: auto;
+  margin-inline-start: auto;
+  padding: 0;
+}
+
 /* A Halo's ring is drawn outside it: room for the ring, and the box keeps it off the text around. */
 .example:has(> .in-halo) {
   gap: 6rem;

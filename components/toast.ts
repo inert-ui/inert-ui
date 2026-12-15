@@ -7,7 +7,7 @@ export default [
     standards: standards.group,
     kind: "native",
     summary:
-      'The corner of the screen that Toasts stack in, over the page. Put it once in the layout and print the Toasts inside it. Where toasts are added to a page that is already open, give it `role="status"` so they are read out.',
+      'The corner of the screen that Toasts stack in, over the page. Put it once, last in `<body>` and outside any layout wrapper, and print the Toasts inside it. Where toasts are added to a page that is already open, give it `role="status"` so they are read out.',
     element: "div",
     class: "in-toaster",
     css: "toast.css",
