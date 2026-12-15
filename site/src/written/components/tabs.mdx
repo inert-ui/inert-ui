@@ -94,7 +94,7 @@ The tabs are form fields. Put the Tabs in a form and the open tab is sent as `se
 
 ### The line under the tab
 
-The line is one element, anchored to the open tab with CSS anchor positioning. When another tab is picked the anchor moves and the line glides to it. In a browser without anchor positioning each tab draws its own line, and nothing glides. `--in-tabs-indicator` sets its colour.
+The line is one element, anchored to the open tab with CSS anchor positioning. When another tab is picked the anchor moves and the line glides to it. Firefox does not animate an anchored element yet, so there each tab has a line of its own, and one slides out as the next slides in. `--in-tabs-indicator` sets its colour.
 
 ## Keyboard
 

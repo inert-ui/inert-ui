@@ -6,7 +6,9 @@
   is picked. As tall as a Button.
 
   The raised thumb is one element anchored to the picked option. Pick another
-  and it glides there on the spring.
+  and it glides there on the spring. Firefox anchors but does not transition an
+  anchor() (Mozilla's bug 1924226), so there every option has a thumb of its
+  own: one slides out as the next slides in, and it reads as one that glides.
 */
 @layer inert.components {
   :where(.in-segmented) {
@@ -48,6 +50,8 @@
     font-weight: var(--in-weight-strong);
     white-space: nowrap;
     user-select: none;
+    overflow-inline: clip;
+    overflow-clip-margin: calc(var(--in-space) * 0.5);
     transition: color var(--in-duration-slow, calc(var(--in-duration) * 2.5)) var(--in-ease);
   }
 
@@ -61,10 +65,29 @@
     transition-duration: var(--in-duration);
   }
 
-  /* Without anchoring the picked option is raised itself. Where there is anchoring, the thumb below is. */
-  :where(.in-segmented-option:has(:checked)) {
+  /* An option's own thumb, under its text. It waits past the edge that faces the picked option, clipped, and slides in when this one is picked. */
+  :where(.in-segmented-option)::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    inset-inline: calc(-100% - var(--in-space)) calc(100% + var(--in-space));
+    border-radius: inherit;
     background-color: var(--in-segmented-thumb, var(--in-surface));
     box-shadow: var(--in-shadow-sm);
+    transition-property: inset-inline-start, inset-inline-end;
+    transition-duration: calc(
+      var(--in-duration-slow, calc(var(--in-duration) * 2.5)) * var(--in-motion, 1)
+    );
+    transition-timing-function: var(--in-ease);
+  }
+
+  :where(.in-segmented-option:has(~ .in-segmented-option :checked))::before {
+    inset-inline: calc(100% + var(--in-space)) calc(-100% - var(--in-space));
+  }
+
+  :where(.in-segmented-option:has(:checked))::before {
+    inset-inline: 0;
   }
 
   :where(.in-segmented-option:has(:focus-visible)) {
@@ -89,15 +112,23 @@
     cursor: inherit;
   }
 
-  @supports (anchor-scope: --in-segmented) and (inset-inline-start: anchor(start)) {
+  /* One thumb for the control. -moz-appearance is how Firefox is left out: no query asks whether an anchor() is transitioned. */
+  @supports (anchor-scope: --in-segmented) and (inset-inline-start: anchor(start)) and
+    (not (-moz-appearance: none)) {
     :where(.in-segmented) {
       anchor-scope: --in-segmented;
     }
 
     :where(.in-segmented-option:has(:checked)) {
       anchor-name: --in-segmented;
-      background-color: transparent;
-      box-shadow: none;
+    }
+
+    :where(.in-segmented-option) {
+      overflow-inline: visible;
+    }
+
+    :where(.in-segmented-option)::before {
+      content: none;
     }
 
     /* Under the text of the options, over the ground of the control. */
@@ -137,7 +168,7 @@
       color: HighlightText;
     }
 
-    :where(.in-segmented)::before {
+    :where(.in-segmented, .in-segmented-option)::before {
       display: none;
     }
   }
