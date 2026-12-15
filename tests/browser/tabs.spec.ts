@@ -69,11 +69,10 @@ test("the line under the picked tab is its own colour, and a token changes it", 
       const tabs = document.querySelector("#tabs");
       const picked = document.querySelector("label:has(#tab-account)");
       if (!tabs || !picked) throw new Error("not rendered");
-      // Where the browser anchors, the line is the row's own. Elsewhere the tab draws it.
-      const anchored = CSS.supports("anchor-scope: --in-tabs");
-      return anchored
-        ? getComputedStyle(tabs, "::before").backgroundColor
-        : getComputedStyle(picked).borderBlockEndColor;
+      // One line for the row, or, in Firefox, a line in each tab.
+      const line = [tabs, picked].find((el) => getComputedStyle(el, "::before").content !== "none");
+      if (!line) throw new Error("no line is drawn");
+      return getComputedStyle(line, "::before").backgroundColor;
     });
   const before = await line();
   await page.goto(withCss("tabs", ":root { --in-tabs-indicator: rgb(1, 2, 3); }"));
@@ -97,21 +96,57 @@ test("a click or an arrow key picks a segment, and a form sends it", async ({ pa
   await expect(page).toHaveURL(/period=month/);
 });
 
-test("the picked segment is raised, by the thumb or by itself", async ({ page }) => {
+test("the picked segment is raised by a thumb", async ({ page }) => {
   const raised = await page.evaluate(() => {
     const control = document.querySelector("#view");
     const picked = document.querySelector("label:has(#view-list)");
     const other = document.querySelector("label:has(#view-board)");
     if (!control || !picked || !other) throw new Error("not rendered");
-    const anchored = CSS.supports("anchor-scope: --in-segmented");
-    const thumb = anchored
-      ? getComputedStyle(control, "::before").boxShadow
-      : getComputedStyle(picked).boxShadow;
-    return { thumb, other: getComputedStyle(other).boxShadow };
+    // One thumb for the control, or, in Firefox, one in each option.
+    const thumb = [control, picked].find(
+      (el) => getComputedStyle(el, "::before").content !== "none",
+    );
+    if (!thumb) throw new Error("no thumb is drawn");
+    return {
+      thumb: getComputedStyle(thumb, "::before").boxShadow,
+      other: getComputedStyle(other).boxShadow,
+    };
   });
   expect(raised.thumb).not.toBe("none");
   expect(raised.other).toBe("none");
 });
+
+for (const [what, root, next] of [
+  ["the line of the tabs", "#tabs", "#tab-team"],
+  ["the thumb of a segmented control", "#view", "#view-calendar"],
+] as const) {
+  test(`${what} glides when another is picked, and not with reduced motion`, async ({ page }) => {
+    // How many edges of a line or a thumb are on their way, right after the pick.
+    const moving = () =>
+      page.evaluate(
+        ([root, next]) => {
+          document.querySelector<HTMLInputElement>(next)?.click();
+          // An anchor() is worked out in layout, so its transition starts there.
+          document.body.getBoundingClientRect();
+          return document.getAnimations().filter((animation) => {
+            const effect = animation.effect;
+            return (
+              effect instanceof KeyframeEffect &&
+              effect.pseudoElement === "::before" &&
+              !!effect.target?.closest(root)
+            );
+          }).length;
+        },
+        [root, next] as const,
+      );
+    // The tests run with reduced motion unless told otherwise.
+    expect(await moving()).toBe(0);
+
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.reload();
+    expect(await moving()).toBeGreaterThan(0);
+  });
+}
 
 test("a toggle is a checkbox: a click and Space flip it, and a form sends it", async ({ page }) => {
   const pin = page.locator("#toggle-pin");

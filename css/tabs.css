@@ -44,6 +44,7 @@
     font-weight: var(--in-weight-strong);
     white-space: nowrap;
     user-select: none;
+    overflow-inline: clip;
     transition: color var(--in-duration-slow, calc(var(--in-duration) * 2.5)) var(--in-ease);
   }
 
@@ -57,11 +58,27 @@
     transition-duration: var(--in-duration);
   }
 
-  /* Without anchoring the picked tab draws its own line. Where there is anchoring, the line below glides. */
-  :where(.in-tabs-tab:has(:checked)) {
-    border-block-end-color: var(--in-tabs-indicator, var(--in-accent));
-    box-shadow: inset 0 calc(var(--in-border-width) * -1) 0
-      var(--in-tabs-indicator, var(--in-accent));
+  /* A tab's own line. It waits past the edge that faces the picked tab, clipped, and slides in when this one is picked. */
+  :where(.in-tabs-tab)::before {
+    content: "";
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline: -100% 100%;
+    block-size: var(--in-border-width);
+    background-color: var(--in-tabs-indicator, var(--in-accent));
+    transition-property: inset-inline-start, inset-inline-end;
+    transition-duration: calc(
+      var(--in-duration-slow, calc(var(--in-duration) * 2.5)) * var(--in-motion, 1)
+    );
+    transition-timing-function: var(--in-ease);
+  }
+
+  :where(.in-tabs-tab:has(~ .in-tabs-tab :checked))::before {
+    inset-inline: 100% -100%;
+  }
+
+  :where(.in-tabs-tab:has(:checked))::before {
+    inset-inline: 0;
   }
 
   :where(.in-tabs-tab:has(:focus-visible)) {
@@ -126,16 +143,25 @@
     The line under the picked tab is one element anchored to that tab. When
     another tab is picked the anchor moves, and the line glides to it on the
     spring: both of its edges are transitioned, so it changes width on the way.
+    Firefox anchors but does not transition an anchor() (Mozilla's bug 1924226),
+    and no query asks for that, so -moz-appearance leaves it the tabs' own lines.
   */
-  @supports (anchor-scope: --in-tabs) and (inset-inline-start: anchor(start)) {
+  @supports (anchor-scope: --in-tabs) and (inset-inline-start: anchor(start)) and
+    (not (-moz-appearance: none)) {
     :where(.in-tabs) {
       anchor-scope: --in-tabs;
     }
 
     :where(.in-tabs-tab:has(:checked)) {
       anchor-name: --in-tabs;
-      border-block-end-color: var(--in-border);
-      box-shadow: none;
+    }
+
+    :where(.in-tabs-tab) {
+      overflow-inline: visible;
+    }
+
+    :where(.in-tabs-tab)::before {
+      content: none;
     }
 
     :where(.in-tabs)::before {
@@ -168,7 +194,7 @@
       color: Highlight;
     }
 
-    :where(.in-tabs)::before {
+    :where(.in-tabs, .in-tabs-tab)::before {
       background-color: Highlight;
     }
   }

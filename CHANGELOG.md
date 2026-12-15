@@ -2,6 +2,10 @@
 
 Until 1.0, a minor version may break. Each breaking change is marked.
 
+## Unreleased
+
+- **Fixed:** the thumb of a Segmented and the line of Tabs jumped in Firefox when another option was picked. They glide there too.
+
 ## 0.1.2
 
 Published under `latest`: `npm i inert-ui`.

@@ -1,6 +1,6 @@
 # Platform support
 
-Facts last checked: **25–26 Nov 2026**; the switch row and the note on anchoring, 28 Nov 2026; what is behind `inOpen`, 7 Dec 2026; what 0.1.1 rests on, 12 Dec 2026; the layout primitives, 13 Dec 2026; Ambient and Halo, 14 Dec 2026. Browser support moves; re-check before relying on any row, and update the date.
+Facts last checked: **25–26 Nov 2026**; the switch row and the note on anchoring, 28 Nov 2026; what is behind `inOpen`, 7 Dec 2026; what 0.1.1 rests on, 12 Dec 2026; the layout primitives, 13 Dec 2026; Ambient and Halo, 14 Dec 2026; anchored transitions in Firefox, 15 Dec 2026. Browser support moves; re-check before relying on any row, and update the date.
 
 ## The support rule
 
@@ -47,7 +47,7 @@ Read on MDN's Baseline banners on **12 Dec 2026**. "Baseline" there counts Chrom
 
 | Feature | Used for | MDN says | Without it |
 |---|---|---|---|
-| Anchor positioning: `anchor-name`, `anchor()`, `anchor-scope`, `position-try-fallbacks` | The gliding line of Tabs and thumb of Segmented | Baseline since January 2026 | The picked option draws its own line or surface |
+| Anchor positioning: `anchor-name`, `anchor()`, `anchor-scope`, `position-try-fallbacks` | The gliding line of Tabs and thumb of Segmented | Baseline since January 2026 | Each option draws its own line or thumb, and they slide from one to the next |
 | `linear()` easing | `--in-ease-spring` | Baseline since December 2023 | n/a |
 | Scroll-driven animation: `animation-timeline` | The fading edges of a ScrollArea | Baseline since October 2026 | Sharp edges |
 | `@property` | The two lengths that animation moves | Baseline since July 2024 | The edges do not fade |
@@ -63,7 +63,7 @@ Read on MDN's Baseline banners on **12 Dec 2026**. "Baseline" there counts Chrom
 Tried on 12 Dec 2026 in Chrome for Testing 158, on the fixtures. WebKit and Firefox run the same tests in CI and had not when this was written.
 
 - A `<dialog open>` the server printed is shown without script, is not modal, and does not take focus. A button in a `<form method="dialog">` inside it closes it, with scripting disabled.
-- An element anchored to the picked option moves when another is picked, and its `inset` properties are transitioned on the way: read half way, they are between the two.
+- An element anchored to the picked option moves when another is picked, and its `inset` properties are transitioned on the way: read half way, they are between the two. Firefox does not do this: on 15 Dec 2026 Firefox 162 placed the element and started no transition (Mozilla's bug 1924226, open). `@supports` cannot tell, so Tabs and Segmented leave Firefox out by `-moz-appearance`, and there each option slides a line or a thumb of its own.
 - A mask whose stops are two registered custom properties, moved by two animations on `scroll(self block)`, fades the top edge after the first stretch of scrolling and the bottom edge until the last. A box with nothing to scroll starts neither.
 - A `display` written in a keyframe with `forwards` takes a toast out of the layout when its clock ends, and `animation-play-state: paused` on `:hover` and `:focus-within` stops the clock.
 - A button with `commandfor` and `command="--in-…"` fires a `command` event on the element it points at, with `event.command` and `event.source`. The event does not bubble: one listener on the document hears it on the way down.
