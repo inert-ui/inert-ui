@@ -1,6 +1,6 @@
 # Platform support
 
-Facts last checked: **25–26 Nov 2026**; the switch row and the note on anchoring, 28 Nov 2026; what is behind `inOpen`, 7 Dec 2026; what 0.1.1 rests on, 12 Dec 2026; the layout primitives, 13 Dec 2026; Ambient and Halo, 14 Dec 2026; anchored transitions in Firefox, 15 Dec 2026. Browser support moves; re-check before relying on any row, and update the date.
+Facts last checked: **25–26 Nov 2026**; the switch row and the note on anchoring, 28 Nov 2026; what is behind `inOpen`, 7 Dec 2026; what 0.1.1 rests on, 12 Dec 2026; the layout primitives, 13 Dec 2026; Ambient and Halo, 14 Dec 2026; anchored transitions in Firefox, 15 Dec 2026; `closedby`, `popover="hint"`, typed `attr()`, `if()` and the note on anchoring, 17 Dec 2026. Browser support moves; re-check before relying on any row, and update the date.
 
 ## The support rule
 
@@ -27,8 +27,10 @@ The rule is enforced by lint. `css/use-baseline` in `eslint.config.ts` fails a s
 | `appearance: base-select`, dropdown | Custom select | 135 | 27 | Behind a preference | Supported |
 | `appearance: base-select`, listbox | Custom listbox | 145 | No | No | Enhancement |
 | `<input type="checkbox" switch>` | `role="switch"` | No | 17.4 | No | Enhancement |
-| `<dialog closedby>` | Click outside to close | 134 | No | 141 | Enhancement |
-| `popover="hint"` | Tooltip stacking | 151 | No | 153 | Enhancement |
+| `<dialog closedby>` | Click outside to close | 134 | 27.3 | 141 | Supported. Below Safari 27.3, Esc and the buttons |
+| `popover="hint"` | Tooltip stacking | 151 | 27.3 | 153 | Supported, and not used: see below |
+| Typed `attr()`: `attr(x type(<integer>))` | A selector for each value of an attribute | 133 | 27.3 | 155 | Supported, and not used: see below |
+| `if()` | A selector for each variant | 137 | 27.3 | No | Supported, and not used: see below |
 | `interestfor` | Hover and focus triggers | 142 | No | No | Enhancement |
 | `focusgroup` | Roving tabindex, arrow keys | 150 | No | No | Enhancement |
 | `::scroll-button`, `::scroll-marker` | Carousel arrows and dots | 135 | No | No | Enhancement |
@@ -39,7 +41,22 @@ The rule is enforced by lint. `css/use-baseline` in `eslint.config.ts` fails a s
 
 The base of the library (dialog, popover, commands, anchoring, details) is Baseline. That was not true a year ago and is the reason this project is viable now.
 
-On 28 Nov 2026 Chrome's modern-web-guidance (1.0.2) listed anchor positioning as "limited availability" (Chrome 157, Safari 27, not Firefox), counting the whole feature where the row above counts what the library uses. The library's own tests anchor in Chromium and Firefox; WebKit is checked in CI. In a browser without anchoring, a Popover or Tooltip opens in the middle of the screen.
+Anchor positioning became Baseline on 8 Dec 2026, with Chrome 157, Safari 27 and Firefox 162 (web-features, read on 17 Dec 2026). That counts the whole feature; the row above counts what the library uses, which is why its versions are lower. The library's own tests anchor in Chromium and Firefox; WebKit is checked in CI. In a browser without anchoring, a Popover or Tooltip opens in the middle of the screen.
+
+## What Safari 27.3 brought
+
+Safari 27.3 shipped on 14 Dec 2026. The versions are from MDN's browser-compat-data, read on **17 Dec 2026**. Nothing here was tried in Safari, and Playwright's WebKit in CI is 27.2, so no test of ours has run any of it in WebKit.
+
+Each of the four now meets the support rule. The floor is still Safari 26.2, so what matters is what a browser between the floor and 27.3 does.
+
+| Feature | Below Safari 27.3 | So |
+|---|---|---|
+| `<dialog closedby>` | The attribute is ignored. Esc and the buttons close the dialog | It is safe to write. Whether a Dialog prints `closedby="any"` by default is not decided |
+| `popover="hint"` | The value is not known, and the popover is a manual one: Esc and a click outside do not close it. CSS cannot give a fallback. The same in Firefox below 153 | A Tooltip and a HoverCard stay `popover` (auto) until the floor is Safari 27.3 and Firefox 153 |
+| Typed `attr()` | The declaration is dropped, or in a custom property is invalid when it is used | Usable behind `@supports`, with today's selectors as the fallback. A Grid's `data-cols` is the first place: `css/grid.css` has a rule for each of `1` to `6`. Not done: on 17 Dec 2026 the parser of `@eslint/css` 2.0 refuses `type(<integer>)` in a property and in `@supports`, so a stylesheet with it fails lint |
+| `if()` | The whole declaration is dropped | Not usable without a second declaration for every one it replaces, which saves nothing. Wait for the floor |
+
+`sibling-count()` (Chrome 138, Safari 26.2, Firefox 154) does not replace the multi-select's counter. It counts every sibling, ticked or not, and `content` cannot print a number without a counter.
 
 ## What 0.1.1 rests on
 

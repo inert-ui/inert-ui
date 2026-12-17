@@ -34,7 +34,7 @@ Optional features, and what a component does in a browser without them.
 
 | Feature | What it adds | Chrome | Safari | Firefox | Without it |
 |---|---|---|---|---|---|
-| `<dialog closedby>` | A click outside closes a dialog | 134 | No | 141 | Esc and the buttons close it. |
+| `<dialog closedby>` | A click outside closes a dialog | 134 | 27.3 | 141 | Esc and the buttons close it. |
 | `interestfor` | A Tooltip or Hover card opens on hover and focus | 142 | No | No | A Tooltip opens on a click. A Hover card stays hidden. |
 | `overlay` transitions | An animation on exit | 117 | No | No | It closes at once. |
 | `interpolate-size` | Details animates its height | 129 | No | No | It opens at once. |

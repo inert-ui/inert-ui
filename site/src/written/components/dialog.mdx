@@ -93,7 +93,7 @@ HTML forms cannot be nested. Keep the closing form and your own form separate, a
 
 ### Closing on a click outside
 
-Add the native `closedby="any"` attribute to close the dialog when the user clicks outside it. Chrome 134 and Firefox 141 support it. Safari does not yet: there the dialog still closes with Esc and with its buttons.
+Add the native `closedby="any"` attribute to close the dialog when the user clicks outside it. Chrome 134, Safari 27.3 and Firefox 141 support it. In an older Safari the dialog still closes with Esc and with its buttons.
 
 ```tsx
 <Dialog closedby="any" inTrigger={<Button>Filters</Button>}>

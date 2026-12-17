@@ -26,7 +26,7 @@ Every component has a level. It is shown on its docs page and stored as `kind` i
 | Component | Enhancement | Fallback | Built |
 |---|---|---|---|
 | Select (rich, styled picker) | `base-select`: Chrome, Safari 27 | Native select | Yes |
-| Dialog light dismiss | `closedby="any"`: Chrome, Firefox | Esc and the close button | Yes |
+| Dialog light dismiss | `closedby="any"`: Chrome, Safari 27.3, Firefox | Esc and the close button | Yes |
 | Dialog and Popover exit motion | `overlay`: Chrome | Closes instantly | Yes |
 | Tooltip | Hover and focus through `interestfor`: Chrome | Click, tap and Enter through `command="show-popover"`, everywhere | Yes |
 | HoverCard | `interestfor`: Chrome | Plain link; the card stays hidden | Yes |

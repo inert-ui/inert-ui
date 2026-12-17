@@ -33,24 +33,31 @@ export const WATCH: Readonly<Record<string, Watched>> = {
   "light-dark": { standing: "supported", for: "The tokens" },
   "cascade-layers": { standing: "supported", for: "Every stylesheet" },
   "scroll-driven-animations": { standing: "supported", for: "Scroll shadows" },
+  "dialog-closedby": { standing: "supported", for: "Dialog and Drawer closing on a click outside" },
+  // In both browsers, and nothing uses them: each waits for the floor in
+  // docs/platform.md, or for a fallback. See "What Safari 27.3 brought" there.
+  "popover-hint": {
+    standing: "supported",
+    for: "Tooltip and HoverCard that leave an open menu alone, once the floor is Safari 27.3 and Firefox 153",
+  },
+  attr: {
+    standing: "supported",
+    for: "Any count in a Grid's data-cols, with today's selectors as the fallback",
+  },
+  if: {
+    standing: "supported",
+    for: "Fewer attribute selectors for variants, once the floor is Safari 27.3: it has no fallback",
+  },
 
   overlay: { standing: "enhancement", for: "Exit transitions of Dialog and Popover" },
-  "dialog-closedby": { standing: "enhancement", for: "Dialog closing on a click outside" },
   "switch-control": { standing: "enhancement", for: "Switch" },
   "interest-invokers": { standing: "enhancement", for: "Tooltip and HoverCard on hover and focus" },
   "interpolate-size": { standing: "enhancement", for: "Details animating its height" },
 
-  "popover-hint": { standing: "watch", for: "Tooltip that leaves an open menu alone" },
   focusgroup: { standing: "watch", for: "Arrow keys in Menu; Tabs and a toolbar" },
   "scroll-buttons": { standing: "watch", for: "A Carousel's arrows" },
   "scroll-markers": { standing: "watch", for: "A Carousel's dots" },
   "reading-flow": { standing: "watch", for: "Reordered layouts that keep tab order" },
-  "sibling-count": {
-    standing: "watch",
-    for: "Counts without counters, such as the multi-select's",
-  },
-  if: { standing: "watch", for: "Fewer attribute selectors for variants" },
-  attr: { standing: "watch", for: "Typed attr() for variants and sizes" },
 };
 
 /**

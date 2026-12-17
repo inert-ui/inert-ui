@@ -56,7 +56,7 @@ One sentence: the most useful thing in this report, or "Nothing to act on."
 ### Act on
 | Feature | Ships in | Level | Action | What it changes |
 |---|---|---|---|---|
-| `sibling-count()` | Chrome 138, Safari 26.2 | native | promote | The multi-select's counter in `css/multiselect.css` |
+| `<dialog closedby>` | Chrome 134, Safari 27.3 | native | promote | The "Dialog light dismiss" row in `docs/components.md`, and what `dialog.mdx` says of Safari |
 
 ### Polish
 | Component | Its limit today | What changed | Ships in | Action | What it would change |
