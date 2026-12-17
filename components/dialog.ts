@@ -64,10 +64,11 @@ export default [
     standards: standards.dialog,
     kind: "native",
     summary:
-      'A modal dialog. The browser moves focus in and back, closes on Esc and makes the page behind inert. Give it `inTitle`, and `inDescription` if wanted, and it prints its header with a close button in the top corner, and is named by the title; without them, the first heading inside names it. A Button in a `<form method="dialog">` closes it. Both apply to what you write inside the Dialog; a Button created inside your own component needs `type="submit"`.',
+      'A modal dialog. The browser moves focus in and back, closes on Esc and makes the page behind inert. A click outside closes it too; `closedby="closerequest"` leaves Esc and the buttons. Give it `inTitle`, and `inDescription` if wanted, and it prints its header with a close button in the top corner, and is named by the title; without them, the first heading inside names it. A Button in a `<form method="dialog">` closes it. Both apply to what you write inside the Dialog; a Button created inside your own component needs `type="submit"`.',
     element: "dialog",
     class: "in-dialog",
     css: "dialog.css",
+    attrs: { closedby: "any" },
     variants: { inBackdrop },
     ...wiring,
   }),
@@ -81,6 +82,7 @@ export default [
     class: "in-drawer",
     css: "drawer.css",
     builds: { class: "in-dialog", css: "dialog.css" },
+    attrs: { closedby: "any" },
     variants: {
       inSide: {
         values: ["start", "bottom"],

@@ -242,7 +242,7 @@ test("the compiled components render the same HTML as the generated source", asy
   expect(normalise(html)).toBe(
     normalise(`
       <button type="button" commandfor="d" command="show-modal" class="in-button">Open</button>
-      <dialog id="d" aria-labelledby="d-title" class="in-dialog">
+      <dialog id="d" aria-labelledby="d-title" class="in-dialog" closedby="any">
         <h2 id="d-title">Title</h2>
         <form method="dialog"><button type="submit" class="in-button">Close</button></form>
       </dialog>`),

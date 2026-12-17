@@ -77,15 +77,17 @@ test("with no id written, Dialog makes one and points the trigger at it", () => 
   expect(c["no-id"]).toContain(`commandfor="${id}"`);
   expect(c["no-id"]).toContain('command="show-modal"');
   // With no trigger it prints the element alone and invents no id.
-  expect(c.alone).toBe('<dialog class="in-dialog">Hello</dialog>');
+  expect(c.alone).toBe('<dialog class="in-dialog" closedby="any">Hello</dialog>');
 });
 
 test("inOpen adds no markup: the server sends the dialog closed, with an id to find it by", () => {
   const c = cases(dialog);
-  expect(c.open).toBe('<dialog class="in-dialog" id="welcome">Hello</dialog>');
-  expect(c.closed).toBe('<dialog class="in-dialog" id="later">Hello</dialog>');
-  expect(c["open-no-id"]).toMatch(/^<dialog class="in-dialog" id="[^"]+">Hello<\/dialog>$/);
-  expect(c.heard).toBe('<dialog class="in-dialog">Hello</dialog>');
+  expect(c.open).toBe('<dialog class="in-dialog" closedby="any" id="welcome">Hello</dialog>');
+  expect(c.closed).toBe('<dialog class="in-dialog" closedby="any" id="later">Hello</dialog>');
+  expect(c["open-no-id"]).toMatch(
+    /^<dialog class="in-dialog" closedby="any" id="[^"]+">Hello<\/dialog>$/,
+  );
+  expect(c.heard).toBe('<dialog class="in-dialog" closedby="any">Hello</dialog>');
   expect(c["confirm-open"]).toBe((c["confirm-closed"] ?? "").replaceAll("sure-too", "sure"));
 });
 
@@ -280,7 +282,7 @@ test("inTitle names the dialog, a header by hand does not, and a name the consum
   const c = cases(dialog);
   expect(c["header-by-hand"]).toBe(
     normalise(
-      '<dialog id="hand" class="in-dialog"><header class="in-dialog-header"><h2>Hi</h2></header></dialog>',
+      '<dialog id="hand" class="in-dialog" closedby="any"><header class="in-dialog-header"><h2>Hi</h2></header></dialog>',
     ),
   );
 

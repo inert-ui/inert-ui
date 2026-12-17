@@ -30,7 +30,7 @@ export interface ConfirmDialogProps extends Omit<DialogProps, "children" | "titl
   onInCancel?: (() => void) | undefined;
 }
 
-/** inert-ui: A Dialog that asks one question and has two buttons. For any other layout, compose a Dialog. Prints `<dialog class="in-dialog" role="alertdialog">`. */
+/** inert-ui: A Dialog that asks one question and has two buttons. For any other layout, compose a Dialog. Prints `<dialog class="in-dialog" role="alertdialog" closedby="closerequest">`. */
 export function ConfirmDialog(props: ConfirmDialogProps): JSX.Element {
   const rest = omit(
     props,
@@ -52,6 +52,7 @@ export function ConfirmDialog(props: ConfirmDialogProps): JSX.Element {
   return (
     <Dialog
       role="alertdialog"
+      closedby="closerequest"
       aria-describedby={present(description()) ? `${target()}-description` : undefined}
       {...rest}
       id={target()}

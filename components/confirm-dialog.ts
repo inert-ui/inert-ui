@@ -6,11 +6,11 @@ export default component({
   standards: standards.confirmDialog,
   kind: "composed",
   summary:
-    "A Dialog that asks one question and has two buttons. Give it `action` and confirming sends a form there; give it `onInConfirm` instead and confirming closes the dialog and calls you. For any other layout, compose a Dialog.",
+    "A Dialog that asks one question and has two buttons. Give it `action` and confirming sends a form there; give it `onInConfirm` instead and confirming closes the dialog and calls you. A click outside does not close it: it wants an answer. For any other layout, compose a Dialog.",
   element: "dialog",
   class: "in-dialog",
   css: "dialog.css",
-  attrs: { role: "alertdialog" },
+  attrs: { role: "alertdialog", closedby: "closerequest" },
   composed: {
     props: {
       inTitle: "The question the dialog asks, shown as its heading. Required.",

@@ -1,7 +1,7 @@
 <!-- Composed: a dialog that asks one question. No cross: it wants an answer. -->
 <button class="in-button" type="button" data-variant="danger" commandfor="remove" command="show-modal">Delete project</button>
 
-<dialog class="in-dialog" id="remove" role="alertdialog" aria-labelledby="remove-title" aria-describedby="remove-description">
+<dialog class="in-dialog" id="remove" role="alertdialog" closedby="closerequest" aria-labelledby="remove-title" aria-describedby="remove-description">
   <header class="in-dialog-header">
     <h2 id="remove-title">Delete this project?</h2>
     <p id="remove-description">This can't be undone.</p>

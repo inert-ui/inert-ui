@@ -65,10 +65,12 @@ When it opens, a drawer gives focus to the first control inside, which here woul
 
 ### Closing on a click outside
 
-Add the native `closedby="any"` attribute. Chrome 134, Safari 27.3 and Firefox 141 support it. In an older Safari the Drawer closes with Esc and with its buttons.
+A click outside closes a Drawer: it prints the native `closedby="any"` attribute, as a Dialog does. Chrome 134, Safari 27.3 and Firefox 141 support it. In an older Safari the Drawer closes with Esc and with its buttons.
+
+`closedby="closerequest"` leaves Esc and the buttons.
 
 ```tsx
-<Drawer closedby="any" inTrigger={<Button>Filters</Button>} inTitle="Filters">
+<Drawer closedby="closerequest" inTrigger={<Button>Filters</Button>} inTitle="Filters">
   …
 </Drawer>
 ```

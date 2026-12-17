@@ -51,7 +51,7 @@ Each of the four now meets the support rule. The floor is still Safari 26.2, so 
 
 | Feature | Below Safari 27.3 | So |
 |---|---|---|
-| `<dialog closedby>` | The attribute is ignored. Esc and the buttons close the dialog | It is safe to write. Whether a Dialog prints `closedby="any"` by default is not decided |
+| `<dialog closedby>` | The attribute is ignored. Esc and the buttons close the dialog | A Dialog and a Drawer print `closedby="any"`, and a ConfirmDialog `closedby="closerequest"`, since 17 Dec 2026 |
 | `popover="hint"` | The value is not known, and the popover is a manual one: Esc and a click outside do not close it. CSS cannot give a fallback. The same in Firefox below 153 | A Tooltip and a HoverCard stay `popover` (auto) until the floor is Safari 27.3 and Firefox 153 |
 | Typed `attr()` | The declaration is dropped, or in a custom property is invalid when it is used | Usable behind `@supports`, with today's selectors as the fallback. A Grid's `data-cols` is the first place: `css/grid.css` has a rule for each of `1` to `6`. Not done: on 17 Dec 2026 the parser of `@eslint/css` 2.0 refuses `type(<integer>)` in a property and in `@supports`, so a stylesheet with it fails lint |
 | `if()` | The whole declaration is dropped | Not usable without a second declaration for every one it replaces, which saves nothing. Wait for the floor |

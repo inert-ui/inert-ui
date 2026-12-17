@@ -44,3 +44,11 @@ test("the two buttons sit at the end, the one that goes ahead last", async ({ pa
   const confirm = await dialog.getByRole("button", { name: "Delete" }).boundingBox();
   expect(cancel && confirm && cancel.x < confirm.x && cancel.y === confirm.y).toBe(true);
 });
+
+test("a click outside does not close it: it wants an answer", async ({ page }) => {
+  await page.locator("#open-remove").click();
+  await page.mouse.click(8, 8);
+  await expect(page.locator("#remove")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#remove")).toBeHidden();
+});
