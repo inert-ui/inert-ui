@@ -78,6 +78,17 @@ test("its closing form closes it, and so does a click outside when it allows tha
   await expect(page.locator("#filters")).toBeHidden();
 });
 
+test("a click outside does not close a drawer that asks for Esc and its buttons", async ({
+  page,
+}) => {
+  await page.locator("#filters").evaluate((el) => el.setAttribute("closedby", "closerequest"));
+  await page.locator("#open-filters").click();
+  await page.mouse.click(20, 300);
+  await expect(page.locator("#filters")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#filters")).toBeHidden();
+});
+
 test("a body taller than the screen scrolls inside, and the footer stays in view", async ({
   page,
 }) => {

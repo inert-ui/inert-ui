@@ -177,7 +177,7 @@ The same components without a framework are the markup in the "Prints" column of
 
 ```html
 <button class="in-button" type="button" commandfor="confirm" command="show-modal">Delete</button>
-<dialog class="in-dialog" id="confirm" aria-labelledby="confirm-title">
+<dialog class="in-dialog" id="confirm" aria-labelledby="confirm-title" closedby="any">
   <h2 id="confirm-title">Delete?</h2>
   <form method="dialog"><button class="in-button" type="submit">Cancel</button></form>
 </dialog>

@@ -4,7 +4,7 @@ Until 1.0, a minor version may break. Each breaking change is marked.
 
 ## Unreleased
 
-- **Breaking: a click outside closes a Dialog and a Drawer.** Both print the native `closedby="any"`. To keep one open until Esc or a button, write `closedby="closerequest"`. A ConfirmDialog prints that itself. Safari has `closedby` from 27.3; in an older one nothing changes.
+- **Breaking: a click outside closes a Dialog and a Drawer.** Both print the native `closedby="any"`. A stray click now closes a dialog that holds a half-filled form, and what was typed is lost. For such a dialog write `<Dialog closedby="closerequest">`: it stays open until Esc or a button. A ConfirmDialog prints that itself. Safari has `closedby` from 27.3; in an older one nothing changes.
 - **Fixed:** the thumb of a Segmented and the line of Tabs jumped in Firefox when another option was picked. They glide there too.
 
 ## 0.1.2

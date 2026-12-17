@@ -45,7 +45,7 @@ tell(Astro.response, {
   <button class="in-button" type="button" data-variant="primary" commandfor="add" command="show-modal">
     Add subscriber
   </button>
-  <dialog class="in-dialog" id="add" aria-labelledby="add-title">
+  <dialog class="in-dialog" id="add" aria-labelledby="add-title" closedby="any">
     <header class="in-dialog-header">
       <h2 id="add-title">Add subscriber</h2>
     </header>
@@ -90,6 +90,7 @@ tell(Astro.response, { trigger: "subscribers-changed" });
   class="in-dialog"
   id="subscriber"
   aria-labelledby="subscriber-title"
+  closedby="any"
   hx-on:subscribers-changed="this.close()"
 >
   <header class="in-dialog-header">

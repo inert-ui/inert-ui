@@ -40,7 +40,7 @@ npm install inert-ui
 ```html
 <button class="in-button" type="button" commandfor="confirm" command="show-modal">Delete</button>
 
-<dialog class="in-dialog" id="confirm" aria-labelledby="confirm-title">
+<dialog class="in-dialog" id="confirm" aria-labelledby="confirm-title" closedby="any">
   <h2 id="confirm-title">Delete?</h2>
   <form method="dialog">
     <button class="in-button" type="submit">Cancel</button>
@@ -48,7 +48,7 @@ npm install inert-ui
 </dialog>
 ```
 
-`commandfor` and `command="show-modal"` open the dialog without script. The browser moves focus into it, closes it on Esc and returns focus to the button. The button in `<form method="dialog">` closes it.
+`commandfor` and `command="show-modal"` open the dialog without script. The browser moves focus into it, closes it on Esc and returns focus to the button. The button in `<form method="dialog">` closes it, and with `closedby="any"` so does a click outside.
 
 ## Classes, variants and sizes
 

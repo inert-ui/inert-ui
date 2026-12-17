@@ -324,6 +324,17 @@ test("inOpen adds no markup: the server sends the dialog closed, with an id to f
   );
 });
 
+test("a ConfirmDialog stays open on a click outside, and a closedby written on it wins", () => {
+  expect(
+    render(() => <ConfirmDialog id="c" inTitle="Delete?" inConfirmLabel="Delete" />),
+  ).toContain('closedby="closerequest"');
+  const html = render(() => (
+    <ConfirmDialog id="c" inTitle="Delete?" inConfirmLabel="Delete" closedby="any" />
+  ));
+  expect(html).toContain('closedby="any"');
+  expect(html).not.toContain("closerequest");
+});
+
 test("ConfirmDialog takes inOpen as a Dialog does", () => {
   const closed = render(() => <ConfirmDialog id="c" inTitle="Delete?" inConfirmLabel="Delete" />);
   expect(

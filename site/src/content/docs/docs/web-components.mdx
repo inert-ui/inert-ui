@@ -20,7 +20,7 @@ class ProfilePanel extends HTMLElement {
     const root = this.attachShadow({ mode: "open" });
     root.innerHTML = `
       <button class="in-button" type="button" commandfor="edit" command="show-modal">Edit profile</button>
-      <dialog class="in-dialog" id="edit" aria-labelledby="edit-title">
+      <dialog class="in-dialog" id="edit" aria-labelledby="edit-title" closedby="any">
         <h2 id="edit-title">Edit profile</h2>
         <form method="dialog"><button class="in-button" type="submit">Close</button></form>
       </dialog>`;

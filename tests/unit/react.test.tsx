@@ -408,6 +408,14 @@ test("onInOpenChange adds no markup either, only the id it listens by", () => {
   );
 });
 
+test("a ConfirmDialog stays open on a click outside, and a closedby written on it wins", () => {
+  const asked = <ConfirmDialog id="c" inTitle="Delete?" inConfirmLabel="Delete" />;
+  expect(render(asked)).toContain('closedby="closerequest"');
+  const html = render(<ConfirmDialog {...asked.props} closedby="any" />);
+  expect(html).toContain('closedby="any"');
+  expect(html).not.toContain("closerequest");
+});
+
 test("ConfirmDialog takes inOpen as a Dialog does", () => {
   const asked = <ConfirmDialog id="c" inTitle="Delete?" inConfirmLabel="Delete" />;
   expect(render(<ConfirmDialog {...asked.props} inOpen />)).toBe(render(asked));

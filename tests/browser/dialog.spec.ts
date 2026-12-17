@@ -39,6 +39,17 @@ test("a button with command=close closes it", async ({ page }) => {
   await expect(page.locator("#terms")).toBeHidden();
 });
 
+test("a click outside does not close a dialog that asks for Esc and its buttons", async ({
+  page,
+}) => {
+  await page.locator("#delete").evaluate((el) => el.setAttribute("closedby", "closerequest"));
+  await page.locator("#open-delete").click();
+  await page.mouse.click(8, 8);
+  await expect(page.locator("#delete")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#delete")).toBeHidden();
+});
+
 test("a click outside closes it", async ({ page }) => {
   await page.locator("#open-edit").click();
   const supported = await page.evaluate(() => "closedBy" in HTMLDialogElement.prototype);

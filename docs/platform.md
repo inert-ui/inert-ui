@@ -8,7 +8,7 @@ Facts last checked: **25–26 Nov 2026**; the switch row and the note on anchori
 - A feature that meets the rule can carry a component of its own.
 - A feature that does not is an **enhancement** on an existing component, with a working fallback.
 - Browser floor: Chrome 135, Safari 26.2, Firefox 147. Below it, a modal dialog cannot be opened declaratively and nothing is anchored.
-- "Supported" is about current browsers and the floor is about old ones. A feature can be supported and newer than the floor: `closedby` is, from Safari 27.3. Until the floor reaches it, it is used as an enhancement is: only where a browser between the floor and that version still works without it.
+- "Supported" is about current browsers and the floor is about old ones. A feature can be supported and newer than the floor: `closedby` is, from Safari 27.3. It may be used when the page still works in a browser that is above the floor and does not have it.
 
 The rule is enforced by lint. `css/use-baseline` in `eslint.config.ts` fails a stylesheet that uses anything that is not Baseline, by the data in `@eslint/css` (which comes from web-features). An enhancement has to be named in the `enhancements` list there. On 27 Nov 2026 that list is: `interpolate-size`, `user-select`, `overscroll-behavior` and its inline form, `resize`, `forced-color-adjust`, and the selectors `::picker()`, `::picker-icon` and `::checkmark`. The linter's data and the table below can disagree; when they do, check which is out of date.
 
