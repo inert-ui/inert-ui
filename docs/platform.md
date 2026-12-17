@@ -8,6 +8,7 @@ Facts last checked: **25–26 Nov 2026**; the switch row and the note on anchori
 - A feature that meets the rule can carry a component of its own.
 - A feature that does not is an **enhancement** on an existing component, with a working fallback.
 - Browser floor: Chrome 135, Safari 26.2, Firefox 147. Below it, a modal dialog cannot be opened declaratively and nothing is anchored.
+- "Supported" is about current browsers and the floor is about old ones. A feature can be supported and newer than the floor: `closedby` is, from Safari 27.3. Until the floor reaches it, it is used as an enhancement is: only where a browser between the floor and that version still works without it.
 
 The rule is enforced by lint. `css/use-baseline` in `eslint.config.ts` fails a stylesheet that uses anything that is not Baseline, by the data in `@eslint/css` (which comes from web-features). An enhancement has to be named in the `enhancements` list there. On 27 Nov 2026 that list is: `interpolate-size`, `user-select`, `overscroll-behavior` and its inline form, `resize`, `forced-color-adjust`, and the selectors `::picker()`, `::picker-icon` and `::checkmark`. The linter's data and the table below can disagree; when they do, check which is out of date.
 
@@ -41,11 +42,11 @@ The rule is enforced by lint. `css/use-baseline` in `eslint.config.ts` fails a s
 
 The base of the library (dialog, popover, commands, anchoring, details) is Baseline. That was not true a year ago and is the reason this project is viable now.
 
-Anchor positioning became Baseline on 8 Dec 2026, with Chrome 157, Safari 27 and Firefox 162 (web-features, read on 17 Dec 2026). That counts the whole feature; the row above counts what the library uses, which is why its versions are lower. The library's own tests anchor in Chromium and Firefox; WebKit is checked in CI. In a browser without anchoring, a Popover or Tooltip opens in the middle of the screen.
+The row above and the Firefox floor of 147 are right, and so is "Firefox 162": they count different things. web-features, read on 17 Dec 2026, gives two dates for `anchor-positioning`. Most of it, with `anchor-name`, `anchor()` and `position-try`, has been Baseline since 13 Jan 2026: Chrome 125, Safari 26, Firefox 147. MDN's compat data gives the same three versions for `anchor-name` and `anchor-scope`. That is all the library uses. The feature as a whole, with its last parts, has been Baseline since 8 Dec 2026: Chrome 157, Safari 27, Firefox 162. The note that stood here from 28 Nov 2026 called it "limited availability … not Firefox", which was the whole feature before Firefox 162. The library's own tests anchor in Chromium and Firefox; WebKit is checked in CI. In a browser without anchoring, a Popover or Tooltip opens in the middle of the screen.
 
 ## What Safari 27.3 brought
 
-Safari 27.3 shipped on 14 Dec 2026. The versions are from MDN's browser-compat-data, read on **17 Dec 2026**. Nothing here was tried in Safari, and Playwright's WebKit in CI is 27.2, so no test of ours has run any of it in WebKit.
+Safari 27.3 shipped on 14 Dec 2026 (WebKit, "WebKit Features for Safari 27.3", which names all four). The versions are from MDN's browser-compat-data. Both were read on **17 Dec 2026**. Nothing here was tried in Safari, and Playwright's WebKit in CI is 27.2, so no test of ours has run any of it in WebKit.
 
 Each of the four now meets the support rule. The floor is still Safari 26.2, so what matters is what a browser between the floor and 27.3 does.
 
@@ -55,6 +56,8 @@ Each of the four now meets the support rule. The floor is still Safari 26.2, so 
 | `popover="hint"` | The value is not known, and the popover is a manual one: Esc and a click outside do not close it. CSS cannot give a fallback. The same in Firefox below 153 | A Tooltip and a HoverCard stay `popover` (auto) until the floor is Safari 27.3 and Firefox 153 |
 | Typed `attr()` | The declaration is dropped, or in a custom property is invalid when it is used | Usable behind `@supports`, with today's selectors as the fallback. A Grid's `data-cols` is the first place: `css/grid.css` has a rule for each of `1` to `6`. Not done: on 17 Dec 2026 the parser of `@eslint/css` 2.0 refuses `type(<integer>)` in a property and in `@supports`, so a stylesheet with it fails lint |
 | `if()` | The whole declaration is dropped | Not usable without a second declaration for every one it replaces, which saves nothing. Wait for the floor |
+
+The scout's own data, web-features, did not have Safari 27.3 on 17 Dec 2026. Until it does, a report will say of these four rows in `scripts/scout-watch.ts` that the data does not show them in both browsers. That is the data being late. Leave the rows as they are.
 
 `sibling-count()` (Chrome 138, Safari 26.2, Firefox 154) does not replace the multi-select's counter. It counts every sibling, ticked or not, and `content` cannot print a number without a counter.
 

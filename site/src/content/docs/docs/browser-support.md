@@ -41,3 +41,5 @@ Optional features, and what a component does in a browser without them.
 | `<input type="checkbox" switch>` | The browser's own switch | No | 17.4 | No | A checkbox drawn as a switch, with `role="switch"`. |
 
 In a browser without `appearance: base-select`, a Select is the native select.
+
+The Safari version of `<dialog closedby>` is from MDN's compatibility data, read on 17 Dec 2026. It has not been tried in Safari.

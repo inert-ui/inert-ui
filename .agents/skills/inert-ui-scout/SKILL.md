@@ -56,7 +56,7 @@ One sentence: the most useful thing in this report, or "Nothing to act on."
 ### Act on
 | Feature | Ships in | Level | Action | What it changes |
 |---|---|---|---|---|
-| `<dialog closedby>` | Chrome 134, Safari 27.3 | native | promote | The "Dialog light dismiss" row in `docs/components.md`, and what `dialog.mdx` says of Safari |
+| `<dialog closedby>` | Chrome 134, Safari 27.3 | native | promote | What `dialog.mdx` and `docs/platform.md` say of Safari. A Dialog could print `closedby="any"` |
 
 ### Polish
 | Component | Its limit today | What changed | Ships in | Action | What it would change |

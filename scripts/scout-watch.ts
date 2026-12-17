@@ -2,7 +2,9 @@
 // waits for, by their id in the web-features data, with what docs/platform.md
 // says about each today. The scout reports a row when the data disagrees.
 //
-// - supported: ships in current Chrome and Safari. A component may depend on it.
+// - supported: ships in current Chrome and Safari. A component may depend on it
+//   once the floor in docs/platform.md has it. Until then it needs a fallback,
+//   and the row says so.
 // - enhancement: narrower than that. A component uses it only with a fallback.
 // - watch: nothing uses it yet. It would allow a component or a promotion.
 //
@@ -47,6 +49,10 @@ export const WATCH: Readonly<Record<string, Watched>> = {
   if: {
     standing: "supported",
     for: "Fewer attribute selectors for variants, once the floor is Safari 27.3: it has no fallback",
+  },
+  "sibling-count": {
+    standing: "supported",
+    for: "Nothing yet. Not the multi-select's counter: it counts every sibling, ticked or not",
   },
 
   overlay: { standing: "enhancement", for: "Exit transitions of Dialog and Popover" },
