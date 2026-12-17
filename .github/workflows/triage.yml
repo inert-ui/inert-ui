@@ -108,7 +108,8 @@ jobs:
             Write triage.json in this working directory, in the format the skill gives. Write
             no other file and post nothing.
           claude_args: |
-            --model ${{ vars.TRIAGE_MODEL || 'claude-haiku-5-5' }}
+            --model ${{ vars.TRIAGE_MODEL || 'claude-sonnet-5-5' }}
+            --effort medium
             --max-turns 20
             --permission-mode default
             --allowedTools "Read,Glob,Grep,Write,Bash(gh issue view:*),Bash(gh issue list:*),Bash(gh search issues:*)"

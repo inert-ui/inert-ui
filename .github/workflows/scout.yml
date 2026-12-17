@@ -117,7 +117,8 @@ jobs:
             Write the report to scout-report.md in this working directory, in the format the
             skill gives. Write no other file, and do not edit the repository.
           claude_args: |
-            --model ${{ vars.SCOUT_MODEL || 'claude-sonnet-5-5' }}
+            --model ${{ vars.SCOUT_MODEL || 'claude-opus-5-5' }}
+            --effort medium
             --max-turns 80
             --permission-mode default
             --allowedTools "Read,Glob,Grep,Write,WebFetch,WebSearch"
