@@ -34,10 +34,12 @@ Optional features, and what a component does in a browser without them.
 
 | Feature | What it adds | Chrome | Safari | Firefox | Without it |
 |---|---|---|---|---|---|
-| `<dialog closedby>` | A click outside closes a dialog | 134 | No | 141 | Esc and the buttons close it. |
+| `<dialog closedby>` | A click outside closes a dialog | 134 | 27.3 | 141 | Esc and the buttons close it. |
 | `interestfor` | A Tooltip or Hover card opens on hover and focus | 142 | No | No | A Tooltip opens on a click. A Hover card stays hidden. |
 | `overlay` transitions | An animation on exit | 117 | No | No | It closes at once. |
 | `interpolate-size` | Details animates its height | 129 | No | No | It opens at once. |
 | `<input type="checkbox" switch>` | The browser's own switch | No | 17.4 | No | A checkbox drawn as a switch, with `role="switch"`. |
 
 In a browser without `appearance: base-select`, a Select is the native select.
+
+The Safari version of `<dialog closedby>` is from MDN's compatibility data, read on 17 Dec 2026. It has not been tried in Safari.

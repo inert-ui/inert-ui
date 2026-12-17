@@ -37,7 +37,7 @@ docs/         these documents
 
 <button class="in-button" data-variant="danger" commandfor="confirm" command="show-modal">Delete…</button>
 
-<dialog class="in-dialog" id="confirm">
+<dialog class="in-dialog" id="confirm" closedby="any">
   <h2>Delete this item?</h2>
   <p>This can't be undone.</p>
   <form method="dialog"><button class="in-button">Cancel</button></form>

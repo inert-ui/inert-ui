@@ -88,18 +88,22 @@ test("with no id written, Dialog makes one and points the trigger at it", async 
   expect(c["no-id"]).toContain(`commandfor="${id}"`);
   expect(c["no-id"]).toContain('command="show-modal"');
   // With no trigger it prints the element alone and invents no id.
-  expect(c.alone).toBe('<dialog class="in-dialog">Hello</dialog>');
+  expect(c.alone).toBe('<dialog class="in-dialog" closedby="any">Hello</dialog>');
 });
 
 test("inOpen marks the dialog to be opened when the page loads, and adds nothing else", async () => {
   const c = await cases(dialog);
   // `open` would make it a dialog that is not modal, so a mark is printed and
   // a script opens what is marked. Without the script the dialog stays closed.
-  expect(c.open).toBe('<dialog class="in-dialog" data-open id="welcome">Hello</dialog>');
-  expect(c["not-open"]).toBe('<dialog class="in-dialog">Hello</dialog>');
-  expect(c["open-no-id"]).toMatch(/^<dialog class="in-dialog" data-open id="[^"]+">Hello/);
+  expect(c.open).toBe(
+    '<dialog class="in-dialog" closedby="any" data-open id="welcome">Hello</dialog>',
+  );
+  expect(c["not-open"]).toBe('<dialog class="in-dialog" closedby="any">Hello</dialog>');
+  expect(c["open-no-id"]).toMatch(
+    /^<dialog class="in-dialog" closedby="any" data-open id="[^"]+">Hello/,
+  );
   expect(c["confirm-open"]).toContain(
-    '<dialog aria-labelledby="sure-title" class="in-dialog" data-open id="sure" role="alertdialog">',
+    '<dialog aria-labelledby="sure-title" class="in-dialog" closedby="closerequest" data-open id="sure" role="alertdialog">',
   );
 });
 
@@ -109,7 +113,7 @@ test("the README's first example prints a wired, named, closable dialog", async 
   expect(readme).toBe(
     normalise(`
     <button class="in-button" type="button" data-variant="danger" commandfor="${id}" command="show-modal">Delete project</button>
-    <dialog class="in-dialog" id="${id}" aria-labelledby="${id}-title">
+    <dialog class="in-dialog" closedby="any" id="${id}" aria-labelledby="${id}-title">
       <h2 id="${id}-title">Delete this project?</h2>
       <p>This can't be undone.</p>
       <form method="dialog"><button class="in-button" type="submit">Cancel</button></form>
@@ -374,7 +378,7 @@ test("inTitle names the dialog, a header by hand still does, and a name the cons
   const c = await cases(dialog);
   expect(c["header-by-hand"]).toBe(
     normalise(
-      '<dialog id="hand" aria-labelledby="hand-title" class="in-dialog"><header class="in-dialog-header"><h2 id="hand-title">Hi</h2></header></dialog>',
+      '<dialog id="hand" aria-labelledby="hand-title" class="in-dialog" closedby="any"><header class="in-dialog-header"><h2 id="hand-title">Hi</h2></header></dialog>',
     ),
   );
   expect(c.titled).toContain('aria-labelledby="titled-title"');

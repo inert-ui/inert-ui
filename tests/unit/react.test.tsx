@@ -209,7 +209,7 @@ test("a DialogHeader written by hand still names the dialog from its heading", (
     ),
   ).toBe(
     normalise(
-      '<dialog class="in-dialog" id="d" aria-labelledby="d-title"><header class="in-dialog-header"><h2 id="d-title">Hi</h2></header></dialog>',
+      '<dialog class="in-dialog" closedby="any" id="d" aria-labelledby="d-title"><header class="in-dialog-header"><h2 id="d-title">Hi</h2></header></dialog>',
     ),
   );
 });
@@ -355,7 +355,18 @@ test("with no id written, Dialog makes one and points the trigger at it", () => 
 });
 
 test("with no trigger, Dialog prints the element alone and invents no id", () => {
-  expect(render(<Dialog>Hello</Dialog>)).toBe('<dialog class="in-dialog">Hello</dialog>');
+  expect(render(<Dialog>Hello</Dialog>)).toBe(
+    '<dialog class="in-dialog" closedby="any">Hello</dialog>',
+  );
+});
+
+test("a click outside closes a Dialog and a Drawer unless closedby says otherwise", () => {
+  expect(render(<Dialog closedby="closerequest">Hello</Dialog>)).toBe(
+    '<dialog class="in-dialog" closedby="closerequest">Hello</dialog>',
+  );
+  expect(render(<Drawer closedby="none">Hello</Drawer>)).toBe(
+    '<dialog class="in-dialog in-drawer" closedby="none">Hello</dialog>',
+  );
 });
 
 test("inOpen adds no markup: the server sends the dialog closed, with an id to find it by", () => {
@@ -368,10 +379,10 @@ test("inOpen adds no markup: the server sends the dialog closed, with an id to f
           Hello
         </Dialog>,
       ),
-    ).toBe('<dialog class="in-dialog" id="d">Hello</dialog>');
+    ).toBe('<dialog class="in-dialog" closedby="any" id="d">Hello</dialog>');
   }
   expect(render(<Dialog inOpen>Hello</Dialog>)).toMatch(
-    /^<dialog class="in-dialog" id="[^"]+">Hello<\/dialog>$/,
+    /^<dialog class="in-dialog" closedby="any" id="[^"]+">Hello<\/dialog>$/,
   );
   expect(
     render(
@@ -379,7 +390,7 @@ test("inOpen adds no markup: the server sends the dialog closed, with an id to f
         Hello
       </Drawer>,
     ),
-  ).toBe('<dialog class="in-dialog in-drawer" id="d">Hello</dialog>');
+  ).toBe('<dialog class="in-dialog in-drawer" closedby="any" id="d">Hello</dialog>');
 });
 
 test("onInOpenChange adds no markup either, only the id it listens by", () => {
@@ -391,10 +402,18 @@ test("onInOpenChange adds no markup either, only the id it listens by", () => {
         Hello
       </Dialog>,
     ),
-  ).toBe('<dialog class="in-dialog" id="d">Hello</dialog>');
+  ).toBe('<dialog class="in-dialog" closedby="any" id="d">Hello</dialog>');
   expect(render(<Dialog onInOpenChange={() => undefined}>Hello</Dialog>)).toMatch(
-    /^<dialog class="in-dialog" id="[^"]+">Hello<\/dialog>$/,
+    /^<dialog class="in-dialog" closedby="any" id="[^"]+">Hello<\/dialog>$/,
   );
+});
+
+test("a ConfirmDialog stays open on a click outside, and a closedby written on it wins", () => {
+  const asked = <ConfirmDialog id="c" inTitle="Delete?" inConfirmLabel="Delete" />;
+  expect(render(asked)).toContain('closedby="closerequest"');
+  const html = render(<ConfirmDialog {...asked.props} closedby="any" />);
+  expect(html).toContain('closedby="any"');
+  expect(html).not.toContain("closerequest");
 });
 
 test("ConfirmDialog takes inOpen as a Dialog does", () => {
@@ -697,7 +716,7 @@ test("the README's first example prints a wired, named, closable dialog", () => 
   const id = html.match(/commandfor="([^"]+)"/)?.[1] ?? "";
   const shown = normalise(`
     <button class="in-button" type="button" data-variant="danger" commandfor="${id}" command="show-modal">Delete project</button>
-    <dialog class="in-dialog" id="${id}" aria-labelledby="${id}-title">
+    <dialog class="in-dialog" closedby="any" id="${id}" aria-labelledby="${id}-title">
       <h2 id="${id}-title">Delete this project?</h2>
       <p>This can't be undone.</p>
       <form method="dialog"><button class="in-button" type="submit">Cancel</button></form>

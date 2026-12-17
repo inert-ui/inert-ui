@@ -5,7 +5,7 @@
 -->
 <!--
   @component
-  inert-ui: A Dialog that asks one question and has two buttons. For any other layout, compose a Dialog. Prints `<dialog class="in-dialog" role="alertdialog">`.
+  inert-ui: A Dialog that asks one question and has two buttons. For any other layout, compose a Dialog. Prints `<dialog class="in-dialog" role="alertdialog" closedby="closerequest">`.
 -->
 <script lang="ts">
   import type { Snippet } from "svelte";
@@ -67,6 +67,7 @@
      submit types are written here by hand. -->
 <Dialog
   role="alertdialog"
+  closedby="closerequest"
   aria-labelledby={target + "-title"}
   aria-describedby={present(inDescription) ? target + "-description" : undefined}
   {...rest}
