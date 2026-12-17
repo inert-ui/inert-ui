@@ -144,6 +144,7 @@ The principles come first: [principles.md](principles.md). Naming is in [convent
 | 13 Dec 2026 | A select is pressed like a button: it gives by `--in-press`. | A multi-select's control is a button and already did, so the two selects of one form differed. |
 | 13 Dec 2026 | `--in-interest-delay` sets how long a Tooltip and a HoverCard wait before they open on hover. Until it is set the wait is the browser's. | The wait is right as a default: a pointer crossing the page opens nothing. One variable changes it for a whole app, in place of `interest-delay-start` on every button. |
 | 13 Dec 2026 | A Steps is as wide as its place, and a step is never narrower than its words. | From nothing, a step's line was drawn through its words where the list was narrow, as in a row of other things. |
+| 17 Dec 2026 | `inCols` will take any whole number, not only `1` to `6`, once a Grid reads `data-cols` with typed `attr()`. Until then it stays `1` to `6`. | Asked by the scout report of 17 Dec 2026 (#46) and agreed by Vlad. It waits for a linter that can parse `type(<integer>)`: see "What Safari 27.3 brought" in `platform.md`. |
 
 ## Rejected
 
