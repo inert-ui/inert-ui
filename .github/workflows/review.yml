@@ -128,6 +128,7 @@ jobs:
             gives. Write no other file and post nothing.
           claude_args: |
             --model ${{ vars.REVIEW_MODEL || 'claude-sonnet-5-5' }}
+            --effort medium
             --max-turns 40
             --permission-mode default
             --add-dir pr-head
