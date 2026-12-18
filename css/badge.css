@@ -1,18 +1,161 @@
 @layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
 
+/*
+  A small label: a status, a count, a kind. A variant gives it a tone, said
+  the way an Alert says it: a tint of the ground, a border a shade toward it,
+  and text taken a step toward the tone. `data-dot` draws a circle before the
+  words, in the tone, for a status that is read at a glance.
+*/
 @layer inert.components {
+  /*
+    The tone a badge works with. Registered so that it is not inherited: a
+    variant sets it on its own badge and on nothing inside. The dot is drawn
+    by a pseudo-element, which is given the tone beside the badge.
+  */
+  @property --in-badge-tint {
+    syntax: "<color>";
+    inherits: false;
+    initial-value: transparent;
+  }
+
+  :where(.in-badge),
+  :where(.in-badge)::before {
+    --in-badge-tint: var(--in-fg-muted);
+  }
+
   :where(.in-badge) {
     display: inline-flex;
     align-items: center;
-    padding-inline: calc(var(--in-space) * 1.5);
+    gap: calc(var(--in-space) * 1.5);
+    padding-inline: calc(var(--in-space) * 2);
     border: var(--in-border-width) solid var(--in-border);
-    border-radius: var(--in-radius-lg);
+    border-radius: var(--in-badge-radius, var(--in-radius-lg));
     background-color: var(--in-fill);
     color: var(--in-fg);
     font-family: var(--in-font);
     font-size: var(--in-text-sm);
     font-weight: var(--in-weight-strong);
+    font-variant-numeric: tabular-nums;
     line-height: var(--in-leading);
     white-space: nowrap;
+  }
+
+  /* Three sizes. The one with no name is as tall as a line of small text. */
+  :where(.in-badge[data-size="sm"]) {
+    gap: var(--in-space);
+    padding-inline: calc(var(--in-space) * 1.5);
+    font-size: calc(var(--in-text-sm) * 0.85);
+    line-height: 1.4;
+  }
+
+  :where(.in-badge[data-size="lg"]) {
+    gap: calc(var(--in-space) * 2);
+    padding: calc(var(--in-space) * 0.5) calc(var(--in-space) * 2.5);
+    font-size: var(--in-text);
+  }
+
+  /* The tones. Each sets the one working colour, and the rules after them read it, or `--in-badge-tone` where that is set. */
+  :where(.in-badge[data-variant="accent"]),
+  :where(.in-badge[data-variant="accent"])::before {
+    --in-badge-tint: var(--in-accent);
+  }
+
+  :where(.in-badge[data-variant="info"]),
+  :where(.in-badge[data-variant="info"])::before {
+    --in-badge-tint: var(--in-info, var(--in-accent));
+  }
+
+  :where(.in-badge[data-variant="success"]),
+  :where(.in-badge[data-variant="success"])::before {
+    --in-badge-tint: var(--in-success);
+  }
+
+  :where(.in-badge[data-variant="warning"]),
+  :where(.in-badge[data-variant="warning"])::before {
+    --in-badge-tint: var(--in-warning);
+  }
+
+  :where(.in-badge[data-variant="danger"]),
+  :where(.in-badge[data-variant="danger"])::before {
+    --in-badge-tint: var(--in-danger);
+  }
+
+  :where(.in-badge[data-variant]) {
+    border-color: color-mix(
+      in oklab,
+      var(--in-border),
+      var(--in-badge-tone, var(--in-badge-tint)) calc(var(--in-hover-mix) * 4)
+    );
+    background-color: color-mix(
+      in oklab,
+      var(--in-surface),
+      var(--in-badge-tone, var(--in-badge-tint)) calc(var(--in-hover-mix) * 1.5)
+    );
+    color: color-mix(in oklab, var(--in-badge-tone, var(--in-badge-tint)), var(--in-fg) 45%);
+  }
+
+  /* The dot: a circle before the words, in the tone. Without a tone it is grey. */
+  :where(.in-badge[data-dot])::before {
+    content: "";
+    flex: none;
+    inline-size: calc(var(--in-icon) * 0.4);
+    block-size: calc(var(--in-icon) * 0.4);
+    border-radius: 50%;
+    background-color: var(--in-badge-tone, var(--in-badge-tint));
+  }
+
+  :where(.in-badge[data-dot][data-size="sm"])::before {
+    inline-size: calc(var(--in-icon) * 0.3125);
+    block-size: calc(var(--in-icon) * 0.3125);
+  }
+
+  :where(.in-badge[data-dot][data-size="lg"])::before {
+    inline-size: calc(var(--in-icon) * 0.5);
+    block-size: calc(var(--in-icon) * 0.5);
+  }
+
+  /* `solid` is the dot as it is. `pulse` sends a ring out from it, for what is live. */
+  :where(.in-badge[data-dot="solid"])::before {
+    box-shadow: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :where(.in-badge[data-dot="pulse"])::before {
+      animation: in-badge-pulse calc(var(--in-duration) * 12) var(--in-ease) infinite;
+    }
+  }
+
+  @keyframes in-badge-pulse {
+    0% {
+      box-shadow: 0 0 0 0
+        color-mix(in oklab, var(--in-badge-tone, var(--in-badge-tint)) 55%, transparent);
+    }
+
+    70%,
+    100% {
+      box-shadow: 0 0 0 calc(var(--in-icon) * 0.4) transparent;
+    }
+  }
+
+  /* An icon in a badge is as tall as its letters. */
+  :where(.in-badge > svg) {
+    flex: none;
+    inline-size: 1em;
+    block-size: 1em;
+  }
+
+  /* Forced colours repaint a background, and the dot is one. */
+  @media (forced-colors: active) {
+    :where(.in-badge[data-dot])::before {
+      background-color: CanvasText;
+      forced-color-adjust: none;
+    }
+  }
+}
+
+@layer inert.context {
+  :where(.in-badge > .in-icon) {
+    inline-size: 1em;
+    block-size: 1em;
   }
 }

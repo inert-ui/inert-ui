@@ -8,8 +8,10 @@ import {
   Avatar,
   Card,
   Empty,
+  Icon,
   Item,
   Kbd,
+  Meter,
   Pagination,
   Progress,
   Skeleton,
@@ -1313,16 +1315,79 @@ test("the display components print the fixture's markup", () => {
     <Progress value={40} max={100} aria-label="Uploading" id="progress" />,
     <Skeleton id="skeleton" />,
     <Pagination id="pages">
-      <a href="?page=1">Previous</a>
+      <a href="?page=1" rel="prev" id="pages-prev">
+        Previous
+      </a>
       <a href="?page=1">1</a>
       <a href="?page=2" aria-current="page">
         2
       </a>
       <a href="?page=3">3</a>
       <span>…</span>
-      <a href="?page=3">Next</a>
+      <a href="?page=12">12</a>
+      <a href="?page=3" rel="next" id="pages-next">
+        Next
+      </a>
+    </Pagination>,
+    // An icon of the consumer's own, written inside, after the title the Alert prints.
+    <Alert inVariant="success" id="alert-icon" inTitle="Campaign sent">
+      <Icon inName="send" />
+      <p>1,204 subscribers will get it soon.</p>
+    </Alert>,
+    <Badge id="badge">Draft</Badge>,
+    <Badge inVariant="success" inDot="solid" id="badge-dot-success">
+      Active
+    </Badge>,
+    <Badge inVariant="accent" inDot="pulse" id="badge-pulse">
+      Live
+    </Badge>,
+    <Badge inVariant="success" inSize="lg" inDot="solid" id="badge-lg">
+      Large
+    </Badge>,
+    // With `inLabel` a Meter and a Progress are printed in a label, after its words.
+    <Meter
+      inLabel={
+        <>
+          Disk space<span>40 of 100 GB</span>
+        </>
+      }
+      min={0}
+      max={100}
+      low={60}
+      high={85}
+      optimum={10}
+      value={40}
+      id="meter-labelled"
+    />,
+    <Progress inLabel="Cover image" value={70} max={100} id="progress-labelled" />,
+    <Pagination inSize="sm" aria-label="Results" id="pages-small">
+      <a rel="prev" aria-label="Previous page" id="small-prev" />
+      <a href="?page=1" aria-current="page">
+        1
+      </a>
+      <a href="?page=2">2</a>
+      <a href="?page=3">3</a>
+      <a href="?page=2" rel="next" aria-label="Next page" id="small-next" />
     </Pagination>,
   ]) {
     expect(html).toContain(render(element));
   }
+  // Without the prop, the bar alone.
+  expect(render(<Meter value={1} aria-label="Seats" />)).toBe(
+    normalise('<meter class="in-meter" value="1" aria-label="Seats"></meter>'),
+  );
+});
+
+test("Button takes the two new sizes, and an Icon inside", () => {
+  const html = fixture("button");
+  expect(html).toContain(render(<Button inSize="xs">Extra small</Button>));
+  expect(html).toContain(render(<Button inSize="xl">Extra large</Button>));
+  expect(html).toContain(
+    render(
+      <Button inVariant="primary" id="with-icon">
+        <Icon inName="add" />
+        New campaign
+      </Button>,
+    ),
+  );
 });

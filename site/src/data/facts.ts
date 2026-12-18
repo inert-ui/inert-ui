@@ -21,5 +21,4 @@ export const facts: [string, string | Mark[]][] = [
   ],
   ["CSS variables", String(variables)],
   ["Tested in", "Chromium, WebKit, Firefox"],
-  ["Licence", "MIT"],
 ];

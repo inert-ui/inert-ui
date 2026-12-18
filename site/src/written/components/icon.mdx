@@ -1,0 +1,79 @@
+An icon, in the colour of the text around it. `Icon` draws one of the 60 icons the library ships, by name. For an icon from any other set, write its `<svg>` with `class="in-icon"` and it takes the same box.
+
+A shipped icon is a `<span>` painted through an SVG that is in the stylesheet. There is no icon font, no request for each icon and no script, and the icons are cached with the stylesheet.
+
+The icons are [Material Symbols](https://fonts.google.com/icons) by Google, in the Outlined style, under the Apache License 2.0.
+
+## Basic example
+
+```example Icon
+<Icon inName="search" />
+```
+
+## Examples
+
+### The stylesheet
+
+The icons are in a stylesheet of their own, `inert-ui/css/icon.css`, which is 8 kB compressed. It is not part of the main stylesheet, so a page that draws no named icon does not carry them.
+
+A framework component imports it for you. In plain HTML, link it beside the library:
+
+```html
+<link rel="stylesheet" href="https://unpkg.com/inert-ui" />
+<link rel="stylesheet" href="https://unpkg.com/inert-ui/dist/css/icon.css" />
+```
+
+### Names
+
+`inName` is the name Material Symbols gives the icon, so an icon can be looked up on Google's page. The 60 that are shipped:
+
+`account_balance_wallet`, `add`, `arrow_back`, `arrow_downward`, `arrow_forward`, `arrow_upward`, `bar_chart`, `bookmark`, `calendar_today`, `chat`, `check`, `check_circle`, `chevron_left`, `chevron_right`, `close`, `content_copy`, `dark_mode`, `dashboard`, `database`, `delete`, `description`, `download`, `edit`, `error`, `explore`, `favorite`, `filter_list`, `folder`, `group`, `help`, `home`, `image`, `inbox`, `info`, `keyboard_arrow_down`, `keyboard_arrow_up`, `light_mode`, `link`, `lock`, `logout`, `mail`, `menu`, `more_horiz`, `more_vert`, `notifications`, `open_in_new`, `person`, `refresh`, `remove`, `schedule`, `search`, `send`, `settings`, `share`, `star`, `swap_horiz`, `upload`, `visibility`, `visibility_off`, `warning`.
+
+The name is typed: one the set does not have is a type error.
+
+### An SVG of your own
+
+Any `<svg>` works wherever a component takes an icon. With `class="in-icon"` it gets the same box as a shipped icon, alone on a line or in text. Its own `fill` and `stroke` are left as they are.
+
+```tsx
+<svg className="in-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+  <circle cx="12" cy="12" r="9" />
+  <path d="M12 7v5l3 2" />
+</svg>
+```
+
+### Sizes
+
+`inSize` is `sm`, `lg` or `xl`. The default is `--in-icon`, the size of every mark in the library, 16px unless it is set. `--in-icon-size` sets the size of one icon.
+
+```tsx
+<Icon inName="star" inSize="sm" />
+<Icon inName="star" />
+<Icon inName="star" inSize="lg" />
+<Icon inName="star" inSize="xl" />
+```
+
+### Colour
+
+An icon takes the colour of the text it is in. Set `color` on it, or on what holds it.
+
+```tsx
+<span style={{ color: "var(--in-success)" }}>
+  <Icon inName="check_circle" /> Sent
+</span>
+```
+
+### In a component
+
+A component with a place for an icon sizes and colours what you write there: [Button](/docs/components/button/), [Badge](/docs/components/badge/), [Alert](/docs/components/alert/), [Toast](/docs/components/toast/), [Empty](/docs/components/empty/), [Item](/docs/components/item/), [Navbar](/docs/components/navbar/), [Sidebar](/docs/components/sidebar/) and [BottomNav](/docs/components/bottom-nav/). Each takes an Icon, an `<svg>` or an `<img>`.
+
+### What to know
+
+- A shipped icon is drawn as a background seen through a mask. A browser does not print backgrounds unless asked to, so a shipped icon is not printed. An `<svg>` is.
+- To add an icon to the set you ship, draw it with an `<svg>` of your own. The shipped set is kept small.
+
+## Accessibility
+
+- An Icon is hidden from a screen reader (`aria-hidden="true"`). Name what it is in: write words beside it, or give the button or the link an `aria-label`.
+- Give an `<svg>` of your own `aria-hidden="true"` in the same way.
+- In forced colours a shipped icon is drawn in the system's text colour.

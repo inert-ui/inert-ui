@@ -35,6 +35,26 @@ A `<details>` inside the Sidebar is drawn as a group with a chevron. The browser
 
 A list inside a list is set in, with a line down its side.
 
+### Icons and counts
+
+Write an icon before the words of a link, or of a group's `<summary>`: an [Icon](/docs/components/icon/), an `<svg>` or an `<img>`. Each is set to one size, whatever its file says. Under a summary that has an icon, a link with none starts where the summary's words do.
+
+A [Badge](/docs/components/badge/) after the words goes to the end of the row.
+
+```tsx
+<SidebarGroup inLabel="Audience">
+  <a href="/subscribers" aria-current="page">
+    <Icon inName="group" />
+    Subscribers
+    <Badge>1,204</Badge>
+  </a>
+  <a href="/segments">
+    <Icon inName="filter_list" />
+    Segments
+  </a>
+</SidebarGroup>
+```
+
 ### Beside the page
 
 The Sidebar is only the bar. To put it beside the page, lay the two out yourself:

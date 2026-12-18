@@ -14,8 +14,8 @@ export default component({
     '`<select class="in-select">`. With `inMultiple`: `<div class="in-multiselect">` holding a button, a `<fieldset popover>` and the count',
   variants: {
     inSize: {
-      values: ["sm", "lg"],
-      doc: "The height: `sm` or `lg`. Defaults to the height shared by Button, Input and Select.",
+      values: ["xs", "sm", "lg", "xl"],
+      doc: "The height: `xs`, `sm`, `lg` or `xl`. Defaults to the height shared by Button, Input and Select.",
     },
   },
   callbacks: {

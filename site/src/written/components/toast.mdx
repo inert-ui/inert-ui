@@ -38,6 +38,17 @@ The server decides. After a form is sent, print the page with the toast in it.
 </Toaster>
 ```
 
+### An icon of your own
+
+Write an [Icon](/docs/components/icon/), an `<svg>` or an `<img>` straight inside the Toast. It takes the place of the mark, in the tone's colour, or in muted text where the toast has no tone.
+
+```tsx
+<Toast inVariant="success" inTitle="Campaign sent">
+  <Icon inName="send" />
+  <p>1,204 subscribers will get it soon.</p>
+</Toast>
+```
+
 ### A toast that leaves by itself
 
 `inDismiss="auto"` fades the toast out after six seconds. The clock stops while the toast is hovered or holds focus. `--in-toast-life` sets the time. Use it for a message that is also shown somewhere else, because a reader may miss it.

@@ -24,14 +24,42 @@
     background-color: color-mix(in oklab, var(--in-surface), var(--in-fg) var(--in-hover-mix));
   }
 
-  /* A pressed button gives a little. It comes back in the slow time, as every state leaves. */
+  /*
+    A pressed button gives a little, and its corners tighten. Both are
+    movement, so it comes back on the spring, in the slow time.
+  */
   :where(.in-button:active:not(:disabled, [aria-disabled="true"])) {
+    border-radius: calc(
+      var(--in-button-radius, var(--in-radius)) *
+        (1 - var(--in-press-shape, 0.35) * var(--in-motion, 1))
+    );
     background-color: color-mix(
       in oklab,
       var(--in-surface),
       var(--in-fg) calc(var(--in-hover-mix) * 2)
     );
     scale: calc(1 - var(--in-press, 0.03) * var(--in-motion, 1));
+  }
+
+  /* An icon in a button is the size of every other icon, and takes the button's colour. */
+  :where(.in-button > svg) {
+    flex: none;
+    inline-size: var(--in-icon);
+    block-size: var(--in-icon);
+  }
+
+  /* The smallest and the largest size: the gap and the icon follow the text. */
+  :where(.in-button[data-size="xs"]) {
+    gap: var(--in-space);
+  }
+
+  :where(.in-button[data-size="xl"]) {
+    gap: calc(var(--in-space) * 2.5);
+  }
+
+  :where(.in-button[data-size="xl"] > svg) {
+    inline-size: calc(var(--in-icon) * 1.25);
+    block-size: calc(var(--in-icon) * 1.25);
   }
 
   /* primary */
@@ -151,6 +179,7 @@
     text-decoration-thickness: var(--in-border-width);
     text-underline-offset: var(--in-space);
     transition-property: color, text-underline-offset, scale;
+    transition-timing-function: var(--in-ease), var(--in-ease), var(--in-ease-spring);
   }
 
   :where(.in-button[data-variant="link"]:hover:not(:disabled, [aria-disabled="true"])) {
@@ -167,5 +196,13 @@
     :where(.in-button) {
       border-color: ButtonText;
     }
+  }
+}
+
+/* An Icon in a button follows the largest size, as an SVG of your own does. */
+@layer inert.context {
+  :where(.in-button[data-size="xl"] > .in-icon) {
+    inline-size: calc(var(--in-icon) * 1.25);
+    block-size: calc(var(--in-icon) * 1.25);
   }
 }

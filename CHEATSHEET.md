@@ -29,14 +29,15 @@ Plain HTML: `<link rel="stylesheet" href="inert-ui.css">` and the markup under "
 
 | Component | Prints | Props of its own | What it is |
 |---|---|---|---|
-| `Button` | `<button class="in-button" type="button">` | `inVariant`: `"primary"`, `"secondary"`, `"outline"`, `"danger"`, `"ghost"`, `"link"` → `data-variant`<br>`inSize`: `"sm"`, `"lg"` → `data-size` | A button. Everything a `<button>` takes, it takes. It does not submit a form unless you give it `type="submit"`; inside a Dialog's closing form it gets that by itself. |
-| `Badge` | `<span class="in-badge">` | none of its own | A small label, such as a status or a count. |
-| `Input` | `<input class="in-input">` | `inSize`: `"sm"`, `"lg"` → `data-size`<br>`onInValueChange`: called with the new value, a string | A one-line text input, the same height as a Button and a Select. |
+| `Button` | `<button class="in-button" type="button">` | `inVariant`: `"primary"`, `"secondary"`, `"outline"`, `"danger"`, `"ghost"`, `"link"` → `data-variant`<br>`inSize`: `"xs"`, `"sm"`, `"lg"`, `"xl"` → `data-size` | A button. Everything a `<button>` takes, it takes. It does not submit a form unless you give it `type="submit"`; inside a Dialog's closing form it gets that by itself. |
+| `Badge` | `<span class="in-badge">` | `inVariant`: `"accent"`, `"info"`, `"success"`, `"warning"`, `"danger"` → `data-variant`<br>`inSize`: `"sm"`, `"lg"` → `data-size`<br>`inDot`: `"solid"`, `"pulse"` → `data-dot` | A small label, such as a status or a count. A variant gives it a tone, and `inDot` draws a circle before the words. |
+| `Icon` | `<span class="in-icon" aria-hidden="true">` | `inName`: `"account_balance_wallet"`, `"add"`, `"arrow_back"`, `"arrow_downward"`, `"arrow_forward"`, `"arrow_upward"`, `"bar_chart"`, `"bookmark"`, `"calendar_today"`, `"chat"`, `"check"`, `"check_circle"`, `"chevron_left"`, `"chevron_right"`, `"close"`, `"content_copy"`, `"dark_mode"`, `"dashboard"`, `"database"`, `"delete"`, `"description"`, `"download"`, `"edit"`, `"error"`, `"explore"`, `"favorite"`, `"filter_list"`, `"folder"`, `"group"`, `"help"`, `"home"`, `"image"`, `"inbox"`, `"info"`, `"keyboard_arrow_down"`, `"keyboard_arrow_up"`, `"light_mode"`, `"link"`, `"lock"`, `"logout"`, `"mail"`, `"menu"`, `"more_horiz"`, `"more_vert"`, `"notifications"`, `"open_in_new"`, `"person"`, `"refresh"`, `"remove"`, `"schedule"`, `"search"`, `"send"`, `"settings"`, `"share"`, `"star"`, `"swap_horiz"`, `"upload"`, `"visibility"`, `"visibility_off"`, `"warning"` → `data-name`<br>`inSize`: `"sm"`, `"lg"`, `"xl"` → `data-size` | One of the icons the library ships, in the colour of the text around it. It is a `<span>` painted through an SVG held in the stylesheet, so it needs no font, no request and no script. It is hidden from screen readers: name the button or the link it is in. For an icon of your own, write the `<svg>` with `class="in-icon"` and it takes the same box. |
+| `Input` | `<input class="in-input">` | `inSize`: `"xs"`, `"sm"`, `"lg"`, `"xl"` → `data-size`<br>`onInValueChange`: called with the new value, a string | A one-line text input, the same height as a Button and a Select. |
 | `Textarea` | `<textarea class="in-input">` | `onInValueChange`: called with the new value, a string | A multi-line text input. Grows with its content where the browser allows. |
-| `Select` | `<select class="in-select">`. With `inMultiple`: `<div class="in-multiselect">` holding a button, a `<fieldset popover>` and the count | `inSize`: `"sm"`, `"lg"` → `data-size`<br>`onInValueChange`: called with the new value, a string<br>`inMultiple`: whether several options can be chosen. The form gets one value for each ticked option, under the same `name`.<br>`inLabel`: the text on the closed multi-select, followed by a count of the ticked options. Required with `inMultiple`.<br>`inOptions`: the options, in place of children. Each is a string, used as both value and text, or `{ value, content }`; any other key, such as `disabled`, is an attribute of the `<option>`. | A select whose picker and options are styled where the browser allows, and native elsewhere. Its options are `Option`s and may hold markup. With `inMultiple` it takes several values: HTML has no dropdown for that, so it is composed from a button, a popover and a checkbox for each option. |
+| `Select` | `<select class="in-select">`. With `inMultiple`: `<div class="in-multiselect">` holding a button, a `<fieldset popover>` and the count | `inSize`: `"xs"`, `"sm"`, `"lg"`, `"xl"` → `data-size`<br>`onInValueChange`: called with the new value, a string<br>`inMultiple`: whether several options can be chosen. The form gets one value for each ticked option, under the same `name`.<br>`inLabel`: the text on the closed multi-select, followed by a count of the ticked options. Required with `inMultiple`.<br>`inOptions`: the options, in place of children. Each is a string, used as both value and text, or `{ value, content }`; any other key, such as `disabled`, is an attribute of the `<option>`. | A select whose picker and options are styled where the browser allows, and native elsewhere. Its options are `Option`s and may hold markup. With `inMultiple` it takes several values: HTML has no dropdown for that, so it is composed from a button, a popover and a checkbox for each option. |
 | `Option` | `<option>`. In a Select with `inMultiple`: `<label class="in-choice">` holding `<input class="in-checkbox" type="checkbox">` | none of its own | One option of a Select. Takes what `<option>` takes: `value`, `disabled`, `selected`, and content that may hold markup. Written the same whether the Select takes one value or several. |
 | `Slider` | `<input class="in-slider" type="range">` | `onInValueChange`: called with the new value, a string | A number picked from a range by dragging the thumb or with the arrow keys. A range input: `min`, `max`, `step` and `value` are its own, and the track before the thumb is filled. |
-| `DatePicker` | `<input class="in-input in-date-picker" type="date">` | `inSize`: `"sm"`, `"lg"` → `data-size`<br>`onInValueChange`: called with the new value, a string | A date input, the same height as an Input. The calendar that opens is the browser's own, so it works with a keyboard, a screen reader and on a phone, and cannot be styled. The value is `YYYY-MM-DD`; `min` and `max` limit it. |
+| `DatePicker` | `<input class="in-input in-date-picker" type="date">` | `inSize`: `"xs"`, `"sm"`, `"lg"`, `"xl"` → `data-size`<br>`onInValueChange`: called with the new value, a string | A date input, the same height as an Input. The calendar that opens is the browser's own, so it works with a keyboard, a screen reader and on a phone, and cannot be styled. The value is `YYYY-MM-DD`; `min` and `max` limit it. |
 | `Field` | `<div class="in-field">` | `inLabel`: content → `<label class="in-label">`<br>`inHint`: content → `<p class="in-hint">`<br>`inInvalid`: content → `<p class="in-error">`<br>`inError`: content → `<p class="in-error">` | A label, a hint and error messages around one control. Give it the control as its child; it writes the ids that tie them together. |
 | `Checkbox` | `<input class="in-checkbox" type="checkbox">` | `inLabel`: text → the control inside `<label class="in-choice">`<br>`onInCheckedChange`: called with true or false | A checkbox. Put it in a Choice with its text. |
 | `Radio` | `<input class="in-radio" type="radio">` | `inLabel`: text → the control inside `<label class="in-choice">` | One option of several. Radios that share a `name` form a group; put them in a Fieldset. |
@@ -69,12 +70,12 @@ Plain HTML: `<link rel="stylesheet" href="inert-ui.css">` and the markup under "
 | `Item` | `<div class="in-item">` | `inTitle`: content → `<strong>`<br>`inDescription`: content → `<span>` | One row of a list: a title and a line under it at the start, and whatever you write inside, such as a Button, at the end. Several in a row are divided by a line. |
 | `Avatar` | `<span class="in-avatar">` | `inSize`: `"sm"`, `"lg"` → `data-size` | A person, as a round picture or their initials. Put an `<img>` inside, or two letters. |
 | `Kbd` | `<kbd class="in-kbd">` | none of its own | A key to press, such as Esc or Ctrl. |
-| `Progress` | `<progress class="in-progress">` | none of its own | How far along something is. The native progress bar: `value` and `max` are its own, and without `value` it shows that work is going on. Name it with `aria-label`. |
-| `Meter` | `<meter class="in-meter">` | none of its own | A known amount within a known range, such as storage used. The native meter: `value`, `min`, `max`, `low`, `high` and `optimum` are its own, and from them the browser works out whether the amount is good, fair or poor, and the bar takes that colour. Name it with `aria-label`. For progress through a task, use Progress. |
+| `Progress` | `<progress class="in-progress">` | `inLabel`: text → the control inside `<label class="in-progress-label">`, after the text | How far along something is. The native progress bar: `value` and `max` are its own, and without `value` it shows that work is going on. Name it with `inLabel`, or with `aria-label` where no words are shown. |
+| `Meter` | `<meter class="in-meter">` | `inLabel`: text → the control inside `<label class="in-meter-label">`, after the text | A known amount within a known range, such as storage used. The native meter: `value`, `min`, `max`, `low`, `high` and `optimum` are its own, and from them the browser works out whether the amount is good, fair or poor, and the bar takes that colour. Name it with `inLabel`, or with `aria-label` where no words are shown. For progress through a task, use Progress. |
 | `ScrollArea` | `<div class="in-scroll-area">` | none of its own | A box that scrolls what is too long for it, with a thin scrollbar. Where the browser can tie an animation to scrolling, its top and bottom edges fade while there is more past them. Give it a height. Where it holds nothing that takes focus, give it `tabindex="0"`, `role="region"` and an `aria-label`, so the keyboard can scroll it. |
 | `Skeleton` | `<div class="in-skeleton" aria-hidden="true">` | none of its own | A grey shape that stands where content is still to come. Size it with your own CSS. It is hidden from screen readers. |
 | `Spinner` | `<span class="in-spinner" role="status" aria-label="Loading">` | none of its own | A ring that turns while something loads. Screen readers hear "Loading"; change it with `aria-label`. |
-| `Pagination` | `<nav class="in-pagination" aria-label="Pagination">` | none of its own | Links from page to page. Write an `<a>` for each page and mark the one you are on with `aria-current="page"`; a `<span>` stands for pages left out. |
+| `Pagination` | `<nav class="in-pagination" aria-label="Pagination">` | `inSize`: `"sm"`, `"lg"` → `data-size` | Links from page to page. Write an `<a>` for each page and mark the one you are on with `aria-current="page"`; a `<span>` stands for pages left out. Give the first and last link `rel="prev"` and `rel="next"` and each draws its arrow; without `href` one of them is dimmed and keeps its place. |
 | `Tabs` | `<div class="in-tabs">` | `onInValueChange`: called with the new value, a string | Panels shown one at a time, picked from a row of tabs. Write a Tab, then its TabPanel, then the next Tab. The tabs are radios that share a `name`: arrow keys move between them and a form sends the one that is open. Announced as radio buttons, not as a tab list. |
 | `Tab` | `<input class="in-tabs-radio" type="radio">` | `inLabel`: text → the control inside `<label class="in-tabs-tab">` | One tab of a Tabs: a radio, drawn as a tab. Give every Tab in a Tabs the same `name`, and `defaultChecked` to the one that starts open. The TabPanel written after it is its panel. |
 | `TabPanel` | `<div class="in-tabs-panel">` | none of its own | What a Tab shows. Written straight after its Tab. |
@@ -105,11 +106,13 @@ Plain HTML: `<link rel="stylesheet" href="inert-ui.css">` and the markup under "
 | `Chat` | `<div class="in-chat">` | none of its own | A conversation: ChatBubbles one under another. Where new messages arrive while someone reads, give it `role="log"`, so a screen reader says them. |
 | `ChatBubble` | `<div class="in-chat-bubble">` | `inSide`: `"end"` → `data-side`<br>`inVariant`: `"typing"` → `data-variant`<br>`inAuthor`: content → `<strong>`<br>`inTime`: content → `<span>` | One message of a Chat, as wide as what it says. The other person's is at the start of the line; `inSide="end"` is your own. |
 | `SkipLink` | `<a class="in-skip-link">` | none of its own | The first link on a page, for someone using a keyboard: it jumps past the navigation to the content. It is off the top of the screen until it has focus. Point its `href` at the `id` of the main content. |
-| `Navbar` | `<header class="in-navbar">` | `inPosition`: `"sticky"` → `data-position` | The bar across the top of a page. Write the name of the site as a link, then the links in a `<nav>`, then whatever goes at the end. Mark the page you are on with `aria-current="page"`. It is always one row: links that do not fit scroll sideways. |
-| `Sidebar` | `<nav class="in-sidebar">` | `inPosition`: `"sticky"` → `data-position` | The pages of an app, down its side: a `<nav>` of links. Group them with SidebarGroup, or with a `<details>` for a group that opens. Mark the page you are on with `aria-current="page"`, and name the Sidebar with `aria-label`. On a phone, put it in a Drawer. |
+| `Navbar` | `<header class="in-navbar">` | `inVariant`: `"docked"` → `data-variant`<br>`inPosition`: `"sticky"` → `data-position` | The bar across the top of a page, floating with room around it. Write the title as a link, then the links, then a search and whatever goes at the end. For links that fold away behind a menu button on a narrow bar, write them in a NavbarMenu; a plain `<nav>` keeps them in the bar, where they scroll sideways. Mark the page you are on with `aria-current="page"`. |
+| `NavbarMenu` | `<nav class="in-navbar-menu" popover>` | `inTrigger`: an element; wired for you | The links of a Navbar that fold away. While the bar is wide they are in the bar. On a narrow bar they are a panel under it, opened by the button given as `inTrigger`, and closed by Esc or a click outside. It is a `<nav>` that is a popover, so the browser does the opening. Name it with `aria-label`. |
+| `NavbarToggle` | `<button class="in-navbar-toggle" type="button" aria-label="Menu">` | none of its own | The menu button of a Navbar: three lines that fold into a cross while the menu is open. Hand it to a NavbarMenu as `inTrigger`. Screen readers hear "Menu"; change it with `aria-label`. |
+| `Sidebar` | `<nav class="in-sidebar">` | `inPosition`: `"sticky"` → `data-position` | The pages of an app, down its side: a `<nav>` of links. Group them with SidebarGroup, or with a `<details>` for a group that opens. A link may start with an icon, an `<svg>`, an `<img>` or an Icon, and end with a Badge. Mark the page you are on with `aria-current="page"`, and name the Sidebar with `aria-label`. On a phone, put it in a Drawer. |
 | `SidebarGroup` | `<div class="in-sidebar-group">` | `inLabel`: content → `<strong>` | Links of a Sidebar that belong together, under a label. |
 | `Tree` | `<ul class="in-tree">` | none of its own | Things inside things, such as folders and files: a list of lists. Write a `<li>` for each; a branch is a `<details>` with its `<summary>` and a `<ul>` inside, and a leaf is a link, a button or a `<span>`. A branch opens with a click or Enter. It is announced as a list, not as a tree, because that role promises arrow keys. |
-| `BottomNav` | `<nav class="in-bottom-nav">` | none of its own | The few places of an app, along the bottom of a phone's screen. A `<nav>` of two to five links, each an icon over a word. Mark the one you are in with `aria-current="page"`. Put it last in the page: it sticks to the bottom and covers nothing. |
+| `BottomNav` | `<nav class="in-bottom-nav">` | `inVariant`: `"docked"` → `data-variant` | The few places of an app, in a bar that floats over the bottom of the screen. A `<nav>` of two to five links, each an icon over a word: write an `<svg>`, an `<img>` or an Icon in the link, before the word. A `<button>` among them is for what is not a page. A Badge in a link is a count on its icon. Mark the place you are in with `aria-current="page"`. Put it last in the page: it sticks to the bottom and covers nothing. |
 | `FileInput` | `<input class="in-input in-file-input" type="file">` | `inVariant`: `"dropzone"` → `data-variant` | The native file input, with the box of an Input and a small button inside it. Choosing a file, dropping one on it and the keyboard are the browser's own; `accept` and `multiple` are its own attributes. |
 | `NumberField` | `<div class="in-number-field">` | `inDecrease`: content → `<button class="in-number-field-step">`<br>`inIncrease`: content → `<button class="in-number-field-step">` | A number input with a button to either side that steps it down and up. Give it an `<Input type="number">` as its child, and the two names. The buttons are commands, answered by `inert-ui/commands`: where scripting is off they are not shown, and the input keeps the arrows the browser draws. |
 | `OtpField` | `<input class="in-otp-field" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="6">` | `onInValueChange`: called with the new value, a string | A code of a few digits, each drawn in its own cell. It is one input, so pasting, the code a phone offers from a text message and a screen reader work as in any field. `maxlength` is how many cells there are, `4` to `8`. |
@@ -291,6 +294,13 @@ No framework: one stylesheet, then markup. Each block works as pasted. Ids are y
   <strong class="in-alert-title">Payment failed</strong>
   <p>Your card was declined. Try another one.</p>
 </div>
+
+<!-- An icon of your own takes the place of the mark: an Icon, an <svg> or an <img>, straight inside. -->
+<div class="in-alert" data-variant="success">
+  <span class="in-icon" data-name="send" aria-hidden="true"></span>
+  <strong class="in-alert-title">Campaign sent</strong>
+  <p>1,204 subscribers will get it soon.</p>
+</div>
 ```
 
 ### Ambient
@@ -325,19 +335,34 @@ No framework: one stylesheet, then markup. Each block works as pasted. Ids are y
 ### Badge
 
 ```html
-<span class="in-badge">Active</span>
+<span class="in-badge">Draft</span>
+
+<!-- data-variant: accent, info, success, warning or danger. -->
+<span class="in-badge" data-variant="success">Active</span>
+<span class="in-badge" data-variant="danger">Failed</span>
+
+<!-- data-dot: solid draws a circle before the words, pulse sends a ring out from it. -->
+<span class="in-badge" data-variant="success" data-dot="solid">Active</span>
+<span class="in-badge" data-variant="accent" data-dot="pulse">Live</span>
+
+<!-- data-size: sm or lg. -->
+<span class="in-badge" data-size="sm">Small</span>
+<span class="in-badge" data-size="lg">Large</span>
 ```
 
 ### Bottom Nav
 
 ```html
-<!-- Last in the page. Each link may hold an icon over its word. -->
+<!-- Last in the page. Each link holds an icon, an Icon or an <svg> of your own, and a word. -->
 <nav class="in-bottom-nav" aria-label="App">
-  <a href="/" aria-current="page">Home</a>
-  <a href="/search">Search</a>
-  <a href="/inbox">Inbox</a>
-  <a href="/profile">Profile</a>
+  <a href="/" aria-current="page"><span class="in-icon" data-name="dashboard" aria-hidden="true"></span>Dashboard</a>
+  <a href="/discover"><span class="in-icon" data-name="explore" aria-hidden="true"></span>Discover</a>
+  <!-- A Badge in a link is a count on its icon. -->
+  <a href="/inbox"><span class="in-icon" data-name="inbox" aria-hidden="true"></span>Inbox<span class="in-badge">3</span></a>
+  <a href="/profile"><span class="in-icon" data-name="person" aria-hidden="true"></span>Profile</a>
 </nav>
+
+<!-- data-variant="docked" lays it against the bottom edge, from side to side. -->
 ```
 
 ### Breadcrumb
@@ -373,8 +398,16 @@ No framework: one stylesheet, then markup. Each block works as pasted. Ids are y
 <button class="in-button" type="button" data-variant="ghost">Ghost</button>
 <button class="in-button" type="button" data-variant="link">Link</button>
 
+<!-- data-size: xs, sm, lg or xl. -->
+<button class="in-button" type="button" data-size="xs">Extra small</button>
 <button class="in-button" type="button" data-size="sm">Small</button>
 <button class="in-button" type="button" data-size="lg">Large</button>
+<button class="in-button" type="button" data-size="xl">Extra large</button>
+
+<!-- An icon before the words: an Icon, or an SVG of your own. -->
+<button class="in-button" type="button" data-variant="primary">
+  <span class="in-icon" data-name="add" aria-hidden="true"></span>New campaign
+</button>
 
 <a class="in-button" href="/docs" data-variant="primary">A link with the same box</a>
 ```
@@ -599,6 +632,8 @@ No framework: one stylesheet, then markup. Each block works as pasted. Ids are y
 
 ```html
 <div class="in-empty">
+  <!-- An icon over the title, if wanted: an Icon, an <svg> or an <img>, straight inside. -->
+  <span class="in-icon" data-name="group" aria-hidden="true"></span>
   <div class="in-empty-header">
     <h3>No subscribers yet</h3>
     <p>Add the first one, or import a list you already have.</p>
@@ -673,6 +708,23 @@ No framework: one stylesheet, then markup. Each block works as pasted. Ids are y
 </span>
 ```
 
+### Icon
+
+```html
+<!-- One of the shipped icons, by its Material Symbols name. It takes the colour of the text. -->
+<!-- The icons are a stylesheet of their own: link inert-ui/dist/css/icon.css beside the library. -->
+<span class="in-icon" data-name="search" aria-hidden="true"></span>
+
+<!-- data-size: sm, lg or xl. -->
+<span class="in-icon" data-name="favorite" data-size="lg" aria-hidden="true"></span>
+
+<!-- An SVG of your own, from any set, in the same box. -->
+<svg class="in-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+  <circle cx="12" cy="12" r="9"></circle>
+  <path d="M12 7v5l3 2"></path>
+</svg>
+```
+
 ### Input Group
 
 ```html
@@ -735,6 +787,11 @@ No framework: one stylesheet, then markup. Each block works as pasted. Ids are y
 ```html
 <!-- Below `low` is good here, because `optimum` is: the bar is green. Past `high` it turns red. -->
 <meter class="in-meter" min="0" max="100" low="25" high="75" optimum="10" value="40" aria-label="Storage used"></meter>
+
+<!-- With its words over it, in a label that names it. A <span> goes to the end of the line. -->
+<label class="in-meter-label">Storage used<span>40 of 100 GB</span>
+  <meter class="in-meter" min="0" max="100" low="60" high="85" optimum="10" value="40"></meter>
+</label>
 ```
 
 ### Multi Select
@@ -755,16 +812,24 @@ No framework: one stylesheet, then markup. Each block works as pasted. Ids are y
 ### Navbar
 
 ```html
-<!-- data-position="sticky" keeps it at the top while the page scrolls. -->
+<!-- data-position="sticky" keeps it at the top while the page scrolls. data-variant="docked" lays it against the top edge. -->
 <header class="in-navbar">
   <a href="/">Acme</a>
-  <nav aria-label="Main">
+  <!-- The links fold away behind this button where the bar is narrow. -->
+  <button class="in-navbar-toggle" type="button" aria-label="Menu" commandfor="main-menu" command="toggle-popover"></button>
+  <nav class="in-navbar-menu" popover id="main-menu" aria-label="Main">
     <a href="/" aria-current="page">Overview</a>
     <a href="/subscribers">Subscribers</a>
     <a href="/campaigns">Campaigns</a>
   </nav>
+  <search>
+    <span class="in-icon" data-name="search" aria-hidden="true"></span>
+    <input class="in-input" type="search" name="q" placeholder="Search" aria-label="Search">
+  </search>
   <button class="in-button" type="button" data-size="sm">Sign out</button>
 </header>
+
+<!-- Links in a plain <nav> stay in the bar at any width, and scroll sideways. -->
 ```
 
 ### Number Field
@@ -788,14 +853,18 @@ No framework: one stylesheet, then markup. Each block works as pasted. Ids are y
 ### Pagination
 
 ```html
+<!-- rel="prev" and rel="next" draw their arrows. Without href, one of them is dimmed and keeps its place. -->
 <nav class="in-pagination" aria-label="Pagination">
-  <a href="?page=1">Previous</a>
+  <a href="?page=1" rel="prev">Previous</a>
   <a href="?page=1">1</a>
   <a href="?page=2" aria-current="page">2</a>
   <a href="?page=3">3</a>
   <span>…</span>
-  <a href="?page=3">Next</a>
+  <a href="?page=12">12</a>
+  <a href="?page=3" rel="next">Next</a>
 </nav>
+
+<!-- data-size: sm or lg. -->
 ```
 
 ### Popover
@@ -816,6 +885,11 @@ No framework: one stylesheet, then markup. Each block works as pasted. Ids are y
 
 <!-- Without a value: work is going on, and how much is left is not known. -->
 <progress class="in-progress" aria-label="Loading"></progress>
+
+<!-- With its words over it, in a label that names it. -->
+<label class="in-progress-label">Uploading cover.png
+  <progress class="in-progress" value="70" max="100"></progress>
+</label>
 ```
 
 ### Prose
@@ -892,12 +966,13 @@ No framework: one stylesheet, then markup. Each block works as pasted. Ids are y
 <nav class="in-sidebar" aria-label="Workspace">
   <div class="in-sidebar-group">
     <strong class="in-sidebar-label">Audience</strong>
-    <a href="/subscribers" aria-current="page">Subscribers</a>
-    <a href="/segments">Segments</a>
+    <!-- A link may start with an icon, an Icon or an <svg> of your own, and end with a Badge. -->
+    <a href="/subscribers" aria-current="page"><span class="in-icon" data-name="group" aria-hidden="true"></span>Subscribers<span class="in-badge">1,204</span></a>
+    <a href="/segments"><span class="in-icon" data-name="filter_list" aria-hidden="true"></span>Segments</a>
   </div>
   <!-- A group that opens and closes. -->
   <details open>
-    <summary>Settings</summary>
+    <summary><span class="in-icon" data-name="settings" aria-hidden="true"></span>Settings</summary>
     <ul>
       <li><a href="/team">Team</a></li>
       <li><a href="/billing">Billing</a></li>

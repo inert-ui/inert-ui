@@ -2,8 +2,10 @@
 
 /*
   The pages of an app, down its side: a `<nav>` of links, in groups with a
-  label over each. A group in a `<details>` opens and closes. On a phone, put
-  the same Sidebar in a Drawer.
+  label over each. A group in a `<details>` opens and closes. A link, or the
+  summary of a group, may start with an icon: an `<svg>`, an `<img>` or an
+  Icon, written before the words. A Badge after the words goes to the end of
+  the row. On a phone, put the same Sidebar in a Drawer.
 */
 @layer inert.components {
   :where(.in-sidebar) {
@@ -65,10 +67,12 @@
   }
 
   :where(.in-sidebar summary) {
-    justify-content: space-between;
+    gap: calc(var(--in-space) * 2);
     border-radius: var(--in-radius);
     cursor: pointer;
     list-style: none;
+    /* It is pressed like a button, and a quick second press would select its words. */
+    user-select: none;
   }
 
   :where(.in-sidebar summary)::-webkit-details-marker {
@@ -81,12 +85,15 @@
     flex: none;
     inline-size: 0.45em;
     block-size: 0.45em;
+    /* At the end of the row, whatever is before it. */
+    margin-inline-start: auto;
     border: solid var(--in-fg-muted);
     border-width: 0 calc(var(--in-border-width) * 1.5) calc(var(--in-border-width) * 1.5) 0;
     rotate: -45deg;
+    /* It turns, which is movement: on the spring. */
     transition: rotate
       calc(var(--in-duration-slow, calc(var(--in-duration) * 2.5)) * var(--in-motion, 1))
-      var(--in-ease);
+      var(--in-ease-spring);
   }
 
   :where(.in-sidebar details[open] > summary)::after {
@@ -116,6 +123,13 @@
     background-color: color-mix(in oklab, var(--in-fill), var(--in-fg) var(--in-hover-mix));
   }
 
+  /* An icon before the words is the size of every other icon here, whatever its file says. */
+  :where(.in-sidebar :is(a, summary) > :is(svg, img)) {
+    flex: none;
+    inline-size: calc(var(--in-icon) * 1.125);
+    block-size: calc(var(--in-icon) * 1.125);
+  }
+
   /* The page you are on. */
   :where(.in-sidebar a[aria-current="page"]) {
     background-color: var(--in-sidebar-current, var(--in-fill));
@@ -138,5 +152,28 @@
     :where(.in-sidebar a[aria-current="page"]) {
       text-decoration: underline;
     }
+  }
+}
+
+/* What is another component's: an Icon before the words, and a Badge after them. */
+@layer inert.context {
+  :where(.in-sidebar :is(a, summary) > .in-icon) {
+    inline-size: calc(var(--in-icon) * 1.125);
+    block-size: calc(var(--in-icon) * 1.125);
+  }
+
+  :where(.in-sidebar a > .in-badge) {
+    margin-inline-start: auto;
+  }
+
+  /* Under a summary that has an icon, a page with none lines up with the summary's words. */
+  :where(
+    .in-sidebar
+      details:has(> summary > :is(svg, img, .in-icon))
+      a:not(:has(> svg, > img, > .in-icon))
+  ) {
+    padding-inline-start: calc(
+      var(--in-space) * 3 * var(--in-density) + var(--in-icon) * 1.125 + var(--in-space) * 2
+    );
   }
 }

@@ -1,6 +1,7 @@
-// The components that only show something: Alert, Card, Empty, Item, Avatar,
-// Kbd, Spinner, Progress, Skeleton, Pagination.
+// The components that only show something: Alert, Badge, Card, Empty, Item,
+// Avatar, Kbd, Spinner, Progress, Meter, Skeleton, Pagination.
 import { expect, test } from "@playwright/test";
+import { style } from "./support.ts";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/display");
@@ -107,4 +108,123 @@ test("an alert with a tone draws its mark beside the text, and a plain one draws
   ]);
   if (!box || !title) throw new Error("not rendered");
   expect(title.x - box.x).toBeGreaterThan(30);
+});
+
+test("an icon written inside an alert takes the place of its mark, with or without a tone", async ({
+  page,
+}) => {
+  const mark = (id: string) =>
+    page.locator(id).evaluate((el) => getComputedStyle(el, "::before").display);
+  // The drawn mark is gone, and the icon is in the first column, before the text.
+  expect(await mark("#alert-icon")).toBe("none");
+  expect(await mark("#alert-danger")).not.toBe("none");
+  for (const [box, icon] of [
+    ["#alert-icon", "#alert-icon > .in-icon"],
+    ["#alert-plain-icon", "#alert-svg"],
+  ] as const) {
+    const [alert, picture, title] = await Promise.all([
+      page.locator(box).boundingBox(),
+      page.locator(icon).boundingBox(),
+      page.locator(`${box} .in-alert-title`).boundingBox(),
+    ]);
+    if (!alert || !picture || !title) throw new Error("not rendered");
+    expect(picture.width, icon).toBe(20);
+    expect(picture.x + picture.width, icon).toBeLessThan(title.x);
+    // It sits on the title's line, though one of the two is written after the title.
+    expect(Math.abs(picture.y + picture.height / 2 - (title.y + title.height / 2))).toBeLessThan(2);
+  }
+  // In the tone's colour where there is one, and in muted text where there is none.
+  expect(await style(page.locator("#alert-icon > .in-icon"), "color")).not.toBe(
+    await style(page.locator("#alert-svg"), "color"),
+  );
+});
+
+test("a badge takes a tone, and its sizes are three heights", async ({ page }) => {
+  const plain = page.locator("#badge");
+  const success = page.locator("#badge-success");
+  const danger = page.locator("#badge-danger");
+  for (const property of ["background-color", "border-top-color", "color"]) {
+    const values = await Promise.all([plain, success, danger].map((b) => style(b, property)));
+    expect(new Set(values).size, property).toBe(3);
+  }
+  const [sm, md, lg] = await Promise.all(
+    ["#badge-sm", "#badge-md", "#badge-lg"].map(async (id) => {
+      const box = await page.locator(id).boundingBox();
+      if (!box) throw new Error("not rendered");
+      return box.height;
+    }),
+  );
+  expect(sm).toBeLessThan(md ?? 0);
+  expect(md).toBeLessThan(lg ?? 0);
+});
+
+test("a badge's dot is a circle before the words, in its tone, and pulses only when asked", async ({
+  page,
+}) => {
+  const dot = (id: string, property: string) =>
+    page
+      .locator(id)
+      .evaluate((el, p) => getComputedStyle(el, "::before").getPropertyValue(p), property);
+  expect(await dot("#badge", "content")).toBe("none");
+  expect(await dot("#badge-dot", "content")).not.toBe("none");
+  expect(await dot("#badge-dot-success", "width")).toBe(await dot("#badge-dot-success", "height"));
+  expect(await dot("#badge-dot-success", "border-top-left-radius")).toBe("50%");
+  // The dot is the tone itself: green on the green badge, grey on the plain one.
+  expect(await dot("#badge-dot-success", "background-color")).not.toBe(
+    await dot("#badge-dot", "background-color"),
+  );
+  expect(await dot("#badge-dot-success", "background-color")).not.toBe("rgba(0, 0, 0, 0)");
+  // Reduced motion, which these tests run under, holds the ring still.
+  expect(await dot("#badge-pulse", "animation-name")).toBe("none");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  expect(await dot("#badge-pulse", "animation-name")).toBe("in-badge-pulse");
+  expect(await dot("#badge-dot-success", "animation-name")).toBe("none");
+});
+
+test("a meter and a progress bar in a label are named by its words, which sit over the bar", async ({
+  page,
+}) => {
+  const meter = page.getByRole("meter", { name: /Disk space/ });
+  await expect(meter).toHaveAttribute("value", "40");
+  await expect(page.getByRole("progressbar", { name: "Cover image" })).toHaveAttribute(
+    "value",
+    "70",
+  );
+  const label = page.locator("label:has(#meter-labelled)");
+  const [whole, bar, amount] = await Promise.all([
+    label.boundingBox(),
+    meter.boundingBox(),
+    label.locator("span").boundingBox(),
+  ]);
+  if (!whole || !bar || !amount) throw new Error("not rendered");
+  // The bar is under the words, as wide as the label, and still as tall as any meter.
+  expect(bar.y).toBeGreaterThan(amount.y + amount.height - 1);
+  expect(Math.abs(bar.width - whole.width)).toBeLessThan(1);
+  expect(bar.height).toBe(8);
+  // The amount is at the end of the words' line.
+  expect(Math.abs(amount.x + amount.width - (whole.x + whole.width))).toBeLessThan(1);
+});
+
+test("a pagination link with rel draws its arrow, and a link is as tall as a button", async ({
+  page,
+}) => {
+  const arrow = (id: string, pseudo: string) =>
+    page.locator(id).evaluate((el, p) => getComputedStyle(el, p).content, pseudo);
+  expect(await arrow("#pages-prev", "::before")).not.toBe("none");
+  expect(await arrow("#pages-prev", "::after")).toBe("none");
+  expect(await arrow("#pages-next", "::after")).not.toBe("none");
+  expect(await arrow("#pages-next", "::before")).toBe("none");
+  const one = await page
+    .locator("#pages")
+    .getByRole("link", { name: "1", exact: true })
+    .boundingBox();
+  expect(one?.height).toBe(36);
+  expect(one?.width).toBe(36);
+  // Small, and with arrows alone: each is still named, and the one without an address is dimmed.
+  const small = page.getByRole("navigation", { name: "Results" });
+  await expect(small.getByRole("link", { name: "Next page" })).toBeVisible();
+  expect(
+    (await small.getByRole("link", { name: "2", exact: true }).boundingBox())?.height,
+  ).toBeLessThan(36);
+  await expect(page.locator("#small-prev")).not.toHaveCSS("opacity", "1");
 });

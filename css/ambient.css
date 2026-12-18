@@ -109,7 +109,7 @@
 
   :where(.in-ambient)::before {
     --in-ambient-spread: var(--in-ambient-blur, calc(var(--in-space) * 20));
-    --in-ambient-level: var(--in-ambient-strength, 0.28);
+    --in-ambient-level: var(--in-ambient-strength, 0.5);
     --in-ambient-clock: var(--in-ambient-pace, calc(var(--in-duration) * 170));
     --in-ambient-along: to bottom right;
     --in-ambient-across: to top right;
@@ -202,7 +202,7 @@
     inset: calc(var(--in-ambient-spread) * -1);
     padding: var(--in-ambient-spread);
     background: var(--in-ambient-paint) center / 100% 100% no-repeat border-box;
-    filter: blur(var(--in-ambient-spread)) saturate(var(--in-ambient-saturate, 1.25));
+    filter: blur(var(--in-ambient-spread)) saturate(var(--in-ambient-saturate, 1.5));
     opacity: var(--in-ambient-level);
     mask-image: var(--in-ambient-mask);
     mask-composite: intersect;
@@ -241,7 +241,7 @@
 
   @keyframes in-ambient-breathe {
     50% {
-      opacity: calc(var(--in-ambient-level) * 0.7);
+      opacity: calc(var(--in-ambient-level) * 0.8);
     }
   }
 

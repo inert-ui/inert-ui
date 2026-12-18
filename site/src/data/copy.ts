@@ -100,12 +100,12 @@ export const notes = [
   },
   {
     label: "Motion",
-    line: "A hover arrives in 150 ms and leaves in 375.",
+    line: "Colour eases. What moves lands on a spring.",
     sentence:
-      "One curve and two speeds, set once for every component. A switch lands on a spring, the line under a tab glides to the next one, a dialog leaves faster than it came. It is all CSS, and one variable turns the movement off.",
+      "Two kinds of change, set once for every component, with the numbers of Material 3 Expressive. A hover arrives in 150 ms and leaves in 375, a switch and a pressed button land on a spring, a dialog leaves faster than it came. It is all CSS, and one variable turns the movement off.",
     code: `:root {
   --in-duration: 150ms;
-  --in-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --in-ease-spring: cubic-bezier(0.42, 1.67, 0.21, 0.9);
   --in-motion: 1;
 }`,
     more: { text: "How motion works", href: "/docs/styling/#motion" },
@@ -124,7 +124,6 @@ export const notes = [
 
 export const footer = {
   owner: { text: "Vlad Shulha", href: "https://vladshulha.com" },
-  line: "MIT-licensed.",
   contribute: { text: "Contribute on GitHub", href: site.repository },
 };
 

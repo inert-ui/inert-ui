@@ -111,20 +111,34 @@ export default [
     standards: standards.progress,
     kind: "native",
     summary:
-      "How far along something is. The native progress bar: `value` and `max` are its own, and without `value` it shows that work is going on. Name it with `aria-label`.",
+      "How far along something is. The native progress bar: `value` and `max` are its own, and without `value` it shows that work is going on. Name it with `inLabel`, or with `aria-label` where no words are shown.",
     element: "progress",
     class: "in-progress",
     css: "progress.css",
+    label: {
+      prop: "inLabel",
+      class: "in-progress-label",
+      css: "progress.css",
+      place: "before",
+      doc: "The words over the bar, which also name it. With it the bar is printed inside a `<label>`, after the words; a `<span>` among them goes to the end of the line, for the amount.",
+    },
   }),
   component({
     name: "Meter",
     standards: standards.meter,
     kind: "native",
     summary:
-      "A known amount within a known range, such as storage used. The native meter: `value`, `min`, `max`, `low`, `high` and `optimum` are its own, and from them the browser works out whether the amount is good, fair or poor, and the bar takes that colour. Name it with `aria-label`. For progress through a task, use Progress.",
+      "A known amount within a known range, such as storage used. The native meter: `value`, `min`, `max`, `low`, `high` and `optimum` are its own, and from them the browser works out whether the amount is good, fair or poor, and the bar takes that colour. Name it with `inLabel`, or with `aria-label` where no words are shown. For progress through a task, use Progress.",
     element: "meter",
     class: "in-meter",
     css: "meter.css",
+    label: {
+      prop: "inLabel",
+      class: "in-meter-label",
+      css: "meter.css",
+      place: "before",
+      doc: "The words over the meter, which also name it. With it the meter is printed inside a `<label>`, after the words; a `<span>` among them goes to the end of the line, for the amount.",
+    },
   }),
   component({
     name: "ScrollArea",
@@ -163,10 +177,16 @@ export default [
     standards: standards.pagination,
     kind: "native",
     summary:
-      'Links from page to page. Write an `<a>` for each page and mark the one you are on with `aria-current="page"`; a `<span>` stands for pages left out.',
+      'Links from page to page. Write an `<a>` for each page and mark the one you are on with `aria-current="page"`; a `<span>` stands for pages left out. Give the first and last link `rel="prev"` and `rel="next"` and each draws its arrow; without `href` one of them is dimmed and keeps its place.',
     element: "nav",
     class: "in-pagination",
     css: "pagination.css",
     attrs: { "aria-label": "Pagination" },
+    variants: {
+      inSize: {
+        values: ["sm", "lg"],
+        doc: "The size of the links: `sm` or `lg`. Defaults to squares as tall as a Button.",
+      },
+    },
   }),
 ];

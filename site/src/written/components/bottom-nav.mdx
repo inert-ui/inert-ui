@@ -1,32 +1,74 @@
-The few places of an app, along the bottom of a phone's screen, where a thumb reaches. It is a `<nav>` of two to five links, each an icon over a word.
+The few places of an app, along the bottom of the screen, where a thumb reaches. It is a `<nav>` of two to five links, each an icon over a word.
 
-It sticks to the bottom of what it is in. It takes its own room there, so it covers nothing and the page needs no padding to make room for it. It also stays clear of the bar a phone draws at the bottom of the screen.
+It floats: a rounded bar a little above the bottom edge, no wider than `--in-bottom-nav-width`. It sticks to the bottom of what it is in and takes its own room there, so it covers nothing and the page needs no padding to make room for it. It also stays clear of the bar a phone draws at the bottom of the screen.
 
 ## Basic example
 
-Write it last in the page.
+Write it last in the page. Put an icon before the word in each link: an [Icon](/docs/components/icon/), an `<svg>` or an `<img>`. Each is set to one size, whatever its file says.
 
-```example BottomNav
+```example BottomNav, Icon
 <BottomNav aria-label="App">
-  <a href="/" aria-current="page">Home</a>
-  <a href="/search">Search</a>
-  <a href="/inbox">Inbox</a>
-  <a href="/profile">Profile</a>
+  <a href="/" aria-current="page">
+    <Icon inName="dashboard" />
+    Dashboard
+  </a>
+  <a href="/discover">
+    <Icon inName="explore" />
+    Discover
+  </a>
+  <a href="/inbox">
+    <Icon inName="inbox" />
+    Inbox
+  </a>
+  <a href="/profile">
+    <Icon inName="person" />
+    Profile
+  </a>
 </BottomNav>
 ```
 
 ## Examples
 
-### Icons
+### The place you are in
 
-Put an `<svg>` or an `<img>` before the word in each link. It is set to one size, whatever its file says.
+Give its link `aria-current="page"`. It takes the colour `--in-bottom-nav-tone`, and a pill in a tint of that colour is drawn behind its icon. When the page arrives, the pill grows into place.
+
+### A count on a place
+
+A [Badge](/docs/components/badge/) inside a link is drawn at the top corner of its icon, solid, in `--in-bottom-nav-count`. An empty Badge is a dot.
 
 ```tsx
 <a href="/inbox">
-  <svg viewBox="0 0 24 24" aria-hidden="true">…</svg>
+  <Icon inName="inbox" />
   Inbox
+  <Badge>3</Badge>
 </a>
 ```
+
+Say the count in words for a screen reader, in the link's `aria-label` or in the Badge's own text: "3 unread".
+
+### A button among the links
+
+A `<button>` in the bar is drawn as a link is. Use it for what is not a page, such as opening a [Drawer](/docs/components/drawer/) with the rest of the places.
+
+```tsx
+<button type="button" commandfor="more" command="show-modal">
+  <Icon inName="more_horiz" />
+  More
+</button>
+```
+
+### Docked
+
+`inVariant="docked"` lays the bar against the bottom edge, from side to side, with a line over it and no shadow.
+
+```tsx
+<BottomNav inVariant="docked" aria-label="App">…</BottomNav>
+```
+
+### Words alone
+
+Without an icon, the pill is the whole place, behind the word.
 
 ### Only on a phone
 
@@ -40,12 +82,14 @@ A BottomNav is shown at every width. Hide it above the width where your [Navbar]
 }
 ```
 
-### Its colours
+### Its size and colours
 
-`--in-bottom-nav-tone` is the colour of the place you are in, and `--in-bottom-nav-bg` the ground of the bar.
+`--in-bottom-nav-width` is the most a floating bar is wide, `--in-bottom-nav-gap` the room between it and the edges of the screen, and `--in-bottom-nav-radius` its corners. `--in-bottom-nav-tone` is the colour of the place you are in, `--in-bottom-nav-bg` the ground of the bar and `--in-bottom-nav-count` the ground of a count.
 
 ## Accessibility
 
 - It is a `<nav>`. Name it with `aria-label`.
-- Give the link of the place you are in `aria-current="page"`. It has a line over it as well as its colour.
+- Give the link of the place you are in `aria-current="page"`. In forced colours, where the pill is not drawn, it is underlined.
 - Keep the word under each icon. An icon alone is a guess for many people.
+- An Icon is hidden from a screen reader. Give an `<svg>` or an `<img>` of your own `aria-hidden="true"` or an empty `alt`, since the word already names the place.
+- The pill grows on a spring. Reduced motion turns the movement off and keeps the fade.

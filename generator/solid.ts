@@ -300,7 +300,9 @@ export function solid(d: Description, all: readonly Description[]): string {
       .join("");
   let returned = wired ? `<>${wireJsx("before")}${element}${wireJsx("after")}</>` : element;
   if (label) {
-    returned = `<Show when={present(${label.prop}())} fallback={${element}}><label class=${literal(label.class)}>${element}{${label.prop}()}</label></Show>`;
+    const text = `{${label.prop}()}`;
+    const held = label.place === "before" ? `${text}${element}` : `${element}${text}`;
+    returned = `<Show when={present(${label.prop}())} fallback={${element}}><label class=${literal(label.class)}>${held}</label></Show>`;
   }
 
   // ---- Imports

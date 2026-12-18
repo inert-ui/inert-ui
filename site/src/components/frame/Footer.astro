@@ -18,7 +18,5 @@ const home = Astro.locals.starlightRoute.id === "";
     </span>
     © {year} <a href={footer.owner.href}>{footer.owner.text}</a>
   </span>
-  <span class="site-footer-line">
-    {footer.line} <a href={footer.contribute.href}>{footer.contribute.text}</a>
-  </span>
+  <a href={footer.contribute.href}>{footer.contribute.text}</a>
 </div>

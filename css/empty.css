@@ -43,3 +43,16 @@
     color: var(--in-fg-muted);
   }
 }
+
+/*
+  An icon over the title: an `<svg>`, an `<img>` or an Icon written straight
+  inside, wherever in the box it is written.
+*/
+@layer inert.context {
+  :where(.in-empty > :is(svg, img, .in-icon)) {
+    order: -1;
+    inline-size: calc(var(--in-icon) * 2);
+    block-size: calc(var(--in-icon) * 2);
+    color: var(--in-fg-muted);
+  }
+}

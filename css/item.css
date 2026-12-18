@@ -35,3 +35,13 @@
     font-size: var(--in-text-sm);
   }
 }
+
+/* An icon before what the row is: an `<svg>`, an `<img>` or an Icon written straight inside. */
+@layer inert.context {
+  :where(.in-item > :is(svg, img, .in-icon)) {
+    flex: none;
+    inline-size: calc(var(--in-icon) * 1.25);
+    block-size: calc(var(--in-icon) * 1.25);
+    color: var(--in-fg-muted);
+  }
+}

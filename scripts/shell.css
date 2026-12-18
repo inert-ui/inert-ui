@@ -69,6 +69,16 @@ main > section > h2 {
   block-size: 150vh;
 }
 
+/* Text in a colour of its own, for what takes the text's colour. */
+.tinted {
+  color: rgb(0 128 96);
+}
+
+/* A place as wide as a phone, for what folds when its place is narrow. */
+.narrow {
+  max-inline-size: 22rem;
+}
+
 .row {
   display: flex;
   flex-wrap: wrap;

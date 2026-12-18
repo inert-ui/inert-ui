@@ -1,8 +1,10 @@
 @layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
 
 /*
-  Links from page to page. Each link has the box of a small ghost Button; the
-  current page is filled.
+  Links from page to page. Each is a square as tall as a Button, so a row of
+  them lines up with the controls around it; the page you are on is filled.
+  A link with `rel="prev"` or `rel="next"` draws its own arrow, with words
+  beside it or alone.
 */
 @layer inert.components {
   :where(.in-pagination) {
@@ -12,25 +14,54 @@
     gap: var(--in-space);
     font-family: var(--in-font);
     font-size: var(--in-text);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--in-leading);
   }
 
   :where(.in-pagination > :is(a, span)) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: calc(var(--in-space) * 2);
+    box-sizing: border-box;
+    min-inline-size: var(--in-control);
+    min-block-size: var(--in-control);
+    padding-inline: calc(var(--in-space) * 2.5);
+    border-radius: var(--in-pagination-radius, var(--in-radius));
+    color: var(--in-fg-muted);
+    font-weight: var(--in-weight-strong);
+    text-decoration: none;
+    user-select: none;
+    /* Colour is an effect and eases. The press is movement and lands on the spring. */
+    transition-property: background-color, color, box-shadow, scale;
+    transition-duration: var(--in-duration-slow, calc(var(--in-duration) * 2.5));
+    transition-timing-function:
+      var(--in-ease), var(--in-ease), var(--in-ease), var(--in-ease-spring);
+  }
+
+  :where(.in-pagination[data-size="sm"] > :is(a, span)) {
     min-inline-size: calc(var(--in-control) * 0.8);
     min-block-size: calc(var(--in-control) * 0.8);
     padding-inline: calc(var(--in-space) * 2);
-    border-radius: var(--in-radius);
-    color: var(--in-fg);
-    font-weight: var(--in-weight-strong);
-    text-decoration: none;
-    transition: background-color var(--in-duration-slow, calc(var(--in-duration) * 2.5))
-      var(--in-ease);
+    font-size: var(--in-text-sm);
+  }
+
+  :where(.in-pagination[data-size="lg"] > :is(a, span)) {
+    min-inline-size: calc(var(--in-control) * 1.2);
+    min-block-size: calc(var(--in-control) * 1.2);
+    padding-inline: calc(var(--in-space) * 3.5);
+    font-size: var(--in-text-lg);
   }
 
   :where(.in-pagination > a:any-link:hover) {
     background-color: color-mix(in oklab, transparent, var(--in-fg) var(--in-hover-mix));
+    color: var(--in-fg);
+    transition-duration: var(--in-duration);
+  }
+
+  :where(.in-pagination > a:any-link:active) {
+    background-color: color-mix(in oklab, transparent, var(--in-fg) calc(var(--in-hover-mix) * 2));
+    scale: calc(1 - var(--in-press, 0.03) * 2 * var(--in-motion, 1));
     transition-duration: var(--in-duration);
   }
 
@@ -49,12 +80,80 @@
     outline-offset: var(--in-ring-offset);
   }
 
+  /* The page you are on: filled, and lifted a little off the page. */
   :where(.in-pagination > [aria-current="page"]) {
-    background-color: var(--in-accent);
+    background-color: var(--in-pagination-current, var(--in-accent));
+    box-shadow: var(--in-shadow-sm);
     color: var(--in-accent-fg);
   }
 
+  :where(.in-pagination > a[aria-current="page"]:any-link:hover) {
+    background-color: color-mix(
+      in oklab,
+      var(--in-pagination-current, var(--in-accent)),
+      var(--in-accent-fg) calc(var(--in-hover-mix) * 1.5)
+    );
+    color: var(--in-accent-fg);
+  }
+
+  /* Pages left out. */
   :where(.in-pagination > span) {
-    color: var(--in-fg-muted);
+    min-inline-size: calc(var(--in-control) * 0.6);
+    padding-inline: 0;
+  }
+
+  /* The arrows: two borders of a small box, turned. Where the page reads from right to left they point the other way. */
+  :where(.in-pagination > a[rel~="prev"])::before,
+  :where(.in-pagination > a[rel~="next"])::after {
+    content: "";
+    flex: none;
+    inline-size: 0.45em;
+    block-size: 0.45em;
+    border: solid currentColor;
+    border-width: 0 0 calc(var(--in-border-width) * 1.5) calc(var(--in-border-width) * 1.5);
+    rotate: 45deg;
+    translate: 15% 0;
+    transition: translate
+      calc(var(--in-duration-slow, calc(var(--in-duration) * 2.5)) * var(--in-motion, 1))
+      var(--in-ease-spring);
+  }
+
+  :where(.in-pagination > a[rel~="next"])::after {
+    rotate: 225deg;
+    translate: -15% 0;
+  }
+
+  :where(.in-pagination:dir(rtl) > a[rel~="prev"])::before {
+    rotate: 225deg;
+    translate: -15% 0;
+  }
+
+  :where(.in-pagination:dir(rtl) > a[rel~="next"])::after {
+    rotate: 45deg;
+    translate: 15% 0;
+  }
+
+  /* A hovered arrow leans the way it leads. */
+  :where(.in-pagination:dir(ltr) > a[rel~="prev"]:any-link:hover)::before,
+  :where(.in-pagination:dir(rtl) > a[rel~="next"]:any-link:hover)::after {
+    translate: calc(15% - var(--in-space) * 0.5 * var(--in-motion, 1)) 0;
+  }
+
+  :where(.in-pagination:dir(ltr) > a[rel~="next"]:any-link:hover)::after,
+  :where(.in-pagination:dir(rtl) > a[rel~="prev"]:any-link:hover)::before {
+    translate: calc(-15% + var(--in-space) * 0.5 * var(--in-motion, 1)) 0;
+  }
+
+  @media (pointer: coarse) {
+    :where(.in-pagination > a) {
+      min-inline-size: var(--in-hit);
+      min-block-size: var(--in-hit);
+    }
+  }
+
+  @media (forced-colors: active) {
+    :where(.in-pagination > [aria-current="page"]) {
+      outline: var(--in-border-width) solid CanvasText;
+    }
   }
 }

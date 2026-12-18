@@ -272,7 +272,9 @@ export function astro(d: Description, all: readonly Description[]): string {
   // The label holds the control and its text, with nothing printed between them.
   if (label) {
     const control = oneLine.replace(/\n/g, " ");
-    element = `{\n  present(${label.prop}) ? <label class=${literal(label.class)}>${control}{${label.prop}}</label> : ${control}\n}`;
+    const text = `{${label.prop}}`;
+    const held = label.place === "before" ? `${text}${control}` : `${control}${text}`;
+    element = `{\n  present(${label.prop}) ? <label class=${literal(label.class)}>${held}</label> : ${control}\n}`;
   }
 
   // ---- Imports

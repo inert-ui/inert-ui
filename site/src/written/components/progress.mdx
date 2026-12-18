@@ -24,7 +24,15 @@ Leave out `value`.
 <Progress value={3} max={8} aria-label="Step 3 of 8" />
 ```
 
+### With a label
+
+`inLabel` is the words over the bar. With it the bar is printed inside a `<label>`, after the words, so the words name it and no `aria-label` is needed. A `<span>` among the words goes to the end of the line, for the amount.
+
+```tsx
+<Progress inLabel="Uploading cover.png" value={70} max={100} />
+```
+
 ## Accessibility
 
-- Name the bar with `aria-label`, so that a screen reader says what is in progress.
+- Name the bar with `inLabel`, or with `aria-label` where no words are shown, so that a screen reader says what is in progress.
 - A screen reader reads the value as a percentage of `max`.

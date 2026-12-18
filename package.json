@@ -43,6 +43,8 @@
     "dist",
     "themes",
     "skills",
+    "icons/LICENSE",
+    "icons/README.md",
     "DESIGN.md",
     "CHEATSHEET.md"
   ],
@@ -146,7 +148,8 @@
     "og:examples": "node scripts/og-examples.ts",
     "links": "node scripts/links.ts",
     "scout": "node scripts/scout.ts",
-    "tokens": "node scripts/tokens.ts"
+    "tokens": "node scripts/tokens.ts",
+    "icons": "node scripts/icons.ts"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

@@ -91,3 +91,4 @@ A `Details` works without an Accordion.
 - The content of a closed item is hidden from screen readers and skipped by Tab.
 - In browsers that support it, find-in-page searches closed items and opens the one that matches.
 - The height animates in browsers that support `interpolate-size` (Chrome 129 and later). In other browsers the item opens at once.
+- The text of a summary cannot be selected (`user-select: none`), so that pressing it twice in a row does not highlight its words. The content it opens can be selected and copied as any text can.

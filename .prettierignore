@@ -34,3 +34,6 @@ tests/apps/svelte/build/
 
 # Copied as they are into the cheatsheet and the docs
 snippets/
+
+# Copied from Material Symbols as they are
+icons/

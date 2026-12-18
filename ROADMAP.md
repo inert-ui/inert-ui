@@ -45,5 +45,7 @@ Each has a working answer in the code today.
 - **The label of a Dialog's close button** is "Close", in English.
 - **`aria-disabled` without script** is styled as disabled and still works when pressed.
 - **Text at 16px in fields on touch screens,** so that iOS does not zoom in.
-- **Icons.** There is no icon set. Chevrons and check marks are drawn in CSS.
+- **Icons.** `Icon` ships 60 Material Symbols. Any other icon is an `<svg>` of your own: the set is not meant to grow into a whole library of icons. A shipped icon is a background behind a mask, so it is not printed on paper.
+- **A NavbarMenu's panel** hangs from its bar only where the browser has anchor positioning with `anchor-scope`. Elsewhere it opens in the middle of the screen.
+- **The amount of a Meter or a Progress** (`<span>` in `inLabel`) can be written in React and Solid. In Astro and Svelte `inLabel` is text.
 - **Scroll lock.** `base.css` stops the page scrolling behind a modal dialog. A dialog opened inside a shadow root does not.

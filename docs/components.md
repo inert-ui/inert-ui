@@ -18,7 +18,7 @@ Every component has a level. It is shown on its docs page and stored as `kind` i
 | Form | Field (label, hint, error), Input, InputGroup, Textarea (grows with its text), Checkbox, Radio in a Fieldset, Switch, Slider (`<input type="range">`), DatePicker (`<input type="date">` with the browser's own calendar), Progress, Meter (`<meter>`, with its good, fair and poor colours), FileInput (`<input type="file">`, and as a dropzone) | |
 | Overlay | Dialog, Drawer, Popover, Menu (a list of actions) | |
 | Disclosure | Details, Accordion | |
-| Navigation | Breadcrumb (a list of links in a `<nav>`, collapsed pages in a Menu), Pagination, SkipLink, Navbar (one row at any width: its links scroll), Sidebar, BottomNav | |
+| Navigation | Breadcrumb (a list of links in a `<nav>`, collapsed pages in a Menu), Pagination, SkipLink, Navbar (one row at any width: its links scroll, or fold behind a menu button that opens a `<nav popover>`), Sidebar, BottomNav | |
 | Data | Table (sticky header, density, zebra, responsive, row selection via `:has(:checked)`, server-driven sort, filter and paging through links and GET forms), Carousel (a box that scrolls and snaps) | |
 
 ## Enhanced
@@ -50,6 +50,7 @@ Every component has a level. It is shown on its docs page and stored as `kind` i
 | Toggle | A checkbox drawn as a button that stays pressed; several join in a ButtonGroup | Announced as a checkbox, not a pressed button | Yes |
 | Toast | A `<dialog open>` that is not modal, printed by the server in a fixed Toaster; closes through `<form method="dialog">` | Announced as a dialog. On a page the server just sent it is read in page order, not at once. Showing one from a click needs the `--in-show` command | Yes |
 | Rating | A range input drawn as stars: a star mask on the track, and the thumb paints the filled colour to its left and the empty one to its right | Announced as a slider. Nothing previews on hover. In forced colours it is the browser's slider | Yes |
+| Icon | A `<span>` painted in the text's colour through an SVG in the stylesheet, used as a mask. 60 Material Symbols are shipped, in a stylesheet of their own | A background is not printed, so a shipped icon is not. The set is fixed: any other icon is an `<svg>` of your own | Yes |
 | OtpField | One input. Its letters are spaced a cell apart over a background of cells | No one cell is marked at the caret. Focus is a line under the cells, not a ring. In forced colours it is a plain field | Yes |
 | Ambient | A pseudo-element paints a picture, or a colour, over the whole surface, blurs it until only colours are left and masks it to a shape | The picture's address is written twice: CSS cannot take it from the `<img>`. It is light only, so whether text on it keeps its contrast is for the consumer to check. Not drawn in forced colours | Yes |
 | Halo | A box larger than the content with `backdrop-filter: blur()`, and a mask with a hole the shape of the content | It reaches about twice its blur and no further. It is laid over what is around it. Browsers draw a backdrop blur a little differently. Not drawn in forced colours | Yes |
@@ -71,6 +72,8 @@ A component does the wiring for whatever it holds. In HTML these are ids and att
 | Field | One control as its child, and `inLabel`, `inHint`, `inInvalid`, `inError` | `id`, `for`, `aria-describedby`, `aria-invalid` |
 | NumberField | One `Input` as its child, and `inDecrease`, `inIncrease` | An id on the input, and a button before and after it with `command` and `commandfor` pointed at that id |
 | Popover, Dropdown menu | `inTrigger` | An id on the popover; `commandfor` and `command="toggle-popover"` on the trigger |
+| NavbarMenu | `inTrigger`, a NavbarToggle | An id on the `<nav popover>`; `commandfor` and `command="toggle-popover"` on the button |
+| Meter, Progress | `inLabel` | The `<label>` around the words and the bar, the words first |
 | Tooltip | `inTrigger`, an element or text | An id on the tooltip; `commandfor`, `command="show-popover"` and `interestfor` on the trigger. Text becomes a small ghost Button. |
 | Dialog | `inTitle`, `inDescription` | The header, ids on the heading and the line, and `aria-labelledby` and `aria-describedby` on the dialog |
 | Checkbox, Radio, Switch | `inLabel` | The `<label class="in-choice">` around the control and the text |

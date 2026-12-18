@@ -1,10 +1,19 @@
 ---
+// Each card is lit from its far corner, in a colour of its own: an Ambient in
+// plain HTML, on the link itself.
+import "inert-ui/css/ambient.css";
 import { cards } from "../../data/copy.ts";
 ---
 
 <section class="home-cards">
   {cards.map((card) => (
-    <a class="home-card" href={card.href}>
+    <a
+      class="home-card in-ambient"
+      data-shape="spot"
+      data-to="top-start"
+      data-motion="still"
+      href={card.href}
+    >
       <span class="site-label">{card.label}</span>
       <span class="home-card-line">{card.line}</span>
       <span class="home-card-address">{card.href.replace(/\/$/, "")}</span>

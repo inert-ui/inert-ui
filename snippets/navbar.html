@@ -1,10 +1,18 @@
-<!-- data-position="sticky" keeps it at the top while the page scrolls. -->
+<!-- data-position="sticky" keeps it at the top while the page scrolls. data-variant="docked" lays it against the top edge. -->
 <header class="in-navbar">
   <a href="/">Acme</a>
-  <nav aria-label="Main">
+  <!-- The links fold away behind this button where the bar is narrow. -->
+  <button class="in-navbar-toggle" type="button" aria-label="Menu" commandfor="main-menu" command="toggle-popover"></button>
+  <nav class="in-navbar-menu" popover id="main-menu" aria-label="Main">
     <a href="/" aria-current="page">Overview</a>
     <a href="/subscribers">Subscribers</a>
     <a href="/campaigns">Campaigns</a>
   </nav>
+  <search>
+    <span class="in-icon" data-name="search" aria-hidden="true"></span>
+    <input class="in-input" type="search" name="q" placeholder="Search" aria-label="Search">
+  </search>
   <button class="in-button" type="button" data-size="sm">Sign out</button>
 </header>
+
+<!-- Links in a plain <nav> stay in the bar at any width, and scroll sideways. -->

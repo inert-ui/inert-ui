@@ -15,7 +15,7 @@
   /* IN003 */
   :where(.in-button[data-variant]:not([data-variant="primary"], [data-variant="secondary"], [data-variant="outline"], [data-variant="danger"], [data-variant="ghost"], [data-variant="link"])),
   /* IN004 */
-  :where([class*="in-"][data-size]:not([data-size="sm"], [data-size="lg"])),
+  :where([class*="in-"][data-size]:not([data-size="xs"], [data-size="sm"], [data-size="lg"], [data-size="xl"])),
   /* IN005 */
   :where(.in-select option:not([value])),
   /* IN006 */
@@ -63,7 +63,16 @@
     --in-debug-003: "IN003  A button has a variant that does not exist.\A";
   }
 
-  :where(:root:has([class*="in-"][data-size]:not([data-size="sm"], [data-size="lg"]))) {
+  :where(
+    :root:has(
+      [class*="in-"][data-size]:not(
+          [data-size="xs"],
+          [data-size="sm"],
+          [data-size="lg"],
+          [data-size="xl"]
+        )
+    )
+  ) {
     --in-debug-004: "IN004  A component has a size that does not exist.\A";
   }
 
@@ -112,7 +121,12 @@
           [data-variant="ghost"],
           [data-variant="link"]
         ),
-      [class*="in-"][data-size]:not([data-size="sm"], [data-size="lg"]),
+      [class*="in-"][data-size]:not(
+          [data-size="xs"],
+          [data-size="sm"],
+          [data-size="lg"],
+          [data-size="xl"]
+        ),
       .in-select option:not([value]),
       .in-radio:not(fieldset .in-radio),
       .in-input:not([id], [aria-label], [aria-labelledby]),

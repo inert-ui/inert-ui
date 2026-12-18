@@ -1,44 +1,140 @@
-The bar across the top of a page. Write the name of the site as a link, then the links of the site in a `<nav>`, then whatever goes at the end, such as a Button or an Avatar.
+The bar across the top of a page. Write the title as a link, then the links of the site, then a search and whatever goes at the end, such as a Button or an Avatar.
 
-It is always one row. Where the links do not fit, they scroll sideways under a finger, so a phone can reach every link with no menu button and no script.
+It floats: a rounded bar with room around it. It is always one row. Links in a `NavbarMenu` are in the bar while the bar is wide, and behind a menu button when it is narrow. The menu is a popover, so the browser opens it with no script.
 
 ## Basic example
 
-```example Navbar, Button
+Pass a `NavbarToggle` to the `NavbarMenu` as `inTrigger`. The menu generates an `id` and connects the button to it.
+
+The icon of the search comes from a stylesheet of its own. See [Icon](/docs/components/icon/).
+
+```example Navbar, NavbarMenu, NavbarToggle, Input, Icon, Button
 <Navbar>
   <a href="/">Acme</a>
-  <nav aria-label="Main">
+  <NavbarMenu aria-label="Main" inTrigger={<NavbarToggle />}>
     <a href="/" aria-current="page">Overview</a>
     <a href="/subscribers">Subscribers</a>
     <a href="/campaigns">Campaigns</a>
-  </nav>
+  </NavbarMenu>
+  <search>
+    <Icon inName="search" />
+    <Input type="search" name="q" placeholder="Search" aria-label="Search" />
+  </search>
+  <Button inSize="sm">Sign out</Button>
+</Navbar>
+--- astro
+<Navbar>
+  <a href="/">Acme</a>
+  <NavbarMenu aria-label="Main">
+    <NavbarToggle slot="trigger" />
+    <a href="/" aria-current="page">Overview</a>
+    <a href="/subscribers">Subscribers</a>
+    <a href="/campaigns">Campaigns</a>
+  </NavbarMenu>
+  <search>
+    <Icon inName="search" />
+    <Input type="search" name="q" placeholder="Search" aria-label="Search" />
+  </search>
+  <Button inSize="sm">Sign out</Button>
+</Navbar>
+--- svelte
+<Navbar>
+  <a href="/">Acme</a>
+  <NavbarMenu aria-label="Main">
+    {#snippet inTrigger()}
+      <NavbarToggle />
+    {/snippet}
+    <a href="/" aria-current="page">Overview</a>
+    <a href="/subscribers">Subscribers</a>
+    <a href="/campaigns">Campaigns</a>
+  </NavbarMenu>
+  <search>
+    <Icon inName="search" />
+    <Input type="search" name="q" placeholder="Search" aria-label="Search" />
+  </search>
   <Button inSize="sm">Sign out</Button>
 </Navbar>
 ```
 
 ## Examples
 
-### The page you are on
+### The menu button
 
-Give its link `aria-current="page"`. It is drawn on a filled ground, and a screen reader says "current page".
+`NavbarToggle` is a button drawn as three lines. It is shown only while the links are folded away, and it comes first in the bar wherever you write it. While the menu is open its lines fold into a cross.
+
+The bar folds its links when the bar itself is narrower than 40rem, not when the screen is. A Navbar in a narrow column folds on a wide screen too.
+
+The open menu is a panel under the bar, as wide as the bar. That needs CSS anchor positioning. In a browser without it, the panel opens in the middle of the screen, where the browser places a popover.
+
+Where your own code opens something else, such as a [Drawer](/docs/components/drawer/), set `aria-expanded="true"` on the toggle while it is open, and it draws the cross.
+
+### Links that stay in the bar
+
+Write the links in a plain `<nav>` and they stay in the bar at any width. Where they do not fit, they scroll sideways under a finger, so a phone reaches every link with no menu button.
+
+```tsx
+<Navbar>
+  <a href="/">Acme</a>
+  <nav aria-label="Main">
+    <a href="/" aria-current="page">Overview</a>
+    <a href="/subscribers">Subscribers</a>
+  </nav>
+  <Button inSize="sm">Sign out</Button>
+</Navbar>
+```
+
+### A title and a search
+
+The title is a link straight inside the bar. Where it leads nowhere, write a `<strong>` or a heading.
+
+The search is a `<search>` element, or a `<form role="search">`, straight inside the bar. Put an icon and an [Input](/docs/components/input/) in it. It takes the room that is left, up to `--in-navbar-search-width`, and gives way before the links do.
+
+```tsx
+<Navbar>
+  <strong>Subscribers</strong>
+  <form role="search" action="/search">
+    <Icon inName="search" />
+    <Input type="search" name="q" placeholder="Search" aria-label="Search" />
+  </form>
+</Navbar>
+```
+
+### Docked
+
+`inVariant="docked"` lays the bar against the top edge, from side to side, with a line under it and no shadow.
+
+```tsx
+<Navbar inVariant="docked">…</Navbar>
+```
 
 ### Staying at the top
 
 `inPosition="sticky"` keeps the bar at the top while the page scrolls under it. The page shows through it a little, blurred. `--in-backdrop-blur` sets how much.
 
-```example Navbar
+```tsx
 <Navbar inPosition="sticky">…</Navbar>
 ```
 
-### A menu on a phone
+### The page you are on
 
-The links scroll, so a menu is not needed. Where you want one anyway, put the same links in a [Drawer](/docs/components/drawer/) and its trigger in the bar. A Drawer opens with no script.
+Give its link `aria-current="page"`. It is drawn on a filled ground, and a screen reader says "current page".
 
-### Its height and colour
+### Its size and colour
 
-`--in-navbar-height` is the least height of the bar, `--in-navbar-padding` the room at its ends and `--in-navbar-bg` its ground.
+`--in-navbar-height` is the least height of the bar, `--in-navbar-padding` the room at its ends, `--in-navbar-gap` the room around a floating bar and `--in-navbar-radius` its corners. `--in-navbar-bg` is its ground. Set it and the bar is that colour, with nothing showing through.
+
+## Keyboard
+
+| Key | Action |
+|---|---|
+| Tab | Moves focus through the bar. From the menu button it goes into the open menu. |
+| Enter or Space | On the menu button: opens and closes the menu. |
+| Esc | Closes the menu. |
 
 ## Accessibility
 
 - The bar is a `<header>`. The links are in a `<nav>`: name it with `aria-label`, so it can be told from a Sidebar or a Breadcrumb on the same page.
-- The links that scroll out of sight are still in the Tab order, and focus brings one into view.
+- `NavbarToggle` is named "Menu". Pass `aria-label` to translate it.
+- A `NavbarMenu` that is closed on a narrow bar is not rendered, so its links are not in the Tab order until it is opened.
+- Links in a plain `<nav>` that scroll out of sight are still in the Tab order, and focus brings one into view.
+- The lines of the menu button turn on a spring. Reduced motion turns the movement off.

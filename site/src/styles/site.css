@@ -3,7 +3,18 @@
   unlayered, so they win over Starlight's and over the library's. Every colour
   is one of the library's variables: ink draws the structure, the accent marks
   what can be pressed and where you are.
+
+  The structure is drawn in ink thinned with the page's own colour, so a line
+  is seen and does not shout. Full ink is kept for what is filled, the title
+  of the table and the bar that closes a page, and for a line under the
+  pointer.
 */
+:root {
+  --site-line: color-mix(in oklab, var(--in-fg) 22%, var(--in-bg));
+  --site-line-strong: color-mix(in oklab, var(--in-fg) 60%, var(--in-bg));
+  /* What a panel of the home page stands on: one close shadow and one wide, faint one. */
+  --site-lift: 0 1px 2px oklch(0 0 0 / 0.04), 0 16px 40px -24px oklch(0 0 0 / 0.22);
+}
 
 /* Starlight's variables take the library's, so colours are set once. */
 :root,
@@ -54,7 +65,7 @@
 
 /* The top bar, under a strip of the library's eleven colours. */
 header.header {
-  border-block-end: 1px solid var(--in-fg);
+  border-block-end: 1px solid var(--site-line);
 }
 
 header.header::before {
@@ -230,7 +241,7 @@ header.header::before {
 
 /* The sidebar: a tree, with the current page filled. */
 .sidebar-pane {
-  border-inline-end: 1px solid var(--in-fg);
+  border-inline-end: 1px solid var(--site-line);
 }
 
 .sidebar-content .large,
@@ -244,7 +255,7 @@ header.header::before {
 .sidebar-content details > summary {
   margin-block-end: 0.375rem;
   padding-block-end: 0.5rem;
-  border-block-end: 1px solid var(--in-fg);
+  border-block-end: 1px solid var(--site-line);
 }
 
 .sidebar-content ul ul a {
@@ -326,7 +337,7 @@ starlight-toc a[aria-current="true"] {
 }
 
 .expressive-code .copy button:hover {
-  border-color: var(--in-fg);
+  border-color: var(--site-line-strong);
 }
 
 /* Links in prose only: a Button that is a link, and anything in a demo, keeps the library's colours. */
@@ -346,18 +357,8 @@ starlight-toc a[aria-current="true"] {
   color: var(--in-bg);
 }
 
-.site-footer-line {
-  font-weight: 400;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
 .site-footer a {
   color: inherit;
-}
-
-.site-footer-line a {
-  font-weight: 700;
 }
 
 /* A narrow screen: less room around it, and no version or licence, which the line under it and the top bar say. */
@@ -380,7 +381,7 @@ starlight-toc a[aria-current="true"] {
   inline-size: 2rem;
   block-size: 2rem;
   padding: 0;
-  border: 1px solid var(--in-fg);
+  border: 1px solid var(--site-line);
   background-color: transparent;
   color: var(--in-fg);
   cursor: pointer;
@@ -396,6 +397,7 @@ starlight-toc a[aria-current="true"] {
 }
 
 .site-theme:hover {
+  border-color: var(--site-line-strong);
   background-color: var(--in-fill);
 }
 
@@ -422,7 +424,7 @@ site-theme-toggle:not(:defined) {
 
 :root:has(.home) body {
   background-image: radial-gradient(
-    color-mix(in oklab, var(--in-accent) 28%, transparent) 1px,
+    color-mix(in oklab, var(--in-accent) 20%, transparent) 1px,
     transparent 1px
   );
   background-size: 14px 14px;
@@ -434,7 +436,7 @@ site-theme-toggle:not(:defined) {
 }
 
 :root:has(.home) .main-frame .sl-container {
-  border-inline: 1px solid var(--in-fg);
+  border-inline: 1px solid var(--site-line);
   background-color: var(--in-bg);
 }
 
@@ -442,12 +444,38 @@ site-theme-toggle:not(:defined) {
   color: var(--in-fg);
 }
 
+/*
+  The hero is lit from its first corner by the library's own colours, the ones
+  in the strip over the top bar: an Ambient, with a picture that is a gradient.
+  The light is behind the words and is kept faint enough for them.
+*/
 .home-hero {
+  --in-ambient-image: linear-gradient(
+    115deg,
+    var(--in-accent),
+    var(--in-danger) 40%,
+    var(--in-warning) 70%,
+    var(--in-success)
+  );
+  --in-ambient-strength: 0.42;
+  --in-ambient-blur: 6rem;
+
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   gap: 2.5rem 3.5rem;
   padding: 4rem 2.5rem 3.5rem;
+}
+
+/* The one thing to press has a ring of its own colour: a Halo. It is under its neighbours, so its light falls between them and not on them. */
+.home-hero-row {
+  isolation: isolate;
+}
+
+.home-hero-start {
+  --in-halo-blur: 0.875rem;
+
+  z-index: -1;
 }
 
 .home-hero-text {
@@ -491,7 +519,7 @@ site-theme-toggle:not(:defined) {
   align-items: center;
   block-size: 2.75rem;
   padding-inline: 1rem;
-  border: 1px solid var(--in-fg);
+  border: 1px solid var(--site-line);
   background-color: var(--in-fill);
   color: var(--in-fg);
   font: 0.875rem var(--site-mono);
@@ -539,8 +567,9 @@ site-theme-toggle:not(:defined) {
   grid-template-columns: max-content minmax(8rem, 15rem);
   min-inline-size: 0;
   margin: 0;
-  border: 1px solid var(--in-fg);
+  border: 1px solid var(--site-line);
   background-color: var(--in-bg);
+  box-shadow: var(--site-lift);
 }
 
 .home-facts-title {
@@ -565,12 +594,12 @@ site-theme-toggle:not(:defined) {
 }
 
 .home-facts-row {
-  border-block-start: 1px solid var(--in-fg);
+  border-block-start: 1px solid var(--site-line);
 }
 
 .home-facts-row dt {
   padding: 0.5rem 0.625rem;
-  border-inline-end: 1px solid var(--in-fg);
+  border-inline-end: 1px solid var(--site-line);
   background-color: var(--in-fill);
   font-size: 0.625rem;
 }
@@ -609,9 +638,10 @@ site-theme-toggle:not(:defined) {
 /* The sheet of components: cells divided by lines, each with its name. */
 .demo {
   margin: 0 2.5rem 3.5rem;
-  border: 1px solid var(--in-fg);
+  border: 1px solid var(--site-line);
   background-color: var(--in-border);
   color: var(--in-fg);
+  box-shadow: var(--site-lift);
 }
 
 .demo-bar {
@@ -621,7 +651,7 @@ site-theme-toggle:not(:defined) {
   justify-content: space-between;
   gap: 0.625rem 1.5rem;
   padding: 0.625rem 1.25rem;
-  border-block-end: 1px solid var(--in-fg);
+  border-block-end: 1px solid var(--site-line);
   background-color: var(--in-bg);
 }
 
@@ -680,7 +710,7 @@ site-theme-toggle:not(:defined) {
   gap: 1.5rem 3rem;
   margin: 0 2.5rem 3.5rem;
   padding: 1.5rem;
-  border: 1px solid var(--in-fg);
+  border: 1px solid var(--site-line);
   background-color: var(--in-bg);
 }
 
@@ -710,7 +740,7 @@ site-theme-toggle:not(:defined) {
   flex: 0 1 auto;
   margin: 0;
   padding: 1rem 1.25rem;
-  border: 1px solid var(--in-fg);
+  border: 1px solid var(--site-line);
   background-color: var(--in-fill);
   font: 0.8125rem / 1.6 var(--site-mono);
   overflow: auto;
@@ -730,14 +760,50 @@ site-theme-toggle:not(:defined) {
   flex-direction: column;
   gap: 0.5rem;
   padding: 1.5rem;
-  border: 1px solid var(--in-fg);
+  border: 1px solid var(--site-line);
   background-color: var(--in-bg);
   color: var(--in-fg);
   text-decoration: none;
 }
 
+/* The light of each card, in the three colours the top strip ends with. */
+.home-card {
+  --in-ambient-strength: 0.4;
+  --in-ambient-blur: 3.5rem;
+}
+
+.home-card:nth-child(3n + 2) {
+  --in-ambient-color: var(--in-success);
+}
+
+.home-card:nth-child(3n) {
+  --in-ambient-color: var(--in-warning);
+}
+
+.home-card {
+  transition:
+    border-color var(--in-duration-slow, calc(var(--in-duration) * 2.5)) var(--in-ease),
+    box-shadow var(--in-duration-slow, calc(var(--in-duration) * 2.5)) var(--in-ease),
+    translate calc(var(--in-duration-slow, calc(var(--in-duration) * 2.5)) * var(--in-motion, 1))
+      var(--in-ease-spring);
+}
+
 .home-card:hover {
-  background-color: var(--in-fill);
+  border-color: var(--site-line-strong);
+  box-shadow: var(--site-lift);
+  translate: 0 calc(var(--in-space) * -0.5 * var(--in-motion, 1));
+  transition-duration: var(--in-duration);
+}
+
+.home-card:focus-visible {
+  outline: var(--in-ring-width) solid var(--in-ring);
+  outline-offset: var(--in-ring-offset);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-card:hover {
+    translate: none;
+  }
 }
 
 .home-card .site-label {
@@ -773,7 +839,7 @@ site-theme-toggle:not(:defined) {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
-  border: 1px solid var(--in-fg);
+  border: 1px solid var(--site-line);
   padding: 1.5rem;
   background-color: var(--in-bg);
   background-image: radial-gradient(var(--in-border) 1px, transparent 1px);
@@ -836,7 +902,7 @@ site-theme-toggle:not(:defined) {
   flex-direction: column;
   gap: 0.625rem;
   padding: 1.25rem 0.75rem;
-  border: 1px solid var(--in-fg);
+  border: 1px solid var(--site-line);
   background-color: var(--in-bg);
   font-size: 0.875rem;
   font-weight: 600;

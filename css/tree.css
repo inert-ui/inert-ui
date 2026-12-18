@@ -82,6 +82,8 @@
   :where(.in-tree summary) {
     font-weight: var(--in-weight-strong);
     list-style: none;
+    /* It is pressed like a button, and a quick second press would select its words. */
+    user-select: none;
   }
 
   :where(.in-tree summary)::-webkit-details-marker {

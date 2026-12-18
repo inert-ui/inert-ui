@@ -32,7 +32,39 @@ For progress through a task, use [Progress](/docs/components/progress/).
 
 The three colours are `--in-success`, `--in-warning` and `--in-danger`. `--in-meter-good`, `--in-meter-fair` and `--in-meter-poor` change them for the meter alone.
 
+### With a label
+
+`inLabel` is the words over the meter. With it the meter is printed inside a `<label>`, after the words, so the words name it and no `aria-label` is needed.
+
+A `<span>` among the words goes to the end of the line, in muted text. Use it for the amount as it should be read. In Astro and Svelte `inLabel` is text only: for the amount, write the `<label class="in-meter-label">` yourself.
+
+```example Meter
+<Meter
+  inLabel={
+    <>
+      Storage used<span>40 of 100 GB</span>
+    </>
+  }
+  value={40}
+  max={100}
+/>
+--- solid
+<Meter
+  inLabel={
+    <>
+      Storage used<span>40 of 100 GB</span>
+    </>
+  }
+  value="40"
+  max="100"
+/>
+--- astro
+<Meter inLabel="Storage used" value="40" max="100" />
+--- svelte
+<Meter inLabel="Storage used" value={40} max={100} />
+```
+
 ## Accessibility
 
-- A screen reader reads the value. Name the meter with `aria-label`, or a `<label>`.
+- A screen reader reads the value. Name the meter with `inLabel`, or with `aria-label` where no words are shown.
 - The colour is not read out. Where good or poor matters, say it in text beside the meter.

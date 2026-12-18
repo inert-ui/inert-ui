@@ -1,4 +1,4 @@
-A small label for a status or a count.
+A small label for a status or a count. It has a grey look, five tones and three sizes, and it can draw a dot before its words.
 
 ## Basic example
 
@@ -7,6 +7,56 @@ A small label for a status or a count.
 ```
 
 ## Examples
+
+### Tones
+
+`inVariant` gives the badge a tone: `accent`, `info`, `success`, `warning` or `danger`. The tone tints the ground, colours the border a shade toward it and the text a step toward it.
+
+```tsx
+<Badge inVariant="accent">New</Badge>
+<Badge inVariant="info">Scheduled</Badge>
+<Badge inVariant="success">Active</Badge>
+<Badge inVariant="warning">Paused</Badge>
+<Badge inVariant="danger">Failed</Badge>
+```
+
+`info` is `--in-info`, which is the accent colour until you set it. For a colour that is none of the five, set `--in-badge-tone` on a badge that has a variant:
+
+```tsx
+<Badge inVariant="accent" style={{ "--in-badge-tone": "rebeccapurple" }}>Beta</Badge>
+```
+
+### A dot
+
+`inDot="solid"` draws a circle before the words, in the badge's tone. Without a tone the dot is grey.
+
+`inDot="pulse"` sends a ring out from the dot, for something that is live. Reduced motion holds the ring still.
+
+```tsx
+<Badge inVariant="success" inDot="solid">Active</Badge>
+<Badge inVariant="accent" inDot="pulse">Live</Badge>
+```
+
+### Sizes
+
+`inSize` is `sm` or `lg`. The default is as tall as a line of small text.
+
+```tsx
+<Badge inSize="sm">Small</Badge>
+<Badge>Default</Badge>
+<Badge inSize="lg">Large</Badge>
+```
+
+### With an icon
+
+An [Icon](/docs/components/icon/) or an `<svg>` inside a Badge is as tall as its letters.
+
+```tsx
+<Badge inVariant="info">
+  <Icon inName="schedule" />
+  Scheduled
+</Badge>
+```
 
 ### Next to a heading
 
@@ -22,11 +72,12 @@ A Badge is an inline element and can go wherever text can.
 
 ```tsx
 <td>
-  <Badge>Paused</Badge>
+  <Badge inVariant="warning" inDot="solid">Paused</Badge>
 </td>
 ```
 
 ## Accessibility
 
 - A screen reader reads a Badge as plain text, in line with what is around it. Write it so that it makes sense there: "3 unread" is clearer than "3".
+- The tone and the dot are not read out. The words have to say the status by themselves.
 - A Badge whose text changes is not announced. If the change matters, put it in an element with `role="status"`.

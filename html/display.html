@@ -6,6 +6,32 @@
     <div class="in-alert" data-variant="success"><strong class="in-alert-title">Saved</strong></div>
     <div class="in-alert" data-variant="warning"><strong class="in-alert-title">Two seats left</strong></div>
     <div class="in-alert" data-variant="info" id="alert-info"><strong class="in-alert-title">Scheduled for Friday</strong><p>You can still edit it until then.</p></div>
+    <div class="in-alert" data-variant="success" id="alert-icon"><strong class="in-alert-title">Campaign sent</strong><span class="in-icon" aria-hidden="true" data-name="send"></span><p>1,204 subscribers will get it soon.</p></div>
+    <div class="in-alert" id="alert-plain-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" id="alert-svg"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg><strong class="in-alert-title">Sending is paused overnight</strong><p>It starts again at eight.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>Badge</h2>
+  <div class="row">
+    <span class="in-badge" id="badge">Draft</span>
+    <span class="in-badge" data-variant="accent" id="badge-accent">New</span>
+    <span class="in-badge" data-variant="info">Scheduled</span>
+    <span class="in-badge" data-variant="success" id="badge-success">Active</span>
+    <span class="in-badge" data-variant="warning">Paused</span>
+    <span class="in-badge" data-variant="danger" id="badge-danger">Failed</span>
+  </div>
+  <div class="row">
+    <span class="in-badge" data-dot="solid" id="badge-dot">Draft</span>
+    <span class="in-badge" data-variant="success" data-dot="solid" id="badge-dot-success">Active</span>
+    <span class="in-badge" data-variant="danger" data-dot="solid">Failed</span>
+    <span class="in-badge" data-variant="accent" data-dot="pulse" id="badge-pulse">Live</span>
+  </div>
+  <div class="row">
+    <span class="in-badge" data-variant="success" data-size="sm" data-dot="solid" id="badge-sm">Small</span>
+    <span class="in-badge" data-variant="success" data-dot="solid" id="badge-md">Default</span>
+    <span class="in-badge" data-variant="success" data-size="lg" data-dot="solid" id="badge-lg">Large</span>
+    <span class="in-badge" data-variant="info" data-size="lg"><span class="in-icon" aria-hidden="true" data-name="schedule"></span>With an icon</span>
   </div>
 </section>
 
@@ -45,10 +71,17 @@
     <meter class="in-meter" min="0" max="100" low="25" high="75" optimum="10" value="12" aria-label="Storage used" id="meter"></meter>
     <meter class="in-meter" min="0" max="100" low="25" high="75" optimum="10" value="40" aria-label="Messages sent" id="meter-fair"></meter>
     <meter class="in-meter" min="0" max="100" low="25" high="75" optimum="10" value="90" aria-label="Seats taken" id="meter-poor"></meter>
+    <label class="in-meter-label">Disk space<span>40 of 100 GB</span><meter class="in-meter" min="0" max="100" low="60" high="85" optimum="10" value="40" id="meter-labelled"></meter></label>
+    <label class="in-progress-label">Cover image<progress class="in-progress" value="70" max="100" id="progress-labelled"></progress></label>
   </div>
 </section>
 
 <section>
   <h2>Pagination</h2>
-  <nav class="in-pagination" aria-label="Pagination" id="pages"><a href="?page=1">Previous</a><a href="?page=1">1</a><a href="?page=2" aria-current="page">2</a><a href="?page=3">3</a><span>…</span><a href="?page=3">Next</a></nav>
+  <nav class="in-pagination" aria-label="Pagination" id="pages"><a href="?page=1" rel="prev" id="pages-prev">Previous</a><a href="?page=1">1</a><a href="?page=2" aria-current="page">2</a><a href="?page=3">3</a><span>…</span><a href="?page=12">12</a><a href="?page=3" rel="next" id="pages-next">Next</a></nav>
+</section>
+
+<section>
+  <h2>Pagination: arrows alone, at the first page, small</h2>
+  <nav class="in-pagination" aria-label="Results" data-size="sm" id="pages-small"><a rel="prev" aria-label="Previous page" id="small-prev"></a><a href="?page=1" aria-current="page">1</a><a href="?page=2">2</a><a href="?page=3">3</a><a href="?page=2" rel="next" aria-label="Next page" id="small-next"></a></nav>
 </section>

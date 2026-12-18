@@ -17,7 +17,7 @@ A conversation. `Chat` holds the messages one under another, and each `ChatBubbl
 
 ### Someone is writing
 
-`inVariant="typing"` draws three dots that rise one after another. Leave the bubble empty, and say who is writing with `aria-label`.
+`inVariant="typing"` draws three dots that move in a wave: each rises and grows a beat after the one before, in a loop of under a second. Leave the bubble empty, and say who is writing with `aria-label`.
 
 ```example ChatBubble
 <ChatBubble inVariant="typing" role="status" aria-label="Anna is writing" />

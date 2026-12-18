@@ -6,7 +6,17 @@
 
 <section>
   <h2>Navbar</h2>
-  <header class="in-navbar" id="navbar"><a href="#navbar" id="nav-brand">Acme</a><nav aria-label="Main"><a href="#navbar" aria-current="page" id="nav-overview">Overview</a><a href="#navbar" id="nav-subscribers">Subscribers</a><a href="#navbar">Campaigns</a><a href="#navbar">Templates</a><a href="#navbar" id="nav-settings">Settings</a></nav><button class="in-button" type="button" data-size="sm" id="nav-action">Sign out</button></header>
+  <header class="in-navbar" id="navbar"><a href="#navbar" id="nav-brand">Acme</a><button class="in-navbar-toggle" type="button" aria-label="Menu" id="nav-toggle" commandfor="nav-menu" command="toggle-popover"></button><nav class="in-navbar-menu" popover aria-label="Main" id="nav-menu"><a href="#navbar" aria-current="page" id="nav-overview">Overview</a><a href="#navbar" id="nav-subscribers">Subscribers</a><a href="#navbar">Campaigns</a><a href="#navbar" id="nav-settings">Settings</a></nav><search><span class="in-icon" aria-hidden="true" data-name="search"></span><input class="in-input" type="search" name="q" placeholder="Search" aria-label="Search" id="nav-search"></search><button class="in-button" type="button" data-size="sm" id="nav-action">Sign out</button></header>
+</section>
+
+<section>
+  <h2>Navbar: in a narrow place, its links are behind the menu button</h2>
+  <div class="narrow"><header class="in-navbar" id="navbar-narrow"><strong id="narrow-title">Subscribers</strong><button class="in-navbar-toggle" type="button" aria-label="Menu" id="narrow-toggle" commandfor="narrow-menu" command="toggle-popover"></button><nav class="in-navbar-menu" popover aria-label="Sections" id="narrow-menu"><a href="#navbar-narrow" id="narrow-overview">Overview</a><a href="#navbar-narrow" aria-current="page" id="narrow-subscribers">Subscribers</a><a href="#navbar-narrow">Campaigns</a></nav><button class="in-button" type="button" data-variant="ghost" data-size="sm" aria-label="Search" id="narrow-search"><span class="in-icon" aria-hidden="true" data-name="search"></span></button></header></div>
+</section>
+
+<section>
+  <h2>Navbar: docked, with its links in a plain nav, which scroll</h2>
+  <header class="in-navbar" data-variant="docked" id="navbar-plain"><a href="#navbar-plain" id="plain-brand">Acme</a><nav aria-label="Pages"><a href="#navbar-plain" aria-current="page" id="plain-overview">Overview</a><a href="#navbar-plain" id="plain-subscribers">Subscribers</a><a href="#navbar-plain">Campaigns</a><a href="#navbar-plain">Templates</a><a href="#navbar-plain" id="plain-settings">Settings</a></nav><button class="in-button" type="button" data-size="sm" id="plain-action">Sign out</button></header>
 </section>
 
 <section>
@@ -17,9 +27,9 @@
 <section>
   <h2>Sidebar</h2>
   <nav class="in-sidebar" aria-label="Workspace" id="sidebar">
-    <div class="in-sidebar-group" id="side-audience"><strong class="in-sidebar-label">Audience</strong><a href="#sidebar" aria-current="page" id="side-subscribers">Subscribers</a><a href="#sidebar" id="side-segments">Segments</a></div>
-    <div class="in-sidebar-group"><strong class="in-sidebar-label">Sending</strong><a href="#sidebar">Campaigns</a><a href="#sidebar">Templates</a></div>
-    <details open id="side-settings"><summary>Settings</summary><ul><li><a href="#sidebar">Team</a></li><li><a href="#sidebar">Billing</a></li></ul></details>
+    <div class="in-sidebar-group" id="side-audience"><strong class="in-sidebar-label">Audience</strong><a href="#sidebar" aria-current="page" id="side-subscribers"><span class="in-icon" aria-hidden="true" data-name="group"></span>Subscribers<span class="in-badge" id="side-count">1,204</span></a><a href="#sidebar" id="side-segments"><span class="in-icon" aria-hidden="true" data-name="filter_list"></span>Segments</a></div>
+    <div class="in-sidebar-group"><strong class="in-sidebar-label">Sending</strong><a href="#sidebar"><span class="in-icon" aria-hidden="true" data-name="send"></span>Campaigns</a><a href="#sidebar" id="side-templates"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"></rect><path d="M4 10h16M10 10v10"></path></svg>Templates</a></div>
+    <details open id="side-settings"><summary><span class="in-icon" aria-hidden="true" data-name="settings"></span>Settings</summary><ul><li><a href="#sidebar">Team</a></li><li><a href="#sidebar">Billing</a></li></ul></details>
   </nav>
 </section>
 
@@ -34,5 +44,10 @@
 
 <section>
   <h2>Bottom nav</h2>
-  <nav class="in-bottom-nav" aria-label="App" id="bottom-nav"><a href="#bottom-nav" aria-current="page" id="bottom-home">Home</a><a href="#bottom-nav" id="bottom-search">Search</a><a href="#bottom-nav">Inbox</a><a href="#bottom-nav">Profile</a></nav>
+  <nav class="in-bottom-nav" aria-label="App" id="bottom-nav"><a href="#bottom-nav" id="bottom-home"><span class="in-icon" aria-hidden="true" data-name="dashboard"></span>Dashboard</a><a href="#bottom-nav" aria-current="page" id="bottom-discover"><span class="in-icon" aria-hidden="true" data-name="explore"></span>Discover</a><a href="#bottom-nav" id="bottom-portfolio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><ellipse cx="12" cy="6" rx="7" ry="3"></ellipse><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"></path></svg>Portfolio</a><a href="#bottom-nav" id="bottom-inbox"><span class="in-icon" aria-hidden="true" data-name="inbox"></span>Inbox<span class="in-badge" id="bottom-count">3</span></a><button type="button" id="bottom-more"><span class="in-icon" aria-hidden="true" data-name="more_horiz"></span>More</button></nav>
+</section>
+
+<section>
+  <h2>Bottom nav: docked, words alone</h2>
+  <nav class="in-bottom-nav" data-variant="docked" aria-label="Sections" id="bottom-docked"><a href="#bottom-docked" aria-current="page" id="docked-home">Home</a><a href="#bottom-docked" id="docked-search">Search</a><a href="#bottom-docked">Inbox</a><a href="#bottom-docked">Profile</a></nav>
 </section>

@@ -37,7 +37,7 @@ export const bad: unknown[] = [
   // @ts-expect-error a variant the component does not have
   { inVariant: "loud" } satisfies ComponentProps<typeof Button>,
   // @ts-expect-error a size the component does not have
-  { inSize: "xl" } satisfies ComponentProps<typeof Input>,
+  { inSize: "huge" } satisfies ComponentProps<typeof Input>,
   // @ts-expect-error a table has no large size
   { inSize: "lg" } satisfies ComponentProps<typeof Table>,
   // @ts-expect-error an Astro component renders on the server and takes no callback

@@ -68,59 +68,102 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Someone is writing: three dots that rise one after another. */
+  /*
+    Someone is writing: three dots in a wave. Each dot has a number of its own
+    that runs from 0 to 1 and back, and its height, its size and its strength
+    are read from it. The three run the same short loop, each a beat after the
+    one before, so they overlap and the wave never stops between dots.
+  */
+  @property --in-chat-dot-a {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0;
+  }
+
+  @property --in-chat-dot-b {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0;
+  }
+
+  @property --in-chat-dot-c {
+    syntax: "<number>";
+    inherits: false;
+    initial-value: 0;
+  }
+
   :where(.in-chat-bubble[data-variant="typing"])::before {
     content: "";
     inline-size: 2.25em;
     block-size: 1lh;
-    opacity: 0.6;
     background-image:
-      radial-gradient(circle closest-side, currentColor 85%, transparent),
-      radial-gradient(circle closest-side, currentColor 85%, transparent),
-      radial-gradient(circle closest-side, currentColor 85%, transparent);
+      radial-gradient(
+        circle closest-side,
+        color-mix(in oklab, currentColor calc(45% + 55% * var(--in-chat-dot-a)), transparent) 85%,
+        transparent
+      ),
+      radial-gradient(
+        circle closest-side,
+        color-mix(in oklab, currentColor calc(45% + 55% * var(--in-chat-dot-b)), transparent) 85%,
+        transparent
+      ),
+      radial-gradient(
+        circle closest-side,
+        color-mix(in oklab, currentColor calc(45% + 55% * var(--in-chat-dot-c)), transparent) 85%,
+        transparent
+      );
     background-repeat: no-repeat;
     background-position:
-      0% 50%,
-      50% 50%,
-      100% 50%;
-    background-size: 0.45em 0.45em;
+      0% calc(50% - 32% * var(--in-chat-dot-a)),
+      50% calc(50% - 32% * var(--in-chat-dot-b)),
+      100% calc(50% - 32% * var(--in-chat-dot-c));
+    background-size:
+      calc(0.42em + 0.08em * var(--in-chat-dot-a)) calc(0.42em + 0.08em * var(--in-chat-dot-a)),
+      calc(0.42em + 0.08em * var(--in-chat-dot-b)) calc(0.42em + 0.08em * var(--in-chat-dot-b)),
+      calc(0.42em + 0.08em * var(--in-chat-dot-c)) calc(0.42em + 0.08em * var(--in-chat-dot-c));
   }
 
+  /* A loop has no state to arrive at, so it eases both ways and not by `--in-ease`. */
   @media (prefers-reduced-motion: no-preference) {
     :where(.in-chat-bubble[data-variant="typing"])::before {
-      animation: in-chat-typing calc(var(--in-duration) * 8) var(--in-ease) infinite;
+      animation-name: in-chat-dot-a, in-chat-dot-b, in-chat-dot-c;
+      animation-duration: calc(var(--in-duration) * 6);
+      animation-timing-function: ease-in-out;
+      animation-delay: 0s, calc(var(--in-duration) * 0.8), calc(var(--in-duration) * 1.6);
+      animation-iteration-count: infinite;
     }
   }
 
-  @keyframes in-chat-typing {
-    0%,
+  @keyframes in-chat-dot-a {
+    30% {
+      --in-chat-dot-a: 1;
+    }
+
     60%,
     100% {
-      background-position:
-        0% 50%,
-        50% 50%,
-        100% 50%;
+      --in-chat-dot-a: 0;
     }
+  }
 
-    15% {
-      background-position:
-        0% 15%,
-        50% 50%,
-        100% 50%;
-    }
-
+  @keyframes in-chat-dot-b {
     30% {
-      background-position:
-        0% 50%,
-        50% 15%,
-        100% 50%;
+      --in-chat-dot-b: 1;
     }
 
-    45% {
-      background-position:
-        0% 50%,
-        50% 50%,
-        100% 15%;
+    60%,
+    100% {
+      --in-chat-dot-b: 0;
+    }
+  }
+
+  @keyframes in-chat-dot-c {
+    30% {
+      --in-chat-dot-c: 1;
+    }
+
+    60%,
+    100% {
+      --in-chat-dot-c: 0;
     }
   }
 

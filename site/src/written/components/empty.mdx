@@ -21,6 +21,17 @@ Everything written inside the Empty is printed under the title and the descripti
 </Empty>
 ```
 
+### With an icon
+
+Write an [Icon](/docs/components/icon/), an `<svg>` or an `<img>` straight inside the Empty. It goes over the title, in muted text.
+
+```tsx
+<Empty inTitle="No subscribers yet" inDescription="Add the first one, or import a list.">
+  <Icon inName="group" />
+  <Button inVariant="primary">Add subscriber</Button>
+</Empty>
+```
+
 ### Without an action
 
 ```tsx

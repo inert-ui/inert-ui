@@ -9,6 +9,7 @@
     ChatBubble,
     Grid,
     Halo,
+    Icon,
     Input,
     NumberField,
     OtpField,
@@ -80,8 +81,10 @@
 </test-case>
 <test-case name="sidebar-group">
   <SidebarGroup id="side-audience" inLabel="Audience">
-    <a href="#sidebar" aria-current="page" id="side-subscribers">Subscribers</a>
-    <a href="#sidebar" id="side-segments">Segments</a>
+    <a href="#sidebar" aria-current="page" id="side-subscribers">
+      <Icon inName="group" />Subscribers<Badge id="side-count">1,204</Badge>
+    </a>
+    <a href="#sidebar" id="side-segments"><Icon inName="filter_list" />Segments</a>
   </SidebarGroup>
 </test-case>
 <test-case name="carousel">

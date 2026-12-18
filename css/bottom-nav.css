@@ -1,69 +1,230 @@
 @layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
 
 /*
-  The few places of an app, along the bottom of a phone's screen, where a
-  thumb reaches. A `<nav>` of links, each an icon over a word. It sticks to
-  the bottom of what it is in, so it takes its own room and covers nothing,
-  and it stays clear of the bar a phone draws under it.
+  The few places of an app, along the bottom of the screen, where a thumb
+  reaches. A `<nav>` of links, each an icon over a word; a `<button>` among
+  them is for what is not a page, such as opening a Drawer.
+
+  It floats: a rounded bar a little above the bottom edge, no wider than is
+  easy to cross with a thumb. It is sticky, so it takes its own room at the
+  end of the page and covers nothing there, and it stays clear of the bar a
+  phone draws under it. `data-variant="docked"` lays it against the edge.
+
+  The place you are in has a soft pill behind its icon. The pill grows into
+  place when the page arrives, and that is all the movement a link needs:
+  the next page draws its own.
 */
 @layer inert.components {
   :where(.in-bottom-nav) {
     position: sticky;
-    inset-block-end: 0;
+    inset-block-end: max(
+      var(--in-bottom-nav-gap, calc(var(--in-space) * 3)),
+      env(safe-area-inset-bottom)
+    );
     z-index: 1;
     display: grid;
     grid-auto-columns: minmax(0, 1fr);
     grid-auto-flow: column;
-    padding-block-end: env(safe-area-inset-bottom);
-    border-block-start: var(--in-border-width) solid var(--in-border);
-    background-color: var(--in-bottom-nav-bg, var(--in-surface));
+    gap: calc(var(--in-space) * 0.5);
+    inline-size: min(
+      100% - var(--in-bottom-nav-gap, calc(var(--in-space) * 3)) * 2,
+      var(--in-bottom-nav-width, var(--in-measure))
+    );
+    margin-block: var(--in-bottom-nav-gap, calc(var(--in-space) * 3));
+    margin-inline: auto;
+    padding: calc(var(--in-space) * 1.5);
+    border: var(--in-border-width) solid var(--in-border);
+    border-radius: var(--in-bottom-nav-radius, calc(var(--in-radius-lg) * 2));
+    background-color: color-mix(
+      in oklab,
+      var(--in-bottom-nav-bg, var(--in-overlay, var(--in-surface))),
+      transparent 12%
+    );
+    box-shadow: var(--in-bottom-nav-shadow, var(--in-shadow));
     color: var(--in-fg-muted);
     font-family: var(--in-font);
-    font-size: var(--in-text-sm);
+    font-size: calc(var(--in-text-sm) * 0.925);
     line-height: 1.25;
+    backdrop-filter: blur(var(--in-backdrop-blur, calc(var(--in-space) * 2)));
   }
 
-  :where(.in-bottom-nav > a) {
+  /* Against the bottom edge, from side to side, with a line over it. */
+  :where(.in-bottom-nav[data-variant="docked"]) {
+    inset-block-end: 0;
+    inline-size: auto;
+    margin: 0;
+    padding-block-end: calc(var(--in-space) * 1.5 + env(safe-area-inset-bottom));
+    border-width: var(--in-border-width) 0 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  /* A place: a link, or a button. The icon is in the first row and the word under it. */
+  :where(.in-bottom-nav > :is(a, button)) {
     position: relative;
     display: grid;
     align-content: center;
     justify-items: center;
-    gap: var(--in-space);
+    gap: calc(var(--in-space) * 0.5);
     min-block-size: calc(var(--in-hit) * 1.25);
-    padding-inline: var(--in-space);
+    margin: 0;
+    padding: var(--in-space);
+    border: 0;
+    border-radius: calc(
+      var(--in-bottom-nav-radius, calc(var(--in-radius-lg) * 2)) - var(--in-space) * 1.5
+    );
+    background-color: transparent;
     color: inherit;
+    font: inherit;
     font-weight: var(--in-weight-strong);
     text-align: center;
     text-decoration: none;
+    cursor: pointer;
+    user-select: none;
     transition: color var(--in-duration-slow, calc(var(--in-duration) * 2.5)) var(--in-ease);
   }
 
-  :where(.in-bottom-nav > a:is(:hover, :focus-visible)) {
+  :where(.in-bottom-nav[data-variant="docked"] > :is(a, button)) {
+    border-radius: var(--in-radius);
+  }
+
+  :where(.in-bottom-nav > :is(a, button):is(:hover, :focus-visible)) {
     color: var(--in-fg);
     transition-duration: var(--in-duration);
   }
 
-  :where(.in-bottom-nav > a:focus-visible) {
+  :where(.in-bottom-nav > :is(a, button):focus-visible) {
     outline: var(--in-ring-width) solid var(--in-ring);
     outline-offset: calc(var(--in-ring-width) * -1);
   }
 
-  /* An icon is the size of every other icon, whatever its file says. */
-  :where(.in-bottom-nav > a > :is(svg, img)) {
-    inline-size: calc(var(--in-icon) * 1.25);
-    block-size: calc(var(--in-icon) * 1.25);
+  /*
+    The pill. It is behind the icon, in the icon's own cell, and is clear
+    until the place is hovered or is the one you are in. Its colour is an
+    effect and its size is movement, so the two run on their own curves.
+  */
+  :where(.in-bottom-nav > :is(a, button))::before {
+    content: "";
+    grid-area: 1 / 1;
+    inline-size: calc(var(--in-icon) * 3.5);
+    max-inline-size: 100%;
+    block-size: calc(var(--in-icon) * 2);
+    border-radius: calc(var(--in-icon) * 1);
+    background-color: color-mix(in oklab, transparent, var(--in-fg) var(--in-hover-mix));
+    opacity: 0;
+    scale: calc(1 - 0.4 * var(--in-motion, 1)) 1;
+    transition:
+      opacity var(--in-duration-slow, calc(var(--in-duration) * 2.5)) var(--in-ease),
+      background-color var(--in-duration-slow, calc(var(--in-duration) * 2.5)) var(--in-ease),
+      scale calc(var(--in-duration-slow, calc(var(--in-duration) * 2.5)) * var(--in-motion, 1))
+        var(--in-ease-spring);
   }
 
-  /* The place you are in: its colour, and a short line over it. */
-  :where(.in-bottom-nav > a[aria-current="page"]) {
+  :where(.in-bottom-nav > :is(a, button):hover)::before {
+    opacity: 1;
+    scale: 1;
+    transition-duration: var(--in-duration);
+  }
+
+  /* An icon is the size of every other icon here, whatever its file says, and sits on the pill. */
+  :where(.in-bottom-nav > :is(a, button) > :is(svg, img)) {
+    grid-area: 1 / 1;
+    place-self: center;
+    inline-size: calc(var(--in-icon) * 1.375);
+    block-size: calc(var(--in-icon) * 1.375);
+    transition: scale
+      calc(var(--in-duration-slow, calc(var(--in-duration) * 2.5)) * var(--in-motion, 1))
+      var(--in-ease-spring);
+  }
+
+  /* A pressed place gives a little, as a button does. */
+  :where(.in-bottom-nav > :is(a, button):active > :is(svg, img)) {
+    scale: calc(1 - var(--in-press, 0.03) * 3 * var(--in-motion, 1));
+  }
+
+  /* The place you are in: its colour, and the pill in a tint of it. */
+  :where(.in-bottom-nav > [aria-current="page"]) {
     color: var(--in-bottom-nav-tone, var(--in-accent));
   }
 
-  :where(.in-bottom-nav > a[aria-current="page"])::before {
-    content: "";
+  :where(.in-bottom-nav > [aria-current="page"])::before {
+    background-color: color-mix(
+      in oklab,
+      transparent,
+      var(--in-bottom-nav-tone, var(--in-accent)) calc(var(--in-hover-mix) * 1.75)
+    );
+    opacity: 1;
+    scale: 1;
+
+    /* When the page arrives the pill is narrow and clear, and grows into place. */
+    @starting-style {
+      opacity: 0;
+      scale: calc(1 - 0.4 * var(--in-motion, 1)) 1;
+    }
+  }
+
+  /*
+    Forced colours drop the pill, which is a background. The place you are in
+    is underlined in its stead.
+  */
+  @media (forced-colors: active) {
+    :where(.in-bottom-nav > [aria-current="page"]) {
+      text-decoration: underline;
+    }
+  }
+}
+
+/*
+  What is another component's, or is found by looking for one: an Icon in a
+  place, a place with no icon at all, and a Badge on a place.
+*/
+@layer inert.context {
+  :where(.in-bottom-nav > :is(a, button) > .in-icon) {
+    grid-area: 1 / 1;
+    place-self: center;
+    inline-size: calc(var(--in-icon) * 1.375);
+    block-size: calc(var(--in-icon) * 1.375);
+    transition: scale
+      calc(var(--in-duration-slow, calc(var(--in-duration) * 2.5)) * var(--in-motion, 1))
+      var(--in-ease-spring);
+  }
+
+  :where(.in-bottom-nav > :is(a, button):active > .in-icon) {
+    scale: calc(1 - var(--in-press, 0.03) * 3 * var(--in-motion, 1));
+  }
+
+  /* A word alone: the pill is the whole place, behind the word. */
+  :where(.in-bottom-nav > :not(:has(> svg, > img, > .in-icon)))::before {
     position: absolute;
-    inset-block-start: calc(var(--in-border-width) * -1);
-    inset-inline: 30%;
-    border-block-start: calc(var(--in-border-width) * 2) solid currentColor;
+    grid-area: auto;
+    inset: 0;
+    inline-size: auto;
+    block-size: auto;
+    border-radius: inherit;
+  }
+
+  /*
+    A count on a place, such as unread messages: a Badge inside it, drawn
+    solid at the top corner of the icon. An empty one is a dot.
+  */
+  :where(.in-bottom-nav > :is(a, button) > .in-badge) {
+    position: absolute;
+    inset-block-start: var(--in-space);
+    inset-inline-start: calc(50% + var(--in-icon) * 0.375);
+    justify-content: center;
+    min-inline-size: calc(var(--in-icon) * 1);
+    padding-inline: var(--in-space);
+    border-color: var(--in-bottom-nav-bg, var(--in-overlay, var(--in-surface)));
+    background-color: var(--in-bottom-nav-count, var(--in-danger));
+    color: var(--in-accent-fg);
+    font-size: calc(var(--in-text-sm) * 0.8);
+    line-height: 1.3;
+  }
+
+  :where(.in-bottom-nav > :is(a, button) > .in-badge:empty) {
+    min-inline-size: 0;
+    inline-size: calc(var(--in-icon) * 0.625);
+    block-size: calc(var(--in-icon) * 0.625);
+    padding: 0;
   }
 }

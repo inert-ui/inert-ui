@@ -60,7 +60,7 @@ export const bad: (() => JSX.Element)[] = [
   // @ts-expect-error a variant the component does not have
   () => <Button inVariant="loud" />,
   // @ts-expect-error a size the component does not have
-  () => <Input inSize="xl" />,
+  () => <Input inSize="huge" />,
   // @ts-expect-error a callback gets the value, a string, not the event
   () => <Select onInValueChange={(value: number) => value} />,
   // @ts-expect-error a field needs its control
