@@ -43,6 +43,13 @@ export async function removeSelected(form: FormData): Promise<void> {
   redirect(`/?removed=${ids.length}`);
 }
 
+/** The button of one row: a form of its own, with the row's id in it. */
+export async function removeOne(form: FormData): Promise<void> {
+  remove([text(form, "id")]);
+  revalidatePath("/");
+  redirect("/?removed=1");
+}
+
 export async function removeEveryone(): Promise<void> {
   const count = all().length;
   remove(all().map((subscriber) => subscriber.id));

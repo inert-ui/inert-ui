@@ -611,8 +611,14 @@ const pages = [
     margin-block: calc(var(--in-space) * 3) 0;
   }
 
-  /* A box around what belongs together, such as a table and its actions. */
+  /*
+    A box around what belongs together, such as a table and its actions. A
+    table's sticky cells hide what scrolls under them in the colour behind the
+    table, which here is the box's.
+  */
   .panel {
+    --in-table-bg: var(--in-surface);
+
     border: var(--in-border-width) solid var(--in-border);
     border-radius: var(--in-radius-lg);
     background: var(--in-surface);
@@ -640,13 +646,6 @@ const pages = [
     padding: calc(var(--in-space) * 2) calc(var(--in-space) * 3);
     border-block-end: var(--in-border-width) solid var(--in-border);
     color: var(--in-fg-muted);
-  }
-
-  /* A row's own buttons, at its end and on one line. */
-  td > .row {
-    flex-wrap: nowrap;
-    justify-content: flex-end;
-    gap: calc(var(--in-space) * 2);
   }
 
   #subscribers > p {

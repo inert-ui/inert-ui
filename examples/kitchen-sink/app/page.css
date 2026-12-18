@@ -233,9 +233,20 @@ section,
 
 /* A box around the table and the line under it. */
 .panel {
+  /* A table's sticky cells hide what scrolls under them in the colour behind the table: this box's. */
+  --in-table-bg: var(--in-surface);
+
   border: var(--in-border-width) solid var(--in-border);
   border-radius: var(--in-radius-lg);
   background: var(--in-surface);
+}
+
+/* On a phone the table's rows are cards, each with an edge of its own: the box around them steps back. */
+@media (width < 48rem) {
+  .panel:has(> .in-table-scroll > [data-mobile="cards"]) {
+    border: 0;
+    background: none;
+  }
 }
 
 .panel > .foot {

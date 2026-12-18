@@ -22,8 +22,9 @@ const { rows } = Astro.props;
 >
   <!--
     One form for every row. Each checkbox names it with `form`, so the form
-    does not have to wrap the table. The button that was pressed says what to
-    do. The buttons have ids so that focus returns to the one that was pressed
+    does not have to wrap the table. A press anywhere on a row ticks its
+    checkbox: the checkbox is in the row's first cell, and the library lays it
+    under the row. The button that was pressed says what to do. The buttons have ids so that focus returns to the one that was pressed
     when the table is swapped.
   -->
   <form
@@ -70,7 +71,7 @@ const { rows } = Astro.props;
           City
         </th>
         <th scope="col">Status</th>
-        <th scope="col" aria-label="Actions" />
+        <th scope="col" class="in-table-actions" aria-label="Actions" />
       </Fragment>
       {rows.map((row) => (
         <tr>
@@ -88,50 +89,50 @@ const { rows } = Astro.props;
           <td>
             <Badge>{row.active ? "Active" : "Paused"}</Badge>
           </td>
-          <td data-align="end">
-            <div class="row">
-              <a
-                class="in-button"
-                data-size="sm"
-                href={`/subscribers/${row.id}/details`}
-                aria-label={`View ${row.name}`}
+          {/* What can be done with one row. The cell stays in view while a wide table
+              scrolls sideways, and a press on it never ticks the row. */}
+          <td class="in-table-actions">
+            <a
+              class="in-button"
+              data-size="sm"
+              href={`/subscribers/${row.id}/details`}
+              aria-label={`View ${row.name}`}
+            >
+              View
+            </a>
+            <Button
+              inSize="sm"
+              inVariant="ghost"
+              commandfor="subscriber"
+              command="show-modal"
+              hx-get={`/subscribers/${row.id}`}
+              hx-target="#subscriber-body"
+              aria-label={`Rename ${row.name}`}
+            >
+              Rename
+            </Button>
+            {/* Two attributes around it: the ConfirmDialog itself is untouched. */}
+            <span
+              hx-boost:inherited="target:'closest tr' swap:delete"
+              hx-push-url:inherited="false"
+            >
+              <ConfirmDialog
+                inTitle={`Remove ${row.name}?`}
+                inDescription="They stop receiving messages at once."
+                inConfirmLabel="Remove"
+                inVariant="danger"
+                action={`/subscribers/${row.id}/delete`}
               >
-                View
-              </a>
-              <Button
-                inSize="sm"
-                inVariant="ghost"
-                commandfor="subscriber"
-                command="show-modal"
-                hx-get={`/subscribers/${row.id}`}
-                hx-target="#subscriber-body"
-                aria-label={`Rename ${row.name}`}
-              >
-                Rename
-              </Button>
-              {/* Two attributes around it: the ConfirmDialog itself is untouched. */}
-              <span
-                hx-boost:inherited="target:'closest tr' swap:delete"
-                hx-push-url:inherited="false"
-              >
-                <ConfirmDialog
-                  inTitle={`Remove ${row.name}?`}
-                  inDescription="They stop receiving messages at once."
-                  inConfirmLabel="Remove"
-                  inVariant="danger"
-                  action={`/subscribers/${row.id}/delete`}
+                <Button
+                  slot="trigger"
+                  inSize="sm"
+                  inVariant="ghost"
+                  aria-label={`Remove ${row.name}`}
                 >
-                  <Button
-                    slot="trigger"
-                    inSize="sm"
-                    inVariant="ghost"
-                    aria-label={`Remove ${row.name}`}
-                  >
-                    Remove
-                  </Button>
-                </ConfirmDialog>
-              </span>
-            </div>
+                  Remove
+                </Button>
+              </ConfirmDialog>
+            </span>
           </td>
         </tr>
       ))}

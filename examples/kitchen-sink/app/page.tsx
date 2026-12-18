@@ -81,7 +81,7 @@ import {
   Tooltip,
   Tree,
 } from "inert-ui/react";
-import { removeEveryone, removeSelected, startAgain } from "./actions";
+import { removeEveryone, removeOne, removeSelected, startAgain } from "./actions";
 import { AddForm } from "./add-form";
 import { all, isPlan, PLAN_NOTES, PLANS } from "./store";
 
@@ -416,8 +416,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
 
                 <form id="selected" action={removeSelected} />
                 <div className="panel">
+                  {/* A press anywhere on a row ticks its checkbox: the checkbox is laid under
+                      the row, and no handler listens. On a phone every row is a card. */}
                   <TableScroll tabIndex={0} role="region" aria-label="Subscribers">
                     <Table
+                      inMobile="cards"
                       inBody={subscribers}
                       inHead={[
                         {
@@ -460,6 +463,31 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
                         {
                           content: "Status",
                           cell: (s) => <Badge>{s.active ? "Active" : "Paused"}</Badge>,
+                        },
+                        {
+                          // What can be done with one row. The column stays in view while a
+                          // wide table scrolls sideways, and a press on it never ticks the row.
+                          content: "Actions",
+                          hideLabel: true,
+                          actions: true,
+                          cell: (s) => (
+                            <>
+                              <a className="in-button" data-size="sm" href={`mailto:${s.email}`}>
+                                Email
+                              </a>
+                              <form action={removeOne}>
+                                <input type="hidden" name="id" value={s.id} />
+                                <Button
+                                  type="submit"
+                                  inSize="sm"
+                                  inVariant="danger"
+                                  aria-label={`Remove ${s.name}`}
+                                >
+                                  Remove
+                                </Button>
+                              </form>
+                            </>
+                          ),
                         },
                       ]}
                     />
