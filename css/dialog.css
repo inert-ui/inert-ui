@@ -266,6 +266,22 @@
     padding-inline-end: calc(var(--in-control) * 0.8);
   }
 
+  /* Under a finger the cross answers over `--in-hit`, around the same middle. It is drawn no larger. */
+  @media (pointer: coarse) {
+    :where(.in-dialog-close) {
+      inset-block-start: calc(
+        var(--in-dialog-padding, calc(var(--in-space) * 6 * var(--in-density))) - var(--in-space) -
+          (var(--in-hit) - var(--in-control) * 0.8) / 2
+      );
+      inset-inline-end: calc(
+        var(--in-dialog-padding, calc(var(--in-space) * 6 * var(--in-density))) - var(--in-space) *
+          2 - (var(--in-hit) - var(--in-control) * 0.8) / 2
+      );
+      inline-size: var(--in-hit);
+      block-size: var(--in-hit);
+    }
+  }
+
   /*
     On a narrow screen a dialog is a sheet: as wide as the screen, against its
     bottom edge, where a thumb reaches the buttons. It slides up and leaves
