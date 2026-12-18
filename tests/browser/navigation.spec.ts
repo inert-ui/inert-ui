@@ -418,6 +418,32 @@ test("a docked bottom nav lies against the edge, and a word alone is its own pil
   expect(Math.abs(Number(pill[2]) - first.height)).toBeLessThan(1);
 });
 
+test("in a bar too narrow for its pills, the places stay equal and their icons in the middle", async ({
+  page,
+}) => {
+  await page.goto(withCss("navigation", `#bottom-nav { --in-bottom-nav-width: 200px; }`));
+  const bar = await box(page.locator("#bottom-nav"));
+  expect(bar.width).toBe(200);
+  const places = page.locator("#bottom-nav > :is(a, button)");
+  const boxes = await Promise.all((await places.all()).map((place) => box(place)));
+  expect(boxes).toHaveLength(5);
+  for (const place of boxes) {
+    expect(Math.abs(place.width - (boxes[0]?.width ?? 0))).toBeLessThan(0.5);
+    expect(place.x).toBeGreaterThanOrEqual(bar.x);
+    expect(place.x + place.width).toBeLessThanOrEqual(bar.x + bar.width);
+  }
+  const [place, icon] = await Promise.all([
+    box(page.locator("#bottom-discover")),
+    box(page.locator("#bottom-discover > .in-icon")),
+  ]);
+  expect(Math.abs(icon.x + icon.width / 2 - (place.x + place.width / 2))).toBeLessThan(1);
+  // The pill is no wider than its place.
+  const pill = await page
+    .locator("#bottom-discover")
+    .evaluate((el) => parseFloat(getComputedStyle(el, "::before").width));
+  expect(pill).toBeLessThanOrEqual(place.width);
+});
+
 test("tokens restyle the bars and the sidebar", async ({ page }) => {
   await page.goto(
     withCss(

@@ -42,8 +42,16 @@ test("an icon is drawn in the colour of the text around it", async ({ page }) =>
   const at = await pixels(page);
   const box = await page.locator("#icon-colour").boundingBox();
   if (!box) throw new Error("not rendered");
-  // A tick in a ring: the ring is drawn at the middle of the top edge, and the corner is empty.
-  const [red, green, blue] = at(Math.round(box.x + box.width / 2), Math.round(box.y + 2.5));
+  // A tick in a ring. Down the middle from the top edge, the ring is crossed in the first quarter
+  // of the box. It is a little over a pixel thick, and which row of pixels it falls on depends on
+  // where the engine puts the line of text, so the column is read and its greenest pixel taken.
+  const middle = Math.round(box.x + box.width / 2);
+  const column = Array.from({ length: Math.ceil(box.height / 4) + 1 }, (_, row) =>
+    at(middle, Math.floor(box.y) + row),
+  );
+  const [red, green, blue] = column.reduce((ring, pixel) =>
+    pixel[1] - pixel[0] > ring[1] - ring[0] ? pixel : ring,
+  );
   expect(green).toBeGreaterThan(red + 40);
   expect(green).toBeGreaterThan(blue);
   const corner = at(Math.round(box.x + 1), Math.round(box.y + 1));

@@ -63,6 +63,8 @@
   :where(.in-bottom-nav > :is(a, button)) {
     position: relative;
     display: grid;
+    /* One column, as wide as the place and no wider: a pill or a word too wide for it stays in the middle. */
+    grid-template-columns: minmax(0, 1fr);
     align-content: center;
     justify-items: center;
     gap: calc(var(--in-space) * 0.5);

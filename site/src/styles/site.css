@@ -695,6 +695,11 @@ site-theme-toggle:not(:defined) {
   flex: 2 1 32.5rem;
 }
 
+/* A BottomNav keeps clear of the edges of a screen. A cell is not one: the bar takes its width. */
+.demo-cell > .in-bottom-nav {
+  --in-bottom-nav-gap: 0px;
+}
+
 .demo-row {
   display: flex;
   flex-wrap: wrap;
