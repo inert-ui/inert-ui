@@ -293,6 +293,26 @@ test("an item is pressed as its switch, its link or its button, whichever is mar
   expect(page.url()).toContain("export=1");
 });
 
+test("in a card or an item pressed as a whole, words answer the pointer only where marked", async ({
+  page,
+}) => {
+  /** What the pointer meets at the middle of something: its tag, as the browser answers. */
+  const met = (part: string) =>
+    page.locator(part).evaluate((el) => {
+      el.scrollIntoView({ block: "center" });
+      const box = el.getBoundingClientRect();
+      const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+      return hit?.tagName.toLowerCase();
+    });
+  // Plain words let the press through to the link or the switch laid under them. A title or a
+  // hover of their own would not be met, and they cannot be selected with the pointer.
+  expect(await met("#card-link-text")).toBe("a");
+  expect(await met("#item-switch .in-item-content span")).toBe("input");
+  // Words marked `data-stretch="off"` and a button are met themselves.
+  expect(await met("#item-link-own")).toBe("span");
+  expect(await met("#card-link-compare")).toBe("button");
+});
+
 test("an item's link takes the whole item", async ({ page }) => {
   await press(page, page.locator("#item-link .in-item-content span"));
   await page.waitForURL(/person=812$/);

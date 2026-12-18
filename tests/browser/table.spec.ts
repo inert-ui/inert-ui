@@ -332,6 +332,41 @@ test.describe("on a phone", () => {
     await expect(row).not.toHaveCSS("border-top-color", plain);
   });
 
+  test("a table of cards is still a table in the accessibility tree", async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(
+      browserName !== "chromium",
+      "only Chromium hands a test its accessibility tree: here the cards are checked for their layout",
+    );
+    const table = page.locator("#members");
+    await expect(table).toHaveCSS("display", "block");
+    const session = await page.context().newCDPSession(page);
+    const { root } = await session.send("DOM.getDocument", { depth: -1 });
+    const { nodeId } = await session.send("DOM.querySelector", {
+      nodeId: root.nodeId,
+      selector: "#members",
+    });
+    const { nodes } = await session.send("Accessibility.queryAXTree", { nodeId });
+    const roles = nodes.filter((node) => !node.ignored).map((node) => String(node.role?.value));
+    const read = (role: string) => roles.filter((found) => found === role).length;
+    // Every row, heading and cell of the markup is one to the browser, with its role.
+    expect({
+      table: read("table"),
+      row: read("row"),
+      columnheader: read("columnheader"),
+      rowheader: read("rowheader"),
+      cell: read("cell"),
+    }).toEqual({
+      table: 1,
+      row: await table.locator("tr").count(),
+      columnheader: await table.locator("thead th").count(),
+      rowheader: await table.locator("tbody th").count(),
+      cell: await table.locator("td").count(),
+    });
+  });
+
   test("a table that does not ask stays a table, and scrolls", async ({ page }) => {
     await expect(page.locator("#subscribers")).toHaveCSS("display", "table");
     await expect(page.locator("#subscribers tbody tr").first()).toHaveCSS("display", "table-row");

@@ -286,7 +286,7 @@ Set `inMobile="cards"`. On [a phone](#the-width-of-a-phone) every row is then a 
 - A checkbox in the first cell sits beside the title, and a press on the card ticks it.
 - The head of the table is not drawn, so a link in a heading that sorts the table cannot be pressed. Offer the order another way on a phone, such as a Select above the table.
 - The card reads `--in-table-card-bg`, `--in-table-card-radius` and `--in-table-card-shadow`.
-- The width is the screen's, not the table's. A table in a narrow column on a wide screen stays a table and scrolls.
+- The width is the window's, not the table's. A table in a narrow column on a wide screen stays a table and scrolls.
 
 ### The width of a phone
 
@@ -406,4 +406,4 @@ Add `data-sticky` to keep the header row visible while the table scrolls.
 - A column whose heading is not shown still needs one. Use `hideLabel` and give `content` as text.
 - A scrolling region must be focusable to be scrolled with the keyboard. Give the `TableScroll` `tabindex="0"`, `role="region"` and an `aria-label`.
 - A row that is pressed as its checkbox or its link has no role and no tab stop of its own. A keyboard and a screen reader meet the checkbox or the link, as they do without it, so give the checkbox an `aria-label` that names its row.
-- As cards, the table is still a `<table>` and its head is still in the page. Chrome, Firefox and Safari 17 and later keep a table's roles when CSS changes its `display`. This has not been tried here with a screen reader.
+- As cards, the table is still a `<table>` and its head is still in the page. Chrome, Firefox and Safari 17 and later keep a table's roles when CSS changes its `display`. A test reads Chrome's accessibility tree: every row, heading and cell keeps its role. There the name of a cell holds its label too, "Role Owner". This has not been tried with a screen reader, nor read in Safari's or Firefox's tree.

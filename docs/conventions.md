@@ -11,6 +11,7 @@ One rule: **if it is not default HTML, it starts with `in`.** Everything else is
 | CSS variable, system token | `--in-<token>` | `--in-accent` |
 | CSS variable, role token | `--in-<role>` | `--in-overlay`, `--in-info`. Read with a fallback, declared nowhere |
 | CSS variable, component token | `--in-<component>-<property>` | `--in-button-radius`. Read with a fallback, declared nowhere |
+| CSS variable, an answer the stylesheet works out | `--in-<answer>` | `--in-narrow`: `1px` on a phone, `0px` on anything wider. Registered with `@property`, set by the stylesheet on the root, read with a style query. Not a token and not one of the 40: a page reads it and never sets it. It sets `--in-mobile` |
 | Command of the optional script | `--in-<name>` | `command="--in-copy"` |
 | Variant in raw HTML | `data-<name>` | `data-variant="danger"`, `data-size="sm"` |
 | Component prop | `in<Name>` | `inVariant`, `inSize` |
