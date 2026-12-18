@@ -12,6 +12,11 @@
   button, a field. So does anything marked `data-stretch="off"`, and its
   words can be selected again.
 
+  The cost is said in the docs. Everything else in there lets a press
+  through to the control: its words cannot be selected with the pointer,
+  and an element that is not on the list below, with a `title`, a hover of
+  its own or a handler, no longer answers the pointer until it is marked.
+
   It is in the context layer and not with the other recipes: it has to undo
   what a control does while it is pressed, and a control says that in the
   components layer.
@@ -83,12 +88,12 @@
     is placed inside it, and it would stop covering what holds it while the
     pointer is still down.
   */
-  :where([data-stretch]:not([data-stretch="off"]):active) {
+  :where(:is(.in-card, .in-item, .in-table tbody) [data-stretch]:not([data-stretch="off"]):active) {
     scale: none;
   }
 
   /* Nor may it be the place it is measured from, which a mark is under a finger. */
-  :where([data-stretch]:not([data-stretch="off"])) {
+  :where(:is(.in-card, .in-item, .in-table tbody) [data-stretch]:not([data-stretch="off"])) {
     position: static;
   }
 

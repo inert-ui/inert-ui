@@ -102,6 +102,30 @@ test("what can be pressed itself keeps its own press, and so does what asks to",
   expect(await isChecked(box)).toBe(false);
 });
 
+test("a pressed row answers for its cells, and a cell marked data-stretch=off for itself", async ({
+  page,
+}) => {
+  test.skip(!(await stretchesRows(page)), "before Safari 27 a mark is pressed over its cell only");
+  const row = page.locator("#members tbody tr").first();
+  /** What the pointer meets at the middle of something: its tag, as the browser answers. */
+  const met = (part: string) =>
+    row
+      .locator(part)
+      .first()
+      .evaluate((el) => {
+        el.scrollIntoView({ block: "center" });
+        const box = el.getBoundingClientRect();
+        const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+        return hit?.tagName.toLowerCase();
+      });
+  // A plain cell lets the press through: a hover or a title of its own would not be met.
+  expect(await met('[data-label="Role"]')).toBe("input");
+  expect(await met("th")).toBe("input");
+  // What is marked, a button and the cell of actions are met themselves.
+  expect(await met('[data-stretch="off"]')).toBe("span");
+  expect(await met(".in-table-actions .in-button")).toBe("button");
+});
+
 test("a table marked data-stretch=off leaves its rows alone", async ({ page }) => {
   const box = page.locator("#left-alone .in-checkbox");
   await press(page, page.locator("#left-alone tbody th"));
@@ -184,10 +208,14 @@ test("on a wide screen the actions stay at the end of the box that scrolls", asy
 });
 
 test("actions over nothing are as see-through as any cell", async ({ page }) => {
-  // Room for the whole table: nothing scrolls, so nothing is ever under the column. The fixture
-  // sets the width in a style attribute, which only `!important` gets past.
-  await page.setViewportSize({ width: 1400, height: 800 });
-  await page.goto(withCss("table", "#members-scroll { max-inline-size: none !important; }"));
+  // A box as wide as its table: nothing scrolls, so nothing is ever under the column. The
+  // fixture sets the width in a style attribute, which only `!important` gets past.
+  await page.goto(
+    withCss(
+      "table",
+      "#members-scroll { max-inline-size: none !important; inline-size: max-content; }",
+    ),
+  );
   const scroll = page.locator("#members-scroll");
   expect(await scroll.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   const cell = page.locator("#members tbody .in-table-actions").first();

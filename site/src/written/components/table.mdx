@@ -134,7 +134,7 @@ Put a Checkbox, or a Radio, in the first cell of each row. A press anywhere on t
 ```
 
 - A link, a button, a field and a [column of actions](#a-column-of-actions) in the row keep their own press.
-- The text of a row that is pressed cannot be selected with the pointer. Add `data-stretch="off"` to an element, or to a cell, to take it out of the row: a press on it does nothing to the row, and its text can be selected and copied. The example does this for the email address.
+- Everything else in the row lets a press through to the checkbox. An element that is not a link, a button, a field, a `<details>`, a dialog or a popover no longer answers the pointer: its text cannot be selected, a `title` on it does not show, and a hover style or a click handler of its own does not run. Add `data-stretch="off"` to an element, or to a cell, to take it out of the row. The example does this for the email address, so that it can be selected and copied.
 - Add `data-stretch="off"` to the Table to turn this off for every row.
 - A checkbox in another cell is pressed over the row when you add `data-stretch` to it. Without the attribute, only the one in the first cell is.
 - With a Radio in each row, to pick one row of several, put the table in a `Fieldset` with a `<legend>`, so that the group of radios has a name.

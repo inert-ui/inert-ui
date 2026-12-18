@@ -60,7 +60,7 @@ A link as the title, in React and Solid. In Astro and Svelte `inTitle` takes tex
 ```
 
 - Every other link, button and field in the Item keeps its own press. In the example, Message does not follow the link.
-- The text of such a row cannot be selected with the pointer. Add `data-stretch="off"` to an element to take it out.
+- Everything else in the row lets a press through to the control. An element that is not a link, a button, a field, a `<details>`, a dialog or a popover no longer answers the pointer: its text cannot be selected, a `title` on it does not show, and a hover style or a click handler of its own does not run. Add `data-stretch="off"` to an element to take it out.
 - The row is tinted under the pointer, a little past its ends: `--in-item-bleed` sets how far, and `0` keeps the tint inside the row.
 - A switch has no text of its own, so give it an `aria-label`.
 

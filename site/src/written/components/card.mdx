@@ -105,7 +105,7 @@ Add `data-stretch` to a link or a button in the Card. It is then pressed over th
 ```
 
 - Every other link, button and field in the Card keeps its own press. In the example, Compare does not follow the link.
-- The text of such a Card cannot be selected with the pointer. Add `data-stretch="off"` to an element to take it out: a press on it does nothing, and its text can be selected.
+- Everything else in the Card lets a press through to the link. An element that is not a link, a button, a field, a `<details>`, a dialog or a popover no longer answers the pointer: its text cannot be selected, a `title` on it does not show, and a hover style or a click handler of its own does not run. Add `data-stretch="off"` to an element to take it out.
 - A stretched link is drawn in the colour of the text around it and is not underlined, since the whole Card is the link.
 - Mark one control in a Card. With two, the second one in the markup takes every press.
 

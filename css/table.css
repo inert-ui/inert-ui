@@ -148,11 +148,13 @@
     margin-inline-start: calc(var(--in-space) * 2);
   }
 
-  /* A button that sends something is in a form of its own, which sits in the line like a button. */
+  /*
+    A button that sends something is in a form of its own, which sits in the
+    line as a button does: on the line its words are on.
+  */
   :where(.in-table-actions > form) {
     display: inline-flex;
     gap: calc(var(--in-space) * 2);
-    vertical-align: middle;
   }
 
   /*
