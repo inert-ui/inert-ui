@@ -116,6 +116,10 @@ export default [
         values: ["docked"],
         doc: "The look of the bar: `docked` lays it against the bottom edge, from side to side, with a line over it. Defaults to a rounded bar that floats.",
       },
+      inSize: {
+        values: ["sm", "lg"],
+        doc: "The height of the bar: `sm` is shorter and `lg` is tall, with larger icons and more room. Defaults to a compact bar. Under a finger a place is never shorter to press than `--in-hit`.",
+      },
     },
   }),
 ];

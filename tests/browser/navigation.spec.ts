@@ -355,9 +355,9 @@ test("a place of a bottom nav is an icon over a word, and the one you are in has
     box(current),
   ]);
   // An Icon and an SVG of your own are the same size, in the middle of the place, over the word.
-  expect(icon.width).toBe(22);
-  expect(svg.width).toBe(22);
-  expect(svg.height).toBe(22);
+  expect(icon.width).toBe(20);
+  expect(svg.width).toBe(20);
+  expect(svg.height).toBe(20);
   expect(Math.abs(icon.x + icon.width / 2 - (place.x + place.width / 2))).toBeLessThan(1);
   expect(icon.y + icon.height).toBeLessThan(place.y + place.height - 12);
   expect(await style(current, "color")).not.toBe(await style(other, "color"));
@@ -377,6 +377,100 @@ test("a place of a bottom nav is an icon over a word, and the one you are in has
   );
 });
 
+test("a bottom nav is compact, and has a short size and a tall one", async ({ page }) => {
+  const [large, compact, small] = await Promise.all([
+    box(page.locator("#bottom-large")),
+    box(page.locator("#bottom-nav")),
+    box(page.locator("#bottom-small")),
+  ]);
+  // The default is about three tenths shorter than the tall bar, and the short one about four.
+  expect(compact.height / large.height).toBeGreaterThan(0.65);
+  expect(compact.height / large.height).toBeLessThan(0.75);
+  expect(small.height / large.height).toBeGreaterThan(0.55);
+  expect(small.height / large.height).toBeLessThan(0.65);
+  // The icons follow the bar.
+  const icons = await Promise.all(
+    ["#large-home", "#bottom-home", "#small-home"].map(
+      async (id) => (await box(page.locator(`${id} > .in-icon`))).width,
+    ),
+  );
+  expect(icons).toEqual([22, 20, 18]);
+  // A link and a button are as tall as each other, at the height the bar gives them.
+  const [link, button] = await Promise.all([
+    box(page.locator("#bottom-home")),
+    box(page.locator("#bottom-more")),
+  ]);
+  expect(Math.abs(link.height - button.height)).toBeLessThan(0.5);
+  // A docked bar of words alone is as compact as a floating one.
+  const docked = await box(page.locator("#bottom-docked"));
+  expect(Math.abs(docked.height - compact.height)).toBeLessThan(2);
+});
+
+test("a place of a bottom nav is pressed over the whole height of the bar", async ({ page }) => {
+  for (const id of ["#bottom-large", "#bottom-nav", "#bottom-small"]) {
+    const nav = page.locator(id);
+    await nav.scrollIntoViewIfNeeded();
+    const place = nav.locator(":scope > :is(a, button)").first();
+    const [bar, drawn] = await Promise.all([box(nav), box(place)]);
+    // What is drawn stops short of the bar's edges.
+    expect(drawn.height, id).toBeLessThan(bar.height - 4);
+    // What answers a press does not: just inside the bar's border, top and bottom, it is the place.
+    const middle = drawn.x + drawn.width / 2;
+    for (const y of [bar.y + 2, bar.y + bar.height - 2]) {
+      const hit = await place.evaluate(
+        (el, point) => document.elementFromPoint(point.x, point.y) === el,
+        { x: middle, y },
+      );
+      expect(hit, `${id} at ${y}`).toBe(true);
+    }
+  }
+});
+
+test.describe("on a touch screen", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 780 } });
+
+  test("a place of a bottom nav is never shorter to press than a thumb needs", async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(browserName === "firefox", "Playwright cannot make Firefox a touch device");
+    await page.goto("/navigation");
+    expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
+    for (const id of ["#bottom-large", "#bottom-nav", "#bottom-small", "#bottom-docked"]) {
+      const nav = page.locator(id);
+      await nav.scrollIntoViewIfNeeded();
+      // What answers a press is the bar's whole height inside its border: a point just inside the
+      // border, at the top and at the bottom, is the place's own.
+      const target = await nav
+        .locator(":scope > :is(a, button)")
+        .first()
+        .evaluate((el) => {
+          const bar = el.parentElement;
+          if (!bar) throw new Error("a place is in a bar");
+          const [outer, style, drawn] = [
+            bar.getBoundingClientRect(),
+            getComputedStyle(bar),
+            el.getBoundingClientRect(),
+          ];
+          const top = outer.top + parseFloat(style.borderTopWidth);
+          const bottom = outer.bottom - parseFloat(style.borderBottomWidth);
+          const x = drawn.x + drawn.width / 2;
+          const own = [top + 0.5, bottom - 0.5].every(
+            (y) => document.elementFromPoint(x, y) === el,
+          );
+          return own ? bottom - top : 0;
+        });
+      expect(target, id).toBeGreaterThanOrEqual(44);
+    }
+    // Only the short bar had to grow for it, and it is still the shortest.
+    const [compact, small] = await Promise.all([
+      box(page.locator("#bottom-nav")),
+      box(page.locator("#bottom-small")),
+    ]);
+    expect(small.height).toBeLessThan(compact.height);
+  });
+});
+
 test("a badge in a place of a bottom nav is a count at the corner of its icon", async ({
   page,
 }) => {
@@ -386,6 +480,17 @@ test("a badge in a place of a bottom nav is a count at the corner of its icon", 
   ]);
   expect(count.x).toBeGreaterThan(icon.x + icon.width / 2);
   expect(count.y).toBeLessThan(icon.y + icon.height / 2);
+  // At every size it is over the icon's corner and inside its place.
+  for (const size of ["large", "small"]) {
+    const [mark, badge, place] = await Promise.all([
+      box(page.locator(`#${size}-inbox > .in-icon`)),
+      box(page.locator(`#${size}-count`)),
+      box(page.locator(`#${size}-inbox`)),
+    ]);
+    expect(badge.x, size).toBeGreaterThan(mark.x + mark.width / 2);
+    expect(badge.y, size).toBeLessThan(mark.y + mark.height / 2);
+    expect(badge.y, size).toBeGreaterThanOrEqual(place.y);
+  }
   // Solid, so it reads on any bar: not the tint a badge has elsewhere.
   expect(await style(page.locator("#bottom-count"), "background-color")).not.toBe(
     await style(page.locator("#side-count"), "background-color"),

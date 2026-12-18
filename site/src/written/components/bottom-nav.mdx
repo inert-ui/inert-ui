@@ -68,6 +68,16 @@ A `<button>` in the bar is drawn as a link is. Use it for what is not a page, su
 <BottomNav inVariant="docked" aria-label="App">…</BottomNav>
 ```
 
+### Sizes
+
+The bar is compact, about 54 pixels tall. `inSize="sm"` is a shorter one, about 46, and `inSize="lg"` a tall one, about 77, with larger icons and more room around each place.
+
+```tsx
+<BottomNav inSize="lg" aria-label="App">…</BottomNav>
+```
+
+A place is pressed over the whole height of the bar, not only where it is drawn. Under a finger that is never less than `--in-hit`, 44 pixels: a small bar grows a little on a touch screen to keep it.
+
 ### Words alone
 
 Without an icon, the pill is the whole place, behind the word.
@@ -93,5 +103,6 @@ A BottomNav is shown at every width. Hide it above the width where your [Navbar]
 - It is a `<nav>`. Name it with `aria-label`.
 - Give the link of the place you are in `aria-current="page"`. In forced colours, where the pill is not drawn, it is underlined.
 - Keep the word under each icon. An icon alone is a guess for many people.
+- The words of a small bar are about 10 pixels tall. Use it where the bar is glanced at, not read.
 - An Icon is hidden from a screen reader. Give an `<svg>` or an `<img>` of your own `aria-hidden="true"` or an empty `alt`, since the word already names the place.
 - The pill grows on a spring. Reduced motion turns the movement off and keeps the fade.

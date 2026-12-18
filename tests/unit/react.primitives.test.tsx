@@ -378,6 +378,35 @@ test("SkipLink, Navbar, Sidebar, Tree and BottomNav print the fixture's markup",
       </BottomNav>,
     ),
   );
+  // A size is the bar's alone: the places are written the same at each.
+  for (const [inSize, word, label] of [
+    ["lg", "large", "Large bar"],
+    ["sm", "small", "Small bar"],
+  ] as const) {
+    expect(html).toContain(
+      render(
+        <BottomNav inSize={inSize} aria-label={label} id={`bottom-${word}`}>
+          <a href={`#bottom-${word}`} aria-current="page" id={`${word}-home`}>
+            <Icon inName="home" />
+            Home
+          </a>
+          <a href={`#bottom-${word}`}>
+            <Icon inName="search" />
+            Search
+          </a>
+          <a href={`#bottom-${word}`} id={`${word}-inbox`}>
+            <Icon inName="inbox" />
+            Inbox
+            <Badge id={`${word}-count`}>3</Badge>
+          </a>
+          <a href={`#bottom-${word}`}>
+            <Icon inName="person" />
+            Profile
+          </a>
+        </BottomNav>,
+      ),
+    );
+  }
   // An icon in a place, and a count on one.
   expect(html).toContain(
     render(
