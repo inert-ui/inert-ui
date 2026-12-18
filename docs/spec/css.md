@@ -142,6 +142,15 @@ Small on purpose. No global reset.
   /* A page behind a modal dialog should not scroll. */
   :where(:root:has(.in-dialog:modal)) { overflow: hidden; }
 
+  /* Where the page scrolls, the room of its scrollbar is kept, so the page does not jump sideways. */
+  @supports (animation-timeline: scroll()) {
+    :where(:root:has(.in-dialog:modal)) {
+      animation-name: in-page-scrolls;
+      animation-timeline: scroll(root block);
+    }
+    @keyframes in-page-scrolls { from, to { scrollbar-gutter: stable; } }
+  }
+
   @media (forced-colors: active) {
     /* Components must keep a visible border and focus ring. Verify per component. */
   }
@@ -149,6 +158,8 @@ Small on purpose. No global reset.
 ```
 
 The scroll lock is a side effect on the page. It is standard for modals, but record it in the Dialog docs.
+
+Hiding what overflows takes the page's scrollbar away, and a page would jump sideways by its width. So `scrollbar-gutter: stable` is set while a dialog is open, by an animation on a scroll timeline of the root. Such a timeline has no progress on a page with nothing to scroll, so the animation does nothing there, and a page that had no scrollbar is not given an empty strip. `docs/platform.md` has what was tried.
 
 ## Recipes
 

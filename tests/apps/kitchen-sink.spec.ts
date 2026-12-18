@@ -91,7 +91,7 @@ test.describe("scripting off", () => {
     expect(await drawn(ring, "::after", "backdrop-filter")).toContain("blur");
   });
 
-  test("a drawer opens from the edge of the screen, over a page that still shows", async ({
+  test("a drawer opens from the edge of the page, over a page that still shows", async ({
     page,
   }) => {
     await page.getByRole("button", { name: "Shortcuts" }).click();
@@ -100,7 +100,11 @@ test.describe("scripting off", () => {
     const box = await drawer.boundingBox();
     const view = page.viewportSize();
     if (!box || !view) throw new Error("not rendered");
-    expect(Math.round(box.x + box.width)).toBe(view.width);
+    // The page ends where its scrollbar's room begins, and that room is kept while a dialog is
+    // open. Where a scrollbar takes no room, the page's edge is the screen's.
+    const edge = await page.evaluate(() => document.documentElement.getBoundingClientRect().right);
+    expect(Math.round(box.x + box.width)).toBe(Math.round(edge));
+    expect(view.width - edge).toBeLessThan(24);
     expect(Math.round(box.height)).toBe(view.height);
     await expect(drawer.getByText("Esc", { exact: true })).toBeVisible();
     await page.keyboard.press("Escape");

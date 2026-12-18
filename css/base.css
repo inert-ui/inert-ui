@@ -32,4 +32,28 @@
   :where(:root:has(.in-dialog:modal)) {
     overflow: hidden;
   }
+
+  /*
+    That takes the page's scrollbar away, and where a scrollbar has a width,
+    the page would jump sideways by it. So the scrollbar's room is kept while
+    the dialog is open, on a page that scrolls. Only there: a scroll timeline
+    has no progress on a page with nothing to scroll, so the animation that
+    asks for the room does nothing, and a page that had no scrollbar is not
+    given an empty strip. It moves nothing, so reduced motion has no say.
+  */
+  @supports (animation-timeline: scroll()) {
+    :where(:root:has(.in-dialog:modal)) {
+      animation-name: in-page-scrolls;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: scroll(root block);
+    }
+
+    @keyframes in-page-scrolls {
+      from,
+      to {
+        scrollbar-gutter: stable;
+      }
+    }
+  }
 }

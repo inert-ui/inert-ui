@@ -128,6 +128,12 @@ By default the page behind the dialog is dimmed. `inBackdrop="blur"` blurs it in
 </Dialog>
 ```
 
+### The page behind
+
+While a modal dialog is open the page behind it does not scroll. On a page that scrolls, the room of its scrollbar is kept, so the page does not jump sideways when the dialog opens and closes. A scrollbar that lies over the page, as on a phone or a Mac, has no room to keep.
+
+That strip belongs to the page: the backdrop does not dim it, and a [Drawer](/docs/components/drawer/) or a sheet ends at it.
+
 ### Opening it from another button
 
 To open a dialog from a button elsewhere on the page, give the Dialog an `id` and set `commandfor` and `command="show-modal"` on the button.

@@ -20,6 +20,7 @@ Until 1.0, a minor version may break. Each breaking change is marked.
 - **Changed, and may need a look:** the summary of a Details, an Accordion, a Sidebar's group and a Tree's branch cannot be selected (`user-select: none`), so a quick second press marks no words. What it opens still can. An Ambient's light is stronger: `--in-ambient-strength` is `0.5`, from `0.28`, and `--in-ambient-saturate` `1.5`, from `1.25`. `--in-navbar-bg` set to a colour is that colour, with nothing showing through.
 - **Breaking: a click outside closes a Dialog and a Drawer.** Both print the native `closedby="any"`. A stray click now closes a dialog that holds a half-filled form, and what was typed is lost. For such a dialog write `<Dialog closedby="closerequest">`: it stays open until Esc or a button. A ConfirmDialog prints that itself. Safari has `closedby` from 27.3; in an older one nothing changes.
 - **Fixed:** the thumb of a Segmented and the line of Tabs jumped in Firefox when another option was picked. They glide there too.
+- **Fixed:** a page with a scrollbar jumped sideways, by the scrollbar's width, when a Dialog, a Drawer or a ConfirmDialog opened and closed. The room of the scrollbar is kept while one is open. That strip is not dimmed by the backdrop, and a Drawer or a sheet ends at it.
 
 ## 0.1.2
 

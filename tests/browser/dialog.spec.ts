@@ -67,6 +67,39 @@ test("the page behind does not scroll while it is open", async ({ page }) => {
   await expect(root).not.toHaveCSS("overflow-y", "hidden");
 });
 
+// A screenshot cannot show this: Playwright runs Chromium with its scrollbars hidden. What the
+// page asks for is read here, and that it keeps its width was measured with the scrollbars drawn.
+test("where the page scrolls, the room of its scrollbar is kept while a dialog is open", async ({
+  page,
+}) => {
+  const timeline = await page.evaluate(() => CSS.supports("animation-timeline: scroll()"));
+  test.skip(!timeline, "no scroll timeline here: the page is as wide as the window while open");
+  const gutter = () =>
+    page.evaluate(() => getComputedStyle(document.documentElement).scrollbarGutter);
+  expect(await page.evaluate(() => document.documentElement.scrollHeight > innerHeight)).toBe(true);
+  expect(await gutter()).toBe("auto");
+  await page.locator("#open-edit").click();
+  await expect.poll(gutter).toBe("stable");
+  await page.keyboard.press("Escape");
+  await expect.poll(gutter).toBe("auto");
+});
+
+test("on a page with nothing to scroll, no room is made for a scrollbar", async ({ page }) => {
+  // The fixture without what makes it taller than the window.
+  await page.goto(
+    withCss("dialog", "main > section:not(:first-of-type), .tall { display: none; }"),
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollHeight > innerHeight)).toBe(
+    false,
+  );
+  const root = page.locator("html");
+  await page.locator("#open-edit").click();
+  await expect(root).toHaveCSS("overflow-y", "hidden");
+  await expect(page.locator("#edit")).toBeVisible();
+  // It had no scrollbar, so keeping room for one would move it.
+  await expect(root).toHaveCSS("scrollbar-gutter", "auto");
+});
+
 test("long content scrolls inside the body, and the footer stays in view", async ({ page }) => {
   await page.locator("#open-terms").click();
   const body = page.locator("#terms-body");
@@ -226,18 +259,48 @@ test("the title is larger and heavier than the text, and tokens restyle it and t
 test.describe("on a narrow screen", () => {
   test.use({ viewport: { width: 390, height: 780 } });
 
-  test("it is a sheet: as wide as the screen, against its bottom edge", async ({ page }) => {
+  test("it is a sheet: as wide as the page, against its bottom edge", async ({ page }) => {
     await page.locator("#open-edit").click();
     const dialog = page.locator("#edit");
     await expect(dialog).toBeVisible();
     const box = await dialog.evaluate((el) => {
       const rect = el.getBoundingClientRect();
-      return { left: rect.left, width: rect.width, bottom: rect.bottom, top: rect.top };
+      return {
+        left: rect.left,
+        width: rect.width,
+        bottom: rect.bottom,
+        top: rect.top,
+        page: document.documentElement.getBoundingClientRect().width,
+      };
     });
+    // The page is the window less the room of its scrollbar, which is kept while a dialog is open.
+    // A browser that draws no scrollbar has none to keep; the test browser hides its own and keeps
+    // the room all the same. On a phone the page is the screen: the next test.
     expect(box.left).toBe(0);
-    expect(box.width).toBe(390);
+    expect(box.width).toBe(box.page);
+    expect(390 - box.page).toBeLessThan(24);
     expect(box.bottom).toBe(780);
     expect(box.top, "the page still shows above it").toBeGreaterThan(0);
+  });
+
+  test.describe("on a phone", () => {
+    test.use({ hasTouch: true, isMobile: true });
+
+    test("the sheet is as wide as the screen", async ({ page, browserName }) => {
+      test.skip(browserName === "firefox", "Playwright cannot make Firefox a touch device");
+      await page.goto("/dialog");
+      await page.locator("#open-edit").click();
+      const dialog = page.locator("#edit");
+      await expect(dialog).toBeVisible();
+      const box = await dialog.evaluate((el) => {
+        const rect = el.getBoundingClientRect();
+        return { left: rect.left, width: rect.width, bottom: rect.bottom };
+      });
+      // Its scrollbar lies over the page and takes no room, so there is none to keep.
+      expect(box.left).toBe(0);
+      expect(box.width).toBe(390);
+      expect(box.bottom).toBe(780);
+    });
   });
 
   test("its footer reaches the bottom edge, and its buttons share a height", async ({ page }) => {

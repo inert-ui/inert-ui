@@ -37,7 +37,7 @@ test.describe("the home page, with scripting off", () => {
     );
   });
 
-  test("a dialog opens in the middle of the screen, and a menu beside its button", async ({
+  test("a dialog opens in the middle of the page, and a menu beside its button", async ({
     page,
   }) => {
     await page.goto("/");
@@ -47,8 +47,13 @@ test.describe("the home page, with scripting off", () => {
     const box = await dialog.boundingBox();
     const view = page.viewportSize();
     if (!box || !view) throw new Error("not rendered");
+    // The page is the window less the room of its scrollbar, which is kept while a dialog is
+    // open, so the dialog is over the middle of what it covers. With no room taken, that is the
+    // middle of the screen.
+    const wide = await page.evaluate(() => document.documentElement.getBoundingClientRect().width);
+    expect(view.width - wide).toBeLessThan(24);
     // Starlight resets margins, which is what centres a modal.
-    expect(Math.abs(box.x + box.width / 2 - view.width / 2)).toBeLessThan(2);
+    expect(Math.abs(box.x + box.width / 2 - wide / 2)).toBeLessThan(2);
     await dialog.getByRole("button", { name: "Close" }).click();
     await expect(dialog).toBeHidden();
 

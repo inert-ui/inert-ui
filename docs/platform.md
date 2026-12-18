@@ -139,6 +139,26 @@ Tried on 18 Dec 2026 in Chrome for Testing 158, on the fixtures, with scripting 
 - Three animations on one pseudo-element, each moving one registered number with its own delay, are read by `background-position`, `background-size` and a `color-mix()` in a gradient.
 - Where a page's stylesheets arrive one after another, as the fixtures' do from `css/index.css`, Chrome runs the transitions of what is inside a size container once when the page loads: a Button in a Navbar with a NavbarMenu fades in from the browser's own look. With the built stylesheet, which is one file, it does not.
 
+## What keeps a page still under a dialog
+
+Checked on **18 Dec 2026**.
+
+| Feature | Used for | Checked how | Without it |
+|---|---|---|---|
+| `scrollbar-gutter: stable` | The room of the page's scrollbar, kept while a modal dialog is open | MDN: Baseline since December 2024 | The page is wider by its scrollbar while a dialog is open, and jumps |
+| A scroll timeline of the root: `animation-timeline: scroll(root block)` | The room is kept only on a page that scrolls | Baseline since October 2026 (above). Firefox has it from 159, by its release notes | The same |
+| `overscroll-behavior` on a scroll container with nothing to scroll | The dialog and its backdrop hold a scroll | Chrome 144, by Chrome's guide to it, and Firefox 150, by its release notes. WebKit's bug 243452 was open | The page scrolls under the dialog, which is why the root is still given `overflow: hidden` |
+
+Tried on 18 Dec 2026 in Chrome for Testing 158, with its scrollbars drawn. Playwright hides them unless `--hide-scrollbars` is taken out of its arguments. Nothing here was seen in Firefox or Safari with a scrollbar that has a width.
+
+- On a page that scrolls, a centred paragraph is 885px wide in a window of 900 before a dialog opens, while it is open and after it closes. Without the rule it is 885, 900 and 885.
+- On a page with nothing to scroll the timeline has no progress, the animation sets nothing, and the page stays 900 wide. With `scrollbar-gutter: stable` set whenever a dialog is open, it is 900, 885 and 900.
+- The room is that of the scrollbar the page had: none with `scrollbar-width: none` or a `::-webkit-scrollbar` that is not shown, 10px with `thin`, 6px with a `::-webkit-scrollbar` of that width.
+- `scrollbar-gutter` in a `@keyframes` rule is applied while the timeline has progress, with no `animation-duration` written.
+- The page keeps its scroll position, and a wheel over the backdrop does not move it.
+- `100vw` does not count the room. Nothing in the top layer can paint in it: a backdrop pulled 40px past the end of the window is cut at the room's edge. So the strip shows the page's own background, not dimmed.
+- With `--hide-scrollbars`, which the tests run with, Chrome keeps 15px of room for a scrollbar it does not draw. So in a test the page is 15px narrower while a dialog is open. No browser a person uses does this.
+
 ## What Ambient and Halo rest on
 
 Checked on **14 Dec 2026**, and `backdrop-filter` on 13 Dec.
