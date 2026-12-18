@@ -32,6 +32,10 @@ test("Ambient prints a variable set in style, and Halo wraps what it is given", 
   expect(fixture("halo")).toContain(c.halo);
 });
 
+test("NavbarMenu prints its button before itself and points it at its own id", () => {
+  expect(fixture("navigation")).toContain(cases().navbar);
+});
+
 test("SidebarGroup prints its label, and a Carousel takes focus", () => {
   const c = cases();
   expect(fixture("navigation")).toContain(c["sidebar-group"]);

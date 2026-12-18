@@ -6,6 +6,7 @@ import { expect, test } from "vitest";
 import {
   Ambient,
   Badge,
+  Button,
   Card,
   Carousel,
   ChatBubble,
@@ -13,6 +14,9 @@ import {
   Halo,
   Icon,
   Input,
+  Navbar,
+  NavbarMenu,
+  NavbarToggle,
   NumberField,
   OtpField,
   Rating,
@@ -113,6 +117,37 @@ test("Stat, TimelineItem, Step and ChatBubble print their headers from props", (
       <ChatBubble id="bubble-theirs" inAuthor="Anna" inTime="10:42">
         <p>Did the digest go out?</p>
       </ChatBubble>
+    )),
+  );
+});
+
+test("NavbarMenu prints its button before itself and points it at its own id", () => {
+  expect(fixture("navigation")).toContain(
+    render(() => (
+      <Navbar id="navbar">
+        <a href="#navbar" id="nav-brand">
+          Acme
+        </a>
+        <NavbarMenu id="nav-menu" aria-label="Main" inTrigger={<NavbarToggle id="nav-toggle" />}>
+          <a href="#navbar" aria-current="page" id="nav-overview">
+            Overview
+          </a>
+          <a href="#navbar" id="nav-subscribers">
+            Subscribers
+          </a>
+          <a href="#navbar">Campaigns</a>
+          <a href="#navbar" id="nav-settings">
+            Settings
+          </a>
+        </NavbarMenu>
+        <search>
+          <Icon inName="search" />
+          <Input type="search" name="q" placeholder="Search" aria-label="Search" id="nav-search" />
+        </search>
+        <Button inSize="sm" id="nav-action">
+          Sign out
+        </Button>
+      </Navbar>
     )),
   );
 });
