@@ -338,6 +338,58 @@ test.describe("on a phone", () => {
   });
 });
 
+test.describe("the width of a phone", () => {
+  const table = "#members";
+  const narrow = { width: 719, height: 780 };
+  const wide = { width: 720, height: 780 };
+
+  test("is 45rem: cards below it, a table from it on", async ({ page }) => {
+    await page.setViewportSize(narrow);
+    await expect(page.locator(table)).toHaveCSS("display", "block");
+    await page.setViewportSize(wide);
+    await expect(page.locator(table)).toHaveCSS("display", "table");
+  });
+
+  test("is the page's to set, in one variable on the root", async ({ page }) => {
+    await page.goto(withCss("table", ":root { --in-mobile: 30rem; }"));
+    await page.setViewportSize({ width: 480, height: 780 });
+    await expect(page.locator(table)).toHaveCSS("display", "table");
+    await page.setViewportSize({ width: 479, height: 780 });
+    await expect(page.locator(table)).toHaveCSS("display", "block");
+    // A desk is a phone too, if the page says so, and `0` is never one.
+    await page.setViewportSize({ width: 1280, height: 780 });
+    await page.goto(withCss("table", ":root { --in-mobile: 100rem; }"));
+    await expect(page.locator(table)).toHaveCSS("display", "block");
+    await page.setViewportSize({ width: 320, height: 780 });
+    await page.goto(withCss("table", ":root { --in-mobile: 0rem; }"));
+    await expect(page.locator(table)).toHaveCSS("display", "table");
+  });
+
+  test("is where a column of actions is left in its place", async ({ page }) => {
+    test.skip(
+      !(await tiesToScroll(page)),
+      "no scroll-driven animation here: the column is in its place at any width",
+    );
+    // A table that is no cards, so that the column is all that changes.
+    await page.goto(withCss("table", `${table} { display: table !important; }`));
+    const cell = page.locator(`${table} tbody .in-table-actions`).first();
+    await page.setViewportSize(wide);
+    await expect(cell).toHaveCSS("position", "sticky");
+    await page.setViewportSize(narrow);
+    await expect(cell).not.toHaveCSS("position", "sticky");
+  });
+
+  test("is one answer, that a page can read for a layout of its own", async ({ page }) => {
+    const css = "@container style(--in-narrow: 1px) { #members-scroll { order: 7; } }";
+    await page.goto(withCss("table", css));
+    const box = page.locator("#members-scroll");
+    await page.setViewportSize(wide);
+    await expect(box).toHaveCSS("order", "0");
+    await page.setViewportSize(narrow);
+    await expect(box).toHaveCSS("order", "7");
+  });
+});
+
 test("on a wide screen a table that is cards on a phone is a table", async ({ page }) => {
   await expect(page.locator("#members")).toHaveCSS("display", "table");
   await expect(page.locator("#members tbody tr").first()).toHaveCSS("display", "table-row");

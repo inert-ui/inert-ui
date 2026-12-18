@@ -41,6 +41,8 @@ Each of these cost a red build or a wrong component. Read before you repeat one.
 - **Engines differ in native behaviour.** Test what all engines share.
 - **The debug stylesheet's first run found the fixtures wrong:** options with no value. Run `?debug` on every new fixture.
 - **A chain of commands that does not stop** pushed a commit with a formatting failure. Gate the push on `pnpm check`.
+- **A width in a variable was put in a query.** No media query and no container size query reads `var()`. The width of a phone is compared once, in `base.css`, and a component asks `@container style(--in-narrow: 1px)`. Do not write a width of your own for "a phone".
+- **`@keyframes` that set a registered variable were moved above the rule that reads it,** and `css/no-invalid-properties` then put the keyframe's value in place of the `var()` and refused the line. Keep such keyframes after the rules that use them, and keep `@property` and `@keyframes` out of an `@container` block.
 
 ## Judgement
 

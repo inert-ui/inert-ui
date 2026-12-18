@@ -8,7 +8,8 @@
   A row is pressed as its checkbox: see the context layer at the end. A cell
   of buttons at the end of a row, `in-table-actions`, stays in view while a
   wide table scrolls sideways. On a phone a table marked
-  `data-mobile="cards"` is a list of cards, one for each row.
+  `data-mobile="cards"` is a list of cards, one for each row. A phone is a
+  screen narrower than `--in-mobile`: see `--in-narrow` in base.css.
 */
 @layer inert.components {
   /* A wide table scrolls here and never widens the page. */
@@ -174,21 +175,21 @@
     A browser that cannot tie an animation to scrolling could not tell, and
     would have to paint the cell always. There the column is left in its place.
   */
-  @media (width >= 48rem) {
-    @supports (animation-timeline: scroll()) and (animation-range: 0% 100%) {
-      @property --in-table-actions-under {
-        syntax: "<number>";
-        inherits: false;
-        initial-value: 0;
-      }
+  @supports (animation-timeline: scroll()) and (animation-range: 0% 100%) {
+    @property --in-table-actions-under {
+      syntax: "<number>";
+      inherits: false;
+      initial-value: 0;
+    }
 
-      /* The colour a cell hides the table with. A row that has a colour of its own sets it. */
-      @property --in-table-actions-ground {
-        syntax: "<color>";
-        inherits: false;
-        initial-value: transparent;
-      }
+    /* The colour a cell hides the table with. A row that has a colour of its own sets it. */
+    @property --in-table-actions-ground {
+      syntax: "<color>";
+      inherits: false;
+      initial-value: transparent;
+    }
 
+    @container style(--in-narrow: 0px) {
       :where(.in-table-actions:not([data-sticky="off"])) {
         --in-table-actions-ground: var(--in-table-bg, var(--in-bg));
 
@@ -252,22 +253,22 @@
       ) {
         --in-table-actions-ground: var(--in-fill);
       }
+    }
 
-      @keyframes in-table-actions-under {
-        from,
-        to {
-          --in-table-actions-under: 1;
-        }
+    @keyframes in-table-actions-under {
+      from,
+      to {
+        --in-table-actions-under: 1;
+      }
+    }
+
+    @keyframes in-table-actions-edge {
+      from {
+        opacity: 1;
       }
 
-      @keyframes in-table-actions-edge {
-        from {
-          opacity: 1;
-        }
-
-        to {
-          opacity: 0;
-        }
+      to {
+        opacity: 0;
       }
     }
   }
@@ -288,7 +289,7 @@
     The head is kept for a screen reader and is not drawn, since a card has
     no columns to put it over.
   */
-  @media (width < 48rem) {
+  @container style(--in-narrow: 1px) {
     :where(.in-table[data-mobile="cards"]) {
       display: block;
     }
@@ -394,7 +395,7 @@
     display: grid;
   }
 
-  @media (width >= 48rem) {
+  @container style(--in-narrow: 0px) {
     @supports (animation-timeline: scroll()) and (animation-range: 0% 100%) {
       :where(
         .in-table tbody tr:has(.in-checkbox:checked) > .in-table-actions:not([data-sticky="off"])
@@ -408,7 +409,7 @@
     }
   }
 
-  @media (width < 48rem) {
+  @container style(--in-narrow: 1px) {
     /* A ticked card, and the mark of a card beside its title. */
     :where(.in-table[data-mobile="cards"] tbody tr:has(.in-checkbox:checked)) {
       border-color: color-mix(in oklab, var(--in-accent) 45%, var(--in-border));

@@ -241,8 +241,12 @@ section,
   background: var(--in-surface);
 }
 
-/* On a phone the table's rows are cards, each with an edge of its own: the box around them steps back. */
-@media (width < 48rem) {
+/*
+  On a phone the table's rows are cards, each with an edge of its own: the box
+  around them steps back. The library says when the screen is a phone, in
+  `--in-narrow`, so this turns at the width the table does.
+*/
+@container style(--in-narrow: 1px) {
   .panel:has(> .in-table-scroll > [data-mobile="cards"]) {
     border: 0;
     background: none;
