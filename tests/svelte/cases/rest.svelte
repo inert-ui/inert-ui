@@ -34,6 +34,41 @@
     price: string;
   }
   const priced: Plan[] = plans.map(([name, seats, price]) => ({ name, seats, price }));
+
+  interface Member {
+    id: string;
+    name: string;
+    email: string;
+    role: string;
+    messages: string;
+    seen: string;
+  }
+  const members: Member[] = [
+    {
+      id: "812",
+      name: "Anna Kowalska",
+      email: "anna@example.com",
+      role: "Owner",
+      messages: "1,204",
+      seen: "Today, 9:41",
+    },
+    {
+      id: "813",
+      name: "Jan Nowak",
+      email: "jan@example.com",
+      role: "Editor",
+      messages: "87",
+      seen: "Yesterday",
+    },
+    {
+      id: "814",
+      name: "Ola Zielińska",
+      email: "ola@example.com",
+      role: "Viewer",
+      messages: "15,930",
+      seen: "12 December",
+    },
+  ];
 </script>
 
 {#snippet js()}<p>No. The browser opens and closes it.</p>{/snippet}
@@ -44,6 +79,19 @@
 {#snippet planName(plan: Plan)}{plan.name}{/snippet}
 {#snippet planSeats(plan: Plan)}{plan.seats}{/snippet}
 {#snippet planPrice(plan: Plan)}{plan.price}{/snippet}
+{#snippet memberSelect(m: Member)}<Checkbox
+    name="members"
+    value={m.id}
+    aria-label={`Select ${m.name}`}
+  />{/snippet}
+{#snippet memberName(m: Member)}{m.name}{/snippet}
+{#snippet memberEmail(m: Member)}<span data-stretch="off">{m.email}</span>{/snippet}
+{#snippet memberRole(m: Member)}{m.role}{/snippet}
+{#snippet memberMessages(m: Member)}{m.messages}{/snippet}
+{#snippet memberSeen(m: Member)}{m.seen}{/snippet}
+{#snippet memberActions()}<Button inSize="sm">Edit</Button><Button inSize="sm" inVariant="danger">
+    Remove
+  </Button>{/snippet}
 
 <test-case name="checkbox">
   <Choice>
@@ -265,6 +313,42 @@
     ]}
     inBody={[]}
   />
+</test-case>
+
+<!-- A column of actions, and the name of its column on each cell, for cards on a phone. -->
+<test-case name="table-actions">
+  <Table
+    id="members"
+    inMobile="cards"
+    inBody={members}
+    inHead={[
+      { content: "Select", hideLabel: true, cell: memberSelect },
+      { content: "Name", rowHeader: true, cell: memberName },
+      { content: "Email", cell: memberEmail },
+      { content: "Role", cell: memberRole },
+      { content: "Messages", align: "end", cell: memberMessages },
+      { content: "Last seen", cell: memberSeen },
+      { content: "Actions", hideLabel: true, actions: true, cell: memberActions },
+    ]}
+  />
+</test-case>
+
+<test-case name="table-cards">
+  <Table
+    inMobile="cards"
+    inHead={[
+      { content: "Plan", rowHeader: true },
+      "Seats",
+      { content: "Do", actions: true, sticky: false, class: "mine" },
+    ]}
+    inBody={[
+      ["Free", { content: "1", "data-label": "People" }, { content: "Open", class: "yours" }],
+    ]}
+  />
+</test-case>
+
+<test-case name="table-no-cards">
+  <Table inHead={["Plan", "Seats"]} inBody={[["Free", "1"]]} />
 </test-case>
 
 <test-case name="table-row">

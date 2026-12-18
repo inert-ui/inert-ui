@@ -41,6 +41,17 @@
 </section>
 
 <section>
+  <h2>Pressed as a whole</h2>
+  <div class="in-card" id="card-link"><header class="in-card-header"><h3><a href="?plan=team" data-stretch>Team plan</a></h3><p>For a company with more than one team.</p></header><p id="card-link-text">25 seats, 100,000 messages a month.</p><footer><button class="in-button" type="button" id="card-link-compare">Compare</button></footer></div>
+  <form action="/display" method="get">
+    <div class="in-item" id="item-switch"><div class="in-item-content"><strong>Weekly digest</strong><span>Every Monday, at nine.</span></div><input class="in-switch" type="checkbox" role="switch" switch name="digest" aria-label="Weekly digest" data-stretch></div>
+    <div class="in-item" id="item-link"><div class="in-item-content"><strong><a href="?person=812" data-stretch>Anna Kowalska</a></strong><span>anna@example.com</span></div><span data-stretch="off" id="item-link-own">Owner since 2021</span><button class="in-button" type="button" data-size="sm" id="item-link-message">Message</button></div>
+    <div class="in-item" id="item-button"><div class="in-item-content"><strong>Your data</strong><span>Every subscriber and every message, as a file.</span></div><button class="in-button" type="submit" name="export" value="1" data-size="sm" data-stretch>Export</button></div>
+    <button class="in-button" type="submit" id="save-digest">Save</button>
+  </form>
+</section>
+
+<section>
   <h2>Empty</h2>
   <div class="in-empty" id="empty"><div class="in-empty-header"><h3>No subscribers yet</h3><p>Add the first one, or import a list you already have.</p></div><button class="in-button" type="button" data-variant="primary">Add subscriber</button></div>
 </section>

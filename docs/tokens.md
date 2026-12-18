@@ -13,7 +13,7 @@ Read by more than one component.
 | Token | What it sets | Until it is set | Read by |
 | --- | --- | --- | --- |
 | `--in-backdrop-blur` | How much the page is blurred behind a Dialog with the blurred backdrop, and under a Navbar and a BottomNav. | `calc(var(--in-space) * 2)` | bottom-nav, dialog, navbar |
-| `--in-duration-slow` | How long a state takes to leave, and how long a large surface or a sliding thumb takes to move. | `calc(var(--in-duration) * 2.5)` | bottom-nav, breadcrumb, calendar, checkbox, control, details, dialog, drawer, file-input, menu, meter, multiselect, navbar, number-field, otp-field, pagination, progress, radio, segmented, select, sidebar, steps, switch, table, tabs, toast, toggle, tree |
+| `--in-duration-slow` | How long a state takes to leave, and how long a large surface or a sliding thumb takes to move. | `calc(var(--in-duration) * 2.5)` | bottom-nav, breadcrumb, calendar, checkbox, control, details, dialog, drawer, file-input, menu, meter, multiselect, navbar, number-field, otp-field, pagination, progress, radio, segmented, select, sidebar, steps, stretch, switch, table, tabs, toast, toggle, tree |
 | `--in-gap` | The space between the things in a Grid and in a Stack. Their `sm`, `lg` and `xl` gaps are shares of it. | `calc(var(--in-space) * 4 * var(--in-density))` | grid, stack |
 | `--in-heading-font` | The typeface of titles: Dialog, Card, Alert, Toast, Empty, the number of a Stat and the headings of Prose. | `var(--in-font)` | alert, card, dialog, empty, navbar, prose, stat, toast |
 | `--in-heading-weight` | The weight of those titles, and of the name in a Navbar. | `600` | alert, card, dialog, empty, navbar, prose, stat, toast |
@@ -56,7 +56,7 @@ Each belongs to the component it is named after.
 | `--in-button-shadow` | `var(--in-shadow-sm)` | button |
 | `--in-card-bg` | `var(--in-surface)` | card |
 | `--in-card-padding` | `calc(var(--in-space) * 6 * var(--in-density))` | card |
-| `--in-card-radius` | `var(--in-radius-lg)` | card |
+| `--in-card-radius` | `var(--in-radius-lg)` | card, stretch |
 | `--in-card-shadow` | `var(--in-shadow-sm)` | card |
 | `--in-carousel-gap` | `calc(var(--in-space) * 4 * var(--in-density))` | carousel |
 | `--in-carousel-show` | `1` | carousel |
@@ -88,6 +88,7 @@ Each belongs to the component it is named after.
 | `--in-icon-size` | `var(--in-icon)` | icon |
 | `--in-input-bg` | `var(--in-surface)` | input, select |
 | `--in-input-border` | `var(--in-border)` | input-group, input, number-field, select |
+| `--in-item-bleed` | `calc(var(--in-space) * 2)` | stretch |
 | `--in-meter-fair` | `var(--in-warning)` | meter |
 | `--in-meter-good` | `var(--in-success)` | meter |
 | `--in-meter-poor` | `var(--in-danger)` | meter |
@@ -143,6 +144,10 @@ Each belongs to the component it is named after.
 | `--in-stat-up` | `var(--in-success)` | stat |
 | `--in-steps-size` | `calc(var(--in-control) * 0.8)` | steps |
 | `--in-steps-tone` | `var(--in-accent)` | steps |
+| `--in-table-bg` | `var(--in-bg)` | table |
+| `--in-table-card-bg` | `var(--in-surface)` | table |
+| `--in-table-card-radius` | `var(--in-radius-lg)` | table |
+| `--in-table-card-shadow` | `var(--in-shadow-sm)` | table |
 | `--in-tabs-gap` | `calc(var(--in-space) * 4 * var(--in-density))` | tabs |
 | `--in-tabs-indicator` | `var(--in-accent)` | tabs |
 | `--in-timeline-dot` | `calc(var(--in-space) * 2.5)` | timeline |

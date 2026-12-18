@@ -29,7 +29,7 @@ export default [
     standards: standards.card,
     kind: "native",
     summary:
-      "A surface that groups what belongs together. Give it `inTitle`, and `inDescription` if wanted, and it prints its header; a `<footer>` inside puts its buttons at the end.",
+      "A surface that groups what belongs together. Give it `inTitle`, and `inDescription` if wanted, and it prints its header; a `<footer>` inside puts its buttons at the end. A link or a button inside it marked `data-stretch` is pressed over the whole card.",
     element: "div",
     class: "in-card",
     css: "card.css",
@@ -68,7 +68,7 @@ export default [
     standards: standards.item,
     kind: "native",
     summary:
-      "One row of a list: a title and a line under it at the start, and whatever you write inside, such as a Button, at the end. Several in a row are divided by a line.",
+      "One row of a list: a title and a line under it at the start, and whatever you write inside, such as a Button, at the end. Several in a row are divided by a line. A switch, a link or a button inside it marked `data-stretch` is pressed over the whole row.",
     element: "div",
     class: "in-item",
     css: "item.css",

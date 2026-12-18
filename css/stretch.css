@@ -1,0 +1,148 @@
+@layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+
+/*
+  The shared recipe for what is pressed as a whole. A link, a button, a
+  checkbox, a radio or a switch marked `data-stretch` is pressed over all of
+  the Card or the Item it is in: it is laid under everything else there, at
+  the size of what holds it, and the browser does the rest. Nothing is
+  wrapped and no script listens. A row of a Table does the same for its
+  checkbox, in table.css.
+
+  Whatever else can be pressed in there keeps its own press: a link, a
+  button, a field. So does anything marked `data-stretch="off"`, and its
+  words can be selected again.
+
+  It is in the context layer and not with the other recipes: it has to undo
+  what a control does while it is pressed, and a control says that in the
+  components layer.
+*/
+@layer inert.context {
+  /* What holds it is where it is measured from, and keeps it under its own content. */
+  :where(:is(.in-card, .in-item):has([data-stretch]:not([data-stretch="off"]))) {
+    position: relative;
+    z-index: 0;
+  }
+
+  /* A press on anything in there falls through to the control. */
+  :where(:is(.in-card, .in-item):has([data-stretch]:not([data-stretch="off"])) > *) {
+    pointer-events: none;
+  }
+
+  /*
+    What can be pressed itself is pressed itself. The stretched control is one
+    of them, and so is what opens over the page from in there, a dialog or a
+    popover: it is still a child of what holds it.
+  */
+  :where(
+    :is(.in-card, .in-item):has([data-stretch]:not([data-stretch="off"]))
+      :is(
+        a,
+        button,
+        input,
+        select,
+        textarea,
+        label,
+        summary,
+        details,
+        dialog,
+        [popover],
+        [tabindex],
+        [contenteditable],
+        iframe,
+        video,
+        audio,
+        [data-stretch]
+      )
+  ) {
+    pointer-events: auto;
+  }
+
+  :where(:is(.in-card, .in-item) [data-stretch]:not([data-stretch="off"]))::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    transition-property: background-color, box-shadow;
+    transition-duration: var(--in-duration-slow, calc(var(--in-duration) * 2.5));
+    transition-timing-function: var(--in-ease);
+  }
+
+  /* A link that is the whole thing reads as the words it is written in, not as a link in them. */
+  :where(:is(.in-card, .in-item) a[data-stretch]:not([data-stretch="off"])) {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* Inside a Card's border, with its corners. */
+  :where(.in-card [data-stretch]:not([data-stretch="off"]))::after {
+    border-radius: calc(var(--in-card-radius, var(--in-radius-lg)) - var(--in-border-width));
+  }
+
+  /*
+    Pressed, the control itself may not move. What moves is the root of what
+    is placed inside it, and it would stop covering what holds it while the
+    pointer is still down.
+  */
+  :where([data-stretch]:not([data-stretch="off"]):active) {
+    scale: none;
+  }
+
+  /* Nor may it be the place it is measured from, which a mark is under a finger. */
+  :where([data-stretch]:not([data-stretch="off"])) {
+    position: static;
+  }
+
+  /* The whole answers the pointer, since the whole is what is pressed. */
+  :where(:is(.in-card, .in-item) [data-stretch]:not([data-stretch="off"], :disabled):hover)::after {
+    background-color: color-mix(in oklab, var(--in-fill) 60%, transparent);
+    transition-duration: var(--in-duration);
+  }
+
+  :where(
+    :is(.in-card, .in-item) [data-stretch]:not([data-stretch="off"], :disabled):active
+  )::after {
+    background-color: var(--in-fill);
+    transition-duration: var(--in-duration);
+  }
+
+  /*
+    An Item has no sides of its own, so its colour reaches a little past it,
+    as a band. It is a shadow to either side: a shadow is cut off by a box
+    that scrolls and never makes one scroll.
+  */
+  :where(.in-item [data-stretch]:not([data-stretch="off"], :disabled):hover)::after {
+    box-shadow:
+      calc(var(--in-item-bleed, calc(var(--in-space) * 2)) * -1) 0 0
+        color-mix(in oklab, var(--in-fill) 60%, transparent),
+      var(--in-item-bleed, calc(var(--in-space) * 2)) 0 0
+        color-mix(in oklab, var(--in-fill) 60%, transparent);
+  }
+
+  :where(.in-item [data-stretch]:not([data-stretch="off"], :disabled):active)::after {
+    box-shadow:
+      calc(var(--in-item-bleed, calc(var(--in-space) * 2)) * -1) 0 0 var(--in-fill),
+      var(--in-item-bleed, calc(var(--in-space) * 2)) 0 0 var(--in-fill);
+  }
+
+  /* And the ring goes around the whole, not around a word in it. */
+  :where(:is(.in-card, .in-item) [data-stretch]:not([data-stretch="off"]):focus-visible) {
+    outline: none;
+  }
+
+  :where(:is(.in-card, .in-item) [data-stretch]:not([data-stretch="off"]):focus-visible)::after {
+    outline: var(--in-ring-width) solid var(--in-ring);
+    outline-offset: calc(var(--in-ring-offset) + var(--in-border-width));
+  }
+
+  /* An Item is often in a box that scrolls, which would cut a ring drawn outside it. */
+  :where(.in-item [data-stretch]:not([data-stretch="off"]):focus-visible)::after {
+    outline-offset: calc(var(--in-ring-width) * -1);
+  }
+
+  @media (forced-colors: active) {
+    :where(:is(.in-card, .in-item) [data-stretch]:not([data-stretch="off"]))::after {
+      background-color: transparent;
+      box-shadow: none;
+    }
+  }
+}

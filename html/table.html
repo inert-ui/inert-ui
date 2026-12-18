@@ -98,3 +98,103 @@
     </table>
   </div>
 </section>
+
+<section>
+  <h2>A row pressed as its checkbox, actions at the end, cards on a phone</h2>
+  <div class="in-table-scroll" id="members-scroll" tabindex="0" role="region" aria-label="Members" style="max-inline-size: 40rem">
+    <table class="in-table" id="members" data-mobile="cards">
+      <thead>
+      <tr>
+        <th scope="col" aria-label="Select"></th>
+        <th scope="col">Name</th>
+        <th scope="col">Email</th>
+        <th scope="col">Role</th>
+        <th scope="col" data-align="end">Messages</th>
+        <th scope="col">Last seen</th>
+        <th scope="col" class="in-table-actions" aria-label="Actions"></th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+        <td><input class="in-checkbox" type="checkbox" name="members" value="812" aria-label="Select Anna Kowalska"></td>
+        <th scope="row">Anna Kowalska</th>
+        <td data-label="Email"><span data-stretch="off">anna@example.com</span></td>
+        <td data-label="Role">Owner</td>
+        <td data-label="Messages" data-align="end">1,204</td>
+        <td data-label="Last seen">Today, 9:41</td>
+        <td class="in-table-actions"><button class="in-button" type="button" data-size="sm">Edit</button><button class="in-button" type="button" data-size="sm" data-variant="danger">Remove</button></td>
+      </tr>
+      <tr>
+        <td><input class="in-checkbox" type="checkbox" name="members" value="813" aria-label="Select Jan Nowak"></td>
+        <th scope="row">Jan Nowak</th>
+        <td data-label="Email"><span data-stretch="off">jan@example.com</span></td>
+        <td data-label="Role">Editor</td>
+        <td data-label="Messages" data-align="end">87</td>
+        <td data-label="Last seen">Yesterday</td>
+        <td class="in-table-actions"><button class="in-button" type="button" data-size="sm">Edit</button><button class="in-button" type="button" data-size="sm" data-variant="danger">Remove</button></td>
+      </tr>
+      <tr>
+        <td><input class="in-checkbox" type="checkbox" name="members" value="814" aria-label="Select Ola Zielińska"></td>
+        <th scope="row">Ola Zielińska</th>
+        <td data-label="Email"><span data-stretch="off">ola@example.com</span></td>
+        <td data-label="Role">Viewer</td>
+        <td data-label="Messages" data-align="end">15,930</td>
+        <td data-label="Last seen">12 December</td>
+        <td class="in-table-actions"><button class="in-button" type="button" data-size="sm">Edit</button><button class="in-button" type="button" data-size="sm" data-variant="danger">Remove</button></td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>A row pressed as its link, and one plan of a few</h2>
+  <div class="in-table-scroll">
+    <table class="in-table" id="invoices">
+      <thead>
+        <tr><th scope="col">Invoice</th><th scope="col">Sent to</th><th scope="col" data-align="end">Amount</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row"><a href="?invoice=1042" data-stretch>No. 1042</a></th><td>Anna Kowalska</td><td data-align="end">29</td></tr>
+        <tr><th scope="row"><a href="?invoice=1043" data-stretch>No. 1043</a></th><td><a href="?person=813">Jan Nowak</a></td><td data-align="end">99</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <form action="/table" method="get">
+    <fieldset class="in-fieldset" id="plan-rows">
+      <legend>Plan</legend>
+      <div class="in-table-scroll">
+        <table class="in-table" id="plans" data-sticky>
+          <thead>
+            <tr><th scope="col" aria-label="Choose"></th><th scope="col">Plan</th><th scope="col" data-align="end">Seats</th><th scope="col" aria-label="More"></th></tr>
+          </thead>
+          <tbody>
+            <tr><td><input class="in-radio" type="radio" name="plan" value="free" aria-label="Free" checked></td><th scope="row">Free</th><td data-align="end">1</td><td></td></tr>
+            <tr><td><input class="in-radio" type="radio" name="plan" value="pro" aria-label="Pro"></td><th scope="row">Pro</th><td data-align="end">5</td><td><button class="in-button" type="button" data-size="sm" id="open-pro-note" commandfor="pro-note" command="toggle-popover">About</button><div class="in-popover" popover id="pro-note"><p id="pro-note-text">Five people can sign in, and each sees what the others send.</p></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </fieldset>
+    <button class="in-button" type="submit" id="choose">Choose</button>
+  </form>
+  <div class="in-table-scroll" style="max-inline-size: 16rem; white-space: nowrap">
+    <table class="in-table" id="unpinned">
+      <thead>
+        <tr><th scope="col">Report</th><th scope="col">Made</th><th scope="col" class="in-table-actions" data-sticky="off" aria-label="Actions"></th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Deliveries in November</th><td>1 December</td><td class="in-table-actions" data-sticky="off"><button class="in-button" type="button" data-size="sm">Open</button><form action="/table" method="get"><button class="in-button" type="submit" name="removed" value="1" data-size="sm" data-variant="danger" id="unpinned-remove">Remove</button></form></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="in-table-scroll">
+    <table class="in-table" id="left-alone" data-stretch="off">
+      <thead>
+        <tr><th scope="col" aria-label="Select"></th><th scope="col">Name</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><input class="in-checkbox" type="checkbox" name="alone" value="1" aria-label="Select Ewa Lewandowska"></td><th scope="row">Ewa Lewandowska</th></tr>
+      </tbody>
+    </table>
+  </div>
+</section>

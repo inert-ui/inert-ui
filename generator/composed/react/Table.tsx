@@ -7,8 +7,13 @@ import "../../css/tokens.css";
 import "../../css/base.css";
 import "../../css/table.css";
 
+/** A `data-` attribute is an attribute too, as in `"data-stretch": "off"`. React's own types leave them out of an object. */
+interface Data {
+  [attribute: `data-${string}`]: string | number | boolean | undefined;
+}
+
 /** Settings in our words. The Table works out the attributes. */
-interface Column {
+interface Column extends Data {
   /**
    * The alignment of the content: `end` for numbers. On a heading it applies to
    * the whole column; `start` on a cell undoes that.
@@ -29,6 +34,14 @@ export interface TableHeading
   hideLabel?: boolean | undefined;
   /** Whether the cells of this column name their rows, as the first column of names usually does. */
   rowHeader?: boolean | undefined;
+  /**
+   * Whether this is the column of what can be done with a row, such as its Edit
+   * and Remove buttons. Its cells are as narrow as their buttons, never select
+   * the row, and stay in view at the end while a wide table scrolls sideways.
+   */
+  actions?: boolean | undefined;
+  /** With `actions`: `false` leaves the column in its place when the table scrolls sideways. */
+  sticky?: boolean | undefined;
 }
 
 /** A body cell with settings. Any other key is an attribute of the cell, named as JSX names it. */
@@ -39,7 +52,7 @@ export interface TableCell
 }
 
 /** A row with attributes: its cells, and anything a `<tr>` takes. `key` is React's, not printed. */
-export interface TableRow extends Omit<ComponentProps<"tr">, "children"> {
+export interface TableRow extends Data, Omit<ComponentProps<"tr">, "children"> {
   cells: readonly (ReactNode | TableCell)[];
   key?: Key | undefined;
 }
@@ -55,6 +68,11 @@ interface Shared extends Omit<ComponentProps<"table">, "children"> {
   inVariant?: "zebra" | undefined;
   /** inert-ui: The height of the rows: `sm` for tighter rows. Sets `data-size`. */
   inSize?: "sm" | undefined;
+  /**
+   * inert-ui: What the table is on a phone: with `cards` every row is a card,
+   * and each cell is printed with the name of its column. Sets `data-mobile`.
+   */
+  inMobile?: "cards" | undefined;
 }
 
 /** The headings as values or TableHeadings. A `<th>` of your own is printed as it is. */
@@ -111,6 +129,22 @@ function without<T extends object, K extends keyof T>(value: T, keys: readonly K
 /** Start is where a cell sits anyway, so only `end` is written. */
 const end = (align: Column["align"]): "end" | undefined => (align === "end" ? align : undefined);
 
+/** The class of a column of actions, before any the consumer gave, and what keeps it in its place. */
+function actionsOf(column: TableHeading | undefined, className: string | undefined) {
+  if (!column?.actions) return { className };
+  return {
+    className: className ? "in-table-actions " + className : "in-table-actions",
+    "data-sticky": column.sticky === false ? "off" : undefined,
+  };
+}
+
+/** The name a cell is printed with where a row is a card: its column's heading, when that is words. */
+function labelOf(heading: ReactNode | TableHeading): string | undefined {
+  if (isHeading(heading) && (heading.rowHeader || heading.hideLabel || heading.actions)) return;
+  const content = isHeading(heading) ? heading.content : heading;
+  return typeof content === "string" || typeof content === "number" ? String(content) : undefined;
+}
+
 /** A `<th>` of the consumer's, or a fragment of them, is printed as it is. */
 const own = (value: unknown): value is ReactElement =>
   isValidElement(value) && (value.type === "th" || value.type === Fragment);
@@ -132,6 +166,8 @@ function heading(cell: ReactNode | TableHeading, index: number): ReactNode {
     "href",
     "hideLabel",
     "rowHeader",
+    "actions",
+    "sticky",
     "cell",
   ]);
   const named = cell.hideLabel && typeof cell.content === "string" ? cell.content : undefined;
@@ -143,6 +179,7 @@ function heading(cell: ReactNode | TableHeading, index: number): ReactNode {
       aria-sort={cell.sort}
       aria-label={named}
       {...attrs}
+      {...actionsOf(cell, attrs.className)}
     >
       {cell.hideLabel ? null : cell.href ? <a href={cell.href}>{cell.content}</a> : cell.content}
     </th>
@@ -150,25 +187,39 @@ function heading(cell: ReactNode | TableHeading, index: number): ReactNode {
 }
 
 /** One body cell. Its column decides what it does not say itself. */
-function bodyCell(cell: ReactNode | TableCell, column: TableHeading | undefined, index: number) {
+function bodyCell(
+  cell: ReactNode | TableCell,
+  column: TableHeading | undefined,
+  index: number,
+  label: string | undefined,
+) {
   const align = end(isCell(cell) ? (cell.align ?? column?.align) : column?.align);
-  const attrs = isCell(cell) ? without(cell, ["content", "align"]) : {};
+  const attrs: Omit<TableCell, "content" | "align"> = isCell(cell)
+    ? without(cell, ["content", "align"])
+    : {};
   const content = isCell(cell) ? cell.content : cell;
   return column?.rowHeader ? (
     <th key={index} scope="row" data-align={align} {...attrs}>
       {content}
     </th>
   ) : (
-    <td key={index} data-align={align} {...attrs}>
+    <td
+      key={index}
+      data-align={align}
+      data-label={label}
+      {...attrs}
+      {...actionsOf(column, attrs.className)}
+    >
       {content}
     </td>
   );
 }
 
-/** inert-ui: A data table. Give `inHead` the headings and `inBody` the rows, or the rows as children, or write the whole table inside it. Column settings on a heading, such as `align`, apply to the cells below it. Prints `<table class="in-table">`. */
+/** inert-ui: A data table. Give `inHead` the headings and `inBody` the rows, or the rows as children, or write the whole table inside it. Column settings on a heading, such as `align`, apply to the cells below it. A row is pressed as the checkbox in its first cell. Prints `<table class="in-table">`. */
 export function Table<Row>({
   inVariant,
   inSize,
+  inMobile,
   inHead,
   inBody,
   className,
@@ -182,11 +233,13 @@ export function Table<Row>({
   const columns = headings.map((cell) => (isHeading(cell) && !own(cell) ? cell : undefined));
   // When the columns make their cells, each row is one of the consumer's items.
   const made = headings.some(makes);
+  // Where a row is a card, a cell says which column it is of.
+  const labels = inMobile === "cards" ? headings.map(labelOf) : [];
   const body = made
     ? (inBody as readonly unknown[] | undefined)?.map((item, r) => (
         <tr key={r}>
           {headings.map((column, c) =>
-            bodyCell(makes(column) ? column.cell(item) : null, columns[c], c),
+            bodyCell(makes(column) ? column.cell(item) : null, columns[c], c, labels[c]),
           )}
         </tr>
       ))
@@ -195,7 +248,7 @@ export function Table<Row>({
         const attrs = isRow(row) ? without(row, ["cells", "key"]) : {};
         return (
           <tr key={isRow(row) ? (row.key ?? r) : r} {...attrs}>
-            {cells.map((cell, c) => bodyCell(cell, columns[c], c))}
+            {cells.map((cell, c) => bodyCell(cell, columns[c], c, labels[c]))}
           </tr>
         );
       });
@@ -206,6 +259,7 @@ export function Table<Row>({
       className={className ? "in-table " + className : "in-table"}
       data-variant={inVariant}
       data-size={inSize}
+      data-mobile={inMobile}
     >
       {headed || body ? (
         <>

@@ -22,4 +22,4 @@ export type Layer = (typeof LAYERS)[number];
 export const LAYER_STATEMENT = `@layer ${LAYERS.map((l) => `inert.${l}`).join(", ")};`;
 
 /** Files a component stylesheet may import. Never another component. */
-export const RECIPE_FILES: readonly string[] = ["control.css", "mark.css"];
+export const RECIPE_FILES: readonly string[] = ["control.css", "mark.css", "stretch.css"];

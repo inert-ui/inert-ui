@@ -35,6 +35,39 @@ export async function keyboardFocus(page: Page, locator: Locator): Promise<void>
   await locator.focus();
 }
 
+/**
+ * Presses a point of the page as a person does, at the middle of an element
+ * or a little off it, and lets the browser decide what is there. `click()`
+ * waits until nothing else answers at that point, which is the very thing a
+ * stretched control is for, so it would wait for ever.
+ */
+export async function press(
+  page: Page,
+  locator: Locator,
+  off: { x?: number; y?: number } = {},
+): Promise<void> {
+  await locator.scrollIntoViewIfNeeded();
+  const box = await locator.boundingBox();
+  if (!box) throw new Error("element is not rendered");
+  await page.mouse.click(
+    box.x + box.width / 2 + (off.x ?? 0),
+    box.y + box.height / 2 + (off.y ?? 0),
+  );
+}
+
+/** Whether a checkbox, a radio or a switch is on, read from the element. */
+export const isChecked = (locator: Locator): Promise<boolean> =>
+  locator.evaluate((el) => (el as HTMLInputElement).checked);
+
+/**
+ * Whether a row of a table is somewhere to measure from, so that a mark can be
+ * laid under all of it. The stylesheet asks the same question in the same
+ * words: see the note on Safari in css/table.css.
+ */
+export function stretchesRows(page: Page): Promise<boolean> {
+  return page.evaluate(() => CSS.supports("(appearance: base-select) or (-moz-appearance: none)"));
+}
+
 /** Red, green and blue, each 0 to 255. */
 export type Rgb = [red: number, green: number, blue: number];
 

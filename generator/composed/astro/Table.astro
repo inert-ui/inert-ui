@@ -3,7 +3,7 @@
 // given as data it prints them itself, which one description cannot say. It is
 // held to html/table.html like the rest.
 //
-// A data table. Give `inHead` the headings and `inBody` the rows, or the headings in `slot="head"` and the rows as children, or write the whole table inside it. Column settings on a heading, such as `align`, apply to the cells below it. A prop holds no markup in Astro: cells given as data are text, and markup goes in the slot or the children. Prints `<table class="in-table">`.
+// A data table. Give `inHead` the headings and `inBody` the rows, or the headings in `slot="head"` and the rows as children, or write the whole table inside it. Column settings on a heading, such as `align`, apply to the cells below it. A prop holds no markup in Astro: cells given as data are text, and markup goes in the slot or the children. A row is pressed as the checkbox in its first cell. Prints `<table class="in-table">`.
 import type { HTMLAttributes } from "astro/types";
 import "../../css/tokens.css";
 import "../../css/base.css";
@@ -28,6 +28,15 @@ interface Heading extends Column, Omit<HTMLAttributes<"th">, "align" | "content"
   /** Whether the cells of this column name their rows, as the first column of names usually does. */
   rowHeader?: boolean | undefined;
   /**
+   * Whether this is the column of what can be done with a row, such as its Edit
+   * and Remove buttons. Its cells are as narrow as their buttons, never select
+   * the row, and stay in view at the end while a wide table scrolls sideways.
+   * A prop holds no markup in Astro, so write the rows of such a table as children.
+   */
+  actions?: boolean | undefined;
+  /** With `actions`: `false` leaves the column in its place when the table scrolls sideways. */
+  sticky?: boolean | undefined;
+  /**
    * The content of this column's cell for one row, as text. Called with each
    * item of `inBody`; write the item's type on the parameter, as in
    * `cell: (plan: Plan) => plan.name`, since Astro does not infer it.
@@ -50,6 +59,12 @@ interface Props extends HTMLAttributes<"table"> {
   inVariant?: "zebra" | undefined;
   /** inert-ui: The height of the rows: `sm` for tighter rows. Sets `data-size`. */
   inSize?: "sm" | undefined;
+  /**
+   * inert-ui: What the table is on a phone: with `cards` every row is a card,
+   * and each cell is printed with the name of its column. Sets `data-mobile`.
+   * On rows written as children, write `data-label` on each cell.
+   */
+  inMobile?: "cards" | undefined;
   /** inert-ui: The column headings, as text or headings with settings such as `align` and `sort`. For markup, write the `<th>`s in `slot="head"`. */
   inHead?: readonly (Text | Heading)[] | undefined;
   /**
@@ -59,14 +74,33 @@ interface Props extends HTMLAttributes<"table"> {
   inBody?: readonly (readonly (Text | Cell)[] | Row)[] | readonly unknown[] | undefined;
 }
 
-const { inVariant, inSize, inHead = [], inBody, class: className, ...rest } = Astro.props;
-const attrs: HTMLAttributes<"table"> = { ...rest, "data-variant": inVariant, "data-size": inSize };
+const { inVariant, inSize, inMobile, inHead = [], inBody, class: className, ...rest } = Astro.props;
+const attrs: HTMLAttributes<"table"> = {
+  ...rest,
+  "data-variant": inVariant,
+  "data-size": inSize,
+  "data-mobile": inMobile,
+};
 const slotted = Astro.slots.has("head") ? await Astro.slots.render("head") : "";
 
 /** An object with settings, as opposed to text. */
 const settings = <T extends object>(value: unknown): value is T => typeof value === "object" && value !== null;
 /** Start is where a cell sits anyway, so only `end` is written. */
 const end = (align: Column["align"]) => (align === "end" ? align : undefined);
+
+/** The class of a column of actions, before any the consumer gave, and what keeps it in its place. */
+const actionsOf = (column: Heading | undefined, given: unknown) =>
+  column?.actions
+    ? {
+        class: typeof given === "string" && given ? `in-table-actions ${given}` : "in-table-actions",
+        "data-sticky": column.sticky === false ? "off" : undefined,
+      }
+    : {};
+/** The name a cell is printed with where a row is a card: its column's heading. */
+const labelOf = (heading: Text | Heading) => {
+  if (!settings<Heading>(heading)) return String(heading);
+  return heading.rowHeader || heading.hideLabel || heading.actions ? undefined : String(heading.content);
+};
 
 /** A column that makes its cells, as opposed to a heading alone. */
 const makes = (value: unknown): value is Heading & { cell: (row: unknown) => Text } =>
@@ -76,11 +110,11 @@ const made = inHead.some(makes);
 
 const headings = inHead.map((cell) => {
   if (!settings<Heading>(cell)) return { attrs: { scope: "col" }, content: cell, href: undefined, hidden: false };
-  const { content, align, sort, href, hideLabel, rowHeader, cell: makesCells, ...own } = cell;
-  void [rowHeader, makesCells];
+  const { content, align, sort, href, hideLabel, rowHeader, actions, sticky, cell: makesCells, ...own } = cell;
+  void [rowHeader, actions, sticky, makesCells];
   const label = hideLabel ? { "aria-label": String(content) } : {};
   return {
-    attrs: { scope: "col", "data-align": end(align), "aria-sort": sort, ...label, ...own },
+    attrs: { scope: "col", "data-align": end(align), "aria-sort": sort, ...label, ...own, ...actionsOf(cell, own.class) },
     content,
     href,
     hidden: !!hideLabel,
@@ -88,6 +122,8 @@ const headings = inHead.map((cell) => {
 });
 // What each column asks of the cells below its heading.
 const columns = inHead.map((cell) => (settings<Heading>(cell) ? cell : undefined));
+// Where a row is a card, a cell says which column it is of.
+const labels = inMobile === "cards" ? inHead.map(labelOf) : [];
 const rows = inBody?.map((row) => {
   const { cells, ...own } = made
     ? { cells: inHead.map((column) => (makes(column) ? column.cell(row) : "")) }
@@ -100,7 +136,12 @@ const rows = inBody?.map((row) => {
       const column = columns[c];
       const { content, align = column?.align, ...given } = settings<Cell>(cell) ? cell : { content: cell };
       const header = !!column?.rowHeader;
-      return { header, content, attrs: { ...(header ? { scope: "row" } : {}), "data-align": end(align), ...given } };
+      const named = header ? {} : { "data-label": labels[c] };
+      return {
+        header,
+        content,
+        attrs: { ...(header ? { scope: "row" } : {}), "data-align": end(align), ...named, ...given, ...(header ? {} : actionsOf(column, given.class)) },
+      };
     }),
   };
 });

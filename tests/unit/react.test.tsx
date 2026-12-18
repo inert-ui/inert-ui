@@ -1152,6 +1152,98 @@ test("a row can carry attributes, a cell can override its column, and inBody nee
   );
 });
 
+const members = [
+  {
+    id: "812",
+    name: "Anna Kowalska",
+    email: "anna@example.com",
+    role: "Owner",
+    messages: "1,204",
+    seen: "Today, 9:41",
+  },
+  {
+    id: "813",
+    name: "Jan Nowak",
+    email: "jan@example.com",
+    role: "Editor",
+    messages: "87",
+    seen: "Yesterday",
+  },
+  {
+    id: "814",
+    name: "Ola Zielińska",
+    email: "ola@example.com",
+    role: "Viewer",
+    messages: "15,930",
+    seen: "12 December",
+  },
+];
+
+test("a column of actions is marked as one, and for cards each cell names its column", () => {
+  expect(fixture("table")).toContain(
+    render(
+      <Table
+        id="members"
+        inMobile="cards"
+        inBody={members}
+        inHead={[
+          {
+            content: "Select",
+            hideLabel: true,
+            cell: (m) => <Checkbox name="members" value={m.id} aria-label={`Select ${m.name}`} />,
+          },
+          { content: "Name", rowHeader: true, cell: (m) => m.name },
+          { content: "Email", cell: (m) => <span data-stretch="off">{m.email}</span> },
+          { content: "Role", cell: (m) => m.role },
+          { content: "Messages", align: "end", cell: (m) => m.messages },
+          { content: "Last seen", cell: (m) => m.seen },
+          {
+            content: "Actions",
+            hideLabel: true,
+            actions: true,
+            cell: () => (
+              <>
+                <Button inSize="sm">Edit</Button>
+                <Button inSize="sm" inVariant="danger">
+                  Remove
+                </Button>
+              </>
+            ),
+          },
+        ]}
+      />,
+    ),
+  );
+});
+
+test("actions can be left in their place, a table that is no cards names no column, and a cell's own name wins", () => {
+  expect(
+    render(
+      <Table
+        inHead={["Plan", { content: "Do", actions: true, sticky: false, className: "mine" }]}
+        inBody={[["Free", { content: "Open", className: "yours" }]]}
+      />,
+    ),
+  ).toBe(
+    normalise(
+      '<table class="in-table"><thead><tr><th scope="col">Plan</th><th scope="col" class="in-table-actions mine" data-sticky="off">Do</th></tr></thead><tbody><tr><td>Free</td><td class="in-table-actions yours" data-sticky="off">Open</td></tr></tbody></table>',
+    ),
+  );
+  expect(
+    render(
+      <Table
+        inMobile="cards"
+        inHead={["Plan", { content: <b>Seats</b> }, "Price"]}
+        inBody={[["Free", "1", { content: "0", "data-label": "A month" }]]}
+      />,
+    ),
+  ).toBe(
+    normalise(
+      '<table class="in-table" data-mobile="cards"><thead><tr><th scope="col">Plan</th><th scope="col"><b>Seats</b></th><th scope="col">Price</th></tr></thead><tbody><tr><td data-label="Plan">Free</td><td>1</td><td data-label="A month">0</td></tr></tbody></table>',
+    ),
+  );
+});
+
 test("ConfirmDialog prints the fixture's markup, whether it sends a form or closes", () => {
   const html = fixture("confirm-dialog");
   const sends = render(
