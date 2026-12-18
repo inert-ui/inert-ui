@@ -371,6 +371,8 @@
     A bar wide enough for its links: the menu is in the bar, as a plain `<nav>`
     is, and there is no button. This is the one place a closed popover is
     given a `display`: here it is not something that opens, it is the links.
+    A query cannot read a variable, so the width is written here, as the width
+    of a sheet is in dialog.css.
   */
   @container (min-width: 40rem) {
     :where(.in-navbar-toggle) {

@@ -695,9 +695,15 @@ site-theme-toggle:not(:defined) {
   flex: 2 1 32.5rem;
 }
 
-/* A BottomNav keeps clear of the edges of a screen. A cell is not one: the bar takes its width. */
+/*
+  A BottomNav keeps clear of the edges of a screen and sticks to the bottom of
+  it. A cell is not a screen: the bar takes the cell's width and stays where it
+  is written, or it would ride up over the cell's name as the page scrolls.
+*/
 .demo-cell > .in-bottom-nav {
   --in-bottom-nav-gap: 0px;
+
+  position: static;
 }
 
 .demo-row {
