@@ -134,6 +134,10 @@ While a modal dialog is open the page behind it does not scroll. On a page that 
 
 That strip belongs to the page: the backdrop does not dim it, and a [Drawer](/docs/components/drawer/) or a sheet ends at it.
 
+Where something inside the page scrolls and the page itself does not, as in an app whose `<main>` scrolls, no room is kept and nothing moves.
+
+The room is asked for by an animation on `<html>`, set by the library at no specificity. If your own CSS animates `<html>`, write it with the `animation` shorthand: yours then replaces it whole, and the page is as wide as the window while a dialog is open.
+
 ### Opening it from another button
 
 To open a dialog from a button elsewhere on the page, give the Dialog an `id` and set `commandfor` and `command="show-modal"` on the button.

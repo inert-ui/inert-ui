@@ -39,7 +39,11 @@
     the dialog is open, on a page that scrolls. Only there: a scroll timeline
     has no progress on a page with nothing to scroll, so the animation that
     asks for the room does nothing, and a page that had no scrollbar is not
-    given an empty strip. It moves nothing, so reduced motion has no say.
+    given an empty strip.
+
+    It is an animation in name only. It has no duration and moves nothing: the
+    timeline holds one value for as long as the page can scroll. So it is left
+    on under reduced motion, on purpose.
   */
   @supports (animation-timeline: scroll()) {
     :where(:root:has(.in-dialog:modal)) {

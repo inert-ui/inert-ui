@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { withCss } from "./support.ts";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/drawer");
@@ -38,6 +39,23 @@ test("it sits against the end edge and is as tall as the screen", async ({ page 
   expect(rect.height).toBeCloseTo(view.height, 0);
   expect(rect.x + rect.width).toBeCloseTo(view.width, 0);
   expect(rect.width).toBeLessThan(view.width / 2);
+});
+
+test("on a page that scrolls it ends where the page does, at the room kept for the scrollbar", async ({
+  page,
+}) => {
+  // The fixture, made taller than the window.
+  await page.goto(
+    withCss("drawer", `main::after { content: ""; display: block; block-size: 200vh; }`),
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollHeight > innerHeight)).toBe(true);
+  await page.locator("#open-filters").click();
+  const { rect, view } = await box(page, "#filters");
+  const edge = await page.evaluate(() => document.documentElement.getBoundingClientRect().right);
+  expect(rect.x + rect.width).toBeCloseTo(edge, 0);
+  // No desktop browser draws a scrollbar wider than 17px.
+  expect(view.width - edge).toBeLessThanOrEqual(17);
+  expect(rect.height).toBeCloseTo(view.height, 0);
 });
 
 test("in a right-to-left page the end edge is the left", async ({ page }) => {

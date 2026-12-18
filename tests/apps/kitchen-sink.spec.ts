@@ -101,10 +101,11 @@ test.describe("scripting off", () => {
     const view = page.viewportSize();
     if (!box || !view) throw new Error("not rendered");
     // The page ends where its scrollbar's room begins, and that room is kept while a dialog is
-    // open. Where a scrollbar takes no room, the page's edge is the screen's.
+    // open. Where a scrollbar takes no room, the page's edge is the screen's: the Drawer's own
+    // tests hold that to the pixel. No desktop browser draws a scrollbar wider than 17px.
     const edge = await page.evaluate(() => document.documentElement.getBoundingClientRect().right);
     expect(Math.round(box.x + box.width)).toBe(Math.round(edge));
-    expect(view.width - edge).toBeLessThan(24);
+    expect(view.width - edge).toBeLessThanOrEqual(17);
     expect(Math.round(box.height)).toBe(view.height);
     await expect(drawer.getByText("Esc", { exact: true })).toBeVisible();
     await page.keyboard.press("Escape");

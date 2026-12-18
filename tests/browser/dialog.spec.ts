@@ -100,6 +100,32 @@ test("on a page with nothing to scroll, no room is made for a scrollbar", async 
   await expect(root).toHaveCSS("scrollbar-gutter", "auto");
 });
 
+test("a dialog is over the middle of the page, which is the window where no room is taken", async ({
+  page,
+}) => {
+  const view = page.viewportSize();
+  if (!view) throw new Error("no window");
+  const middle = (id: string) =>
+    page.locator(id).evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      return {
+        dialog: rect.x + rect.width / 2,
+        page: document.documentElement.getBoundingClientRect().width / 2,
+      };
+    });
+  await page.locator("#open-edit").click();
+  await expect(page.locator("#edit")).toBeVisible();
+  const kept = await middle("#edit");
+  expect(Math.abs(kept.dialog - kept.page)).toBeLessThan(0.5);
+  // A page whose scrollbar has no width: the page is the window, and the dialog is in its middle.
+  await page.goto(withCss("dialog", ":root { scrollbar-width: none; }"));
+  await page.locator("#open-edit").click();
+  await expect(page.locator("#edit")).toBeVisible();
+  const none = await middle("#edit");
+  expect(none.page).toBe(view.width / 2);
+  expect(Math.abs(none.dialog - view.width / 2)).toBeLessThan(0.5);
+});
+
 test("long content scrolls inside the body, and the footer stays in view", async ({ page }) => {
   await page.locator("#open-terms").click();
   const body = page.locator("#terms-body");
@@ -275,12 +301,29 @@ test.describe("on a narrow screen", () => {
     });
     // The page is the window less the room of its scrollbar, which is kept while a dialog is open.
     // A browser that draws no scrollbar has none to keep; the test browser hides its own and keeps
-    // the room all the same. On a phone the page is the screen: the next test.
+    // the room all the same. No desktop browser draws a scrollbar wider than 17px.
     expect(box.left).toBe(0);
     expect(box.width).toBe(box.page);
-    expect(390 - box.page).toBeLessThan(24);
+    expect(390 - box.page).toBeLessThanOrEqual(17);
     expect(box.bottom).toBe(780);
     expect(box.top, "the page still shows above it").toBeGreaterThan(0);
+  });
+
+  test("where the page's scrollbar has no width, the sheet is as wide as the window", async ({
+    page,
+  }) => {
+    // No room is taken, so there is none to keep, in the test browser too.
+    await page.goto(withCss("dialog", ":root { scrollbar-width: none; }"));
+    await page.locator("#open-edit").click();
+    const dialog = page.locator("#edit");
+    await expect(dialog).toBeVisible();
+    const box = await dialog.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      return { left: rect.left, width: rect.width, bottom: rect.bottom };
+    });
+    expect(box.left).toBe(0);
+    expect(box.width).toBe(390);
+    expect(box.bottom).toBe(780);
   });
 
   test.describe("on a phone", () => {

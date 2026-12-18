@@ -146,7 +146,8 @@ Checked on **18 Dec 2026**.
 | Feature | Used for | Checked how | Without it |
 |---|---|---|---|
 | `scrollbar-gutter: stable` | The room of the page's scrollbar, kept while a modal dialog is open | MDN: Baseline since December 2024 | The page is wider by its scrollbar while a dialog is open, and jumps |
-| A scroll timeline of the root: `animation-timeline: scroll(root block)` | The room is kept only on a page that scrolls | Baseline since October 2026 (above). Firefox has it from 159, by its release notes | The same |
+| A scroll timeline of the root: `animation-timeline: scroll(root block)` | The room is kept only on a page that scrolls | Baseline since October 2026, read on MDN on 12 Dec 2026 (above) | The same |
+| The same, in Firefox | | On by default from Firefox 159, by its release notes, read on 18 Dec 2026 | The same |
 | `overscroll-behavior` on a scroll container with nothing to scroll | The dialog and its backdrop hold a scroll | Chrome 144, by Chrome's guide to it, and Firefox 150, by its release notes. WebKit's bug 243452 was open | The page scrolls under the dialog, which is why the root is still given `overflow: hidden` |
 
 Tried on 18 Dec 2026 in Chrome for Testing 158, with its scrollbars drawn. Playwright hides them unless `--hide-scrollbars` is taken out of its arguments. Nothing here was seen in Firefox or Safari with a scrollbar that has a width.
@@ -157,7 +158,11 @@ Tried on 18 Dec 2026 in Chrome for Testing 158, with its scrollbars drawn. Playw
 - `scrollbar-gutter` in a `@keyframes` rule is applied while the timeline has progress, with no `animation-duration` written.
 - The page keeps its scroll position, and a wheel over the backdrop does not move it.
 - `100vw` does not count the room. Nothing in the top layer can paint in it: a backdrop pulled 40px past the end of the window is cut at the room's edge. So the strip shows the page's own background, not dimmed.
-- With `--hide-scrollbars`, which the tests run with, Chrome keeps 15px of room for a scrollbar it does not draw. So in a test the page is 15px narrower while a dialog is open. No browser a person uses does this.
+- With `--hide-scrollbars`, which the tests run with, Chrome keeps 15px of room for a scrollbar it does not draw. So in a test the page is 15px narrower while a dialog is open. No browser a person uses does this. With `scrollbar-width: none` on the root it keeps none there either.
+
+Run in CI on 18 Dec 2026, in Playwright's WebKit 27.2 and Firefox 159.0. Neither is the browser a person uses, and neither was seen with a scrollbar that has a width.
+
+- In both, the root's `scrollbar-gutter` computes to `stable` while a dialog is open on a page that scrolls, and to `auto` on a page with nothing to scroll. So a root with `overflow: hidden` still gives its scroll timeline progress there.
 
 ## What Ambient and Halo rest on
 
