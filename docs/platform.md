@@ -1,6 +1,6 @@
 # Platform support
 
-Facts last checked: **25–26 Nov 2026**; the switch row and the note on anchoring, 28 Nov 2026; what is behind `inOpen`, 7 Dec 2026; what 0.1.1 rests on, 12 Dec 2026; the layout primitives, 13 Dec 2026; Ambient and Halo, 14 Dec 2026; anchored transitions in Firefox, 15 Dec 2026; `closedby`, `popover="hint"`, typed `attr()`, `if()` and the note on anchoring, 17 Dec 2026. Browser support moves; re-check before relying on any row, and update the date.
+Facts last checked: **25–26 Nov 2026**; what a pressed row and a table of cards rest on, 18 Dec 2026; the switch row and the note on anchoring, 28 Nov 2026; what is behind `inOpen`, 7 Dec 2026; what 0.1.1 rests on, 12 Dec 2026; the layout primitives, 13 Dec 2026; Ambient and Halo, 14 Dec 2026; anchored transitions in Firefox, 15 Dec 2026; `closedby`, `popover="hint"`, typed `attr()`, `if()` and the note on anchoring, 17 Dec 2026. Browser support moves; re-check before relying on any row, and update the date.
 
 ## The support rule
 
@@ -110,6 +110,28 @@ Tried on 13 Dec 2026 in Chrome for Testing 158, on the fixtures. WebKit and Fire
 - `1ch` in a registered length is the element's own, so an OtpField's cells follow its font.
 - `interest-delay-start` is supported, and `normal` is half a second: a Tooltip opens that long after the pointer arrives. Chromium only, as `interestfor` is.
 - A select with `appearance: base-select` opens as a press begins, not as it ends. It matches `:active` while the button is held, and does not while an option is pressed.
+
+## What a pressed row, sticky actions and a table of cards rest on
+
+Checked on **18 Dec 2026**.
+
+| Feature | Used for | Checked how | Without it |
+|---|---|---|---|
+| A table row as the place an absolutely positioned box is measured from (`position: relative` on a `<tr>`) | A row pressed as its checkbox, and as a link marked `data-stretch` | Chrome 91 and Firefox 30 have it. Safari has it from 27.0, released 14 September 2026: its release notes say "Fixed `position: relative` on table rows", and WebKit's bug 240961 was closed on 11 April 2026 by commit 310995@main | The floor is Safari 26.2, so this is handled: there a mark is pressed over its own cell. See below |
+| `pointer-events`, `isolation`, `position: sticky` on a table cell, `float: inline-start`, `clip-path` | The same, the column of actions, and the cards | `css/use-baseline`, set to "newly available", accepts each | n/a |
+| Scroll-driven animation: `animation-timeline: scroll(nearest inline)`, moving a number registered with `@property` | Sticky actions know that part of the table is under them, and are painted and given a line only then | Baseline since October 2026 (above) | The column is not sticky: the rules are inside `@supports` |
+| A table's roles when CSS changes its `display` | A table of cards is still read as a table | Adrian Roselli's tests, "Tables, CSS Display Properties, and ARIA", updated 7 October 2023: Chromium, Gecko and WebKit keep them, WebKit from Safari 17 | Nothing here has been tried with a screen reader |
+
+No query asks whether a row is somewhere to measure from. The stylesheet asks for something the same browsers have: `@supports (appearance: base-select) or (-moz-appearance: none)`. The styled select came with Safari 27 and is in Chrome since 135, which is the floor, and Firefox has no styled select and never had the bug. When the floor is Safari 27, the query and the rule under `@supports not` go.
+
+Tried on 18 Dec 2026 in Chrome for Testing 158, on the fixtures. WebKit and Firefox run the same tests in CI.
+
+- A checkbox whose `::after` is absolutely positioned in its row, under the row's cells (`z-index: -1`, with the row a stacking context), takes a press on any cell whose `pointer-events` is `none`. The row's `:hover` still matches.
+- A `scale` on that checkbox, as it has while it is pressed, makes the checkbox what its `::after` is measured from. The stretch shrinks to the checkbox, the release lands on the cell, and no click reaches the checkbox. So a stretched control has `scale: none`.
+- With the query turned round by hand, so that Chrome took the branch written for Safari 26, a mark was pressed over its own cell, the other cells did nothing and their words could be selected.
+- A cell with `position: sticky` and `inset-inline-end: 0` stays at the end of a box with `overflow: auto` around its table, in a row that is `position: relative`.
+- An animation on `scroll(nearest inline)` does not run while the box has nothing to scroll: a registered number it sets to 1 reads 0 there, and a `color-mix()` by that number is see-through.
+- A row that is `display: grid` and a table that is `display: block` lay out as cards. A `<thead>` that is `position: absolute` and clipped takes no room.
 
 ## What the bars, the icons and the motion of 18 Dec rest on
 

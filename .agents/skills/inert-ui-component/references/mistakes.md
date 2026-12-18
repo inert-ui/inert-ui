@@ -20,6 +20,9 @@ Each of these cost a red build or a wrong component. Read before you repeat one.
 - **A flex row that cannot shrink, in a grid.** A Navbar's buttons made it as wide as all of them, and the grid column it sat in grew past the screen with the whole page in it. The bar has `min-inline-size: 0` and scrolls itself.
 - **Two rules of an app's own stylesheet in the wrong order.** A rule that hid something on a phone came after the media query that showed it on a desk, and won. Write the narrow case inside its own media query.
 - **`var()` with a fallback as a whole colour stop, beside a second image.** `css/no-invalid-properties` cannot read it. A working value registered with `@property` needs no fallback.
+- **A control that gives when it is pressed, stretched over its row.** The `scale` made the checkbox what its own `::after` was measured from: between the press and the release the stretch was as small as the box, the release landed on a cell, and nothing was ticked. A stretched control has `scale: none`.
+- **Raising every link over a stretched control with `z-index`.** It undid a ButtonGroup's own order. The control goes under the row's content instead, and the content lets a press through with `pointer-events: none`.
+- **`position: relative` on a `<tr>`, before Safari 27.** The row was not what an absolutely positioned box in it was measured from. `css/table.css` has the query that tells, and what is done where it fails.
 - **A default attribute that is a number.** `tabindex="0"` in a description was a type error in React and Svelte. `NUMERIC` in `describe.ts` names the ones a template writes as numbers.
 
 ## Generator and frameworks

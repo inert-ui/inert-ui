@@ -19,7 +19,7 @@ Every component has a level. It is shown on its docs page and stored as `kind` i
 | Overlay | Dialog, Drawer, Popover, Menu (a list of actions) | |
 | Disclosure | Details, Accordion | |
 | Navigation | Breadcrumb (a list of links in a `<nav>`, collapsed pages in a Menu), Pagination, SkipLink, Navbar (one row at any width: its links scroll, or fold behind a menu button that opens a `<nav popover>`), Sidebar, BottomNav | |
-| Data | Table (sticky header, density, zebra, responsive, row selection via `:has(:checked)`, server-driven sort, filter and paging through links and GET forms), Carousel (a box that scrolls and snaps) | |
+| Data | Table (sticky header, density, zebra, a row pressed as its checkbox, row selection via `:has(:checked)`, actions that stay in view, cards on a phone, server-driven sort, filter and paging through links and GET forms), Carousel (a box that scrolls and snaps) | |
 
 ## Enhanced
 
