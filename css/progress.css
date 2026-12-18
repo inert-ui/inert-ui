@@ -21,12 +21,47 @@
     background-color: var(--in-fill);
   }
 
+  /* The filled part has round ends of its own, and moves to a new value. */
   :where(.in-progress)::-webkit-progress-value {
+    border-radius: var(--in-radius);
     background-color: var(--in-accent);
+    transition: inline-size
+      calc(var(--in-duration-slow, calc(var(--in-duration) * 2.5)) * var(--in-motion, 1))
+      var(--in-ease);
   }
 
   :where(.in-progress)::-moz-progress-bar {
+    border-radius: var(--in-radius);
     background-color: var(--in-accent);
+  }
+
+  /*
+    A label around the progress bar: its words over the bar. A `<span>` among the
+    words goes to the end of the line, for the amount as it should be read.
+  */
+  :where(.in-progress-label) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: calc(var(--in-space) * 1.5) calc(var(--in-space) * 3);
+    align-items: baseline;
+    inline-size: 100%;
+    max-inline-size: var(--in-measure);
+    color: var(--in-fg);
+    font-family: var(--in-font);
+    font-size: var(--in-text);
+    font-weight: var(--in-weight-strong);
+    line-height: var(--in-leading);
+  }
+
+  :where(.in-progress-label > span) {
+    color: var(--in-fg-muted);
+    font-size: var(--in-text-sm);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+
+  :where(.in-progress-label > .in-progress) {
+    grid-column: 1 / -1;
   }
 
   @media (forced-colors: active) {

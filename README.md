@@ -134,6 +134,7 @@ A heavy client-side app, where the UX depends on `document`, `window` or `localS
 * [Styling and the 40 variables](https://inertui.dev/docs/styling/)
 * [State and callbacks](https://inertui.dev/docs/state/)
 * [Cheatsheet](CHEATSHEET.md)
+* [Icons](icons/README.md): 60 Material Symbols by Google, under the Apache License 2.0
 * [Principles](docs/principles.md)
 * [Roadmap](ROADMAP.md)
 * [Contributing](CONTRIBUTING.md)

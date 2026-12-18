@@ -35,6 +35,8 @@ export default defineConfig({
         "@fontsource-variable/inter",
         "@fontsource-variable/jetbrains-mono",
         "inert-ui",
+        // The icons are a stylesheet of their own. The component pages draw them.
+        "inert-ui/css/icon.css",
         "./src/styles/site.css",
       ],
       components: {

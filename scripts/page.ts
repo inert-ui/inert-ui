@@ -51,8 +51,12 @@ function stylesheets(mode: CssMode, reverse: boolean): string {
       .map((f) => link(`${dir}/${f}`))
       .join("\n");
   }
-  if (mode === "source") return link("/css/index.css");
-  return link(mode === "min" ? "/dist/inert-ui.min.css" : "/dist/inert-ui.css");
+  // The icons are a stylesheet of their own, so a page that draws one links it, as these do.
+  if (mode === "source") return [link("/css/index.css"), link("/css/icon.css")].join("\n");
+  return [
+    link(mode === "min" ? "/dist/inert-ui.min.css" : "/dist/inert-ui.css"),
+    link("/dist/css/icon.css"),
+  ].join("\n");
 }
 
 export function page(name: string, fragment: string, options: PageOptions = {}): string {

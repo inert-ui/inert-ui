@@ -36,7 +36,9 @@ Kept small on purpose. Adding a name is a decision to record in `decisions.md`.
 | Prop | On | Meaning |
 |---|---|---|
 | `inVariant` | every component | Appearance. Renders `data-variant`. |
-| `inSize` | every component | `sm` or `lg`. Renders `data-size`. |
+| `inSize` | every component | `sm` or `lg`; on Button, Input and Select also `xs` and `xl`. Renders `data-size`. |
+| `inName` | Icon | The icon to draw, by the name Material Symbols gives it. Renders `data-name`. |
+| `inDot` | Badge | A circle before the words: `solid`, or `pulse` for something live. Renders `data-dot`. |
 | `inSide` | Drawer | The edge it comes from: `start` or `bottom`. Without it, the end edge. Renders `data-side`. |
 | `inSide` | Toaster | The edge the toasts sit against: `top`. Without it, the bottom. |
 | `inDismiss` | Toast | `auto`: the toast leaves by itself after `--in-toast-life`. Renders `data-dismiss`. |
@@ -48,6 +50,7 @@ Kept small on purpose. Adding a name is a decision to record in `decisions.md`.
 | `inInvalid` | Field | The message the browser's own validation shows, with no script. |
 | `inError` | Field | An error to show now, such as one a server action returned. Marks the control invalid. |
 | `inLabel` | Checkbox, Radio, Switch | The text beside the control. With it the control and the text are printed in `<label class="in-choice">`. |
+| `inLabel` | Meter, Progress | The words over the bar. With it the bar is printed in a `<label>`, after the words. |
 | `inSummary` | Details | What is always shown. With it the `<summary>` is printed and the children go in the content `<div>`. |
 | `inTitle`, `inDescription` | Dialog | The header: an `<h2>` that names the dialog and a line that describes it, in a DialogHeader. |
 | `inTitle`, `inSubtitle` | HoverCard | The card's header: a bold title and a muted line under it. |
@@ -57,7 +60,7 @@ Kept small on purpose. Adding a name is a decision to record in `decisions.md`.
 | `inMonth` | Calendar | The month shown, `"YYYY-MM"`. Without it, the month of `value`, or the current one. |
 | `inMonthHref` | Calendar | A function from a month, `"YYYY-MM"`, to the address that shows it: the href of the previous and next arrows. Without it, no arrows. |
 | `inWeekStart` | Calendar | The first day of the week: `"sunday"` (the default) or `"monday"`. |
-| `inTrigger` | Dialog, Popover, Tooltip, HoverCard, Dropdown menu | The element that opens it. The component gives itself an id and points the trigger at it. On HoverCard it is the link the card is about, and opens it by interest. |
+| `inTrigger` | Dialog, Popover, Tooltip, HoverCard, Dropdown menu, NavbarMenu | The element that opens it. The component gives itself an id and points the trigger at it. On HoverCard it is the link the card is about, and opens it by interest. |
 | `inOpen` | Dialog, Drawer, ConfirmDialog, Popover, Menu | Whether it is open: `true` opens it, `false` closes it. A dialog opens as a modal. The one prop that needs script. Native `open` remains the browser's, and on a dialog it means open and not modal. In Astro it is read once, when the page loads. |
 | `inTitle`, `inDescription`, `inConfirmLabel`, `inCancelLabel` | ConfirmDialog | Its fixed text. Prefixed because `title` is a native attribute. `inTitle` and `inConfirmLabel` are required; the cancel button says "Cancel" unless told otherwise. On ConfirmDialog `inVariant` is the look of the button that goes ahead, and the native `action` and `method` are its form's. |
 | `onInValueChange` | Select, Input, Textarea, Slider, DatePicker, Tabs, Segmented, Calendar, OtpField, Rating | The new value, a string. With `inMultiple`, an array of strings. On Tabs and Segmented, the value of the radio that was picked. |

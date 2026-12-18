@@ -1,7 +1,11 @@
-<!-- Last in the page. Each link may hold an icon over its word. -->
+<!-- Last in the page. Each link holds an icon, an Icon or an <svg> of your own, and a word. -->
 <nav class="in-bottom-nav" aria-label="App">
-  <a href="/" aria-current="page">Home</a>
-  <a href="/search">Search</a>
-  <a href="/inbox">Inbox</a>
-  <a href="/profile">Profile</a>
+  <a href="/" aria-current="page"><span class="in-icon" data-name="dashboard" aria-hidden="true"></span>Dashboard</a>
+  <a href="/discover"><span class="in-icon" data-name="explore" aria-hidden="true"></span>Discover</a>
+  <!-- A Badge in a link is a count on its icon. -->
+  <a href="/inbox"><span class="in-icon" data-name="inbox" aria-hidden="true"></span>Inbox<span class="in-badge">3</span></a>
+  <a href="/profile"><span class="in-icon" data-name="person" aria-hidden="true"></span>Profile</a>
 </nav>
+
+<!-- data-variant="docked" lays it against the bottom edge, from side to side. -->
+<!-- data-size="sm" is a shorter bar, and data-size="lg" a tall one with larger icons. -->

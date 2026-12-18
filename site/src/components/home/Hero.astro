@@ -1,10 +1,15 @@
 ---
+// The top of the home page. It is a surface lit from its first corner, an
+// Ambient, and the one thing to press has a ring of its own light, a Halo.
+// Both are the library's, used as a page would use them: no script, and the
+// page reads the same without them.
+import { Ambient, Halo } from "inert-ui/astro";
 import { hero } from "../../data/copy.ts";
 import { facts, version } from "../../data/facts.ts";
 import Marks from "../Marks.astro";
 ---
 
-<section class="home-hero">
+<Ambient class="home-hero" inShape="cone">
   <div class="home-hero-text">
     <h1>
       {hero.headline} <span class="home-hero-quiet">{hero.tagline}</span>
@@ -15,9 +20,11 @@ import Marks from "../Marks.astro";
         <span aria-hidden="true">$</span>
         {hero.install}
       </code>
-      <a class="in-button" data-variant="primary" data-size="lg" href={hero.start.href}>
-        {hero.start.text}
-      </a>
+      <Halo class="home-hero-start">
+        <a class="in-button" data-variant="primary" data-size="lg" href={hero.start.href}>
+          {hero.start.text}
+        </a>
+      </Halo>
       <a class="in-button" data-variant="outline" data-size="lg" href={hero.docs.href}>
         {hero.docs.text}
       </a>
@@ -42,4 +49,4 @@ import Marks from "../Marks.astro";
       ))}
     </dl>
   </div>
-</section>
+</Ambient>

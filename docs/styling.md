@@ -46,12 +46,13 @@ A variant never sets one of these tokens. `inGap="xl"` on a Stack sets the gap i
 
 ## Motion
 
-One curve, two speeds, one dial.
+Two kinds of change, two speeds, one dial. The kinds and the numbers are Material 3 Expressive's, as its motion spec writes them for the web.
 
-- `--in-ease` is fast at the start with a long soft landing. `--in-ease-spring`, a `linear()` curve, passes its mark by about 5% and comes back: for what lands.
+- An effect is a change of colour or opacity. It runs on `--in-ease`, which is fast at the start, lands softly and never passes its mark.
+- Movement is a change of place, size or shape. It runs on `--in-ease-spring`, which passes its mark by about 9% and comes back. A dialog, a drawer and a sheet are the exception: a large surface that passed the edge of the screen would show a gap, so they ease.
 - A state arrives in `--in-duration` and leaves in `--in-duration-slow`, 2.5 times as long by default. The short time is written on the state's rule and the long one on the resting rule.
 - A popover opens in `--in-duration`, a dialog in 1.5 times it, a drawer in the slow time. Each leaves faster than it came.
-- A transition names its properties. Movement is `translate`, `scale` and `opacity`.
+- A transition names its properties, and gives each its curve: `translate`, `scale`, `rotate` and `border-radius` the spring, colours and `opacity` the ease.
 - `--in-motion` multiplies every distance and every moving duration. Reduced motion sets it to `0` on each component: movement is off, fades stay.
 
 ## One height for controls
@@ -60,7 +61,7 @@ Buttons, inputs, selects and combobox triggers share one height.
 
 - `--in-control` sets the minimum block size of every single-line control. It is a minimum, so wrapped content can still grow.
 - Padding derives from the spacing token. The border sits inside the box.
-- `inSize` / `data-size` values `sm` and `lg` scale the same token.
+- `inSize` / `data-size` values `xs`, `sm`, `lg` and `xl` scale the same token. On a touch screen none is shorter than `--in-hit`.
 - Font size is its own token.
 - A test renders the controls side by side in each engine and fails if their heights differ.
 

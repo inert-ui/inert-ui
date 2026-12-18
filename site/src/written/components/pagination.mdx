@@ -1,14 +1,16 @@
-Links from page to page. Write a link for each page and mark the current one with `aria-current="page"`.
+Links from page to page. Write a link for each page and mark the current one with `aria-current="page"`. Each link is a square as tall as a [Button](/docs/components/button/).
 
 ## Basic example
 
+Give the link to the page before `rel="prev"` and the link to the page after `rel="next"`. Each draws its arrow.
+
 ```example Pagination
 <Pagination>
-  <a href="?page=1">Previous</a>
+  <a href="?page=1" rel="prev">Previous</a>
   <a href="?page=1">1</a>
   <a href="?page=2" aria-current="page">2</a>
   <a href="?page=3">3</a>
-  <a href="?page=3">Next</a>
+  <a href="?page=3" rel="next">Next</a>
 </Pagination>
 ```
 
@@ -38,13 +40,39 @@ On the first page, write Previous without `href`. On the last page, write Next w
 
 ```tsx
 <Pagination>
-  <a role="link" aria-disabled="true">Previous</a>
+  <a role="link" aria-disabled="true" rel="prev">Previous</a>
   <a href="?page=1" aria-current="page">1</a>
   <a href="?page=2">2</a>
   <a href="?page=3">3</a>
-  <a href="?page=2">Next</a>
+  <a href="?page=2" rel="next">Next</a>
 </Pagination>
 ```
+
+### Arrows alone
+
+Leave the words out and name each link with `aria-label`. The arrow is drawn by `rel`.
+
+```tsx
+<Pagination>
+  <a href="?page=1" rel="prev" aria-label="Previous page" />
+  <a href="?page=1">1</a>
+  <a href="?page=2" aria-current="page">2</a>
+  <a href="?page=3">3</a>
+  <a href="?page=3" rel="next" aria-label="Next page" />
+</Pagination>
+```
+
+### Sizes
+
+`inSize` is `sm` or `lg`. On a touch screen a link is never smaller than `--in-hit`.
+
+```tsx
+<Pagination inSize="sm">…</Pagination>
+```
+
+### Its colours
+
+`--in-pagination-current` is the ground of the current page, the accent colour by default. `--in-pagination-radius` is the corners of every link.
 
 ## Keyboard
 

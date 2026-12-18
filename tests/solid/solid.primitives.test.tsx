@@ -6,12 +6,17 @@ import { expect, test } from "vitest";
 import {
   Ambient,
   Badge,
+  Button,
   Card,
   Carousel,
   ChatBubble,
   Grid,
   Halo,
+  Icon,
   Input,
+  Navbar,
+  NavbarMenu,
+  NavbarToggle,
   NumberField,
   OtpField,
   Rating,
@@ -116,14 +121,48 @@ test("Stat, TimelineItem, Step and ChatBubble print their headers from props", (
   );
 });
 
+test("NavbarMenu prints its button before itself and points it at its own id", () => {
+  expect(fixture("navigation")).toContain(
+    render(() => (
+      <Navbar id="navbar">
+        <a href="#navbar" id="nav-brand">
+          Acme
+        </a>
+        <NavbarMenu id="nav-menu" aria-label="Main" inTrigger={<NavbarToggle id="nav-toggle" />}>
+          <a href="#navbar" aria-current="page" id="nav-overview">
+            Overview
+          </a>
+          <a href="#navbar" id="nav-subscribers">
+            Subscribers
+          </a>
+          <a href="#navbar">Campaigns</a>
+          <a href="#navbar" id="nav-settings">
+            Settings
+          </a>
+        </NavbarMenu>
+        <search>
+          <Icon inName="search" />
+          <Input type="search" name="q" placeholder="Search" aria-label="Search" id="nav-search" />
+        </search>
+        <Button inSize="sm" id="nav-action">
+          Sign out
+        </Button>
+      </Navbar>
+    )),
+  );
+});
+
 test("SidebarGroup prints its label, and a Carousel takes focus", () => {
   expect(fixture("navigation")).toContain(
     render(() => (
       <SidebarGroup id="side-audience" inLabel="Audience">
         <a href="#sidebar" aria-current="page" id="side-subscribers">
+          <Icon inName="group" />
           Subscribers
+          <Badge id="side-count">1,204</Badge>
         </a>
         <a href="#sidebar" id="side-segments">
+          <Icon inName="filter_list" />
           Segments
         </a>
       </SidebarGroup>

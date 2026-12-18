@@ -1,2 +1,7 @@
 <!-- Below `low` is good here, because `optimum` is: the bar is green. Past `high` it turns red. -->
 <meter class="in-meter" min="0" max="100" low="25" high="75" optimum="10" value="40" aria-label="Storage used"></meter>
+
+<!-- With its words over it, in a label that names it. A <span> goes to the end of the line. -->
+<label class="in-meter-label">Storage used<span>40 of 100 GB</span>
+  <meter class="in-meter" min="0" max="100" low="60" high="85" optimum="10" value="40"></meter>
+</label>

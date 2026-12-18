@@ -61,13 +61,20 @@ The others belong to one component, such as `--in-button-radius` or `--in-dialog
 
 ## Motion
 
-One curve and two speeds.
+Two kinds of change, and a curve for each.
 
-- A state arrives in `--in-duration` and leaves in `--in-duration-slow`, two and a half times as long. A hover answers at once and lets go slowly.
-- `--in-ease` starts fast and settles. Everything that fades or opens uses it.
-- `--in-ease-spring` passes its mark a little and comes back. It is for what lands: the switch thumb, the tick, the line under a tab, a toast. Set it to `var(--in-ease)` for no bounce.
-- A popover opens in `--in-duration`, a dialog a little slower, a drawer in the slow time. Each leaves faster than it came.
-- A pressed control shrinks by `--in-press`, 3% by default.
+- **An effect** is a change of colour or opacity. It runs on `--in-ease`, which never passes its mark. It arrives in `--in-duration` and leaves in `--in-duration-slow`, two and a half times as long, so a hover answers at once and lets go slowly.
+- **Movement** is a change of place, size or shape. It runs on `--in-ease-spring`, which passes its mark a little and comes back: a switch thumb, a tick, the line under a tab, the pill of a BottomNav, the lines of a menu button, a pressed Button.
+- A popover opens in `--in-duration`, a dialog a little slower, a drawer in the slow time. Each leaves faster than it came. A large surface does not bounce: a drawer that passed its edge would show a gap.
+- A pressed control shrinks by `--in-press`, 3% by default, and a Button's corners tighten by `--in-press-shape`.
+
+The two kinds, and the numbers, are those of [Material 3 Expressive](https://m3.material.io/styles/motion/overview/how-it-works). `--in-duration` with `--in-ease` is its fast effects spring, and `--in-ease-spring` is its fast spatial spring, each as its [motion spec](https://m3.material.io/styles/motion/overview/specs) writes it for the web. Its Standard scheme, which hardly bounces, is one line:
+
+```css
+:root {
+  --in-ease-spring: cubic-bezier(0.27, 1.06, 0.18, 1);
+}
+```
 
 `--in-motion` is one dial for all of it. `0` turns movement off and keeps the fades. With the reduced motion setting on, the library sets it to `0` on every component, whatever a theme says.
 

@@ -18,8 +18,8 @@ export default component({
       doc: "The look of the button: `primary` for the main action, `secondary` for the one beside it (a tint of the accent), `outline` for an accent border with no fill, `danger` for a destructive one, `ghost` for one with no border or fill, `link` for one that reads as a link. Defaults to a plain bordered button.",
     },
     inSize: {
-      values: ["sm", "lg"],
-      doc: "The height: `sm` or `lg`. Defaults to the height shared by Button, Input and Select.",
+      values: ["xs", "sm", "lg", "xl"],
+      doc: "The height: `xs`, `sm`, `lg` or `xl`. Defaults to the height shared by Button, Input and Select, which take the same sizes.",
     },
   },
 });

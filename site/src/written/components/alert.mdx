@@ -32,6 +32,19 @@ A tone is said three times, quietly: a small mark drawn before the text, a faint
 </Alert>
 ```
 
+### An icon of your own
+
+Write an [Icon](/docs/components/icon/), an `<svg>` or an `<img>` straight inside the Alert. It takes the place of the mark, in the tone's colour. Where in the Alert you write it does not matter.
+
+Without a tone the icon is in muted text, and the Alert gets the same two columns.
+
+```tsx
+<Alert inVariant="success" inTitle="Campaign sent">
+  <Icon inName="send" />
+  <p>1,204 subscribers will get it soon.</p>
+</Alert>
+```
+
 ### Without a title
 
 `inTitle` is optional. Without it the Alert prints only its content.

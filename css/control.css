@@ -22,14 +22,24 @@
     font-family: var(--in-font);
     font-size: var(--in-text);
     line-height: var(--in-leading);
-    transition-property: background-color, border-color, color, box-shadow, scale;
+    /* Colour is an effect and eases. Size and shape are movement and land on the spring. */
+    transition-property: background-color, border-color, color, box-shadow, scale, border-radius;
     transition-duration: var(--in-duration-slow, calc(var(--in-duration) * 2.5));
-    transition-timing-function: var(--in-ease);
+    transition-timing-function:
+      var(--in-ease), var(--in-ease), var(--in-ease), var(--in-ease), var(--in-ease-spring),
+      var(--in-ease-spring);
   }
 
   /* A state arrives fast and leaves slowly: the short time is on the state, the long one on the rest. */
   :where(:is(.in-button, .in-input, .in-select):is(:hover, :active, :focus-visible)) {
     transition-duration: var(--in-duration);
+  }
+
+  /* Five heights: xs, sm, the one with no name, lg and xl. A Button, an Input and a Select of one size line up. */
+  :where(:is(.in-button, .in-input, .in-select)[data-size="xs"]) {
+    min-block-size: calc(var(--in-control) * 0.65);
+    padding-inline: calc(var(--in-space) * 2 * var(--in-density));
+    font-size: calc(var(--in-text-sm) * 0.925);
   }
 
   :where(:is(.in-button, .in-input, .in-select)[data-size="sm"]) {
@@ -42,6 +52,12 @@
     min-block-size: calc(var(--in-control) * 1.2);
     padding-inline: calc(var(--in-space) * 4 * var(--in-density));
     font-size: var(--in-text-lg);
+  }
+
+  :where(:is(.in-button, .in-input, .in-select)[data-size="xl"]) {
+    min-block-size: calc(var(--in-control) * 1.45);
+    padding-inline: calc(var(--in-space) * 5.5 * var(--in-density));
+    font-size: calc(var(--in-text-lg) * 1.125);
   }
 
   /*
@@ -66,9 +82,14 @@
     cursor: not-allowed;
   }
 
+  /* Under a finger nothing is shorter than `--in-hit`. The tallest size stays taller. */
   @media (pointer: coarse) {
     :where(.in-button, .in-input, .in-select) {
       min-block-size: max(var(--in-control), var(--in-hit));
+    }
+
+    :where(:is(.in-button, .in-input, .in-select)[data-size="xl"]) {
+      min-block-size: max(calc(var(--in-control) * 1.45), var(--in-hit));
     }
   }
 }

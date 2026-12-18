@@ -5,6 +5,9 @@
   tone, and the tone is said three times, quietly: a small drawn mark, a faint
   tint of the ground, and a border a shade toward it. The title stays in the
   text colour, so the box reads as a note and not as a block of colour.
+
+  An icon written straight inside takes the place of the mark: see the end of
+  this file.
 */
 @layer inert.components {
   :where(.in-alert) {
@@ -140,5 +143,41 @@
     :where(.in-alert[data-variant] > *) {
       grid-column: 1;
     }
+  }
+}
+
+/*
+  An icon of your own: an `<svg>`, an `<img>` or an Icon written straight
+  inside. It sits where the mark does, in the tone's colour, and the mark is
+  not drawn. Without a tone it gives the box its column. An Icon is another
+  component's, so these rules are here and not above.
+*/
+@layer inert.context {
+  :where(.in-alert:has(> :is(svg, img, .in-icon))) {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: calc(var(--in-space) * 3);
+  }
+
+  :where(.in-alert:has(> :is(svg, img, .in-icon)) > *) {
+    grid-column: 2;
+  }
+
+  :where(.in-alert > :is(svg, img, .in-icon)) {
+    grid-area: 1 / 1;
+    place-self: start center;
+    inline-size: calc(var(--in-icon) * 1.25);
+    block-size: calc(var(--in-icon) * 1.25);
+    margin-block-start: calc((1lh - var(--in-icon) * 1.25) / 2);
+    color: color-mix(in oklab, var(--in-alert-tone, var(--in-border)), var(--in-fg) 35%);
+  }
+
+  /* Without a tone the icon is the grey of muted text. */
+  :where(.in-alert:not([data-variant]) > :is(svg, img, .in-icon)) {
+    color: var(--in-fg-muted);
+  }
+
+  :where(.in-alert:has(> :is(svg, img, .in-icon)))::before,
+  :where(.in-alert:has(> :is(svg, img, .in-icon)))::after {
+    display: none;
   }
 }

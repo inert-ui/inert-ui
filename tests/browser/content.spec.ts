@@ -234,6 +234,27 @@ test("a typing bubble draws its dots, says who is writing, and is still when mot
   expect(await pseudo(typing, "::before", "animation-name")).toBe("none");
 });
 
+test("with motion on, the three dots of a typing bubble run one short loop a beat apart", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const typing = page.locator("#bubble-typing");
+  expect(await pseudo(typing, "::before", "animation-name")).toBe(
+    "in-chat-dot-a, in-chat-dot-b, in-chat-dot-c",
+  );
+  // One loop for all three, under a second, and each starts later than the one before.
+  const seconds = (value: string) => value.split(",").map((part) => parseFloat(part));
+  const [duration] = seconds(await pseudo(typing, "::before", "animation-duration"));
+  expect(duration).toBeGreaterThan(0.5);
+  expect(duration).toBeLessThan(1);
+  const delays = seconds(await pseudo(typing, "::before", "animation-delay"));
+  expect(delays[0]).toBe(0);
+  expect(delays[1]).toBeGreaterThan(0);
+  expect(delays[2]).toBeGreaterThan(delays[1] ?? 0);
+  // The wave overlaps: the last dot has started before the first has come down.
+  expect(delays[2]).toBeLessThan((duration ?? 0) * 0.6);
+});
+
 test("tokens restyle a stat, a timeline, steps, prose and a chat", async ({ page }) => {
   await page.goto(
     withCss(

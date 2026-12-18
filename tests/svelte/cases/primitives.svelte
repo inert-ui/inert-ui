@@ -9,7 +9,11 @@
     ChatBubble,
     Grid,
     Halo,
+    Icon,
     Input,
+    Navbar,
+    NavbarMenu,
+    NavbarToggle,
     NumberField,
     OtpField,
     Rating,
@@ -78,10 +82,29 @@
     <p>Did the digest go out?</p>
   </ChatBubble>
 </test-case>
+<test-case name="navbar">
+  <Navbar id="navbar">
+    <a href="#navbar" id="nav-brand">Acme</a>
+    <NavbarMenu id="nav-menu" aria-label="Main">
+      {#snippet inTrigger()}<NavbarToggle id="nav-toggle" />{/snippet}
+      <a href="#navbar" aria-current="page" id="nav-overview">Overview</a>
+      <a href="#navbar" id="nav-subscribers">Subscribers</a>
+      <a href="#navbar">Campaigns</a>
+      <a href="#navbar" id="nav-settings">Settings</a>
+    </NavbarMenu>
+    <search>
+      <Icon inName="search" />
+      <Input type="search" name="q" placeholder="Search" aria-label="Search" id="nav-search" />
+    </search>
+    <Button inSize="sm" id="nav-action">Sign out</Button>
+  </Navbar>
+</test-case>
 <test-case name="sidebar-group">
   <SidebarGroup id="side-audience" inLabel="Audience">
-    <a href="#sidebar" aria-current="page" id="side-subscribers">Subscribers</a>
-    <a href="#sidebar" id="side-segments">Segments</a>
+    <a href="#sidebar" aria-current="page" id="side-subscribers">
+      <Icon inName="group" />Subscribers<Badge id="side-count">1,204</Badge>
+    </a>
+    <a href="#sidebar" id="side-segments"><Icon inName="filter_list" />Segments</a>
   </SidebarGroup>
 </test-case>
 <test-case name="carousel">

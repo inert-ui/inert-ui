@@ -68,7 +68,7 @@ Read on MDN's Baseline banners on **12 Dec 2026**. "Baseline" there counts Chrom
 | Feature | Used for | MDN says | Without it |
 |---|---|---|---|
 | Anchor positioning: `anchor-name`, `anchor()`, `anchor-scope`, `position-try-fallbacks` | The gliding line of Tabs and thumb of Segmented | Baseline since January 2026 | Each option draws its own line or thumb, and they slide from one to the next |
-| `linear()` easing | `--in-ease-spring` | Baseline since December 2023 | n/a |
+| `linear()` easing | `--in-ease-spring`, until 18 Dec 2026. It is a `cubic-bezier()` since | Baseline since December 2023 | n/a |
 | Scroll-driven animation: `animation-timeline` | The fading edges of a ScrollArea | Baseline since October 2026 | Sharp edges |
 | `@property` | The two lengths that animation moves | Baseline since July 2024 | The edges do not fade |
 | `scrollbar-color`, `scrollbar-width` | A ScrollArea's scrollbar | Baseline since December 2025 | The browser's own scrollbar |
@@ -110,6 +110,34 @@ Tried on 13 Dec 2026 in Chrome for Testing 158, on the fixtures. WebKit and Fire
 - `1ch` in a registered length is the element's own, so an OtpField's cells follow its font.
 - `interest-delay-start` is supported, and `normal` is half a second: a Tooltip opens that long after the pointer arrives. Chromium only, as `interestfor` is.
 - A select with `appearance: base-select` opens as a press begins, not as it ends. It matches `:active` while the button is held, and does not while an option is pressed.
+
+## What the bars, the icons and the motion of 18 Dec rest on
+
+Checked on **18 Dec 2026**.
+
+| Feature | Used for | Checked how | Without it |
+|---|---|---|---|
+| The `popover` attribute, on a `<nav>` | A NavbarMenu on a narrow bar | Baseline since April 2024 (the Popover component rests on it too) | The links cannot be opened |
+| `:has(:popover-open)` | A NavbarToggle draws a cross while its menu is open | `:has()` is accepted by `css/use-baseline` (above) | Three lines, open or not |
+| Container size queries: `container-type`, `@container` | A Navbar folds its links by its own width | `css/use-baseline`, set to "newly available", accepts each | n/a |
+| Anchor positioning, with `anchor-scope` | A NavbarMenu's panel hangs from its own bar, as wide as the bar | Baseline since January 2026 (above). The rules are inside `@supports (anchor-scope: all)` | The panel opens in the middle of the screen, where a browser places a popover |
+| `@starting-style` on a pseudo-element | The pill of a BottomNav grows when the page arrives | Baseline since August 2024 (above) | The pill is there at once |
+| The `<search>` element | The search of a Navbar. A `<form role="search">` is drawn the same | MDN: Baseline since October 2023 | n/a |
+| `mask-image` with an SVG in a data URL | An Icon | Accepted by `css/use-baseline`. A Rating's star is drawn the same way | n/a |
+| `@property`, animated by keyframes | The three dots of a typing ChatBubble, each on its own number | Baseline since July 2024 (above) | The dots stand still |
+| `cubic-bezier()` with a second or fourth number over 1 | `--in-ease-spring` | In CSS Easing since its first level | n/a |
+| `user-select: none` | A summary's words are not marked by a second press | Named as an enhancement in `eslint.config.ts`, as for a Button | A quick second press marks the words |
+
+Tried on 18 Dec 2026 in Chrome for Testing 158, on the fixtures, with scripting disabled. WebKit and Firefox run the same tests in CI.
+
+- A `<nav popover>` opened by a button with `commandfor` and `command="toggle-popover"` opens, closes on Esc, and `:has(> :popover-open)` on its parent matches while it is open.
+- A closed popover that is given `display: flex` by a rule of the page is laid out in place, as an element without the attribute is.
+- An element in the top layer still answers the container query of an ancestor: an open NavbarMenu is styled by its bar's width.
+- A popover anchored to a named ancestor takes `anchor(start)`, `anchor(end)` and `anchor(end)` on the other axis from it, and `anchor-scope` on that ancestor keeps a second bar on the page from being taken for it.
+- Declarations in `@starting-style` nested in a rule whose selector ends in `::before` apply to the pseudo-element: its transition runs when the page loads.
+- A mask from a data URL paints a `<span>`'s `background-color`, which is `currentColor`, in the shape of the SVG.
+- Three animations on one pseudo-element, each moving one registered number with its own delay, are read by `background-position`, `background-size` and a `color-mix()` in a gradient.
+- Where a page's stylesheets arrive one after another, as the fixtures' do from `css/index.css`, Chrome runs the transitions of what is inside a size container once when the page loads: a Button in a Navbar with a NavbarMenu fades in from the browser's own look. With the built stylesheet, which is one file, it does not.
 
 ## What Ambient and Halo rest on
 

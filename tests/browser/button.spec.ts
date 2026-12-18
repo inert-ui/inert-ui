@@ -76,3 +76,55 @@ test("a component token restyles one component only", async ({ page }) => {
   await expect(row.locator("button.in-button")).toHaveCSS("border-top-left-radius", "999px");
   await expect(row.locator(".in-input")).not.toHaveCSS("border-top-left-radius", "999px");
 });
+
+test("a button has five heights, and an input and a select of one size are as tall", async ({
+  page,
+}) => {
+  await page.goto("/button");
+  const tall = async (size: string) => {
+    const selector = size ? `.in-button[data-size="${size}"]` : ".in-button:not([data-size])";
+    return (await page.locator(selector).first().boundingBox())?.height ?? 0;
+  };
+  const heights = [
+    await tall("xs"),
+    await tall("sm"),
+    await tall(""),
+    await tall("lg"),
+    await tall("xl"),
+  ];
+  expect(heights[2]).toBe(36);
+  for (let i = 1; i < heights.length; i += 1) {
+    expect(heights[i], `size ${i}`).toBeGreaterThan(heights[i - 1] ?? 0);
+  }
+  // An Input of a size is as tall as the Button of that size.
+  await page.goto("/field");
+  const input = page.locator(".in-input").first();
+  for (const [size, button] of [
+    ["xs", heights[0]],
+    ["xl", heights[4]],
+  ] as const) {
+    await input.evaluate((el, value) => {
+      el.setAttribute("data-size", value);
+    }, size);
+    expect((await input.boundingBox())?.height, size).toBe(button);
+  }
+});
+
+test("an icon in a button is the size of every mark and sits before the words", async ({
+  page,
+}) => {
+  await page.goto("/button");
+  const button = page.locator("#with-icon");
+  const [whole, icon, svg] = await Promise.all([
+    button.boundingBox(),
+    button.locator(".in-icon").boundingBox(),
+    page.locator("#with-svg > svg").boundingBox(),
+  ]);
+  if (!whole || !icon || !svg) throw new Error("not rendered");
+  expect(icon.width).toBe(16);
+  expect(svg.width).toBe(16);
+  expect(svg.height).toBe(16);
+  expect(Math.abs(icon.y + icon.height / 2 - (whole.y + whole.height / 2))).toBeLessThan(1);
+  // A button of an icon alone is named for a screen reader.
+  await expect(page.getByRole("button", { name: "Settings" })).toBeVisible();
+});

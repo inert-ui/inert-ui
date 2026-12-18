@@ -6,6 +6,7 @@ import {
   Accordion,
   Alert,
   Badge,
+  BottomNav,
   Breadcrumb,
   Button,
   ButtonGroup,
@@ -17,12 +18,14 @@ import {
   DialogFooter,
   Field,
   Fieldset,
+  Icon,
   Input,
   Menu,
   MenuItem,
   MenuLink,
   Meter,
   Option,
+  Pagination,
   Popover,
   Radio,
   Segment,
@@ -75,7 +78,10 @@ const people = [
     <div class="demo-cell">
       <h3 class="site-label demo-name">Button</h3>
       <div class="demo-row">
-        <Button inVariant="primary">Save</Button>
+        <Button inVariant="primary">
+          <Icon inName="check" />
+          Save
+        </Button>
         <Button inVariant="secondary">Save draft</Button>
         <Button inVariant="outline">Preview</Button>
         <Button>Cancel</Button>
@@ -211,12 +217,25 @@ const people = [
               <td>{person.plan}</td>
               <td data-align="end">{person.messages}</td>
               <td>
-                <Badge>{person.status}</Badge>
+                <Badge inVariant={person.status === "Active" ? "success" : "warning"} inDot="solid">
+                  {person.status}
+                </Badge>
               </td>
             </tr>
           ))}
         </Table>
       </TableScroll>
+      <Pagination inSize="sm" aria-label="Pages of subscribers">
+        <a rel="prev" aria-label="Previous page"></a>
+        <a href="/" aria-current="page">
+          1
+        </a>
+        <a href="/">2</a>
+        <a href="/">3</a>
+        <span>…</span>
+        <a href="/">12</a>
+        <a href="/" rel="next" aria-label="Next page"></a>
+      </Pagination>
     </div>
 
     <div class="demo-cell">
@@ -288,15 +307,7 @@ const people = [
         </ButtonGroup>
       </div>
       <h3 class="site-label demo-name">Meter</h3>
-      <Meter
-        min="0"
-        max="100"
-        low="25"
-        high="75"
-        optimum="10"
-        value="40"
-        aria-label="Storage used"
-      />
+      <Meter inLabel="Storage used" min="0" max="100" low="60" high="85" optimum="10" value="40" />
     </div>
 
     <div class="demo-cell">
@@ -315,6 +326,28 @@ const people = [
       <Alert inVariant="danger" inTitle="Payment failed">
         <p>Your card was declined.</p>
       </Alert>
+    </div>
+
+    <div class="demo-cell demo-cell-wide">
+      <h3 class="site-label demo-name">Bottom nav</h3>
+      <BottomNav aria-label="Example app">
+        <a href="/">
+          <Icon inName="home" />
+          Home
+        </a>
+        <a href="/" aria-current="page">
+          <Icon inName="search" />
+          Search
+        </a>
+        <a href="/">
+          <Icon inName="inbox" />
+          Inbox<Badge>3</Badge>
+        </a>
+        <a href="/">
+          <Icon inName="account_balance_wallet" />
+          Wallet
+        </a>
+      </BottomNav>
     </div>
 
     <div class="demo-cell demo-cell-wide">

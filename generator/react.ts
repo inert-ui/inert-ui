@@ -326,7 +326,9 @@ export function react(d: Description): string {
     wired || opens ? `<>${wireJsx("before")}${element}${wireJsx("after")}${opener}</>` : element;
   if (label) {
     statements.push(`const control = (${returned});`);
-    returned = `present(${label.prop}) ? <label className=${literal(label.class)}>{control}{${label.prop}}</label> : control`;
+    const text = `{${label.prop}}`;
+    const held = label.place === "before" ? `${text}{control}` : `{control}${text}`;
+    returned = `present(${label.prop}) ? <label className=${literal(label.class)}>${held}</label> : control`;
   }
 
   // ---- Imports

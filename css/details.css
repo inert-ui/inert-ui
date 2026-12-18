@@ -25,6 +25,8 @@
     font-weight: var(--in-weight-strong);
     list-style: none;
     cursor: pointer;
+    /* It is pressed like a button, and a quick second press would select its words. What it opens can still be selected and copied. */
+    user-select: none;
   }
 
   :where(.in-details > summary)::-webkit-details-marker {
@@ -47,11 +49,12 @@
     border-width: 0 calc(var(--in-border-width) * 1.5) calc(var(--in-border-width) * 1.5) 0;
     translate: 0 -25%;
     rotate: 45deg;
+    /* It turns, which is movement: on the spring. */
     transition:
       rotate calc(var(--in-duration-slow, calc(var(--in-duration) * 2.5)) * var(--in-motion, 1))
-        var(--in-ease),
+        var(--in-ease-spring),
       translate calc(var(--in-duration-slow, calc(var(--in-duration) * 2.5)) * var(--in-motion, 1))
-        var(--in-ease);
+        var(--in-ease-spring);
   }
 
   :where(.in-details[open] > summary)::after {

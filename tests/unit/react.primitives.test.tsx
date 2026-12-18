@@ -19,8 +19,11 @@ import {
   FileInput,
   Grid,
   Halo,
+  Icon,
   Input,
   Navbar,
+  NavbarMenu,
+  NavbarToggle,
   NumberField,
   OtpField,
   Prose,
@@ -275,13 +278,14 @@ test("SkipLink, Navbar, Sidebar, Tree and BottomNav print the fixture's markup",
       </SkipLink>,
     ),
   );
+  // A NavbarMenu prints its button before itself and points it at its own id.
   expect(html).toContain(
     render(
       <Navbar id="navbar">
         <a href="#navbar" id="nav-brand">
           Acme
         </a>
-        <nav aria-label="Main">
+        <NavbarMenu id="nav-menu" aria-label="Main" inTrigger={<NavbarToggle id="nav-toggle" />}>
           <a href="#navbar" aria-current="page" id="nav-overview">
             Overview
           </a>
@@ -289,12 +293,41 @@ test("SkipLink, Navbar, Sidebar, Tree and BottomNav print the fixture's markup",
             Subscribers
           </a>
           <a href="#navbar">Campaigns</a>
-          <a href="#navbar">Templates</a>
           <a href="#navbar" id="nav-settings">
             Settings
           </a>
-        </nav>
+        </NavbarMenu>
+        <search>
+          <Icon inName="search" />
+          <Input type="search" name="q" placeholder="Search" aria-label="Search" id="nav-search" />
+        </search>
         <Button inSize="sm" id="nav-action">
+          Sign out
+        </Button>
+      </Navbar>,
+    ),
+  );
+  // Links in a plain nav, in a docked bar.
+  expect(html).toContain(
+    render(
+      <Navbar inVariant="docked" id="navbar-plain">
+        <a href="#navbar-plain" id="plain-brand">
+          Acme
+        </a>
+        <nav aria-label="Pages">
+          <a href="#navbar-plain" aria-current="page" id="plain-overview">
+            Overview
+          </a>
+          <a href="#navbar-plain" id="plain-subscribers">
+            Subscribers
+          </a>
+          <a href="#navbar-plain">Campaigns</a>
+          <a href="#navbar-plain">Templates</a>
+          <a href="#navbar-plain" id="plain-settings">
+            Settings
+          </a>
+        </nav>
+        <Button inSize="sm" id="plain-action">
           Sign out
         </Button>
       </Navbar>,
@@ -304,9 +337,12 @@ test("SkipLink, Navbar, Sidebar, Tree and BottomNav print the fixture's markup",
     render(
       <SidebarGroup id="side-audience" inLabel="Audience">
         <a href="#sidebar" aria-current="page" id="side-subscribers">
+          <Icon inName="group" />
           Subscribers
+          <Badge id="side-count">1,204</Badge>
         </a>
         <a href="#sidebar" id="side-segments">
+          <Icon inName="filter_list" />
           Segments
         </a>
       </SidebarGroup>,
@@ -318,23 +354,80 @@ test("SkipLink, Navbar, Sidebar, Tree and BottomNav print the fixture's markup",
   expect(render(<Navbar inPosition="sticky" />)).toBe(
     normalise('<header class="in-navbar" data-position="sticky"></header>'),
   );
+  // Without a trigger a NavbarMenu is still the popover, with nothing to open it.
+  expect(render(<NavbarMenu aria-label="Main" />)).toBe(
+    normalise('<nav class="in-navbar-menu" popover="" aria-label="Main"></nav>'),
+  );
+  expect(render(<NavbarToggle aria-label="Sections" />)).toBe(
+    normalise('<button class="in-navbar-toggle" type="button" aria-label="Sections"></button>'),
+  );
   expect(render(<Tree aria-label="Files" />)).toBe(
     normalise('<ul class="in-tree" aria-label="Files"></ul>'),
   );
   expect(html).toContain(
     render(
-      <BottomNav aria-label="App" id="bottom-nav">
-        <a href="#bottom-nav" aria-current="page" id="bottom-home">
+      <BottomNav inVariant="docked" aria-label="Sections" id="bottom-docked">
+        <a href="#bottom-docked" aria-current="page" id="docked-home">
           Home
         </a>
-        <a href="#bottom-nav" id="bottom-search">
+        <a href="#bottom-docked" id="docked-search">
           Search
         </a>
-        <a href="#bottom-nav">Inbox</a>
-        <a href="#bottom-nav">Profile</a>
+        <a href="#bottom-docked">Inbox</a>
+        <a href="#bottom-docked">Profile</a>
       </BottomNav>,
     ),
   );
+  // A size is the bar's alone: the places are written the same at each.
+  for (const [inSize, word, label] of [
+    ["lg", "large", "Large bar"],
+    ["sm", "small", "Small bar"],
+  ] as const) {
+    expect(html).toContain(
+      render(
+        <BottomNav inSize={inSize} aria-label={label} id={`bottom-${word}`}>
+          <a href={`#bottom-${word}`} aria-current="page" id={`${word}-home`}>
+            <Icon inName="home" />
+            Home
+          </a>
+          <a href={`#bottom-${word}`}>
+            <Icon inName="search" />
+            Search
+          </a>
+          <a href={`#bottom-${word}`} id={`${word}-inbox`}>
+            <Icon inName="inbox" />
+            Inbox
+            <Badge id={`${word}-count`}>3</Badge>
+          </a>
+          <a href={`#bottom-${word}`}>
+            <Icon inName="person" />
+            Profile
+          </a>
+        </BottomNav>,
+      ),
+    );
+  }
+  // An icon in a place, and a count on one.
+  expect(html).toContain(
+    render(
+      <a href="#bottom-nav" id="bottom-inbox">
+        <Icon inName="inbox" />
+        Inbox
+        <Badge id="bottom-count">3</Badge>
+      </a>,
+    ),
+  );
+});
+
+test("Icon prints a hidden span that names its icon", () => {
+  const html = fixture("icon");
+  expect(html).toContain(render(<Icon inName="search" id="icon" />));
+  expect(html).toContain(render(<Icon inName="star" inSize="xl" id="icon-xl" />));
+  expect(render(<Icon inName="home" />)).toBe(
+    normalise('<span class="in-icon" aria-hidden="true" data-name="home"></span>'),
+  );
+  // @ts-expect-error a name the set does not have
+  render(<Icon inName="unicorn" />);
 });
 
 test("FileInput, OtpField and Rating print the native input with its attributes", () => {

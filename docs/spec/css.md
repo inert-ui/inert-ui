@@ -93,8 +93,8 @@ The look is plain and generic, in the way shadcn's default is, so that it is eas
 
     /* Motion */
     --in-duration:     150ms;
-    --in-ease:         cubic-bezier(0.2, 0.8, 0.2, 1);
-    --in-ease-spring:  linear(/* a soft spring */);
+    --in-ease:         cubic-bezier(0.31, 0.94, 0.34, 1);
+    --in-ease-spring:  cubic-bezier(0.42, 1.67, 0.21, 0.9);
     --in-distance:     0.5rem;
 
     /* State */

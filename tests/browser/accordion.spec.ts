@@ -45,3 +45,11 @@ test("items in an accordion are divided, and one on its own is not", async ({ pa
   await expect(page.locator("#faq-js")).toHaveCSS("border-top-width", "0px");
   await expect(page.locator("#alone")).toHaveCSS("border-top-width", "0px");
 });
+
+test("the question cannot be selected, so a quick second press marks no text, and the answer can", async ({
+  page,
+}) => {
+  const summary = page.locator("#faq-js summary");
+  await expect(summary).toHaveCSS("user-select", "none");
+  await expect(page.locator("#faq-js .in-details-content")).not.toHaveCSS("user-select", "none");
+});

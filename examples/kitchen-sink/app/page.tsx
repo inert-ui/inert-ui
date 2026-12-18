@@ -29,6 +29,7 @@ import {
   Grid,
   Halo,
   HoverCard,
+  Icon,
   Input,
   InputGroup,
   InputGroupText,
@@ -39,6 +40,8 @@ import {
   MenuLink,
   Meter,
   Navbar,
+  NavbarMenu,
+  NavbarToggle,
   NumberField,
   Option,
   OtpField,
@@ -144,15 +147,26 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
         </a>
         {/* On a phone the same four links are along the bottom, in a BottomNav. */}
         <Sidebar aria-label="Main">
+          {/* A link starts with its icon. The icons are the library's own, drawn by its stylesheet. */}
           <SidebarGroup inLabel="Audience">
             <a href="/" aria-current="page">
+              <Icon inName="group" />
               Subscribers
             </a>
-            <a href="#segments">Segments</a>
+            <a href="#segments">
+              <Icon inName="filter_list" />
+              Segments
+            </a>
           </SidebarGroup>
           <SidebarGroup inLabel="Messages">
-            <a href="#newsletters">Newsletters</a>
-            <a href="#settings">Settings</a>
+            <a href="#newsletters">
+              <Icon inName="mail" />
+              Newsletters
+            </a>
+            <a href="#settings">
+              <Icon inName="settings" />
+              Settings
+            </a>
           </SidebarGroup>
         </Sidebar>
         <Card inTitle="Pro plan" inDescription="20,000 messages a month, 5 seats.">
@@ -169,14 +183,16 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
       </aside>
 
       <div className="screen">
-        {/* One row at any width: the links take the room that is left, and scroll when there is none. */}
-        <Navbar className="top">
-          <nav aria-label="About this example">
+        {/* One row at any width, against the top of the screen. While the bar is
+            wide its links are in it. On a narrow one they are behind the menu
+            button, in a popover the browser opens. */}
+        <Navbar className="top" inVariant="docked">
+          <NavbarMenu aria-label="About this example" inTrigger={<NavbarToggle />}>
             <a href="https://inertui.dev/docs/kitchen-sink/">About this screen</a>
             <a href="https://github.com/inert-ui/inert-ui/tree/main/examples/kitchen-sink">
               Source
             </a>
-          </nav>
+          </NavbarMenu>
 
           {/* The shortest Calendar: this month, no arrows and no form. Picking a
               day ticks its radio in the page, and nothing is sent or reloaded. */}
@@ -792,11 +808,21 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
       {/* The same four places as the Sidebar, where a thumb reaches. Shown on a narrow screen only. */}
       <BottomNav aria-label="Main">
         <a href="/" aria-current="page">
+          <Icon inName="group" />
           Subscribers
         </a>
-        <a href="#segments">Segments</a>
-        <a href="#newsletters">Newsletters</a>
-        <a href="#settings">Settings</a>
+        <a href="#segments">
+          <Icon inName="filter_list" />
+          Segments
+        </a>
+        <a href="#newsletters">
+          <Icon inName="mail" />
+          Newsletters
+        </a>
+        <a href="#settings">
+          <Icon inName="settings" />
+          Settings
+        </a>
       </BottomNav>
 
       {/* What the last action did. The server prints each toast open, and its

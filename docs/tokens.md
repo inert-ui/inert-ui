@@ -12,16 +12,17 @@ Read by more than one component.
 
 | Token | What it sets | Until it is set | Read by |
 | --- | --- | --- | --- |
-| `--in-backdrop-blur` | How much the page is blurred behind a Dialog with the blurred backdrop, and under a sticky Navbar. | `calc(var(--in-space) * 2)` | dialog, navbar |
-| `--in-duration-slow` | How long a state takes to leave, and how long a large surface or a sliding thumb takes to move. | `calc(var(--in-duration) * 2.5)` | bottom-nav, breadcrumb, calendar, checkbox, control, details, dialog, drawer, file-input, menu, meter, multiselect, navbar, number-field, otp-field, pagination, radio, segmented, select, sidebar, steps, switch, table, tabs, toast, toggle, tree |
+| `--in-backdrop-blur` | How much the page is blurred behind a Dialog with the blurred backdrop, and under a Navbar and a BottomNav. | `calc(var(--in-space) * 2)` | bottom-nav, dialog, navbar |
+| `--in-duration-slow` | How long a state takes to leave, and how long a large surface or a sliding thumb takes to move. | `calc(var(--in-duration) * 2.5)` | bottom-nav, breadcrumb, calendar, checkbox, control, details, dialog, drawer, file-input, menu, meter, multiselect, navbar, number-field, otp-field, pagination, progress, radio, segmented, select, sidebar, steps, switch, table, tabs, toast, toggle, tree |
 | `--in-gap` | The space between the things in a Grid and in a Stack. Their `sm`, `lg` and `xl` gaps are shares of it. | `calc(var(--in-space) * 4 * var(--in-density))` | grid, stack |
-| `--in-heading-font` | The typeface of titles: Dialog, Card, Alert, Toast, Empty, the number of a Stat and the headings of Prose. | `var(--in-font)` | alert, card, dialog, empty, prose, stat, toast |
+| `--in-heading-font` | The typeface of titles: Dialog, Card, Alert, Toast, Empty, the number of a Stat and the headings of Prose. | `var(--in-font)` | alert, card, dialog, empty, navbar, prose, stat, toast |
 | `--in-heading-weight` | The weight of those titles, and of the name in a Navbar. | `600` | alert, card, dialog, empty, navbar, prose, stat, toast |
-| `--in-info` | The colour of the `info` tone of an Alert and a Toast. | `var(--in-accent)` | alert, toast |
+| `--in-info` | The colour of the `info` tone of an Alert and a Toast. | `var(--in-accent)` | alert, badge, toast |
 | `--in-interest-delay` | How long a Tooltip and a HoverCard wait after the pointer or focus arrives before they open, where the browser opens them on hover. `0s` for at once. | `normal` | base |
-| `--in-motion` | How much things move. `0` turns movement off and keeps the fades; reduced motion sets it to `0` on every component. | `1` | ambient, button, checkbox, details, dialog, drawer, mark, meter, multiselect, popover, radio, segmented, select, sidebar, skip-link, switch, tabs, toast, toggle, tooltip, tree |
-| `--in-overlay` | The ground of everything that floats over the page: Popover, Menu, Tooltip, the Select's list, Dialog, Toast. | `var(--in-surface)` | dialog, popover, select, toast, tooltip |
-| `--in-press` | How far a pressed control shrinks, as a share of its size. `0` for none. | `0.03` | button, dialog, mark, select, toast, toggle |
+| `--in-motion` | How much things move. `0` turns movement off and keeps the fades; reduced motion sets it to `0` on every component. | `1` | ambient, bottom-nav, button, checkbox, details, dialog, drawer, mark, meter, multiselect, navbar, pagination, popover, progress, radio, segmented, select, sidebar, skip-link, switch, tabs, toast, toggle, tooltip, tree |
+| `--in-overlay` | The ground of everything that floats over the page: Popover, Menu, Tooltip, the Select's list, Dialog, Toast. | `var(--in-surface)` | bottom-nav, dialog, navbar, popover, select, toast, tooltip |
+| `--in-press` | How far a pressed control shrinks, as a share of its size. `0` for none. | `0.03` | bottom-nav, button, dialog, mark, navbar, pagination, select, toast, toggle |
+| `--in-press-shape` | How much the corners of a pressed Button tighten, as a share of its radius. `0` for none. | `0.35` | button |
 | `--in-sheet-height` | How tall a sheet may be: a Dialog or a Drawer on a narrow screen, and a Drawer at the bottom. Past it the content scrolls. | `75dvb` | dialog, drawer |
 
 ## Component tokens
@@ -37,13 +38,20 @@ Each belongs to the component it is named after.
 | `--in-ambient-color` | `var(--in-accent)` | ambient |
 | `--in-ambient-image` | `linear-gradient(100deg, var(--in-ambient-tint), oklch(from var(--in-ambient-tint) calc(l + 0.1) c calc(h + 30)))` | ambient |
 | `--in-ambient-pace` | `calc(var(--in-duration) * 170)` | ambient |
-| `--in-ambient-saturate` | `1.25` | ambient |
-| `--in-ambient-strength` | `0.28` | ambient |
+| `--in-ambient-saturate` | `1.5` | ambient |
+| `--in-ambient-strength` | `0.5` | ambient |
 | `--in-aspect-ratio` | `16 / 9` | aspect-ratio |
 | `--in-aspect-ratio-fit` | `cover` | aspect-ratio |
 | `--in-aspect-ratio-radius` | `var(--in-radius)` | aspect-ratio |
-| `--in-bottom-nav-bg` | `var(--in-surface)` | bottom-nav |
+| `--in-badge-radius` | `var(--in-radius-lg)` | badge |
+| `--in-badge-tone` | `var(--in-badge-tint)` | badge |
+| `--in-bottom-nav-bg` | `var(--in-overlay, var(--in-surface))` | bottom-nav |
+| `--in-bottom-nav-count` | `var(--in-danger)` | bottom-nav |
+| `--in-bottom-nav-gap` | `calc(var(--in-space) * 3)` | bottom-nav |
+| `--in-bottom-nav-radius` | `calc(var(--in-radius-lg) * 2)` | bottom-nav |
+| `--in-bottom-nav-shadow` | `var(--in-shadow)` | bottom-nav |
 | `--in-bottom-nav-tone` | `var(--in-accent)` | bottom-nav |
+| `--in-bottom-nav-width` | `var(--in-measure)` | bottom-nav |
 | `--in-button-radius` | `var(--in-radius)` | button-group, button |
 | `--in-button-shadow` | `var(--in-shadow-sm)` | button |
 | `--in-card-bg` | `var(--in-surface)` | card |
@@ -77,6 +85,7 @@ Each belongs to the component it is named after.
 | `--in-halo-radius` | `var(--in-radius)` | halo |
 | `--in-halo-saturate` | `1.7` | halo |
 | `--in-hover-card-width` | `calc(var(--in-measure) * 0.625)` | hover-card |
+| `--in-icon-size` | `var(--in-icon)` | icon |
 | `--in-input-bg` | `var(--in-surface)` | input, select |
 | `--in-input-border` | `var(--in-border)` | input-group, input, number-field, select |
 | `--in-meter-fair` | `var(--in-warning)` | meter |
@@ -84,14 +93,21 @@ Each belongs to the component it is named after.
 | `--in-meter-poor` | `var(--in-danger)` | meter |
 | `--in-meter-radius` | `var(--in-radius)` | meter |
 | `--in-meter-size` | `calc(var(--in-space) * 2)` | meter |
-| `--in-navbar-bg` | `var(--in-surface)` | navbar |
+| `--in-navbar-bg` | `color-mix(in oklab, var(--in-overlay, var(--in-surface)), transparent 12%)` | navbar |
+| `--in-navbar-gap` | `calc(var(--in-space) * 3)` | navbar |
 | `--in-navbar-height` | `calc(var(--in-control) * 1.5)` | navbar |
-| `--in-navbar-padding` | `calc(var(--in-space) * 4 * var(--in-density))` | navbar |
+| `--in-navbar-menu-bg` | `var(--in-overlay, var(--in-surface))` | navbar |
+| `--in-navbar-padding` | `calc(var(--in-space) * 3 * var(--in-density))` | navbar |
+| `--in-navbar-radius` | `calc(var(--in-radius-lg) * 2)` | navbar |
+| `--in-navbar-search-width` | `calc(var(--in-measure) * 0.75)` | navbar |
+| `--in-navbar-shadow` | `var(--in-shadow)` | navbar |
 | `--in-number-field-width` | `calc(var(--in-control) * 2.5)` | number-field |
 | `--in-otp-field-bg` | `var(--in-fill)` | otp-field |
 | `--in-otp-field-gap` | `calc(var(--in-space) * 1.5)` | otp-field |
 | `--in-otp-field-length` | `6` | otp-field |
 | `--in-otp-field-size` | `calc(var(--in-control) * 1.2)` | otp-field |
+| `--in-pagination-current` | `var(--in-accent)` | pagination |
+| `--in-pagination-radius` | `var(--in-radius)` | pagination |
 | `--in-popover-bg` | `var(--in-overlay, var(--in-surface))` | popover, select, tooltip |
 | `--in-popover-padding` | `calc(var(--in-space) * 3 * var(--in-density))` | popover |
 | `--in-popover-radius` | `var(--in-radius)` | popover, tooltip |

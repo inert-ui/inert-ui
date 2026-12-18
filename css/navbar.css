@@ -1,32 +1,66 @@
 @layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
 
 /*
-  The bar across the top of a page: a name or a logo, the links of the site in
-  a `<nav>`, and whatever comes last at the end. It is always one row. Where
-  the links do not fit, they scroll sideways under a finger, so a phone needs
-  no menu button to reach them.
+  The bar across the top of a page: a title, the links of the site in a
+  `<nav>`, a search, and whatever comes last at the end. It floats: a rounded
+  bar with room around it, as a BottomNav is. `data-variant="docked"` lays it
+  against the top edge, from side to side.
 
-  The links give way first, down to a third of the bar. If what is around them
-  still does not fit, the bar itself scrolls. It never makes the page wider.
+  It is always one row, and the links can be had in two ways. A plain `<nav>`
+  keeps them in the bar: where they do not fit, they scroll sideways under a
+  finger. An `in-navbar-menu` keeps them in the bar while the bar is wide, and
+  behind a menu button when it is not: the nav is a popover, so the browser
+  opens it, and closes it on Esc and on a click outside. The button's three
+  lines fold into a cross while it is open.
+
+  "Wide" is the width of the bar, not of the screen: a bar in a narrow column
+  folds its links away on a wide screen too.
 */
 @layer inert.components {
   :where(.in-navbar) {
     display: flex;
     align-items: center;
-    gap: calc(var(--in-space) * 4 * var(--in-density));
+    gap: calc(var(--in-space) * 3 * var(--in-density));
     /* In a grid or a flex row it is as wide as its place, not as wide as what it holds. */
     min-inline-size: 0;
     min-block-size: var(--in-navbar-height, calc(var(--in-control) * 1.5));
-    padding-inline: var(--in-navbar-padding, calc(var(--in-space) * 4 * var(--in-density)));
-    border-block-end: var(--in-border-width) solid var(--in-border);
+    margin: var(--in-navbar-gap, calc(var(--in-space) * 3));
+    padding-inline: var(--in-navbar-padding, calc(var(--in-space) * 3 * var(--in-density)));
+    border: var(--in-border-width) solid var(--in-border);
+    border-radius: var(--in-navbar-radius, calc(var(--in-radius-lg) * 2));
     overflow: auto;
     overscroll-behavior: contain auto;
     scrollbar-width: none;
-    background-color: var(--in-navbar-bg, var(--in-surface));
+    /* The page shows through it a little, which is seen once the bar is sticky. */
+    background-color: var(
+      --in-navbar-bg,
+      color-mix(in oklab, var(--in-overlay, var(--in-surface)), transparent 12%)
+    );
+    box-shadow: var(--in-navbar-shadow, var(--in-shadow));
     color: var(--in-fg);
     font-family: var(--in-font);
     font-size: var(--in-text);
     line-height: var(--in-leading);
+    backdrop-filter: blur(var(--in-backdrop-blur, calc(var(--in-space) * 2)));
+  }
+
+  /* Against the top edge, from side to side, with a line under it. */
+  :where(.in-navbar[data-variant="docked"]) {
+    margin: 0;
+    border-width: 0 0 var(--in-border-width);
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  /* It stays at the top while the page scrolls under it. */
+  :where(.in-navbar[data-position="sticky"]) {
+    position: sticky;
+    inset-block-start: var(--in-navbar-gap, calc(var(--in-space) * 3));
+    z-index: 1;
+  }
+
+  :where(.in-navbar[data-position="sticky"][data-variant="docked"]) {
+    inset-block-start: 0;
   }
 
   /* What is not the links keeps its width. */
@@ -34,15 +68,20 @@
     flex: none;
   }
 
-  /* The name of the site: a link straight inside the bar. */
-  :where(.in-navbar > a) {
+  /* The title: a link straight inside the bar, or a heading where it leads nowhere. */
+  :where(.in-navbar > :is(a, strong, h1, h2)) {
     display: inline-flex;
     align-items: center;
     gap: calc(var(--in-space) * 2);
+    margin: 0;
     border-radius: calc(var(--in-radius) / 2);
     color: inherit;
+    font-family: var(--in-heading-font, var(--in-font));
+    font-size: var(--in-text-lg);
     font-weight: var(--in-heading-weight, 600);
+    letter-spacing: -0.01em;
     text-decoration: none;
+    white-space: nowrap;
   }
 
   /*
@@ -50,9 +89,9 @@
     A scroll container clips a focus ring, so it keeps room for one all round
     and takes the same room back with a margin.
   */
-  :where(.in-navbar > nav) {
+  :where(.in-navbar > nav:not(.in-navbar-menu)) {
     display: flex;
-    flex: 1 1 0;
+    flex: 0 1 auto;
     align-items: center;
     gap: var(--in-space);
     min-inline-size: 33%;
@@ -63,13 +102,19 @@
     scrollbar-width: none;
   }
 
+  /* What follows the links goes to the end of the bar, and everything after it with it. */
+  :where(.in-navbar > nav + *) {
+    margin-inline-start: auto;
+  }
+
   :where(.in-navbar > nav > a) {
     display: inline-flex;
     flex: none;
     align-items: center;
+    gap: calc(var(--in-space) * 2);
     min-block-size: calc(var(--in-control) * 0.85);
     padding-inline: calc(var(--in-space) * 3 * var(--in-density));
-    border-radius: var(--in-radius);
+    border-radius: calc(var(--in-radius-lg) * 2);
     color: var(--in-fg-muted);
     font-weight: var(--in-weight-strong);
     text-decoration: none;
@@ -99,18 +144,306 @@
     outline-offset: var(--in-ring-offset);
   }
 
-  /* It stays at the top while the page scrolls under it, and lets the page show through a little. */
-  :where(.in-navbar[data-position="sticky"]) {
-    position: sticky;
-    inset-block-start: 0;
-    z-index: 1;
-    background-color: color-mix(in oklab, var(--in-navbar-bg, var(--in-surface)), transparent 15%);
-    backdrop-filter: blur(var(--in-backdrop-blur, calc(var(--in-space) * 2)));
+  /* An icon in a link or in the title is the size of every other icon. */
+  :where(.in-navbar > :is(a, strong, h1, h2) > svg, .in-navbar > nav > a > svg) {
+    flex: none;
+    inline-size: var(--in-icon);
+    block-size: var(--in-icon);
+  }
+
+  /*
+    The search: a `<search>` or a form straight inside the bar, holding an
+    icon and an Input. It takes the room that is left, up to a width that is
+    still a search box. The Input is drawn in the context layer below.
+  */
+  :where(.in-navbar > :is(search, form)) {
+    position: relative;
+    display: flex;
+    /* It gives way before the links do. */
+    flex: 1 100 calc(var(--in-measure) * 0.35);
+    align-items: center;
+    min-inline-size: calc(var(--in-control) * 3);
+    max-inline-size: var(--in-navbar-search-width, calc(var(--in-measure) * 0.75));
+    margin-inline-start: auto;
+  }
+
+  :where(.in-navbar > :is(search, form) > svg) {
+    position: absolute;
+    inset-inline-start: calc(var(--in-space) * 3);
+    inline-size: var(--in-icon);
+    block-size: var(--in-icon);
+    color: var(--in-fg-muted);
+    pointer-events: none;
+  }
+
+  /*
+    The menu button: three lines, drawn. It is shown only where the links are
+    folded away, and comes first in the bar wherever it is written.
+  */
+  :where(.in-navbar-toggle) {
+    position: relative;
+    order: -1;
+    inline-size: var(--in-control);
+    block-size: var(--in-control);
+    margin: 0;
+    margin-inline-start: calc(var(--in-space) * -1.5);
+    padding: 0;
+    border: 0;
+    border-radius: calc(var(--in-radius-lg) * 2);
+    /* The middle line is a background, so it can shrink to nothing. */
+    background: linear-gradient(currentColor, currentColor) center / calc(var(--in-icon) * 1.125)
+      calc(var(--in-border-width) * 1.5) no-repeat;
+    color: inherit;
+    cursor: pointer;
+    transition:
+      background-color var(--in-duration-slow, calc(var(--in-duration) * 2.5)) var(--in-ease),
+      background-size
+        calc(var(--in-duration-slow, calc(var(--in-duration) * 2.5)) * var(--in-motion, 1))
+        var(--in-ease),
+      scale calc(var(--in-duration-slow, calc(var(--in-duration) * 2.5)) * var(--in-motion, 1))
+        var(--in-ease-spring);
+  }
+
+  /* Its ground answers the pointer at once. The lines keep their own time, hovered or not. */
+  :where(.in-navbar-toggle:hover) {
+    background-color: color-mix(in oklab, transparent, var(--in-fg) var(--in-hover-mix));
+    transition:
+      background-color var(--in-duration) var(--in-ease),
+      background-size
+        calc(var(--in-duration-slow, calc(var(--in-duration) * 2.5)) * var(--in-motion, 1))
+        var(--in-ease),
+      scale calc(var(--in-duration-slow, calc(var(--in-duration) * 2.5)) * var(--in-motion, 1))
+        var(--in-ease-spring);
+  }
+
+  :where(.in-navbar-toggle:active) {
+    scale: calc(1 - var(--in-press, 0.03) * 2 * var(--in-motion, 1));
+  }
+
+  :where(.in-navbar-toggle:focus-visible) {
+    outline: var(--in-ring-width) solid var(--in-ring);
+    outline-offset: calc(var(--in-ring-width) * -1);
+  }
+
+  /* The outer two lines. Each is a border, so forced colours keep it. They turn, which is movement: on the spring. */
+  :where(.in-navbar-toggle)::before,
+  :where(.in-navbar-toggle)::after {
+    content: "";
+    position: absolute;
+    inset-block-start: calc(50% - var(--in-border-width) * 0.75);
+    inset-inline: calc(50% - var(--in-icon) * 0.5625);
+    border-block-start: calc(var(--in-border-width) * 1.5) solid currentColor;
+    translate: 0 calc(var(--in-icon) * -0.34375);
+    transition:
+      translate calc(var(--in-duration-slow, calc(var(--in-duration) * 2.5)) * var(--in-motion, 1))
+        var(--in-ease-spring),
+      rotate calc(var(--in-duration-slow, calc(var(--in-duration) * 2.5)) * var(--in-motion, 1))
+        var(--in-ease-spring);
+  }
+
+  :where(.in-navbar-toggle)::after {
+    translate: 0 calc(var(--in-icon) * 0.34375);
+  }
+
+  /*
+    Open: the middle line is gone and the other two cross. The bar knows its
+    menu is open, and a button that says so itself is believed too.
+  */
+  :where(
+    .in-navbar:has(> .in-navbar-menu:popover-open) > .in-navbar-toggle,
+    .in-navbar-toggle[aria-expanded="true"]
+  ) {
+    background-size: 0 calc(var(--in-border-width) * 1.5);
+  }
+
+  :where(
+    .in-navbar:has(> .in-navbar-menu:popover-open) > .in-navbar-toggle,
+    .in-navbar-toggle[aria-expanded="true"]
+  )::before {
+    translate: 0 0;
+    rotate: 45deg;
+  }
+
+  :where(
+    .in-navbar:has(> .in-navbar-menu:popover-open) > .in-navbar-toggle,
+    .in-navbar-toggle[aria-expanded="true"]
+  )::after {
+    translate: 0 0;
+    rotate: -45deg;
+  }
+
+  /* A bar with a menu measures itself, so the rules at the end can ask how wide it is. */
+  :where(.in-navbar:has(> .in-navbar-menu)) {
+    container-type: inline-size;
+  }
+
+  /*
+    The menu, open: a panel under the bar, as wide as the bar. Open is the
+    resting state; the closed look is the rule after this one.
+  */
+  :where(.in-navbar-menu) {
+    gap: calc(var(--in-space) * 0.5);
+    box-sizing: border-box;
+    inline-size: min(var(--in-measure), 100vi - var(--in-space) * 6);
+    max-block-size: calc(100dvb - var(--in-control) * 3);
+    margin: auto;
+    padding: calc(var(--in-space) * 2);
+    border: var(--in-border-width) solid var(--in-border);
+    border-radius: calc(var(--in-navbar-radius, calc(var(--in-radius-lg) * 2)) * 0.75);
+    overflow: auto;
+    overscroll-behavior: contain;
+    background-color: var(--in-navbar-menu-bg, var(--in-overlay, var(--in-surface)));
+    box-shadow: var(--in-shadow-lg);
+    color: var(--in-fg);
+    font-family: var(--in-font);
+    font-size: var(--in-text);
+    line-height: var(--in-leading);
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+    transform-origin: top;
+    transition:
+      opacity var(--in-duration) var(--in-ease),
+      translate calc(var(--in-duration-slow, calc(var(--in-duration) * 2.5)) * var(--in-motion, 1))
+        var(--in-ease-spring),
+      scale calc(var(--in-duration-slow, calc(var(--in-duration) * 2.5)) * var(--in-motion, 1))
+        var(--in-ease-spring),
+      display var(--in-duration) allow-discrete,
+      overlay var(--in-duration) allow-discrete;
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 calc(var(--in-distance) * -1 * var(--in-motion, 1));
+      scale: calc(1 - 0.03 * var(--in-motion, 1));
+    }
+  }
+
+  :where(.in-navbar-menu:popover-open) {
+    display: grid;
+  }
+
+  :where(.in-navbar-menu:not(:popover-open)) {
+    opacity: 0;
+    translate: 0 calc(var(--in-distance) * -1 * var(--in-motion, 1));
+    scale: calc(1 - 0.03 * var(--in-motion, 1));
+    transition-duration: calc(var(--in-duration) * 0.75);
+  }
+
+  /* In the panel a link is a row, tall enough for a finger. */
+  :where(.in-navbar-menu:popover-open > a) {
+    min-block-size: var(--in-hit);
+    border-radius: calc(var(--in-navbar-radius, calc(var(--in-radius-lg) * 2)) * 0.5);
+  }
+
+  /*
+    Where the browser can anchor it, the panel hangs from the bar's own edges.
+    The name is kept to the bar, so two bars on a page do not share it. Where
+    it cannot, the panel opens in the middle of the screen, as the browser
+    places a popover.
+  */
+  @supports (anchor-scope: all) {
+    :where(.in-navbar:has(> .in-navbar-menu)) {
+      anchor-name: --in-navbar;
+      anchor-scope: --in-navbar;
+    }
+
+    :where(.in-navbar-menu) {
+      position: fixed;
+      position-anchor: --in-navbar;
+      inset: auto;
+      inset-block-start: calc(anchor(end) + var(--in-space) * 2);
+      inset-inline: anchor(start) anchor(end);
+      /* Over the bar, where the bar is too low on the screen for a panel under it. */
+      position-try-fallbacks: flip-block;
+      inline-size: auto;
+      margin: 0;
+    }
+  }
+
+  /* Without `overlay` a closing popover drops out of the top layer at once. Close it at once too. */
+  @supports not (overlay: auto) {
+    :where(.in-navbar-menu:not(:popover-open)) {
+      transition-duration: 0s;
+    }
+  }
+
+  /*
+    A bar wide enough for its links: the menu is in the bar, as a plain `<nav>`
+    is, and there is no button. This is the one place a closed popover is
+    given a `display`: here it is not something that opens, it is the links.
+    A query cannot read a variable, so the width is written here, as the width
+    of a sheet is in dialog.css.
+  */
+  @container (min-width: 40rem) {
+    :where(.in-navbar-toggle) {
+      display: none;
+    }
+
+    :where(.in-navbar-menu:not(:popover-open)) {
+      position: static;
+      display: flex;
+      flex: 0 1 auto;
+      align-items: center;
+      gap: var(--in-space);
+      min-inline-size: 33%;
+      inline-size: auto;
+      max-block-size: none;
+      margin: calc((var(--in-ring-width) + var(--in-ring-offset)) * -1);
+      padding: calc(var(--in-ring-width) + var(--in-ring-offset));
+      border: 0;
+      border-radius: 0;
+      overflow: auto;
+      overscroll-behavior: contain auto;
+      scrollbar-width: none;
+      background-color: transparent;
+      box-shadow: none;
+      color: inherit;
+      opacity: 1;
+      translate: none;
+      scale: none;
+      transition: none;
+    }
   }
 
   @media (forced-colors: active) {
     :where(.in-navbar > nav > a[aria-current="page"]) {
       text-decoration: underline;
     }
+
+    :where(.in-navbar-toggle) {
+      background-image: linear-gradient(ButtonText, ButtonText);
+      forced-color-adjust: none;
+    }
+
+    :where(.in-navbar-toggle)::before,
+    :where(.in-navbar-toggle)::after {
+      border-color: ButtonText;
+    }
+  }
+}
+
+/* What is another component's: the Input of the search, and an Icon. */
+@layer inert.context {
+  :where(.in-navbar > :is(search, form) > .in-input) {
+    inline-size: 100%;
+    padding-inline-start: calc(var(--in-space) * 5 + var(--in-icon));
+    border-color: transparent;
+    border-radius: calc(var(--in-radius-lg) * 2);
+    background-color: var(--in-fill);
+  }
+
+  :where(.in-navbar > :is(search, form) > .in-input:hover) {
+    background-color: color-mix(
+      in oklab,
+      var(--in-fill),
+      var(--in-fg) calc(var(--in-hover-mix) / 2)
+    );
+  }
+
+  :where(.in-navbar > :is(search, form) > .in-icon) {
+    position: absolute;
+    inset-inline-start: calc(var(--in-space) * 3);
+    color: var(--in-fg-muted);
+    pointer-events: none;
   }
 }

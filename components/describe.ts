@@ -67,14 +67,18 @@ export interface Part {
 
 /**
  * Text that labels a control by wrapping it: with the prop, the control and the
- * text are printed inside `<label class>`, the text after the control. Without
- * it, the control alone.
+ * text are printed inside `<label class>`. Without it, the control alone.
  */
 export interface Label {
   prop: `in${string}`;
   class: `in-${string}`;
   /** The stylesheet of the label, which the component loads too. */
   css: `${string}.css`;
+  /**
+   * Where the text is printed. Without it, after the control, as beside a
+   * checkbox. "before" is for a control the text reads over: a Meter.
+   */
+  place?: "before";
   doc: string;
 }
 
@@ -251,6 +255,14 @@ export const NUMERIC: ReadonlySet<string> = new Set(["maxlength", "tabindex"]);
 
 const VOID = new Set(["input", "img", "hr", "br"]);
 export const isVoid = (description: Description): boolean => VOID.has(description.element);
+
+/**
+ * Elements a `<label>` may wrap that hold nothing of their own to show: the
+ * empty ones, and the two that only hold text for a browser that cannot draw them.
+ */
+const BARS = new Set(["meter", "progress"]);
+export const takesLabel = (description: Description): boolean =>
+  isVoid(description) || BARS.has(description.element);
 
 /**
  * Every stylesheet a component needs, in the order it imports them. The

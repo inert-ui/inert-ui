@@ -316,6 +316,8 @@ export const grid: Standard[] = [...div, css("grid-template-columns")];
 export const stack: Standard[] = [...div, css("gap")];
 export const container = div;
 export const aspectRatio: Standard[] = [...div, css("aspect-ratio")];
+/** A span seen through a mask. */
+export const icon: Standard[] = [...badge, css("mask-image")];
 export const ambient: Standard[] = [...div, css("mask-image"), css("filter")];
 export const halo: Standard[] = [...div, css("backdrop-filter")];
 export const stat = div;
@@ -350,6 +352,9 @@ export const navbar: Standard[] = [
   element("header"),
   current,
 ];
+
+/** The links of a Navbar: a nav that is a popover. */
+export const navbarMenu: Standard[] = [...nav, attribute("popover"), current];
 
 export const sidebar: Standard[] = [...nav, current];
 export const bottomNav: Standard[] = [...nav, current];

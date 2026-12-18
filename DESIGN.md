@@ -89,13 +89,13 @@ Each shadow is a few soft layers: one close and sharp, the rest wide and faint. 
 
 ## Motion (4)
 
-One curve and two speeds. A state arrives in `--in-duration` and leaves in two and a half times it, so a hover is quick to answer and slow to let go. Small surfaces open in `--in-duration`, a dialog a little slower, a drawer in the slow time, and each leaves faster than it came. Only named properties move, never `all`.
+Two kinds of change. An effect, a change of colour or opacity, eases: it arrives in `--in-duration` and leaves in two and a half times it, so a hover is quick to answer and slow to let go. Movement, a change of place, size or shape, lands on a spring. Small surfaces open in `--in-duration`, a dialog a little slower, a drawer in the slow time, and each leaves faster than it came. Only named properties move, never `all`. The numbers are Material 3 Expressive's, as its motion spec writes them for the web.
 
 | Token | Value | Why |
 |---|---|---|
 | `--in-duration` | `150ms` | How long a state takes to arrive: a hover, a press, a popover opening. |
-| `--in-ease` | `cubic-bezier(0.2, 0.8, 0.2, 1)` | Fast at the start, a long soft landing. Every fade and every surface. |
-| `--in-ease-spring` | a `linear()` curve | Passes its mark by about 5% and comes back. For what lands: the switch thumb, the tick, the line under a tab, a toast. Set it to `var(--in-ease)` for no bounce. |
+| `--in-ease` | `cubic-bezier(0.31, 0.94, 0.34, 1)` | Fast at the start, a soft landing, never past its mark. Every fade and every surface. Material's fast effects spring. |
+| `--in-ease-spring` | `cubic-bezier(0.42, 1.67, 0.21, 0.9)` | Passes its mark by about 9% and comes back. For what moves: the switch thumb, the tick, the line under a tab, a toast, a pill, a pressed button. Material's fast spatial spring. Set it to `var(--in-ease)` for no bounce. |
 | `--in-distance` | `0.5rem` | How far a surface travels as it appears. |
 
 ## State (2)
@@ -121,7 +121,7 @@ Everything not in the tables above is worked out from them in CSS. Nothing here 
 | A pressed control | Shrinks by 3% (or `--in-press`) and comes back in the slow time |
 | The tone of an Alert or a Toast | Its status colour, as a soft disc with a drawn mark, a faint tint and a border a shade toward it |
 | The ground of a Dialog's footer | `--in-fill` mixed half into the surface (or `--in-dialog-footer-bg`) |
-| Small and large controls | `--in-control` times 0.8 and 1.2, with `--in-text-sm` and `--in-text-lg` |
+| The five sizes of a control | `--in-control` times 0.65, 0.8, 1, 1.2 and 1.45, with text worked out from `--in-text-sm` and `--in-text-lg` |
 | Padding inside controls, gaps between parts | Multiples of `--in-space`, scaled by `--in-density` |
 | The size of a checkbox, a radio and a switch | `--in-icon` |
 | The tick, the radio dot, the chevrons, the sort arrows | Drawn in CSS from borders in the current text colour |
@@ -139,7 +139,7 @@ On top of the 40, a component may read a token that is not defined anywhere, wit
 
 There are two kinds:
 
-- **Role tokens** are read by several components. `--in-overlay` is the ground of everything that floats (popover, menu, dialog, toast) and falls back to `--in-surface`. `--in-input-border` falls back to `--in-border`, `--in-info` to `--in-accent`, `--in-heading-font` to `--in-font`. `--in-duration-slow`, `--in-press`, `--in-motion` and `--in-backdrop-blur` tune motion and depth.
+- **Role tokens** are read by several components. `--in-overlay` is the ground of everything that floats (popover, menu, dialog, toast) and falls back to `--in-surface`. `--in-input-border` falls back to `--in-border`, `--in-info` to `--in-accent`, `--in-heading-font` to `--in-font`. `--in-duration-slow`, `--in-press`, `--in-press-shape`, `--in-motion` and `--in-backdrop-blur` tune motion and depth.
 - **Component tokens** belong to one component: `--in-button-radius`, `--in-dialog-footer-bg`, `--in-tabs-indicator`.
 
 `docs/tokens.md` lists every one with what it falls back to and which stylesheet reads it. It is written from the CSS by `pnpm tokens`, and a test fails when the two disagree.

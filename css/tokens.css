@@ -62,25 +62,19 @@
       0 32px 72px -16px oklch(0 0 0 / 0.2);
 
     /*
-      Motion. A state arrives in `duration` and leaves in two and a half times
-      it. `ease` starts fast and settles. `ease-spring` passes its mark a
-      little and comes back, for what lands: a thumb, an indicator, a toast.
+      Motion, in two kinds. An effect is a change of colour or opacity: it runs
+      on `ease`, which never passes its mark, arrives in `duration` and leaves
+      in two and a half times it. Movement is a change of place, size or shape:
+      it runs on `ease-spring`, which passes its mark a little and comes back.
+
+      The numbers are Material 3 Expressive's, as its motion spec writes them
+      for the web: `duration` and `ease` are its fast effects spring, and
+      `ease-spring` is its fast spatial spring, for small parts such as a
+      thumb, an indicator, a button.
     */
     --in-duration: 150ms;
-    --in-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-    --in-ease-spring: linear(
-      0,
-      0.027 2.75%,
-      0.112 6%,
-      0.582 18%,
-      0.778 24%,
-      0.91 29.75%,
-      0.993 35.75%,
-      1.032 41.5%,
-      1.046 48.5%,
-      1.005 78%,
-      1
-    );
+    --in-ease: cubic-bezier(0.31, 0.94, 0.34, 1);
+    --in-ease-spring: cubic-bezier(0.42, 1.67, 0.21, 0.9);
     --in-distance: 0.5rem;
 
     /* State */

@@ -276,3 +276,39 @@
     }
   }
 }
+
+/*
+  An icon of your own: an `<svg>`, an `<img>` or an Icon written straight
+  inside. It sits where the mark does, in the tone's colour, and the mark is
+  not drawn. Without a tone it gives the box its column. An Icon is another
+  component's, so these rules are here and not above.
+*/
+@layer inert.context {
+  :where(.in-toast:has(> :is(svg, img, .in-icon))) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: calc(var(--in-space) * 3);
+  }
+
+  :where(.in-toast:has(> :is(svg, img, .in-icon)) > :not(form)) {
+    grid-column: 2;
+  }
+
+  :where(.in-toast > :is(svg, img, .in-icon)) {
+    grid-area: 1 / 1;
+    place-self: start center;
+    inline-size: calc(var(--in-icon) * 1.25);
+    block-size: calc(var(--in-icon) * 1.25);
+    margin-block-start: calc((1lh - var(--in-icon) * 1.25) / 2);
+    color: color-mix(in oklab, var(--in-toast-tone, var(--in-border)), var(--in-fg) 35%);
+  }
+
+  /* Without a tone the icon is the grey of muted text. */
+  :where(.in-toast:not([data-variant]) > :is(svg, img, .in-icon)) {
+    color: var(--in-fg-muted);
+  }
+
+  :where(.in-toast:has(> :is(svg, img, .in-icon)))::before,
+  :where(.in-toast:has(> :is(svg, img, .in-icon)))::after {
+    display: none;
+  }
+}

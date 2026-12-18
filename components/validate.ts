@@ -3,7 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { cssDir } from "../scripts/paths.ts";
-import { dataAttribute, isVoid, STANDARD_HOSTS, type Description } from "./describe.ts";
+import { dataAttribute, isVoid, STANDARD_HOSTS, takesLabel, type Description } from "./describe.ts";
 
 /** A stylesheet together with the recipe files it imports. */
 function stylesFor(file: string): string {
@@ -62,7 +62,9 @@ export function validate(descriptions: readonly Description[]): string[] {
     }
     if (d.label) {
       if (!/^in[A-Z]/.test(d.label.prop)) say(`label ${d.label.prop} lacks the prefix`);
-      if (!isVoid(d)) say("a label wraps a control, and only an empty element is one");
+      if (!takesLabel(d)) {
+        say("a label wraps a control: an empty element, a <meter> or a <progress>");
+      }
       if (!stylesFor(d.label.css).includes(`.${d.label.class}`)) {
         say(`label has no rule for .${d.label.class} in css/${d.label.css}`);
       }

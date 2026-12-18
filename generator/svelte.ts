@@ -274,7 +274,9 @@ export function svelte(d: Description): string {
     : `${open}>${holdsContent ? inside : ""}</${d.element}>${wireMarkup("after")}`;
   // The label holds the control and its text, with nothing printed between them.
   if (label) {
-    element = `{#if present(${label.prop})}<label class=${literal(label.class)}>${element}{${label.prop}}</label>{:else}${element}{/if}`;
+    const text = `{${label.prop}}`;
+    const held = label.place === "before" ? `${text}${element}` : `${element}${text}`;
+    element = `{#if present(${label.prop})}<label class=${literal(label.class)}>${held}</label>{:else}${element}{/if}`;
   }
 
   // ---- Imports

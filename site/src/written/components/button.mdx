@@ -33,13 +33,36 @@ A button. It accepts every attribute of a native `<button>`. Unlike a native but
 
 ### Sizes
 
-`inSize` takes `sm` or `lg`. The default height is the same as an Input and a Select, so they line up in a row.
+`inSize` takes `xs`, `sm`, `lg` or `xl`. The default height is the same as an Input and a Select, and they take the same sizes, so a row of them lines up at any size.
 
 ```tsx
+<Button inSize="xs">Extra small</Button>
 <Button inSize="sm">Small</Button>
 <Button>Default</Button>
 <Button inSize="lg">Large</Button>
+<Button inSize="xl">Extra large</Button>
 ```
+
+On a touch screen no size is shorter than `--in-hit`, 44px by default.
+
+### With an icon
+
+Write an [Icon](/docs/components/icon/) or an `<svg>` before or after the words. It is the size of every mark and takes the button's colour. A button that holds only an icon needs an `aria-label`.
+
+```tsx
+<Button inVariant="primary">
+  <Icon inName="add" />
+  New campaign
+</Button>
+
+<Button inVariant="ghost" aria-label="Settings">
+  <Icon inName="settings" />
+</Button>
+```
+
+### When it is pressed
+
+A pressed Button shrinks a little and its corners tighten, and both come back on a spring. `--in-press` is how far it shrinks, 3% by default, and `--in-press-shape` how much the corners tighten, 35% by default. Set either to `0` for none. Reduced motion turns both off.
 
 ### Submitting a form
 

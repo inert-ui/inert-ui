@@ -50,7 +50,7 @@ function props(d: Description): string {
     ),
     ...(d.label
       ? [
-          `${code(d.label.prop)}: text → the control inside ${code(`<label class="${d.label.class}">`)}`,
+          `${code(d.label.prop)}: text → the control inside ${code(`<label class="${d.label.class}">`)}${d.label.place === "before" ? ", after the text" : ""}`,
         ]
       : []),
     ...Object.entries(d.head?.parts ?? {}).map(

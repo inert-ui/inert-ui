@@ -15,6 +15,7 @@ import field from "./field.ts";
 import fields from "./fields.ts";
 import group from "./group.ts";
 import hoverCard from "./hover-card.ts";
+import icon from "./icon.ts";
 import input from "./input.ts";
 import layout from "./layout.ts";
 import light from "./light.ts";
@@ -32,6 +33,7 @@ import tooltip from "./tooltip.ts";
 export const descriptions: readonly Description[] = [
   button,
   badge,
+  icon,
   input,
   textarea,
   select,

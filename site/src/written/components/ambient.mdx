@@ -91,11 +91,13 @@ The light drifts. Its reach grows and settles over about 25 seconds and its stre
 
 ### Strength
 
-The light is faint by default, so that text on it keeps its contrast. `--in-ambient-strength` is its opacity, `--in-ambient-blur` how far the picture is blurred, and `--in-ambient-saturate` how much its colours are deepened.
+`--in-ambient-strength` is the light's opacity, `0.5` by default. `--in-ambient-blur` is how far the picture is blurred, and `--in-ambient-saturate` how much its colours are deepened, `1.5` by default.
+
+A pale picture gives a pale light. Raise the strength for one, and lower it where text on the light has to keep its contrast.
 
 ```css
 .profile {
-  --in-ambient-strength: 0.4;
+  --in-ambient-strength: 0.3;
 }
 ```
 
