@@ -237,6 +237,15 @@ test("what opens from inside a pressed row is pressed as itself", async ({ page 
   expect(await isChecked(pro)).toBe(false);
 });
 
+test("data-sticky=off on a table is off: its head scrolls away", async ({ page }) => {
+  const heading = page.locator("#subscribers thead th").nth(1);
+  await expect(heading).toHaveCSS("position", "sticky");
+  await page.locator("#subscribers").evaluate((table) => {
+    table.setAttribute("data-sticky", "off");
+  });
+  await expect(heading).not.toHaveCSS("position", "sticky");
+});
+
 test("actions marked data-sticky=off scroll away with their row", async ({ page }) => {
   const cell = page.locator("#unpinned tbody .in-table-actions");
   await expect(cell).toHaveCSS("position", "static");

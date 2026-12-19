@@ -75,7 +75,7 @@ Four attributes are written on the thing itself and have no prop. A plain attrib
 | Attribute | On | Meaning |
 |---|---|---|
 | `data-span="full"` | Anything in a Grid | It lies across every column. |
-| `data-sticky` | A Table | Its head stays in view while its rows scroll. `data-sticky="off"` on a cell of actions leaves that column in its place. |
+| `data-sticky` | A Table | Its head stays in view while its rows scroll. `data-sticky="off"` on a cell of actions leaves that column in its place. `off` means off on a table too: one word for what stays in view, one for what does not. |
 | `data-stretch` | A link, a button, a checkbox, a radio or a switch in a Card, an Item or a row of a Table | It is pressed over all of what holds it. A checkbox or a radio in the first cell of a row is, without the attribute. |
 | `data-stretch="off"` | Anything in one of those, or a Table | A press on it is its own, and its words can be selected. On a Table, no row is pressed as its checkbox. |
 

@@ -126,8 +126,11 @@
     border-block-start: 0.4em solid currentColor;
   }
 
-  /* The header stays in view while the rows scroll inside the container. */
-  :where(.in-table[data-sticky] thead th) {
+  /*
+    The header stays in view while the rows scroll inside the container.
+    `off` is off here too, as it is on a cell of actions.
+  */
+  :where(.in-table[data-sticky]:not([data-sticky="off"]) thead th) {
     position: sticky;
     inset-block-start: 0;
     z-index: 3;
