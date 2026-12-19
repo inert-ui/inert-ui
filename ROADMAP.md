@@ -11,6 +11,13 @@ What is not built yet, roughly in the order it is likely to come. Nothing here i
 - **A command-line markup checker,** for what the debug stylesheet cannot see, such as a `commandfor` that points at no id.
 - **Real Safari.** The tests run Playwright's WebKit. Nobody has run the library in the real browser yet.
 
+## With the platform
+
+What browsers are taking over from script, and where the library follows.
+
+- **Page transitions with no script.** [Cross-document view transitions](https://developer.mozilla.org/docs/Web/API/View_Transition_API) animate an ordinary link with one CSS rule. Chrome and Safari have them, so they meet the support rule. They come to the examples and the recipes first.
+- **Partial updates in HTML.** [Declarative partial updates](https://developer.chrome.com/docs/web-platform/declarative-partial-updates) let a page fill in parts of itself as the server streams them. Only Chrome is building it, so it is watched, not built on.
+
 ## Components
 
 Each one needs an issue first. The levels are in [docs/components.md](docs/components.md).

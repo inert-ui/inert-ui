@@ -271,3 +271,8 @@ Needing JS, and so candidates for the optional layer: filtering combobox, valida
 - The parser fills `<selectedcontent>` with a copy of the chosen option, before any script runs. A framework that hydrates must not expect it to be empty.
 - `<button><selectedcontent></button>`, with the closing tag missing, parses to the same tree. Astro's compiler prints it that way.
 
+19 Dec 2026, read from the pages named, and run in no browser here:
+
+- Cross-document view transitions (`@view-transition { navigation: auto }`) are in Chrome 126, Edge 126 and Safari 18.2, and not in Firefox, which follows the link with no animation. Source: [Cross-document view transitions for multi-page applications](https://developer.chrome.com/docs/web-platform/view-transitions/cross-document), which gives those versions.
+- Declarative partial updates (`<template for>` with `<?marker>` processing instructions) are a Chrome proposal. Its out-of-order streaming part has an intent to ship, and Firefox and Safari have given no signal. Sources: [Declarative partial updates](https://developer.chrome.com/docs/web-platform/declarative-partial-updates), last updated 8 Sep 2026, and the blink-dev thread [Intent to Ship: Out of order streaming](https://groups.google.com/a/chromium.org/g/blink-dev/c/eAUPFR-sloc), May 2026.
+- The unprefixed `line-clamp` property is not Baseline: MDN marks it as limited availability. A clamp to a number of lines relies on `display: -webkit-box`, `-webkit-box-orient: vertical` and `-webkit-line-clamp`, which Chrome, Safari and Firefox all have. Source: [line-clamp on MDN](https://developer.mozilla.org/docs/Web/CSS/line-clamp). The examples and the site write both, and it is the prefixed one that does the work.
