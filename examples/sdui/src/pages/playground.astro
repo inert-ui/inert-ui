@@ -4,7 +4,6 @@
 // description travels with each request.
 import { Button, Field, Textarea } from "inert-ui/astro";
 import { act } from "../act.ts";
-import Flash from "../components/Flash.astro";
 import Screen from "../components/Screen.astro";
 import Shown from "../components/Shown.astro";
 import { describe } from "../describe.ts";
@@ -42,7 +41,6 @@ const mark = [...json].reduce((sum, letter) => (sum * 31 + letter.charCodeAt(0))
 <App title="Playground" base="/playground">
   <header class="page-head">
     <h1>Playground</h1>
-    <Flash />
   </header>
   <p class="lead">
     This is the description of the screen beside it. Change it and the screen follows: add a block,

@@ -1,12 +1,21 @@
 ---
-// What the last action had to say. A page prints it once, empty or not, in a
-// place that is kept for it: nothing moves when a message arrives. A message
-// that the visitor has to put right is a problem, and is drawn as one.
+// What the last action had to say, as a toast in the corner of the screen.
+// The layout prints this once, last in the page. A toast is over the page, so
+// nothing moves when one arrives. One that says "done" leaves by itself. A
+// problem is the visitor's to put right: it is drawn as a danger and stays
+// until it is closed.
+import { Toast, Toaster } from "inert-ui/astro";
 import { heard } from "../state.ts";
 
 const said = heard();
 ---
 
-<output id="flash" role="status">
-  {said?.problem ? <strong class="problem">{said.text}</strong> : (said?.text ?? "")}
-</output>
+<Toaster id="flash" role="status">
+  {said && (
+    <Toast
+      inTitle={said.text}
+      inVariant={said.problem ? "danger" : "success"}
+      inDismiss={said.problem ? undefined : "auto"}
+    />
+  )}
+</Toaster>

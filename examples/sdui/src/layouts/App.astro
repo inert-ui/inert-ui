@@ -4,6 +4,7 @@
 // bar are ordinary markup. Only the page's screen is described by the server.
 import { Breadcrumb, Button, Menu, MenuItem, MenuLink, Progress } from "inert-ui/astro";
 import { address } from "../act.ts";
+import Flash from "../components/Flash.astro";
 import { ACCOUNTS, SOURCES, state } from "../state.ts";
 
 interface Props {
@@ -60,7 +61,12 @@ const usage = SOURCES.usage();
       the app out of the answer and changes only what differs from the app
       that is on screen, so focus, scroll and an open question stay as they were.
     -->
-    <div class="app" id="app" hx-boost:inherited="target:#app select:#app swap:outerMorph">
+    <div
+      class="app"
+      id="app"
+      hx-boost:inherited="target:#app select:#app swap:outerMorph"
+      hx-select-oob:inherited="#flash:innerHTML"
+    >
       <aside class="side">
         <a class="brand" href="/">
           Letters
@@ -141,6 +147,7 @@ const usage = SOURCES.usage();
         </main>
       </div>
     </div>
+    <Flash />
     <script>
       import "htmx.org";
     </script>
@@ -385,76 +392,14 @@ const usage = SOURCES.usage();
     padding: calc(var(--in-space) * 6) calc(var(--in-space) * 6) calc(var(--in-space) * 12);
   }
 
-  /* A page's title, the message after an action, and what the page is for at its end. */
+  /* A page's title, and what the page is for at its end. */
   .page-head {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: space-between;
     gap: calc(var(--in-space) * 1) calc(var(--in-space) * 4);
     min-block-size: var(--in-control);
-  }
-
-  /*
-    Kept: the message after an action has the room beside the title, empty or
-    not, so nothing moves when one arrives. It is one line.
-  */
-  .page-head output {
-    overflow: hidden;
-    color: var(--in-fg-muted);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  /* A message that the reader has to put right, drawn as the library draws a danger: a mark, a faint tint, a border a shade toward it. The words stay in the text colour. */
-  .problem {
-    display: inline-block;
-    box-sizing: border-box;
-    max-inline-size: 100%;
-    padding: var(--in-space) calc(var(--in-space) * 3) var(--in-space) calc(var(--in-space) * 2);
-    border: var(--in-border-width) solid
-      color-mix(in oklab, var(--in-border), var(--in-danger) calc(var(--in-hover-mix) * 4));
-    border-radius: var(--in-radius);
-    overflow: hidden;
-    background: color-mix(
-      in oklab,
-      var(--in-surface),
-      var(--in-danger) calc(var(--in-hover-mix) * 0.75)
-    );
-    color: var(--in-fg);
-    font-weight: var(--in-weight-strong);
-    text-overflow: ellipsis;
-    vertical-align: bottom;
-  }
-
-  /* The mark before it: a soft disc of the danger colour, with an exclamation mark on it. */
-  .problem::before {
-    content: "!";
-    display: inline-grid;
-    place-items: center;
-    inline-size: 1.25em;
-    block-size: 1.25em;
-    margin-inline-end: calc(var(--in-space) * 2);
-    border-radius: 50%;
-    background: color-mix(in oklab, transparent, var(--in-danger) calc(var(--in-hover-mix) * 2.5));
-    color: color-mix(in oklab, var(--in-danger), var(--in-fg) 35%);
-    font-size: 0.85em;
-    font-weight: 700;
-    line-height: 1;
-    vertical-align: middle;
-  }
-
-  @media (width < 40rem) {
-    .page-head {
-      grid-template-columns: minmax(0, 1fr) auto;
-    }
-
-    .page-head output {
-      grid-row: 2;
-      grid-column: 1 / -1;
-      min-block-size: calc(
-        var(--in-text) * var(--in-leading) + var(--in-space) * 2 + var(--in-border-width) * 2
-      );
-    }
   }
 
   .lead {
@@ -499,18 +444,6 @@ const usage = SOURCES.usage();
     flex-wrap: wrap;
     gap: calc(var(--in-space) * 8);
     margin: 0;
-  }
-
-  .block-stats dt {
-    color: var(--in-fg-muted);
-    font-size: var(--in-text-sm);
-  }
-
-  .block-stats dd {
-    margin: 0;
-    font-size: 1.5rem;
-    font-weight: 600;
-    line-height: 1.3;
   }
 
   .block-meter {

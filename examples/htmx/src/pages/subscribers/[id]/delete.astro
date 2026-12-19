@@ -1,0 +1,18 @@
+---
+// The ConfirmDialog's form posts here. htmx takes the row out of the page
+// itself, so it is answered with a message and told that the list changed.
+// A plain form is sent back to the list.
+import Flash from "../../../components/Flash.astro";
+import { get, remove } from "../../../data.ts";
+import { tell, viaHtmx } from "../../../hx.ts";
+
+export const partial = true;
+
+const id = Number(Astro.params.id);
+const person = get(id);
+if (Astro.request.method === "POST") remove(id);
+if (!viaHtmx(Astro.request)) return Astro.redirect("/subscribers", 303);
+tell(Astro.response, { trigger: "subscribers-changed" });
+---
+
+<Flash message={person && `${person.name} was removed.`} />

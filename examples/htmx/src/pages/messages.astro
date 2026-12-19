@@ -1,7 +1,6 @@
 ---
 // The Messages page. It answers its own form: a message that passes starts
 // going out, and the page is asked for again while it does.
-import Flash from "../components/Flash.astro";
 import History from "../components/History.astro";
 import Preview from "../components/Preview.astro";
 import Send from "../components/Send.astro";
@@ -24,10 +23,17 @@ const done = delivered();
 if (done) tell(Astro.response, { trigger: "messages-changed" });
 ---
 
-<Page title="Messages">
+<Page
+  title="Messages"
+  message={
+    done
+      ? `“${done.subject}” went out to ${done.recipients}.`
+      : form && "Not sent. Check the subject."
+  }
+  problem={!done}
+>
   <header class="page-head">
     <h1>Messages</h1>
-    <Flash message={done && `“${done.subject}” went out to ${done.recipients}.`} />
   </header>
 
   <div class="columns">

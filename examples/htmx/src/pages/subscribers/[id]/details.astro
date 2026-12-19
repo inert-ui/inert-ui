@@ -16,7 +16,6 @@ import {
   Timeline,
   TimelineItem,
 } from "inert-ui/astro";
-import Flash from "../../../components/Flash.astro";
 import { get, initials, latest, story } from "../../../data.ts";
 import Page from "../../../layouts/Page.astro";
 
@@ -32,7 +31,6 @@ const colour = `oklch(0.62 0.17 ${String((person.id * 67) % 360)})`;
     <a class="in-button" data-variant="link" href="/subscribers">
       All subscribers
     </a>
-    <Flash />
   </header>
 
   <div class="stack">
@@ -58,7 +56,7 @@ const colour = `oklch(0.62 0.17 ${String((person.id * 67) % 360)})`;
         <Avatar inSize="lg">{initials(person.name)}</Avatar>
       </Halo>
       <div>
-        <h1>{person.name}</h1>
+        <h1 class="clamp">{person.name}</h1>
         <Badge>{person.active ? "Active" : "Paused"}</Badge>
       </div>
       <form action="/subscribers/bulk" method="post" hx-post="/subscribers/bulk" hx-swap="none">
@@ -76,7 +74,9 @@ const colour = `oklch(0.62 0.17 ${String((person.id * 67) % 360)})`;
           <Timeline>
             {story(person).map((row) => (
               <TimelineItem inTitle={row.title} inTime={row.when} inVariant={row.variant}>
-                <p>{row.text}</p>
+                <p class="clamp" data-lines="3">
+                  {row.text}
+                </p>
               </TimelineItem>
             ))}
           </Timeline>

@@ -82,7 +82,9 @@ const { rows } = Astro.props;
             <Avatar inSize="sm">{initials(row.name)}</Avatar>
           </td>
           <th scope="row" class="who">
-            <a href={`/subscribers/${row.id}/details`}>{row.name}</a>
+            <a class="clamp" href={`/subscribers/${row.id}/details`}>
+              {row.name}
+            </a>
           </th>
           <td class="wide">{row.country}</td>
           <td class="wide">{row.city}</td>

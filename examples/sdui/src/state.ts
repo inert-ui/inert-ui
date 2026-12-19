@@ -181,6 +181,52 @@ export const SOURCES = {
     { title: "Tomás Reyes", description: "Writes the messages" },
     { title: "Mina Okafor", description: "Reads the numbers" },
   ],
+  /** What the account did lately, newest first: read off the account, so it follows what the visitor does. */
+  activity: () => {
+    const { subscribers, sent, plan, confirmed } = state();
+    const newest = subscribers.at(-1);
+    const paused = subscribers.filter((s) => !s.active);
+    return [
+      ...(sent > 0
+        ? [
+            {
+              title: "Messages sent",
+              content: `${number.format(sent)} this month.`,
+              time: "Today",
+              variant: "success" as const,
+            },
+          ]
+        : []),
+      ...(newest
+        ? [
+            {
+              title: "New subscriber",
+              content: `${newest.name}, from ${newest.country}.`,
+              time: "Yesterday",
+            },
+          ]
+        : []),
+      ...(paused.length > 0
+        ? [
+            {
+              title: paused.length === 1 ? "A subscriber is paused" : "Subscribers are paused",
+              content: paused.map((s) => s.name).join(", "),
+              time: "This week",
+              variant: "warning" as const,
+            },
+          ]
+        : []),
+      confirmed
+        ? { title: "Sender confirmed", time: "This month", variant: "accent" as const }
+        : {
+            title: "Sender not confirmed",
+            content: "Messages go out once the address is confirmed.",
+            time: "This month",
+            variant: "danger" as const,
+          },
+      { title: plan === "pro" ? "On the Pro plan" : "On the Free plan", time: "This month" },
+    ];
+  },
   scheduled: () => [
     { title: "New prices from January", description: "Monday, 9:00", badge: "Scheduled" },
     { title: "Our year in numbers", description: "Friday, 9:00", badge: "Draft" },

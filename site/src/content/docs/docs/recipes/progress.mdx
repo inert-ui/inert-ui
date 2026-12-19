@@ -69,7 +69,6 @@ const job = sending();
 ```astro
 ---
 // pages/messages.astro: the page answers its own form.
-import Flash from "../components/Flash.astro";
 import Send from "../components/Send.astro";
 import { delivered, send } from "../data.ts";
 import { Message, read } from "../forms.ts";
@@ -88,8 +87,8 @@ const done = delivered();
 if (done) tell(Astro.response, { trigger: "messages-changed" });
 ---
 
-<Page title="Messages">
-  <Flash message={done && `“${done.subject}” went out to ${done.recipients}.`} />
+<!-- The layout prints the message as a toast, in its corner for toasts. -->
+<Page title="Messages" message={done && `“${done.subject}” went out to ${done.recipients}.`}>
   <Send rejected={form} />
 </Page>
 ```
@@ -135,10 +134,10 @@ Before and after:
 </div>
 ```
 
-The page also holds the status message, which the last answer fills:
+The page also holds the corner for toasts, which the last answer fills with one:
 
 ```html
-<output id="flash" role="status"></output>
+<div class="in-toaster" id="flash" role="status"></div>
 ```
 
 </TabItem>
@@ -150,7 +149,7 @@ The page also holds the status message, which the last answer fills:
 2. While the work runs, the page prints a paragraph that says how far it is, and a `<progress>` named by that paragraph.
 3. `hx-trigger="every 500ms"` requests the page twice a second, and `hx-select="#send"` takes the element's new state out of the answer.
 4. When the work is done, the page prints the form again. Its element has no `hx-trigger`, so nothing asks any more.
-5. The request that finds the work done reports it once. `hx-select-oob="#flash:innerHTML"` puts the page's new status message into the one that is already there, and `HX-Trigger: messages-changed` makes the table of sent messages reload itself.
+5. The request that finds the work done reports it once. `hx-select-oob="#flash:innerHTML"` takes the [Toast](/docs/components/toast/) out of the answer and puts it into the page's corner for toasts, and `HX-Trigger: messages-changed` makes the table of sent messages reload itself.
 
 ## Without htmx
 
@@ -160,8 +159,8 @@ The form posts, the server starts the work, and the page shows how far it is at 
 
 - Each answer replaces the whole element. Put nothing inside it that the user types into or that holds focus.
 - A `<progress>` needs a name. Here `aria-labelledby` points at the paragraph, which also says the numbers in words.
-- The paragraph is not a live region, so it is not announced twice a second. The result is reported once, through the status message.
-- Fill the status message that is in the page, and leave the element in place: `#flash:innerHTML` does that. A live region has to be in the page before its text changes.
+- The paragraph is not a live region, so it is not announced twice a second. The result is reported once, as a toast.
+- Fill the corner for toasts that is in the page, and leave the element in place: `#flash:innerHTML` does that. A live region has to be in the page before what is in it changes.
 - The server reports that the work is done once. A second tab that asks later gets the form without the message.
 
 ## Recipe API
@@ -173,7 +172,7 @@ The form posts, the server starts the work, and the page shows how far it is at 
 | [`hx-get="/messages"`](https://four.htmx.org/reference/attributes/hx-get) | The progress element | The page that prints the current state. |
 | [`hx-trigger="every 500ms"`](https://four.htmx.org/reference/attributes/hx-trigger) | The progress element | Requests the page again every 500 ms, for as long as the element is in the page. |
 | [`hx-select="#send"`](https://four.htmx.org/reference/attributes/hx-select) | The progress element | Takes the element with this id out of the answer, which is a whole page. |
-| [`hx-select-oob="#flash:innerHTML"`](https://four.htmx.org/reference/attributes/hx-select-oob) | The progress element | Also takes the status message out of the answer and puts its text in the page's one. |
+| [`hx-select-oob="#flash:innerHTML"`](https://four.htmx.org/reference/attributes/hx-select-oob) | The progress element | Also takes the toast out of the answer and puts it in the page's corner for toasts. |
 | [`hx-swap="outerHTML"`](https://four.htmx.org/reference/attributes/hx-swap) | The progress element | Replaces the element, not only its content. |
 | [`hx-boost:inherited`](https://four.htmx.org/reference/attributes/hx-boost) | The form's element | Sends the form inside it with htmx, and puts `#send` from the answer in its place. |
 | [`hx-push-url:inherited="false"`](https://four.htmx.org/reference/attributes/hx-push-url) | The form's element | Leaves the address bar alone. |

@@ -2,7 +2,10 @@
 // what a form sends and what is wrong with it: the page that answers the form
 // gets typed values or a message for each field, and never reads a field by hand.
 import { z } from "astro/zod";
-import { cities, COUNTRIES, taken } from "./data.ts";
+import { cities, COUNTRIES, MOST, taken } from "./data.ts";
+
+/** What a field says when it holds more than it may. */
+const tooLong = (most: number) => `Use ${String(most)} letters or fewer.`;
 
 /** A name nobody else has. `except` is the subscriber being renamed. */
 export const name = (except?: number) =>
@@ -10,6 +13,7 @@ export const name = (except?: number) =>
     .string()
     .trim()
     .min(1, "Enter a name.")
+    .max(MOST.name, tooLong(MOST.name))
     .refine((value) => !taken(value, except), {
       error: (issue) => `${String(issue.input)} is already subscribed.`,
     });
@@ -33,12 +37,16 @@ export const Bulk = z.object({
 });
 
 export const Sender = z.object({
-  name: z.string().trim().min(1, "Enter who the messages are from."),
-  replyTo: z.email("Enter an email address."),
+  name: z
+    .string()
+    .trim()
+    .min(1, "Enter who the messages are from.")
+    .max(MOST.name, tooLong(MOST.name)),
+  replyTo: z.email("Enter an email address.").max(MOST.replyTo, tooLong(MOST.replyTo)),
 });
 
 export const Message = z.object({
-  subject: z.string().trim().min(1, "Enter a subject."),
+  subject: z.string().trim().min(1, "Enter a subject.").max(MOST.subject, tooLong(MOST.subject)),
 });
 
 /** A form that was turned down: what was typed in each field, and one message for each field that failed. */

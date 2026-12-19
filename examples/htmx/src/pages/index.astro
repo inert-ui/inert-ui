@@ -213,7 +213,9 @@ const percent = (share: number) => `${String(Math.round(share * 100))}%`;
       <Timeline>
         {activity().map((row) => (
           <TimelineItem inTitle={row.title} inTime={row.when} inVariant={row.variant}>
-            <p>{row.text}</p>
+            <p class="clamp" data-lines="3">
+              {row.text}
+            </p>
           </TimelineItem>
         ))}
       </Timeline>

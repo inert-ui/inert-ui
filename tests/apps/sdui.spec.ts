@@ -90,7 +90,7 @@ test("an action is a name: the server runs it and writes the screen again, and n
     await expect(page.locator("#plan")).toContainText(`${sent} of 20,000`);
   }
   await page.getByRole("button", { name: "Send to 3 subscribers" }).click();
-  await expect(page.getByRole("status").locator(".problem")).toHaveText(
+  await expect(page.getByRole("status").locator('.in-toast[data-variant="danger"]')).toHaveText(
     "The plan's messages are used up. Upgrade to send more.",
   );
   expect(await place(subscribers(page))).toEqual(at);
@@ -129,14 +129,14 @@ test("a row's button asks first; the form adds a row; a name that is taken is a 
 
   await page.getByLabel("Name").fill("Jan Nowak");
   await page.getByRole("button", { name: "Add subscriber" }).click();
-  await expect(page.getByRole("status").locator(".problem")).toHaveText(
+  await expect(page.getByRole("status").locator('.in-toast[data-variant="danger"]')).toHaveText(
     "Jan Nowak is already subscribed.",
   );
 
   await page.getByLabel("Name").fill("Zofia Nowa");
   await page.getByRole("button", { name: "Add subscriber" }).click();
   await expect(page.getByRole("status")).toHaveText("Zofia Nowa was added.");
-  await expect(page.getByRole("status").locator(".problem")).toHaveCount(0);
+  await expect(page.getByRole("status").locator('.in-toast[data-variant="danger"]')).toHaveCount(0);
   await expect(page.getByRole("row", { name: /Zofia Nowa/ })).toBeVisible();
 });
 
@@ -343,7 +343,7 @@ test("the Blocks page lists every block with a description and what it prints", 
 }) => {
   await page.goto("/blocks");
   const blocks = page.locator("section.block-doc");
-  await expect(blocks).toHaveCount(14);
+  await expect(blocks).toHaveCount(15);
   for (const block of await blocks.all()) {
     const type = (await block.getAttribute("id")) ?? "";
     await expect(block.locator("pre"), type).toContainText(`"type": "${type}"`);
@@ -398,4 +398,21 @@ test("Reset puts the account back as it was on a first visit", async ({ page }) 
   await page.getByRole("button", { name: "Reset" }).click();
   await expect(upgrade(page)).toBeVisible();
   await expect(page.locator("#plan")).toContainText("15,400 of 20,000");
+});
+
+test.describe("with scripting off", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("an action's message is a toast on the page that comes back, and it leaves by itself", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await upgrade(page).first().click();
+    const toast = page.locator("#flash .in-toast");
+    await expect(toast).toBeVisible();
+    await expect(toast).toHaveText("You are on Pro.");
+    // Leaving is a CSS animation with a delay, so it needs no script.
+    await expect(toast).toHaveAttribute("data-dismiss", "auto");
+    await expect(toast).toHaveCSS("animation-name", "in-toast-leave");
+  });
 });

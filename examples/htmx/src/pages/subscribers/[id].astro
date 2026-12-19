@@ -3,7 +3,7 @@
 // posted back to when the name is changed.
 import { Button, DialogFooter, Field, Input } from "inert-ui/astro";
 import Flash from "../../components/Flash.astro";
-import { get, rename } from "../../data.ts";
+import { get, MOST, rename } from "../../data.ts";
 import { read, Rename } from "../../forms.ts";
 import { tell } from "../../hx.ts";
 
@@ -28,7 +28,13 @@ const rejected = form?.ok ? undefined : form;
 </p>
 <form hx-post={`/subscribers/${person.id}`} hx-target="#subscriber-body">
   <Field inLabel="Name" inInvalid="Enter a name." inError={rejected?.errors.name}>
-    <Input id="rename-name" name="name" required value={rejected?.sent.name ?? person.name} />
+    <Input
+      id="rename-name"
+      name="name"
+      required
+      maxlength={MOST.name}
+      value={rejected?.sent.name ?? person.name}
+    />
   </Field>
   <DialogFooter>
     <Button commandfor="subscriber" command="close">
@@ -39,4 +45,4 @@ const rejected = form?.ok ? undefined : form;
     </Button>
   </DialogFooter>
 </form>
-{form?.ok && <Flash message={`Renamed to ${form.values.name}.`} oob />}
+{form?.ok && <Flash message={`Renamed to ${form.values.name}.`} />}
