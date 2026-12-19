@@ -19,7 +19,7 @@ Read by more than one component.
 | `--in-heading-weight` | The weight of those titles, and of the name in a Navbar. | `600` | alert, card, dialog, empty, navbar, prose, stat, toast |
 | `--in-info` | The colour of the `info` tone of an Alert and a Toast. | `var(--in-accent)` | alert, badge, toast |
 | `--in-interest-delay` | How long a Tooltip and a HoverCard wait after the pointer or focus arrives before they open, where the browser opens them on hover. `0s` for at once. | `normal` | base |
-| `--in-mobile` | The width below which a screen is a phone: a Table that asks to be cards is, and its column of actions is left in its place. Set it on the root. | `45rem` | base |
+| `--in-mobile` | The width below which a screen is a phone: a Dialog and a Drawer are a sheet, a Table that asks to be cards is, and its column of actions is left in its place. Set it on the root. | `48rem` | base |
 | `--in-motion` | How much things move. `0` turns movement off and keeps the fades; reduced motion sets it to `0` on every component. | `1` | ambient, bottom-nav, button, checkbox, details, dialog, drawer, mark, meter, multiselect, navbar, pagination, popover, progress, radio, segmented, select, sidebar, skip-link, switch, tabs, toast, toggle, tooltip, tree |
 | `--in-overlay` | The ground of everything that floats over the page: Popover, Menu, Tooltip, the Select's list, Dialog, Toast. | `var(--in-surface)` | bottom-nav, dialog, navbar, popover, select, toast, tooltip |
 | `--in-press` | How far a pressed control shrinks, as a share of its size. `0` for none. | `0.03` | bottom-nav, button, dialog, mark, navbar, pagination, select, toast, toggle |

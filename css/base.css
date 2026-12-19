@@ -29,12 +29,16 @@
   }
 
   /*
-    Whether the screen is narrower than a phone, which `--in-mobile` says: 45rem
-    until it is set. A media query cannot read a variable, so the question is
-    asked here once, in arithmetic, and the answer is a length that is 1px
-    when it is narrower and 0px when it is not. A component reads the answer
-    with a style query, `@container style(--in-narrow: 1px)`, so every
-    component turns at the same width and that width is one variable.
+    Whether the screen is a phone: narrower than `--in-mobile`, which is 48rem
+    until it is set. It is the one width in the library that goes by the
+    screen: a Dialog and a Drawer are a sheet below it, a Table that asks is
+    cards, and a column of actions is left in its place.
+
+    A media query cannot read a variable, so the question is asked here once,
+    in arithmetic, and the answer is a length: 1px on a phone and 0px on
+    anything wider. A component reads the answer with a style query,
+    `@container style(--in-narrow: 1px)`, so every component turns at the
+    same width and that width is one variable.
 
     Set `--in-mobile` on the root, where the question is asked.
   */
@@ -45,7 +49,7 @@
   }
 
   :where(:root) {
-    --in-narrow: clamp(0px, (var(--in-mobile, 45rem) - 100vw) * 9999, 1px);
+    --in-narrow: clamp(0px, (var(--in-mobile, 48rem) - 100vw) * 9999, 1px);
   }
 
   /* A page behind a modal dialog should not scroll. */

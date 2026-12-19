@@ -80,7 +80,7 @@ export const questions: Question[] = [
   {
     question: "Does it have a bottom sheet?",
     answer:
-      "Yes. On a screen narrower than 48rem (768 px) every Dialog and every Drawer opens as a bottom sheet: as wide as the screen, against its bottom edge, with its buttons stacked. It needs no script and no extra markup. See [Drawer](/docs/components/drawer/).",
+      "Yes. On a screen narrower than 48rem (768 px) every Dialog and every Drawer opens as a bottom sheet: as wide as the screen, against its bottom edge, with its buttons stacked. It needs no script and no extra markup. Set `--in-mobile` on the root for another width. See [Drawer](/docs/components/drawer/).",
   },
   {
     question: "Which browsers does it support?",

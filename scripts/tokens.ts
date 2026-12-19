@@ -43,7 +43,7 @@ export const ROLES: Record<string, string> = {
   "--in-backdrop-blur":
     "How much the page is blurred behind a Dialog with the blurred backdrop, and under a Navbar and a BottomNav.",
   "--in-mobile":
-    "The width below which a screen is a phone: a Table that asks to be cards is, and its column of actions is left in its place. Set it on the root.",
+    "The width below which a screen is a phone: a Dialog and a Drawer are a sheet, a Table that asks to be cards is, and its column of actions is left in its place. Set it on the root.",
   "--in-sheet-height":
     "How tall a sheet may be: a Dialog or a Drawer on a narrow screen, and a Drawer at the bottom. Past it the content scrolls.",
 };

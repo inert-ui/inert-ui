@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { withCss } from "./support.ts";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/drawer");
@@ -142,6 +143,16 @@ test.describe("on a narrow screen", () => {
       expect(rect.height).toBeLessThanOrEqual(780 * 0.75);
     });
   }
+
+  test("how narrow a phone is, is the page's to say in --in-mobile", async ({ page }) => {
+    // To a page that says a phone is narrower than 20rem, this screen is none: the drawer keeps its side.
+    await page.goto(withCss("drawer", ":root { --in-mobile: 20rem; }"));
+    await page.locator("#open-filters").click();
+    const { rect } = await box(page, "#filters");
+    expect(rect.y, "it is as tall as the screen").toBe(0);
+    expect(rect.height).toBe(780);
+    expect(rect.x + rect.width, "and at the end of it").toBe(390);
+  });
 
   test("--in-sheet-height sets how tall it may be", async ({ page }) => {
     await page.locator("#open-filters").click();

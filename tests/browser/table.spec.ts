@@ -375,10 +375,10 @@ test.describe("on a phone", () => {
 
 test.describe("the width of a phone", () => {
   const table = "#members";
-  const narrow = { width: 719, height: 780 };
-  const wide = { width: 720, height: 780 };
+  const narrow = { width: 767, height: 780 };
+  const wide = { width: 768, height: 780 };
 
-  test("is 45rem: cards below it, a table from it on", async ({ page }) => {
+  test("is 48rem: cards below it, a table from it on", async ({ page }) => {
     await page.setViewportSize(narrow);
     await expect(page.locator(table)).toHaveCSS("display", "block");
     await page.setViewportSize(wide);

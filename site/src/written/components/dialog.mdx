@@ -210,7 +210,7 @@ document.getElementById("filters").showModal();
 
 ### A bottom sheet on a narrow screen
 
-Below 48rem (768 px) a dialog is a bottom sheet: as wide as the screen and against its bottom edge, so the buttons are near a thumb. It slides up and leaves downward. Nothing in your markup changes.
+On a phone a dialog is a bottom sheet: as wide as the screen and against its bottom edge, so the buttons are near a thumb. It slides up and leaves downward. Nothing in your markup changes. A phone is a screen narrower than 48rem (768 px), or than [the width you set in `--in-mobile`](/docs/styling/#the-width-of-a-phone).
 
 It closes as it does on a wide screen: the cross, a button in the footer, Esc, and a tap outside when the dialog has `closedby="any"`. HTML has no gesture that closes a dialog, so it cannot be dragged down without script.
 

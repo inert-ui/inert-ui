@@ -61,6 +61,7 @@ class ProfilePanel extends LitElement {
 - Do not adopt the variables when the page sets them. A variable set on the component's element overrides the one it would inherit, so `{ tokens: true }` on a themed page shows the default colours.
 - An `id` is visible only inside its own shadow root. `commandfor`, `for`, `aria-labelledby` and `interestfor` find their target only in the same root. Keep a trigger and the element it opens together.
 - A dialog in a shadow root does not stop the page behind it from scrolling. The rule that does this looks for an open dialog from the page and cannot see into a shadow root.
+- On a phone nothing turns unless the page loads inert-ui. [The width of a phone](/docs/styling/#the-width-of-a-phone) is compared on the page's root, and a shadow root cannot register the variable that holds the answer. Alone in a shadow root a Dialog and a Drawer are no sheet, and a Table stays a table.
 - On a server, `sheet` and `tokens` are `undefined`. For declarative shadow DOM, print `css` and `tokensCss`, which are text, in a `<style>` inside the template.
 - A component without a shadow root needs none of this. The page's stylesheet applies as usual.
 

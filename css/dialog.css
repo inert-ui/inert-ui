@@ -293,10 +293,10 @@
     unless it is set. Past that what it holds scrolls, and the footer stays in
     view under it, so the buttons are always there.
 
-    A media query cannot read a variable, so the width is written once, here.
-    A Drawer becomes the same sheet: its rules are in `drawer.css`.
+    A narrow screen is a phone: narrower than `--in-mobile`. See `--in-narrow`
+    in base.css. A Drawer becomes the same sheet: its rules are in `drawer.css`.
   */
-  @media (width < 48rem) {
+  @container style(--in-narrow: 1px) {
     :where(.in-dialog) {
       margin-block-end: 0;
       margin-inline: 0;

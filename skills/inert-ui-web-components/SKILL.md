@@ -57,7 +57,7 @@ class ProfilePanel extends LitElement {
 
 - **Do not adopt the variables when the page sets them.** A variable set on the component's element beats the one it would inherit, so `{ tokens: true }` on a themed page shows the default colours.
 - **Ids stay inside one shadow root.** `commandfor`, `for`, `aria-labelledby` and `interestfor` find their target only in the same root. Keep a trigger and its dialog together.
-- **A table is cards on a phone only when the page loads inert-ui.** The width of a phone, `--in-mobile`, is compared on the page's root, and a shadow root cannot register the length that holds the answer. Alone in a shadow root a `Table` stays a table and scrolls, and its column of actions is in its place.
+- **On a phone nothing turns unless the page loads inert-ui.** The width of a phone, `--in-mobile`, is compared on the page's root, and a shadow root cannot register the length that holds the answer. Alone in a shadow root a `Dialog` and a `Drawer` are no sheet, a `Table` stays a table and scrolls, and its column of actions is in its place.
 - **A dialog in a shadow root does not stop the page behind from scrolling.** The rule that does it looks for an open dialog from the page, and cannot see into a shadow root.
 - **In TypeScript, import the page's stylesheet by file name:** `import "inert-ui/min.css"`. A bare `import "inert-ui"` has no types.
 - **On a server `sheet` and `tokens` are `undefined`.** For declarative shadow DOM, print `css` and `tokensCss` (text) in a `<style>` inside the template.

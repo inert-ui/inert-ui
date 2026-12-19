@@ -59,6 +59,34 @@ The others belong to one component, such as `--in-button-radius` or `--in-dialog
 }
 ```
 
+## The width of a phone
+
+Three things change on a phone. A Dialog and a Drawer open as a bottom sheet. A Table with `inMobile="cards"` shows each row as a card. A Table's column of actions stops staying in view.
+
+A phone is a screen narrower than `--in-mobile`. That is 48rem until you set it: 768 pixels at the usual text size. Set it on the root.
+
+```css
+:root {
+  --in-mobile: 40rem;
+}
+```
+
+- It is the one width in the library that goes by the screen. A Navbar and a Grid go by their own width, wherever they are.
+- Set it on the root and nowhere else. The width is compared there once, so a value set further down the page changes nothing.
+- It is a length in `rem`, so it follows the text size of the page. A page with larger text turns sooner.
+- A media query cannot read a variable. So the stylesheet compares the two on the root and keeps the answer in `--in-narrow`: `1px` on a phone, `0px` on anything wider. A style query reads it, and a layout of your own can turn at the same width:
+
+```css
+@container style(--in-narrow: 1px) {
+  .toolbar {
+    display: none;
+  }
+}
+```
+
+- A browser with no style queries, such as Firefox before 151, has no answer. There a dialog stays in the middle of the screen and a table stays a table.
+- In a shadow root the answer comes from the page. On a page that does not load inert-ui there is none.
+
 ## Motion
 
 Two kinds of change, and a curve for each.

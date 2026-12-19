@@ -267,14 +267,14 @@ Set `actions: true` on the last column and return the buttons of a row from its 
 ```
 
 - The column is as wide as its buttons and its content does not wrap. With small buttons (`inSize="sm"`) a row is as tall as a row of text.
-- On a screen wider than [a phone](#the-width-of-a-phone), the column stays at the end of the `TableScroll` while the table scrolls sideways. Set `sticky: false` on the column to leave it in its place. A browser without scroll-driven animations also leaves it in its place.
+- On a screen wider than [a phone](/docs/styling/#the-width-of-a-phone), the column stays at the end of the `TableScroll` while the table scrolls sideways. Set `sticky: false` on the column to leave it in its place. A browser without scroll-driven animations also leaves it in its place.
 - A press on the column, also beside its buttons, never selects the row.
 - While part of the table is under the column, its cells are painted in `--in-bg` to hide that part, with a line down their side. If a table that scrolls sideways is on another colour, such as inside a Card, set `--in-table-bg` to that colour on the Table or on what holds it. A table that does not scroll is not painted.
 - In rows written by hand, add the class `in-table-actions` to the `<td>` and to its `<th>` in the head, and `data-sticky="off"` to both for a column that scrolls away.
 
 ### Cards on a phone
 
-Set `inMobile="cards"`. On [a phone](#the-width-of-a-phone) every row is then a card: the cell that is the row's header is its title, every other cell is a line with the name of its column at the start and its content at the end, and a column of actions closes the card with its buttons side by side.
+Set `inMobile="cards"`. On [a phone](/docs/styling/#the-width-of-a-phone) every row is then a card: the cell that is the row's header is its title, every other cell is a line with the name of its column at the start and its content at the end, and a column of actions closes the card with its buttons side by side.
 
 ```tsx
 <TableScroll>
@@ -287,32 +287,7 @@ Set `inMobile="cards"`. On [a phone](#the-width-of-a-phone) every row is then a 
 - The head of the table is not drawn, so a link in a heading that sorts the table cannot be pressed. Offer the order another way on a phone, such as a Select above the table.
 - The card reads `--in-table-card-bg`, `--in-table-card-radius` and `--in-table-card-shadow`.
 - The width is the window's, not the table's. A table in a narrow column on a wide screen stays a table and scrolls.
-
-### The width of a phone
-
-A phone is a screen narrower than `--in-mobile`. That is 45rem until you set it: 720 pixels at the usual text size. Set it on the root.
-
-```css
-:root {
-  --in-mobile: 40rem;
-}
-```
-
-- Below that width a Table with `inMobile="cards"` is cards, and a column of actions is left in its place.
-- Set it on the root and nowhere else. The width is compared there once, so a value set further down the page changes nothing.
-- It is a length in `rem`, so it follows the text size of the page. A page with larger text turns sooner.
-- A media query cannot read a variable. So the stylesheet compares the two on the root and keeps the answer in `--in-narrow`: `1px` on a phone, `0px` on anything wider. A style query reads it, and a layout of your own can turn at the same width:
-
-```css
-@container style(--in-narrow: 1px) {
-  .toolbar {
-    display: none;
-  }
-}
-```
-
-- A browser with no style queries, such as Firefox before 151, leaves the table a table and the column in its place.
-- In a shadow root the answer comes from the page. On a page that does not load inert-ui there is none, and the table stays a table.
+- A phone is a screen narrower than `--in-mobile`: 48rem (768 px) until you set it on the root. A Dialog and a Drawer turn into a sheet at the same width. See [the width of a phone](/docs/styling/#the-width-of-a-phone).
 
 ### Rows as lists of cells
 

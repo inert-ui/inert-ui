@@ -223,8 +223,36 @@ test("the title is larger and heavier than the text, and tokens restyle it and t
   );
 });
 
+test("a dialog is a sheet below 48rem, the width of a phone, and a dialog from it on", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 767, height: 780 });
+  await page.locator("#open-edit").click();
+  const dialog = page.locator("#edit");
+  await expect(dialog).toBeVisible();
+  const wide = () => dialog.evaluate((el) => el.getBoundingClientRect().width);
+  await expect.poll(wide).toBe(767);
+  // The same open dialog, one pixel on: the question is asked again as the window changes.
+  await page.setViewportSize({ width: 768, height: 780 });
+  await expect.poll(wide).toBeLessThan(768);
+});
+
 test.describe("on a narrow screen", () => {
   test.use({ viewport: { width: 390, height: 780 } });
+
+  test("how narrow a phone is, is the page's to say in --in-mobile", async ({ page }) => {
+    // To a page that says a phone is narrower than 20rem, this screen is none.
+    await page.goto(withCss("dialog", ":root { --in-mobile: 20rem; }"));
+    await page.locator("#open-edit").click();
+    const dialog = page.locator("#edit");
+    await expect(dialog).toBeVisible();
+    const box = await dialog.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      return { width: rect.width, bottom: rect.bottom };
+    });
+    expect(box.width, "it is a dialog, with the page on both sides").toBeLessThan(390);
+    expect(box.bottom, "and it is not against the bottom edge").toBeLessThan(780);
+  });
 
   test("it is a sheet: as wide as the screen, against its bottom edge", async ({ page }) => {
     await page.locator("#open-edit").click();
