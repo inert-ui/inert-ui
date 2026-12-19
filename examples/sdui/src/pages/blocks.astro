@@ -3,7 +3,6 @@
 // and what that prints. The list is the registry itself (examples.ts).
 import { act } from "../act.ts";
 import Blocks from "../components/Blocks.astro";
-import Flash from "../components/Flash.astro";
 import { EXAMPLES } from "../examples.ts";
 import App from "../layouts/App.astro";
 import { TYPES } from "../screen.ts";
@@ -15,7 +14,6 @@ if (act(Astro.url, sent)) return Astro.redirect("/blocks", 303);
 <App title="Blocks" base="/blocks">
   <header class="page-head">
     <h1>Blocks</h1>
-    <Flash />
   </header>
   <p class="lead">
     A screen is a list of these {TYPES.length} blocks. The server can use no other, and a

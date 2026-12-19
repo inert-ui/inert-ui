@@ -12,8 +12,9 @@
   */
   :where(.in-checkbox)::before {
     content: "";
-    inline-size: calc(var(--in-icon) * 0.3);
-    block-size: calc(var(--in-icon) * 0.55);
+    /* Small enough to leave air on every side of it inside the box. */
+    inline-size: calc(var(--in-icon) * 0.24);
+    block-size: calc(var(--in-icon) * 0.46);
     border: solid currentColor;
     border-width: 0 calc(var(--in-border-width) * 2) calc(var(--in-border-width) * 2) 0;
     opacity: 0;

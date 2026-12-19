@@ -3,7 +3,6 @@
 // description (describe.ts) and this page prints it.
 import { Button } from "inert-ui/astro";
 import { act, address } from "../act.ts";
-import Flash from "../components/Flash.astro";
 import Screen from "../components/Screen.astro";
 import { data, describe } from "../describe.ts";
 import App from "../layouts/App.astro";
@@ -27,7 +26,6 @@ const { plan } = state();
 <App title="Home" base="/">
   <header class="page-head">
     <h1>Home</h1>
-    <Flash />
     {plan === "free" && (
       // Two versions of the upgrade offer are being tried. A visit gets one; this shows the other.
       <form method="post" action={address("/", "offer.other")}>

@@ -1,0 +1,19 @@
+---
+// The message after an action, as a toast in the corner of the screen. It is
+// over the page, so nothing moves when it arrives. One that says "done" leaves
+// by itself. A problem is the reader's to put right: it is drawn as a danger
+// and stays until it is closed.
+import { Toast } from "inert-ui/astro";
+
+interface Props {
+  message: string;
+  problem?: boolean | undefined;
+}
+const { message, problem = false } = Astro.props;
+---
+
+<Toast
+  inTitle={message}
+  inVariant={problem ? "danger" : "success"}
+  inDismiss={problem ? undefined : "auto"}
+/>

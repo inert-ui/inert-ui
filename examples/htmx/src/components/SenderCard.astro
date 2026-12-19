@@ -1,7 +1,7 @@
 ---
 // Who the messages are from: a card that turns into its form and back.
 import { Button, Card, Field, Input } from "inert-ui/astro";
-import { sender } from "../data.ts";
+import { MOST, sender } from "../data.ts";
 import type { Rejected, Sender } from "../forms.ts";
 import { into } from "../hx.ts";
 
@@ -37,6 +37,7 @@ const swapped = into(Astro.request, "sender");
             id="sender-name"
             name="name"
             required
+            maxlength={MOST.name}
             autofocus={wrong === "name"}
             value={sent.name}
           />
@@ -47,6 +48,7 @@ const swapped = into(Astro.request, "sender");
             type="email"
             name="replyTo"
             required
+            maxlength={MOST.replyTo}
             autofocus={wrong === "replyTo"}
             value={sent.replyTo}
           />

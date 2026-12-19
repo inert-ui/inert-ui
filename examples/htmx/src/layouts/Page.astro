@@ -1,10 +1,15 @@
 ---
-import { Breadcrumb, Button, Input, Menu, MenuItem, MenuLink } from "inert-ui/astro";
+import { Breadcrumb, Button, Input, Menu, MenuItem, MenuLink, Toaster } from "inert-ui/astro";
+import Notice from "../components/Notice.astro";
 
 interface Props {
   title: string;
+  /** What the action that led to this page did. Shown as a toast. */
+  message?: string | false | undefined;
+  /** The message says the reader has to do something else. */
+  problem?: boolean | undefined;
 }
-const { title } = Astro.props;
+const { title, message, problem } = Astro.props;
 
 // What a search engine and a link preview read. The address is the page's own,
 // without a filter or a page number in it.
@@ -124,6 +129,13 @@ const pages = [
         </main>
       </div>
     </div>
+    <!--
+      The corner the toasts sit in, once, last in the page. It is a live
+      region, so a toast that htmx puts in it is read out.
+    -->
+    <Toaster id="flash" role="status">
+      {message && <Notice message={message} problem={problem} />}
+    </Toaster>
     <script>
       import "htmx.org";
       import "../caret.ts";
@@ -359,82 +371,14 @@ const pages = [
     padding: calc(var(--in-space) * 6) calc(var(--in-space) * 6) calc(var(--in-space) * 12);
   }
 
-  /* A page's title, the message after an action, and what the page is for at its end. */
+  /* A page's title, and what the page is for at its end. */
   .page-head {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
+    justify-content: space-between;
     gap: calc(var(--in-space) * 1) calc(var(--in-space) * 4);
     min-block-size: var(--in-control);
-  }
-
-  /*
-    Kept: the message after an action has the room beside the title, empty or
-    not. It is one line, and a longer message is cut short.
-  */
-  .page-head output {
-    overflow: hidden;
-    color: var(--in-fg-muted);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  /*
-    A message that says the reader has to do something else, drawn as the
-    library draws a danger: a mark, a faint tint and a border a shade toward
-    it, with the words in the text colour. The box is low enough for the kept line.
-  */
-  .page-head .problem {
-    display: inline-block;
-    box-sizing: border-box;
-    max-inline-size: 100%;
-    padding: var(--in-space) calc(var(--in-space) * 3) var(--in-space) calc(var(--in-space) * 2);
-    border: var(--in-border-width) solid
-      color-mix(in oklab, var(--in-border), var(--in-danger) calc(var(--in-hover-mix) * 4));
-    border-radius: var(--in-radius);
-    overflow: hidden;
-    background: color-mix(
-      in oklab,
-      var(--in-surface),
-      var(--in-danger) calc(var(--in-hover-mix) * 0.75)
-    );
-    color: var(--in-fg);
-    font-weight: var(--in-weight-strong);
-    text-overflow: ellipsis;
-    vertical-align: bottom;
-  }
-
-  /* The mark before it: a soft disc of the danger colour, with an exclamation mark on it. */
-  .page-head .problem::before {
-    content: "!";
-    display: inline-grid;
-    place-items: center;
-    inline-size: 1.25em;
-    block-size: 1.25em;
-    margin-inline-end: calc(var(--in-space) * 2);
-    border-radius: 50%;
-    background: color-mix(in oklab, transparent, var(--in-danger) calc(var(--in-hover-mix) * 2.5));
-    color: color-mix(in oklab, var(--in-danger), var(--in-fg) 35%);
-    font-size: 0.85em;
-    font-weight: 700;
-    line-height: 1;
-    vertical-align: middle;
-  }
-
-  /* On a narrow screen the message has a line of its own, which is kept too. */
-  @media (width < 40rem) {
-    .page-head {
-      grid-template-columns: minmax(0, 1fr) auto;
-    }
-
-    .page-head output {
-      grid-row: 2;
-      grid-column: 1 / -1;
-      /* As tall as a problem is, so one that arrives moves nothing. */
-      min-block-size: calc(
-        var(--in-text) * var(--in-leading) + var(--in-space) * 2 + var(--in-border-width) * 2
-      );
-    }
   }
 
   /* A column never grows past its place, so a wide table scrolls inside it. */
@@ -484,13 +428,48 @@ const pages = [
     --in-grid-min: 9rem;
   }
 
+  /* The column of ticks is as wide as a tick, so the picture and the name follow it closely. */
+  #subscribers :is(th, td):first-child {
+    inline-size: 0;
+  }
+
   /* A picture before a name, close to it. */
   td.face {
     inline-size: 0;
     padding-inline-end: 0;
   }
 
-  .who {
+  /*
+    Text of any length, in the room it has: at most two lines, cut with an
+    ellipsis, and a word too long for a line is broken. CSS alone, so it holds
+    for what the server prints and for what htmx swaps in. `data-lines="3"`
+    gives a third line.
+  */
+  .clamp {
+    display: -webkit-box;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  .clamp[data-lines="3"] {
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+
+  /* A name in the table has a width of its own to wrap in, so it cannot push the other columns out. */
+  .who .clamp {
+    min-inline-size: calc(var(--in-measure) * 0.2);
+    max-inline-size: calc(var(--in-measure) * 0.35);
+  }
+
+  /* The page's name in the bar is one line, cut short where the bar ends. */
+  .in-breadcrumb [aria-current="page"] {
+    max-inline-size: calc(var(--in-measure) * 0.4);
+    overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
   }
 

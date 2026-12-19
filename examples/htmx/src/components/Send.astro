@@ -1,7 +1,7 @@
 ---
 // The form that sends a message, or the progress of the one going out.
 import { Button, Field, Input, Progress, Step, Steps } from "inert-ui/astro";
-import { sending } from "../data.ts";
+import { MOST, sending } from "../data.ts";
 import type { Message, Rejected } from "../forms.ts";
 
 interface Props {
@@ -64,6 +64,7 @@ const steps = ["Write", "Sending", "Sent"];
           id="send-subject"
           name="subject"
           required
+          maxlength={MOST.subject}
           value={sent.subject}
           hx-get="/parts/preview"
           hx-trigger="input changed delay:200ms"

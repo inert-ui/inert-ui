@@ -1,20 +1,17 @@
 ---
-// The message after an action. The page prints it once, empty or not, beside
-// its title, where a line is kept for it: nothing moves when a message
-// arrives. An answer prints it again with `oob`, and htmx puts its text inside
-// the page's one. The element itself stays, which is how a live region is
-// meant to change.
-//
-// A message that says the reader has to do something else is a `problem`. It
-// is drawn in the colours of a danger, so it does not read as "done".
+// A message for a page that is already open. The layout has one corner for
+// toasts, `#flash`, which is a live region. An answer prints this beside its
+// own HTML, and htmx puts the toast inside that corner: the corner stays, and
+// what is in it is read out.
+import Notice from "./Notice.astro";
+
 interface Props {
   message?: string | false | undefined;
-  problem?: boolean;
-  oob?: boolean;
+  problem?: boolean | undefined;
 }
-const { message, problem = false, oob = false } = Astro.props;
+const { message, problem } = Astro.props;
 ---
 
-<output id="flash" role="status" hx-swap-oob={oob ? "innerHTML" : undefined}>
-  {message && problem ? <strong class="problem">{message}</strong> : message || ""}
-</output>
+<div id="flash" hx-swap-oob="innerHTML">
+  {message && <Notice message={message} problem={problem} />}
+</div>

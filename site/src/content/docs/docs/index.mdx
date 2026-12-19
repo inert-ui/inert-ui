@@ -1,6 +1,6 @@
 ---
 title: Introduction
-description: What inert-ui is, the five ideas it is built on, and when it is the wrong choice.
+description: What inert-ui is, the five ideas it is built on, when it is the wrong choice, and the plans for v1.
 ---
 
 **inert-ui** is an HTML-first interactive UI library for server-rendered apps.
@@ -98,5 +98,13 @@ It's an opinionated library. On purpose, it doesn't try to do many things at onc
 It would be a wrong choice for a heavy client-side app, where the UX and the product spec depend on `document`, `window` or `localStorage`.
 
 It's built for mostly server-rendered web apps that rely on forms and web standards and need little client-side interactivity. When you need more, the client-side enhancements are built in.
+
+## Plans for v1
+
+Every year the browser takes over something that needed a framework. v1 follows it.
+
+- **More components** for common UI, where the platform can do the job without script.
+- **Page transitions with no JS.** [Cross-document view transitions](https://developer.mozilla.org/docs/Web/API/View_Transition_API) animate an ordinary link with one CSS rule. Chrome and Safari have them today, and Firefox follows the link without the animation. They come to the examples and the recipes first.
+- **Partial updates in HTML.** [Declarative partial updates](https://developer.chrome.com/docs/web-platform/declarative-partial-updates) let a page fill in parts of itself as the server streams them, with no script. It is close to what htmx does today. Only Chrome is building it so far, so for now I'm watching it.
 
 Next: [Installation](/docs/installation/)

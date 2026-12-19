@@ -151,6 +151,18 @@ header.header::before {
   font-family: var(--site-mono);
 }
 
+/* The mark of the place a link leads to, before its words. */
+.site-mark {
+  display: flex;
+}
+
+.site-mark svg {
+  display: block;
+  inline-size: var(--in-icon);
+  block-size: var(--in-icon);
+  fill: currentColor;
+}
+
 @media (width < 60rem) {
   .site-nav {
     display: none;

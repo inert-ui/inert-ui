@@ -174,6 +174,7 @@ test("a row is removed after its ConfirmDialog, with no reload", async ({ page, 
   await page.getByRole("button", { name: `Remove ${name}` }).click();
   await confirm.getByRole("button", { name: "Remove", exact: true }).click();
   await expect(page.getByRole("rowheader", { name })).toHaveCount(0);
+  await expect(page.getByRole("status")).toHaveText(`${name} was removed.`);
   await expect(page).toHaveURL(/\/subscribers$/);
   expect(await marked(page), "the page was not loaded again").toBe(true);
 });
@@ -256,23 +257,35 @@ test("one form pauses and resumes the rows that are ticked", async ({ page, brow
   const [, active = 0] = await readNumbers(page);
   const pause = page.getByRole("button", { name: "Pause" });
 
-  // The message is put inside the status element that is in the page. A mark
-  // on that element is still there afterwards: it was filled, not replaced.
+  // The message is a toast, put inside the corner that is in the page. A mark
+  // on that corner is still there afterwards: it was filled, not replaced.
   const status = page.locator("#flash");
   await status.evaluate((element) => element.setAttribute("data-same", ""));
 
   // Nothing ticked: the server says so and changes nothing.
   await pause.click();
   await expect(status).toHaveText("Tick at least one subscriber.");
-  // It is the reader's to put right, and it is drawn that way.
-  await expect(status.locator(".problem")).toBeVisible();
+  // It is the reader's to put right: it is drawn as a danger and stays until it is closed.
+  const problem = status.locator('.in-toast[data-variant="danger"]');
+  await expect(problem).toBeVisible();
+  await expect(problem).not.toHaveAttribute("data-dismiss");
+  await problem.getByRole("button", { name: "Dismiss" }).click();
+  await expect(problem).toBeHidden();
   await expect(status, "the live region itself stays").toHaveAttribute("data-same", "");
 
   await page.getByLabel(`Tick ${name}`).check();
   await pause.focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("status")).toHaveText("1 paused.");
-  await expect(page.getByRole("status").locator(".problem")).toHaveCount(0);
+  // What went well says so and leaves by itself.
+  await expect(page.getByRole("status").locator(".in-toast")).toHaveAttribute(
+    "data-variant",
+    "success",
+  );
+  await expect(page.getByRole("status").locator(".in-toast")).toHaveAttribute(
+    "data-dismiss",
+    "auto",
+  );
   await expect(badge(page, name)).toHaveText("Paused");
   await expect(page.getByLabel(`Tick ${name}`), "the table came back fresh").not.toBeChecked();
   await expect(pause, "focus is on the button that was pressed, in the new table").toBeFocused();
@@ -463,7 +476,7 @@ test("nothing on the Subscribers page moves when the server answers", async ({
   const stats = page.locator("#stats");
   const at = await place(stats);
 
-  // A problem is drawn in a box, and the box fits the place kept for a message.
+  // A message is a toast over the page, so it takes no room in it.
   await page.getByRole("button", { name: "Pause" }).click();
   await expect(page.getByRole("status")).toHaveText("Tick at least one subscriber.");
   expect(await place(stats), "nothing under the title moved").toEqual(at);
@@ -728,4 +741,53 @@ test("the preview of a message follows what is typed, and moves nothing", async 
   await expect(page.locator("#preview strong")).toHaveText("Hello in December");
   await expect(page.getByLabel("Subject"), "focus stays in the field").toBeFocused();
   expect(await place(sent)).toEqual(at);
+});
+
+test("a very long name is turned down past its limit, and one at the limit breaks nothing", async ({
+  page,
+}) => {
+  await page.goto("/subscribers");
+  await page.getByRole("button", { name: "Add subscriber" }).click();
+  const add = page.getByRole("dialog", { name: "Add subscriber" });
+
+  // The field stops the typing at the limit. What gets past it, the server turns down.
+  await expect(add.getByLabel("Name")).toHaveAttribute("maxlength", "80");
+  await add.getByLabel("Name").evaluate((field: HTMLInputElement) => {
+    field.removeAttribute("maxlength");
+    field.value = "W".repeat(81);
+  });
+  await add.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(add.getByLabel("Name")).toHaveAccessibleDescription("Use 80 letters or fewer.");
+  await expect(add, "the dialog is still open").toBeVisible();
+
+  // One word of eighty letters: the longest a name can be, with nowhere to break.
+  const name = "Wolfeschlegelsteinhausenbergerdorff".padEnd(80, "x");
+  await add.getByLabel("Name").fill(name);
+  await add.getByRole("button", { name: "Add", exact: true }).click();
+  const link = page.getByRole("rowheader").getByRole("link", { name });
+  await expect(link).toBeVisible();
+
+  // In the table it has two lines and no more, and the page is no wider than the screen.
+  const lines = await link.evaluate(
+    (a) => a.getBoundingClientRect().height / parseFloat(getComputedStyle(a).lineHeight),
+  );
+  expect(Math.round(lines)).toBe(2);
+  const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+  expect(await fits(), "the list is no wider than the screen").toBe(true);
+
+  // The toast and the question before removing it keep the word inside them.
+  const inside = (box: Locator) =>
+    box.evaluate((element) => element.scrollWidth <= element.clientWidth);
+  expect(await inside(page.locator("#flash .in-toast"))).toBe(true);
+  await page.getByRole("button", { name: `Remove ${name}` }).click();
+  const confirm = page.getByRole("alertdialog");
+  await expect(confirm).toBeVisible();
+  expect(await inside(confirm)).toBe(true);
+  await confirm.getByRole("button", { name: "Cancel" }).click();
+
+  // Their own page holds it too.
+  await page.locator("#flash .in-toast").getByRole("button", { name: "Dismiss" }).click();
+  await link.click();
+  await expect(page.getByRole("heading", { name })).toBeVisible();
+  expect(await fits(), "their page is no wider than the screen").toBe(true);
 });

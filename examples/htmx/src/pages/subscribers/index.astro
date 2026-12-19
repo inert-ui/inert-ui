@@ -2,7 +2,6 @@
 import { Button, Dialog, DialogBody, Field, Input, Option, Select } from "inert-ui/astro";
 import AddForm from "../../components/AddForm.astro";
 import AddSubscriber from "../../components/AddSubscriber.astro";
-import Flash from "../../components/Flash.astro";
 import Stats from "../../components/Stats.astro";
 import Subscribers from "../../components/Subscribers.astro";
 import { add, COUNTRIES, find } from "../../data.ts";
@@ -32,10 +31,9 @@ if (form?.ok) {
 const rejected = form?.ok ? undefined : form;
 ---
 
-<Page title="Subscribers">
+<Page title="Subscribers" message={form?.ok && `${form.values.name} was added.`}>
   <header class="page-head">
     <h1>Subscribers</h1>
-    <Flash message={form?.ok && `${form.values.name} was added.`} />
     {!rejected && <AddSubscriber />}
   </header>
   <Stats />

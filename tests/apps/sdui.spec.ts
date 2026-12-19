@@ -90,7 +90,7 @@ test("an action is a name: the server runs it and writes the screen again, and n
     await expect(page.locator("#plan")).toContainText(`${sent} of 20,000`);
   }
   await page.getByRole("button", { name: "Send to 3 subscribers" }).click();
-  await expect(page.getByRole("status").locator(".problem")).toHaveText(
+  await expect(page.getByRole("status").locator('.in-toast[data-variant="danger"]')).toHaveText(
     "The plan's messages are used up. Upgrade to send more.",
   );
   expect(await place(subscribers(page))).toEqual(at);
@@ -129,14 +129,14 @@ test("a row's button asks first; the form adds a row; a name that is taken is a 
 
   await page.getByLabel("Name").fill("Jan Nowak");
   await page.getByRole("button", { name: "Add subscriber" }).click();
-  await expect(page.getByRole("status").locator(".problem")).toHaveText(
+  await expect(page.getByRole("status").locator('.in-toast[data-variant="danger"]')).toHaveText(
     "Jan Nowak is already subscribed.",
   );
 
   await page.getByLabel("Name").fill("Zofia Nowa");
   await page.getByRole("button", { name: "Add subscriber" }).click();
   await expect(page.getByRole("status")).toHaveText("Zofia Nowa was added.");
-  await expect(page.getByRole("status").locator(".problem")).toHaveCount(0);
+  await expect(page.getByRole("status").locator('.in-toast[data-variant="danger"]')).toHaveCount(0);
   await expect(page.getByRole("row", { name: /Zofia Nowa/ })).toBeVisible();
 });
 

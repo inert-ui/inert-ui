@@ -271,3 +271,7 @@ Needing JS, and so candidates for the optional layer: filtering combobox, valida
 - The parser fills `<selectedcontent>` with a copy of the chosen option, before any script runs. A framework that hydrates must not expect it to be empty.
 - `<button><selectedcontent></button>`, with the closing tag missing, parses to the same tree. Astro's compiler prints it that way.
 
+19 Dec 2026, read from the vendors' own pages, not run here:
+
+- Cross-document view transitions (`@view-transition { navigation: auto }`) are in Chrome 126 and Safari 18.2. Firefox does not have them, and follows the link with no animation. Source: developer.chrome.com, "Cross-document view transitions for multi-page applications".
+- Declarative partial updates (`<template for>` with `<?marker>` processing instructions) are a Chrome proposal, with an intent to ship its out-of-order streaming part from May 2026. Firefox and Safari have given no signal. Source: developer.chrome.com, "Declarative partial updates", and the blink-dev thread "Intent to Ship: Out of order streaming".

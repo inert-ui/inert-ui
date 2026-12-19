@@ -328,6 +328,9 @@ export function story(person: Subscriber): Happening[] {
 // A visit: the state the functions above work on, from the visitor's cookie
 // and back into it.
 
+/** The most letters each text may have. A form says so before the cookie would refuse it. */
+export const MOST = { name: 80, city: 40, replyTo: 120, subject: 120 } as const;
+
 const text = (most: number) => z.string().max(most);
 const count = z.number().int().nonnegative();
 
@@ -340,18 +343,20 @@ const State = z.object({
     .array(
       z.object({
         id: count,
-        name: text(80),
+        name: text(MOST.name),
         country: z.enum(COUNTRIES),
-        city: text(40),
+        city: text(MOST.city),
         active: z.boolean(),
       }),
     )
     .max(30),
   nextSubscriber: count,
-  from: z.object({ name: text(80), replyTo: text(120) }),
-  messages: z.array(z.object({ id: count, subject: text(120), recipients: count })).max(40),
+  from: z.object({ name: text(MOST.name), replyTo: text(MOST.replyTo) }),
+  messages: z
+    .array(z.object({ id: count, subject: text(MOST.subject), recipients: count }))
+    .max(40),
   nextMessage: count,
-  job: z.object({ subject: text(120), recipients: count, startedAt: count }).optional(),
+  job: z.object({ subject: text(MOST.subject), recipients: count, startedAt: count }).optional(),
 });
 
 type State = z.infer<typeof State>;

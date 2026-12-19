@@ -2,6 +2,7 @@
 // The Name field of the Add form. The server prints it again, by itself, each
 // time the name is checked.
 import { Field, Input } from "inert-ui/astro";
+import { MOST } from "../data.ts";
 
 interface Props {
   value?: string | undefined;
@@ -23,6 +24,7 @@ const { value = "", error, checked = false } = Astro.props;
     id="add-name"
     name="name"
     required
+    maxlength={MOST.name}
     value={value}
     hx-get="/parts/name"
     hx-target="#name-field"
