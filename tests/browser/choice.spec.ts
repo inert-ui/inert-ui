@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { keyboardFocus, style } from "./support.ts";
+import { expect, test, type Locator } from "@playwright/test";
+import { keyboardFocus, style, withCss } from "./support.ts";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/choice");
@@ -120,16 +120,36 @@ test.describe("in forced colours", () => {
   });
 });
 
-test("the tick has air on every side of it inside the box", async ({ page }) => {
-  // The tick is two borders of a small box, turned 45 degrees. Its long side,
-  // with the border, is the widest it gets.
-  const [long, box] = await page.locator("#news").evaluate((input) => {
-    const tick = getComputedStyle(input, "::before");
+/** The tick's width and height as drawn: its padding and its borders. */
+const drawn = (input: Locator) =>
+  input.evaluate((element) => {
+    const tick = getComputedStyle(element, "::before");
+    const px = (value: string) => parseFloat(value);
+    // Under border-box the computed size already holds the padding and the borders.
+    const outside = tick.boxSizing === "border-box" ? 0 : 1;
     return [
-      parseFloat(tick.blockSize) + parseFloat(tick.borderBottomWidth),
-      parseFloat(getComputedStyle(input).inlineSize),
+      px(tick.inlineSize) +
+        outside * (px(tick.paddingLeft) + px(tick.paddingRight) + px(tick.borderRightWidth)),
+      px(tick.blockSize) +
+        outside * (px(tick.paddingTop) + px(tick.paddingBottom) + px(tick.borderBottomWidth)),
     ];
   });
+
+test("the tick has air on every side of it inside the box", async ({ page }) => {
+  const [, long = 0] = await drawn(page.locator("#news"));
+  const box = await page
+    .locator("#news")
+    .evaluate((input) => parseFloat(getComputedStyle(input).inlineSize));
   expect(long).toBeGreaterThan(0);
   expect(long / box, "the tick is under three fifths of the box").toBeLessThan(0.6);
+});
+
+test("the tick is the same size under a page's border-box reset", async ({ page }) => {
+  const plain = await drawn(page.locator("#news"));
+  // What Starlight and many resets do to every pseudo-element, with no layer.
+  await page.goto(withCss("choice", "*, *::before, *::after { box-sizing: border-box; }"));
+  const reset = await drawn(page.locator("#news"));
+  // To a tenth of a pixel: a browser rounds the two ways of counting differently.
+  expect(reset[0]).toBeCloseTo(plain[0] ?? 0, 1);
+  expect(reset[1]).toBeCloseTo(plain[1] ?? 0, 1);
 });

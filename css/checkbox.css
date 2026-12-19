@@ -12,9 +12,16 @@
   */
   :where(.in-checkbox)::before {
     content: "";
-    /* Small enough to leave air on every side of it inside the box. */
-    inline-size: calc(var(--in-icon) * 0.24);
-    block-size: calc(var(--in-icon) * 0.46);
+    /*
+      Small enough to leave air on every side of it inside the box. The tick
+      is sized by its padding, with no width or height of its own, so it is
+      the same under any `box-sizing`: a page's reset that sets `border-box`
+      on every `::before` made a tick with a width smaller by its borders.
+    */
+    inline-size: 0;
+    block-size: 0;
+    padding-block-start: calc(var(--in-icon) * 0.46);
+    padding-inline-start: calc(var(--in-icon) * 0.24);
     border: solid currentColor;
     border-width: 0 calc(var(--in-border-width) * 2) calc(var(--in-border-width) * 2) 0;
     opacity: 0;
@@ -36,6 +43,7 @@
   :where(.in-checkbox:indeterminate)::before {
     inline-size: calc(var(--in-icon) * 0.5);
     block-size: calc(var(--in-border-width) * 2);
+    padding: 0;
     border-width: 0;
     background-color: currentColor;
     translate: 0 0;
