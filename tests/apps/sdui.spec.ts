@@ -343,7 +343,7 @@ test("the Blocks page lists every block with a description and what it prints", 
 }) => {
   await page.goto("/blocks");
   const blocks = page.locator("section.block-doc");
-  await expect(blocks).toHaveCount(14);
+  await expect(blocks).toHaveCount(15);
   for (const block of await blocks.all()) {
     const type = (await block.getAttribute("id")) ?? "";
     await expect(block.locator("pre"), type).toContainText(`"type": "${type}"`);

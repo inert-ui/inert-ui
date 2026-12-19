@@ -1,0 +1,21 @@
+---
+// timeline: what happened, newest first, each with a dot in its tone. The
+// events are written in the description, or come from the server by name.
+import { Timeline, TimelineItem } from "inert-ui/astro";
+import { SOURCES } from "../state.ts";
+import type { BlockOf } from "../screen.ts";
+
+interface Props {
+  block: BlockOf<"timeline">;
+}
+const { block } = Astro.props;
+const items: BlockOf<"timeline">["items"] = block.items ?? SOURCES.activity();
+---
+
+<Timeline>
+  {items?.map((item) => (
+    <TimelineItem inTitle={item.title} inTime={item.time} inVariant={item.variant}>
+      {item.content && <p>{item.content}</p>}
+    </TimelineItem>
+  ))}
+</Timeline>

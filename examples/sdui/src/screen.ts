@@ -117,6 +117,24 @@ const LEAVES = {
     content: words(300).optional(),
     action: Action.optional(),
   }),
+  timeline: z.strictObject({
+    type: z.literal("timeline"),
+    /** What happened comes from the server, by name, */
+    source: z.literal("activity").optional(),
+    /** or is written here, newest first. */
+    items: z
+      .array(
+        z.strictObject({
+          title: words(80),
+          content: words(200).optional(),
+          time: words(30).optional(),
+          variant: z.enum(["accent", "success", "warning", "danger"]).optional(),
+        }),
+      )
+      .min(1)
+      .max(8)
+      .optional(),
+  }),
   menu: z.strictObject({
     type: z.literal("menu"),
     label: words(40),
@@ -160,6 +178,7 @@ const Block: z.ZodType<Block> = z.lazy(() =>
     LEAVES.checklist,
     LEAVES.accordion,
     LEAVES.empty,
+    LEAVES.timeline,
     LEAVES.menu,
     z.strictObject({
       type: z.literal("stack"),
@@ -197,6 +216,7 @@ export const TYPES = [
   "checklist",
   "accordion",
   "empty",
+  "timeline",
   "menu",
 ] as const satisfies readonly Block["type"][];
 

@@ -25,16 +25,16 @@ pnpm --filter @inert-ui/example-sdui dev
 
 ## How it is built
 
-| File | Contents |
-|---|---|
-| `src/describe.ts` | The server's decision: it looks at the account and writes the description. There are no conditions inside a description. |
-| `src/screen.ts` | The vocabulary: one schema for each of the fourteen blocks, the limits of a description, and what is wrong with one that does not fit. |
-| `src/components/Blocks.astro` | The renderer: one component for each `type`. It does not compile when a block has no component. |
-| `src/blocks/` | A component for each block. Each prints components of the library and holds no state. |
-| `src/act.ts` | The actions a button can name. The list is fixed, and each action reads what it is given through a schema. |
-| `src/state.ts` | The account, kept in the visitor's cookie, and the data a block can name. |
-| `src/examples.ts` | A description for each block, which the Blocks page prints. |
-| `src/layouts/App.astro` | The shell and the app's own layout. No component is restyled. |
+| File                          | Contents                                                                                                                              |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/describe.ts`             | The server's decision: it looks at the account and writes the description. There are no conditions inside a description.              |
+| `src/screen.ts`               | The vocabulary: one schema for each of the fifteen blocks, the limits of a description, and what is wrong with one that does not fit. |
+| `src/components/Blocks.astro` | The renderer: one component for each `type`. It does not compile when a block has no component.                                       |
+| `src/blocks/`                 | A component for each block. Each prints components of the library and holds no state.                                                 |
+| `src/act.ts`                  | The actions a button can name. The list is fixed, and each action reads what it is given through a schema.                            |
+| `src/state.ts`                | The account, kept in the visitor's cookie, and the data a block can name.                                                             |
+| `src/examples.ts`             | A description for each block, which the Blocks page prints.                                                                           |
+| `src/layouts/App.astro`       | The shell and the app's own layout. No component is restyled.                                                                         |
 
 ## What makes it server-driven
 
@@ -50,7 +50,7 @@ What it is not: the browser gets HTML, so there is no interpreter on the client 
 
 The playground prints what a visitor types, so a description is read as any other input:
 
-- Only the fourteen blocks. A key that is not listed is turned down, not ignored.
+- Only the fifteen blocks. A key that is not listed is turned down, not ignored.
 - Every string is printed as text.
 - An action is a name from the server's list.
 - 4,000 characters, 60 blocks, 6 levels.

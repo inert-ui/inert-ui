@@ -121,6 +121,21 @@ export const EXAMPLES: { [Type in Block["type"]]: { about: string; example: Bloc
       action: { label: "Send the first", do: "messages.send" },
     },
   },
+  timeline: {
+    about: "What happened, newest first. Each event has a dot in its tone and can say when.",
+    example: {
+      type: "timeline",
+      items: [
+        {
+          title: "Message sent",
+          content: "New prices from January went out to 3.",
+          time: "Today",
+          variant: "success",
+        },
+        { title: "New subscriber", content: "Zofia Nowa, from Poland.", time: "Yesterday" },
+      ],
+    },
+  },
   menu: {
     about: "A button that opens a list of actions. Each runs when it is pressed.",
     example: {

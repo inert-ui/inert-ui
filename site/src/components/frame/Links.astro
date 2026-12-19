@@ -1,7 +1,7 @@
 ---
-// GitHub and npm, in place of Starlight's row of icons. Each link starts with
-// the mark of the place it leads to, so it is clear where a press goes: the
-// repository, with its count of stars, and the package.
+// GitHub and npm, in place of Starlight's row of icons. Each starts with the
+// mark of the place it leads to, so it is clear where a press goes. Star is a
+// button, with the count of stars. npm is a plain link, underlined.
 import github from "simple-icons/icons/github.svg?raw";
 import npm from "simple-icons/icons/npm.svg?raw";
 import { links, site } from "../../data/copy.ts";
@@ -24,7 +24,7 @@ const mark = (svg: string) => svg.replace(/<title>[^<]*<\/title>/, "").replace('
     {stars}
   </span>
 </a>
-<a class="in-button site-link" data-size="sm" href={site.npm} aria-label={links.npm}>
+<a class="site-npm" href={site.npm} aria-label={links.npm}>
   <span class="site-mark" aria-hidden="true" set:html={mark(npm)} />
   npm
 </a>

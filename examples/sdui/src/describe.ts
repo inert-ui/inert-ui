@@ -111,6 +111,13 @@ export function describe(): Screen {
       ],
     });
 
+  // What the account did lately. The server reads it off the account, so an action changes it.
+  blocks.push({
+    type: "card",
+    title: "Activity",
+    blocks: [{ type: "timeline", source: "activity" }],
+  });
+
   blocks.push({
     type: "accordion",
     exclusive: true,

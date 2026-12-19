@@ -18,6 +18,7 @@ import Stack from "../blocks/Stack.astro";
 import Stats from "../blocks/Stats.astro";
 import Table from "../blocks/Table.astro";
 import Text from "../blocks/Text.astro";
+import Timeline from "../blocks/Timeline.astro";
 import type { Block } from "../screen.ts";
 
 interface Props {
@@ -72,6 +73,8 @@ const unknown = (block: never): never => {
       return <Accordion block={block} />;
     case "empty":
       return <Empty block={block} base={base} />;
+    case "timeline":
+      return <Timeline block={block} />;
     case "menu":
       return <Menu block={block} base={base} />;
     default:

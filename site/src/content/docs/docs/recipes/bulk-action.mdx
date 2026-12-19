@@ -84,7 +84,7 @@ const message = !form?.ok
     : `${changed} ${form.values.active ? "resumed" : "paused"}.`;
 ---
 
-<Flash message={message} oob />
+<Flash message={message} />
 ```
 
 </TabItem>
@@ -135,7 +135,12 @@ The answer to htmx is the message and an event:
 HTTP/1.1 200 OK
 HX-Trigger: subscribers-changed
 
-<output id="flash" role="status" hx-swap-oob="innerHTML">2 paused.</output>
+<div id="flash" hx-swap-oob="innerHTML">
+  <dialog class="in-toast" open data-variant="success" data-dismiss="auto">
+    <strong class="in-toast-title">2 paused.</strong>
+    <form method="dialog"><button class="in-toast-close" type="submit" aria-label="Dismiss"></button></form>
+  </dialog>
+</div>
 ```
 
 </TabItem>
@@ -146,7 +151,7 @@ HX-Trigger: subscribers-changed
 1. `form="bulk"` on a checkbox is native HTML: it is sent with the form that has this id, wherever the checkbox is. The form does not have to wrap the table, which matters when rows hold forms of their own.
 2. A submit button sends its own `name` and `value`. Both are named `active`, so the server reads which one was pressed from one field.
 3. `hx-post` sends the form in the background, and `hx-swap="none"` puts nothing where the form is.
-4. The answer's message has `hx-swap-oob`, so its text goes into the page's status message. Its `HX-Trigger` header fires `subscribers-changed`.
+4. The answer's message is a [Toast](/docs/components/toast/) inside an element with `hx-swap-oob`, so the toast goes into the page's corner for toasts, `<div class="in-toaster" id="flash" role="status">`. That corner is a live region and stays in the page, so the message is read out. Its `HX-Trigger` header fires `subscribers-changed`.
 5. The element around the table hears the event and requests the page again. An empty `hx-get` is the address the page is at, so a filter in it is kept.
 6. The buttons have ids, so focus is on the same button in the new table.
 

@@ -36,6 +36,15 @@ const SUBSCRIBERS: Subscriber[] = [
   { id: 2, name: "Jan Nowak", country: "Poland", city: "Kraków", active: true },
   { id: 3, name: "Lucía Ortega", country: "Spain", city: "Valencia", active: true },
   { id: 4, name: "Haruto Sato", country: "Japan", city: "Osaka", active: true },
+  // As long as a name may be, with a word no line can hold: the table, the
+  // dialogs and the toasts are shown to keep it in its place.
+  {
+    id: 5,
+    name: "Maximiliana Wolfeschlegelsteinhausenbergerdorff-Konstantynopolitańczykowianeczka",
+    country: "Poland",
+    city: "Kraków",
+    active: true,
+  },
 ];
 
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
