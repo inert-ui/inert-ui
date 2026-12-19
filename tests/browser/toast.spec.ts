@@ -100,3 +100,18 @@ test("tokens restyle a toast", async ({ page }) => {
   await expect(page.locator("#toast-plain")).toHaveCSS("background-color", "rgb(1, 2, 3)");
   await expect(page.locator("#toast-auto")).toHaveCSS("animation-delay", "2s");
 });
+
+test("a word too long for a toast is broken, and the toast keeps its width", async ({ page }) => {
+  const toast = page.locator("#toast-success");
+  const before = await toast.evaluate((el) => el.getBoundingClientRect().width);
+  // One word with nowhere to break, far wider than the toast.
+  await toast
+    .locator(".in-toast-title")
+    .evaluate((title) => (title.textContent = "Wolfeschlegelsteinhausenbergerdorff".repeat(3)));
+  const [inside, after] = await toast.evaluate((el) => [
+    el.scrollWidth <= el.clientWidth,
+    el.getBoundingClientRect().width,
+  ]);
+  expect(inside, "the word stays inside the toast").toBe(true);
+  expect(after, "the toast is as wide as it was").toBe(before);
+});

@@ -119,3 +119,17 @@ test.describe("in forced colours", () => {
     }
   });
 });
+
+test("the tick has air on every side of it inside the box", async ({ page }) => {
+  // The tick is two borders of a small box, turned 45 degrees. Its long side,
+  // with the border, is the widest it gets.
+  const [long, box] = await page.locator("#news").evaluate((input) => {
+    const tick = getComputedStyle(input, "::before");
+    return [
+      parseFloat(tick.blockSize) + parseFloat(tick.borderBottomWidth),
+      parseFloat(getComputedStyle(input).inlineSize),
+    ];
+  });
+  expect(long).toBeGreaterThan(0);
+  expect(long / box, "the tick is under three fifths of the box").toBeLessThan(0.6);
+});
