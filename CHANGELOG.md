@@ -2,9 +2,9 @@
 
 Until 1.0, a minor version may break. Each breaking change is marked.
 
-## Unreleased
+## 0.1.3
 
-0.1.2 is on npm already, with Ambient and Halo, so this goes out as 0.1.3.
+Published under `latest`: `npm i inert-ui`. Three of these changes break, and each is marked: a BottomNav and a Navbar float, and a click outside closes a Dialog and a Drawer.
 
 - **Motion follows Material 3 Expressive.** A change of colour or opacity eases, and a change of place, size or shape lands on a spring. `--in-ease` and `--in-ease-spring` are Material's fast effects and fast spatial springs, as its motion spec writes them for the web, and `--in-duration` was its fast time already. A spring passes its mark by about 9%, where it was 5%. A dialog, a drawer and a sheet still ease. For Material's Standard scheme, which hardly bounces, set `--in-ease-spring: cubic-bezier(0.27, 1.06, 0.18, 1)`.
 - **Icon:** `<Icon inName="search" />` draws one of 60 Material Symbols in the colour of the text, as a `<span>` painted through an SVG in the stylesheet: no font, no request for each icon, no script. The icons are in a stylesheet of their own, `inert-ui/css/icon.css`, 8 kB compressed: a framework component imports it, and plain HTML links it beside the library. `class="in-icon"` on an `<svg>` of any other set gives it the same box. The icons are Google's, under the Apache License 2.0, which ships in `icons/`.
