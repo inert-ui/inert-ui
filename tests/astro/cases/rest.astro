@@ -284,6 +284,42 @@ const priced: Plan[] = plans.map(([name, seats, price]) => ({ name, seats, price
   />
 </test-case>
 
+<!-- The head of the table with a column of actions, which is cards on a phone. -->
+<test-case name="table-actions">
+  <Table
+    id="members"
+    inMobile="cards"
+    inHead={[
+      { content: "Select", hideLabel: true },
+      { content: "Name", rowHeader: true },
+      "Email",
+      "Role",
+      { content: "Messages", align: "end" },
+      "Last seen",
+      { content: "Actions", hideLabel: true, actions: true },
+    ]}
+    inBody={[]}
+  />
+</test-case>
+
+<test-case name="table-cards">
+  <Table
+    inMobile="cards"
+    inHead={[
+      { content: "Plan", rowHeader: true },
+      "Seats",
+      { content: "Do", actions: true, sticky: false, class: "mine" },
+    ]}
+    inBody={[
+      ["Free", { content: "1", "data-label": "People" }, { content: "Open", class: "yours" }],
+    ]}
+  />
+</test-case>
+
+<test-case name="table-no-cards">
+  <Table inHead={["Plan", "Seats"]} inBody={[["Free", "1"]]} />
+</test-case>
+
 <test-case name="table-row">
   <Table inBody={[{ cells: ["5", { content: "Ask", colspan: 2 }], id: "pro" }]} />
 </test-case>

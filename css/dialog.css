@@ -266,6 +266,22 @@
     padding-inline-end: calc(var(--in-control) * 0.8);
   }
 
+  /* Under a finger the cross answers over `--in-hit`, around the same middle. It is drawn no larger. */
+  @media (pointer: coarse) {
+    :where(.in-dialog-close) {
+      inset-block-start: calc(
+        var(--in-dialog-padding, calc(var(--in-space) * 6 * var(--in-density))) - var(--in-space) -
+          (var(--in-hit) - var(--in-control) * 0.8) / 2
+      );
+      inset-inline-end: calc(
+        var(--in-dialog-padding, calc(var(--in-space) * 6 * var(--in-density))) - var(--in-space) *
+          2 - (var(--in-hit) - var(--in-control) * 0.8) / 2
+      );
+      inline-size: var(--in-hit);
+      block-size: var(--in-hit);
+    }
+  }
+
   /*
     On a narrow screen a dialog is a sheet: as wide as the screen, against its
     bottom edge, where a thumb reaches the buttons. It slides up and leaves
@@ -277,10 +293,10 @@
     unless it is set. Past that what it holds scrolls, and the footer stays in
     view under it, so the buttons are always there.
 
-    A media query cannot read a variable, so the width is written once, here.
-    A Drawer becomes the same sheet: its rules are in `drawer.css`.
+    A narrow screen is a phone: narrower than `--in-mobile`. See `--in-narrow`
+    in base.css. A Drawer becomes the same sheet: its rules are in `drawer.css`.
   */
-  @media (width < 48rem) {
+  @container style(--in-narrow: 1px) {
     :where(.in-dialog) {
       margin-block-end: 0;
       margin-inline: 0;

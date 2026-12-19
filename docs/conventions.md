@@ -11,6 +11,7 @@ One rule: **if it is not default HTML, it starts with `in`.** Everything else is
 | CSS variable, system token | `--in-<token>` | `--in-accent` |
 | CSS variable, role token | `--in-<role>` | `--in-overlay`, `--in-info`. Read with a fallback, declared nowhere |
 | CSS variable, component token | `--in-<component>-<property>` | `--in-button-radius`. Read with a fallback, declared nowhere |
+| CSS variable, an answer the stylesheet works out | `--in-<answer>` | `--in-narrow`: `1px` on a phone, `0px` on anything wider. Registered with `@property`, set by the stylesheet on the root, read with a style query. Not a token and not one of the 40: a page reads it and never sets it. It sets `--in-mobile` |
 | Command of the optional script | `--in-<name>` | `command="--in-copy"` |
 | Variant in raw HTML | `data-<name>` | `data-variant="danger"`, `data-size="sm"` |
 | Component prop | `in<Name>` | `inVariant`, `inSize` |
@@ -55,7 +56,8 @@ Kept small on purpose. Adding a name is a decision to record in `decisions.md`.
 | `inTitle`, `inDescription` | Dialog | The header: an `<h2>` that names the dialog and a line that describes it, in a DialogHeader. |
 | `inTitle`, `inSubtitle` | HoverCard | The card's header: a bold title and a muted line under it. |
 | `inTriggerLabel` | Tooltip | The name of the button made from a text `inTrigger`, such as `?`. |
-| `inHead`, `inBody` | Table | The headings and the rows as data. Best: columns with `cell`, and your own items as `inBody`, so a heading and its cells are written together. A cell is a value, or an object with `content` and settings in plain words (`align`, `sort`, `href`, `hideLabel`, `rowHeader`); other keys are attributes. A row is a list of cells or `{ cells, …attributes }`. `inBody` and children are exclusive. |
+| `inHead`, `inBody` | Table | The headings and the rows as data. Best: columns with `cell`, and your own items as `inBody`, so a heading and its cells are written together. A cell is a value, or an object with `content` and settings in plain words (`align`, `sort`, `href`, `hideLabel`, `rowHeader`, `actions`, `sticky`); other keys are attributes. A row is a list of cells or `{ cells, …attributes }`. `inBody` and children are exclusive. |
+| `inMobile` | Table | What it is on a phone: `cards`. Renders `data-mobile`, and with it each cell is printed with the name of its column, as `data-label`. |
 | `inItems` | Breadcrumb | The trail as data: text, `{ content, href, …attributes }`, or `{ collapsed: [...] }` for pages listed in a menu behind a "…" button. The last item is the current page. `inItems` and children are exclusive. |
 | `inMonth` | Calendar | The month shown, `"YYYY-MM"`. Without it, the month of `value`, or the current one. |
 | `inMonthHref` | Calendar | A function from a month, `"YYYY-MM"`, to the address that shows it: the href of the previous and next arrows. Without it, no arrows. |
@@ -67,6 +69,15 @@ Kept small on purpose. Adding a name is a decision to record in `decisions.md`.
 | `onInCheckedChange` | Checkbox, Switch, Toggle | `true` or `false`. |
 | `onInOpenChange` | Dialog, Drawer, ConfirmDialog, Popover, Menu, Details, Toast | `true` when it opens and `false` when it closes, however that happened. |
 | `onInConfirm`, `onInCancel` | ConfirmDialog | The user pressed that button. |
+
+Four attributes are written on the thing itself and have no prop. A plain attribute passes through every component, so each is the same in HTML and in every framework.
+
+| Attribute | On | Meaning |
+|---|---|---|
+| `data-span="full"` | Anything in a Grid | It lies across every column. |
+| `data-sticky` | A Table | Its head stays in view while its rows scroll. `data-sticky="off"` on a cell of actions leaves that column in its place. |
+| `data-stretch` | A link, a button, a checkbox, a radio or a switch in a Card, an Item or a row of a Table | It is pressed over all of what holds it. A checkbox or a radio in the first cell of a row is, without the attribute. |
+| `data-stretch="off"` | Anything in one of those, or a Table | A press on it is its own, and its words can be selected. On a Table, no row is pressed as its checkbox. |
 
 Rules for callbacks:
 - A native event gives the event (`onChange`, `onClose`, `onToggle`). An `onIn…` callback gives the value.

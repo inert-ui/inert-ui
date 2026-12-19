@@ -60,14 +60,14 @@ Plain HTML: `<link rel="stylesheet" href="inert-ui.css">` and the markup under "
 | `Details` | `<details class="in-details">` | `inSummary`: content → `<summary>`<br>`onInOpenChange`: called with true or false | A disclosure: a `<summary>` that shows and hides the rest. Several with the same `name` open one at a time. Animates where the browser allows. |
 | `DetailsContent` | `<div class="in-details-content">` | none of its own | What a Details shows when it is open. |
 | `Accordion` | `<div class="in-accordion">` | `inItems`: the questions, in place of children, each as `{ summary, content }`. Any other key, such as `open`, is an attribute of that question's `<details>`.<br>`inExclusive`: whether only one question can be open at a time. Works with `inItems`. | A stack of Details with a line between them. Give it the questions in `inItems`, or write the Details inside it. |
-| `Table` | `<table class="in-table">` | `inVariant`: `"zebra"` → `data-variant`<br>`inSize`: `"sm"` → `data-size`<br>`inHead`: the column headings. Each is text, or `{ content }` with settings such as `align`, `sort`, `href`, `hideLabel` and `rowHeader`; give it a `cell` function to make that column's cells from the items in `inBody`.<br>`inBody`: the rows, in place of children: your own items when the columns have `cell`, otherwise a list of cells per row. Without `inHead` or `inBody`, the children are the whole table. | A data table. Rows, cells and headings are plain `<tr>`, `<td>` and `<th>`. Add `data-sticky` to keep the header in view, and `data-align="end"` on a cell for numbers. |
+| `Table` | `<table class="in-table">` | `inVariant`: `"zebra"` → `data-variant`<br>`inSize`: `"sm"` → `data-size`<br>`inMobile`: `"cards"` → `data-mobile`<br>`inHead`: the column headings. Each is text, or `{ content }` with settings such as `align`, `sort`, `href`, `hideLabel`, `rowHeader` and `actions`; give it a `cell` function to make that column's cells from the items in `inBody`.<br>`inBody`: the rows, in place of children: your own items when the columns have `cell`, otherwise a list of cells per row. Without `inHead` or `inBody`, the children are the whole table. | A data table. Rows, cells and headings are plain `<tr>`, `<td>` and `<th>`. Add `data-sticky` to keep the header in view, and `data-align="end"` on a cell for numbers. A row is pressed as the checkbox or the radio in its first cell: `data-stretch="off"` on the table, or on anything in a row, leaves it out. A cell of buttons with the class `in-table-actions` stays in view at the end of a wide table. |
 | `TableScroll` | `<div class="in-table-scroll">` | none of its own | Wraps a Table so a wide one scrolls here and never widens the page. |
 | `Breadcrumb` | `<nav class="in-breadcrumb" aria-label="Breadcrumb">` holding an `<ol>`, the current page as `<span aria-current="page">` | `inItems`: the trail of pages, from the top of the site to this page, in place of children. Each item is text, `{ content, href }` with any attribute of `<a>`, or `{ collapsed: [...] }` for pages listed in a menu behind a "…" button. The last item is the current page. | The path to the current page, as a list of links. The last item is the current page. Give it the trail in `inItems`, or write the `<li>`s inside it. Pages left out of a long trail open from a menu. |
 | `Calendar` | `<table class="in-calendar">`: the month in its `<caption>`, a `<th>` for each weekday, and a `<label>` around `<input type="radio">` for each day | `inMonth`: the month shown, as `"YYYY-MM"`. Defaults to the month of `value`, or the current month.<br>`inMonthHref`: a function from a month, as `"YYYY-MM"`, to the address that shows it, such as `` (month) => `?month=${month}` ``. With it, the Calendar has arrows and month and year menus of links; without it, it shows one month.<br>`inWeekStart`: the first day of the week: `"sunday"` or `"monday"`. Defaults to `"sunday"`.<br>`onInValueChange`: called with the chosen date, as `YYYY-MM-DD`, when a day is picked. Not in Astro. | A month to pick a day from, printed on the server. Each day is a radio, so the chosen date is submitted with the form as `YYYY-MM-DD`, and nothing reloads. The arrows, and the month and year menus, are links to other months. `name`, `value`, `min`, `max` and `required` work as on a date input. |
 | `Alert` | `<div class="in-alert">` | `inVariant`: `"info"`, `"danger"`, `"success"`, `"warning"` → `data-variant`<br>`inTitle`: content → `<strong>` | A callout: a box for something the reader should not miss. Give it `inTitle` and write the rest inside. It takes no role by itself: add `role="alert"` when it appears because of something the user just did. |
-| `Card` | `<div class="in-card">` | `inTitle`: content → `<h3>`<br>`inDescription`: content → `<p>` | A surface that groups what belongs together. Give it `inTitle`, and `inDescription` if wanted, and it prints its header; a `<footer>` inside puts its buttons at the end. |
+| `Card` | `<div class="in-card">` | `inTitle`: content → `<h3>`<br>`inDescription`: content → `<p>` | A surface that groups what belongs together. Give it `inTitle`, and `inDescription` if wanted, and it prints its header; a `<footer>` inside puts its buttons at the end. A link or a button inside it marked `data-stretch` is pressed over the whole card. |
 | `Empty` | `<div class="in-empty">` | `inTitle`: content → `<h3>`<br>`inDescription`: content → `<p>` | What a list shows when there is nothing in it: a title, a line under it, and what to do next. Write the buttons inside. |
-| `Item` | `<div class="in-item">` | `inTitle`: content → `<strong>`<br>`inDescription`: content → `<span>` | One row of a list: a title and a line under it at the start, and whatever you write inside, such as a Button, at the end. Several in a row are divided by a line. |
+| `Item` | `<div class="in-item">` | `inTitle`: content → `<strong>`<br>`inDescription`: content → `<span>` | One row of a list: a title and a line under it at the start, and whatever you write inside, such as a Button, at the end. Several in a row are divided by a line. A switch, a link or a button inside it marked `data-stretch` is pressed over the whole row. |
 | `Avatar` | `<span class="in-avatar">` | `inSize`: `"sm"`, `"lg"` → `data-size` | A person, as a round picture or their initials. Put an `<img>` inside, or two letters. |
 | `Kbd` | `<kbd class="in-kbd">` | none of its own | A key to press, such as Esc or Ctrl. |
 | `Progress` | `<progress class="in-progress">` | `inLabel`: text → the control inside `<label class="in-progress-label">`, after the text | How far along something is. The native progress bar: `value` and `max` are its own, and without `value` it shows that work is going on. Name it with `inLabel`, or with `aria-label` where no words are shown. |
@@ -1066,27 +1066,39 @@ No framework: one stylesheet, then markup. Each block works as pasted. Ids are y
 
 ```html
 <div class="in-table-scroll" tabindex="0" role="region" aria-label="Subscribers">
-  <table class="in-table">
+  <table class="in-table" data-mobile="cards">
     <thead>
       <tr>
+        <th scope="col" aria-label="Select"></th>
         <th scope="col">Name</th>
         <th scope="col">Plan</th>
         <th scope="col" data-align="end">Messages</th>
         <th scope="col">Status</th>
+        <th scope="col" class="in-table-actions" aria-label="Actions"></th>
       </tr>
     </thead>
     <tbody>
       <tr>
+        <td><input class="in-checkbox" type="checkbox" name="ids" value="812" aria-label="Select Anna Kowalska"></td>
         <th scope="row">Anna Kowalska</th>
-        <td>Pro</td>
-        <td data-align="end">1,204</td>
-        <td><span class="in-badge">Active</span></td>
+        <td data-label="Plan">Pro</td>
+        <td data-label="Messages" data-align="end">1,204</td>
+        <td data-label="Status"><span class="in-badge">Active</span></td>
+        <td class="in-table-actions">
+          <button class="in-button" type="button" data-size="sm">Edit</button>
+          <button class="in-button" type="button" data-size="sm">Pause</button>
+        </td>
       </tr>
       <tr>
+        <td><input class="in-checkbox" type="checkbox" name="ids" value="813" aria-label="Select Jan Nowak"></td>
         <th scope="row">Jan Nowak</th>
-        <td>Free</td>
-        <td data-align="end">87</td>
-        <td><span class="in-badge">Active</span></td>
+        <td data-label="Plan">Free</td>
+        <td data-label="Messages" data-align="end">87</td>
+        <td data-label="Status"><span class="in-badge">Active</span></td>
+        <td class="in-table-actions">
+          <button class="in-button" type="button" data-size="sm">Edit</button>
+          <button class="in-button" type="button" data-size="sm">Pause</button>
+        </td>
       </tr>
     </tbody>
   </table>

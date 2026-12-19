@@ -5,7 +5,7 @@
 -->
 <!--
   @component
-  inert-ui: A data table. Give `inHead` the headings and `inBody` the rows, or the rows as children, or write the whole table inside it. Column settings on a heading, such as `align`, apply to the cells below it. Prints `<table class="in-table">`.
+  inert-ui: A data table. Give `inHead` the headings and `inBody` the rows, or the rows as children, or write the whole table inside it. Column settings on a heading, such as `align`, apply to the cells below it. A row is pressed as the checkbox in its first cell. Prints `<table class="in-table">`.
 -->
 <script lang="ts" module>
   import type { Snippet } from "svelte";
@@ -36,6 +36,14 @@
     hideLabel?: boolean | undefined;
     /** Whether the cells of this column name their rows, as the first column of names usually does. */
     rowHeader?: boolean | undefined;
+    /**
+     * Whether this is the column of what can be done with a row, such as its
+     * Edit and Remove buttons. Its cells are as narrow as their buttons, never
+     * select the row, and stay in view at the end while a wide table scrolls sideways.
+     */
+    actions?: boolean | undefined;
+    /** With `actions`: `false` leaves the column in its place when the table scrolls sideways. */
+    sticky?: boolean | undefined;
   }
 
   /** A body cell with settings. Any other key is an attribute of the cell. */
@@ -69,6 +77,11 @@
     inVariant?: "zebra" | undefined;
     /** inert-ui: The height of the rows: `sm` for tighter rows. Sets `data-size`. */
     inSize?: "sm" | undefined;
+    /**
+     * inert-ui: What the table is on a phone: with `cards` every row is a card,
+     * and each cell is printed with the name of its column. Sets `data-mobile`.
+     */
+    inMobile?: "cards" | undefined;
   }
 
   /** The headings: text or snippets, TableHeadings with settings, or one snippet of `<th>`s. */
@@ -97,7 +110,7 @@
         }
     );
 
-  let { inVariant, inSize, inHead, inBody, class: className, children, ...rest }: Props = $props();
+  let { inVariant, inSize, inMobile, inHead, inBody, class: className, children, ...rest }: Props = $props();
 
   /** An object with settings, as opposed to text or a snippet: it always has `content`. */
   const settings = (value: unknown): value is TableHeading & TableCell =>
@@ -108,8 +121,8 @@
 
   /** What a heading's own attributes are, once our settings are taken out. */
   const headAttrs = (cell: TableHeading) => {
-    const { content, align, sort, href, hideLabel, rowHeader, cell: made, ...attrs } = cell as TableColumn<Row>;
-    void [content, align, sort, href, hideLabel, rowHeader, made];
+    const { content, align, sort, href, hideLabel, rowHeader, actions, sticky, cell: made, ...attrs } = cell as TableColumn<Row>;
+    void [content, align, sort, href, hideLabel, rowHeader, actions, sticky, made];
     return attrs;
   };
   const cellAttrs = (cell: TableCell) => {
@@ -124,6 +137,17 @@
     return attrs;
   };
   const cellsOf = (row: PlainRow) => (Array.isArray(row) ? row : (row as TableRow).cells);
+  /** The class of a column of actions, before any the consumer gave, and what keeps it in its place. */
+  const actionsOf = (column: TableHeading | undefined, given?: unknown) =>
+    column?.actions
+      ? { class: ["in-table-actions", given], "data-sticky": column.sticky === false ? "off" : undefined }
+      : {};
+  /** The name a cell is printed with where a row is a card: its column's heading, when that is words. */
+  const labelOf = (heading: TableContent | TableHeading): string | undefined => {
+    if (settings(heading) && (heading.rowHeader || heading.hideLabel || heading.actions)) return undefined;
+    const content = settings(heading) ? heading.content : heading;
+    return typeof content === "string" || typeof content === "number" ? String(content) : undefined;
+  };
   /** A column that makes its cells, as opposed to a heading alone. */
   const makes = (value: unknown): value is TableColumn<Row> =>
     settings(value) && typeof (value as { cell?: unknown }).cell === "function";
@@ -136,6 +160,11 @@
   // What each column asks of the cells below its heading.
   const columns = $derived(headings.map((cell) => (settings(cell) ? cell : undefined)));
   const headed = $derived(typeof inHead === "function" || headings.length > 0);
+  // Where a row is a card, a cell says which column it is of.
+  const label = (column: number): string | undefined => {
+    const heading = inMobile === "cards" ? headings[column] : undefined;
+    return heading === undefined ? undefined : labelOf(heading);
+  };
 </script>
 
 {#snippet show(value: TableContent)}{#if typeof value === "function"}{@render value()}{:else}{value}{/if}{/snippet}
@@ -145,4 +174,5 @@
   class={["in-table", className]}
   data-variant={inVariant}
   data-size={inSize}
->{#if headed || inBody}{#if typeof inHead === "function"}<thead><tr>{@render inHead()}</tr></thead>{:else if headed}<thead><tr>{#each headings as cell, index (index)}{#if settings(cell)}<th scope="col" data-align={end(cell.align)} aria-sort={cell.sort} aria-label={cell.hideLabel && typeof cell.content === "string" ? cell.content : undefined} {...headAttrs(cell)}>{#if !cell.hideLabel}{#if cell.href}<a href={cell.href}>{@render show(cell.content)}</a>{:else}{@render show(cell.content)}{/if}{/if}</th>{:else}<th scope="col">{@render show(cell as TableContent)}</th>{/if}{/each}</tr></thead>{/if}<tbody>{#if made}{#each items as item, r (r)}<tr>{#each headings as column, c (c)}{#if columns[c]?.rowHeader}<th scope="row" data-align={end(columns[c]?.align)}>{#if makes(column)}{@render column.cell(item)}{/if}</th>{:else}<td data-align={end(columns[c]?.align)}>{#if makes(column)}{@render column.cell(item)}{/if}</td>{/if}{/each}</tr>{/each}{:else if inBody}{#each plainRows as row, r (r)}<tr {...rowAttrs(row)}>{#each cellsOf(row) as cell, c (c)}{#if columns[c]?.rowHeader}<th scope="row" data-align={end(settings(cell) ? (cell.align ?? columns[c]?.align) : columns[c]?.align)} {...settings(cell) ? cellAttrs(cell) : {}}>{@render show(settings(cell) ? cell.content : cell)}</th>{:else}<td data-align={end(settings(cell) ? (cell.align ?? columns[c]?.align) : columns[c]?.align)} {...settings(cell) ? cellAttrs(cell) : {}}>{@render show(settings(cell) ? cell.content : cell)}</td>{/if}{/each}</tr>{/each}{:else}{@render children?.()}{/if}</tbody>{:else}{@render children?.()}{/if}</table>
+  data-mobile={inMobile}
+>{#if headed || inBody}{#if typeof inHead === "function"}<thead><tr>{@render inHead()}</tr></thead>{:else if headed}<thead><tr>{#each headings as cell, index (index)}{#if settings(cell)}<th scope="col" data-align={end(cell.align)} aria-sort={cell.sort} aria-label={cell.hideLabel && typeof cell.content === "string" ? cell.content : undefined} {...headAttrs(cell)} {...actionsOf(cell, cell.class)}>{#if !cell.hideLabel}{#if cell.href}<a href={cell.href}>{@render show(cell.content)}</a>{:else}{@render show(cell.content)}{/if}{/if}</th>{:else}<th scope="col">{@render show(cell as TableContent)}</th>{/if}{/each}</tr></thead>{/if}<tbody>{#if made}{#each items as item, r (r)}<tr>{#each headings as column, c (c)}{#if columns[c]?.rowHeader}<th scope="row" data-align={end(columns[c]?.align)}>{#if makes(column)}{@render column.cell(item)}{/if}</th>{:else}<td data-align={end(columns[c]?.align)} data-label={label(c)} {...actionsOf(columns[c])}>{#if makes(column)}{@render column.cell(item)}{/if}</td>{/if}{/each}</tr>{/each}{:else if inBody}{#each plainRows as row, r (r)}<tr {...rowAttrs(row)}>{#each cellsOf(row) as cell, c (c)}{#if columns[c]?.rowHeader}<th scope="row" data-align={end(settings(cell) ? (cell.align ?? columns[c]?.align) : columns[c]?.align)} {...settings(cell) ? cellAttrs(cell) : {}}>{@render show(settings(cell) ? cell.content : cell)}</th>{:else}<td data-align={end(settings(cell) ? (cell.align ?? columns[c]?.align) : columns[c]?.align)} data-label={label(c)} {...settings(cell) ? cellAttrs(cell) : {}} {...actionsOf(columns[c], settings(cell) ? cell.class : undefined)}>{@render show(settings(cell) ? cell.content : cell)}</td>{/if}{/each}</tr>{/each}{:else}{@render children?.()}{/if}</tbody>{:else}{@render children?.()}{/if}</table>

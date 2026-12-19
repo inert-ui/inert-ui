@@ -1,4 +1,4 @@
-A data table. Pass the columns as `inHead` and your rows as `inBody`, or write the `<tr>`, `<th>` and `<td>` elements inside it. Wrap it in a `TableScroll` so that a wide table scrolls in place and does not widen the page.
+A data table. Pass the columns as `inHead` and your rows as `inBody`, or write the `<tr>`, `<th>` and `<td>` elements inside it. Wrap it in a `TableScroll` so that a wide table scrolls in place and does not widen the page. A row is selected by a press anywhere on it, a column of actions stays in view while the table scrolls, and on a phone the rows can be cards.
 
 ## Basic example
 
@@ -74,6 +74,8 @@ A heading is text, or an object with `content` and these settings. Any other key
 | `sort` | `"ascending"` or `"descending"`. Shows an arrow and sets `aria-sort`. |
 | `href` | Makes the heading a link, for example to the address that sorts by this column. |
 | `hideLabel` | Hides the heading visually and keeps it for screen readers, as for a column of checkboxes. `content` must be text. |
+| `actions` | `true` marks the column that holds the buttons of a row. See [A column of actions](#a-column-of-actions). |
+| `sticky` | With `actions`: `false` stops the column from staying in view when the table scrolls sideways. |
 
 ### A sortable column
 
@@ -105,16 +107,187 @@ In React and Solid, `cell` can return any element.
   inHead={[
     { content: "Name", rowHeader: true, cell: (s) => s.name },
     { content: "Status", cell: (s) => <Badge>{s.active ? "Active" : "Paused"}</Badge> },
-    {
-      content: "Select",
-      hideLabel: true,
-      cell: (s) => <Checkbox name="ids" value={s.id} aria-label={`Select ${s.name}`} />,
-    },
   ]}
 />
 ```
 
 In Astro, `cell` returns text. For cells with markup, write the rows by hand. In Svelte, the snippet can hold any markup.
+
+### Select a row by pressing it
+
+Put a Checkbox, or a Radio, in the first cell of each row. A press anywhere on the row then ticks it, and the row is drawn as selected. The Table takes no prop for this and no script runs: the checkbox is laid under its row, at the row's size, so the browser treats a press on the row as a press on the checkbox.
+
+```tsx
+<Table
+  inBody={subscribers}
+  inHead={[
+    {
+      content: "Select",
+      hideLabel: true,
+      cell: (s) => <Checkbox name="ids" value={s.id} aria-label={`Select ${s.name}`} />,
+    },
+    { content: "Name", rowHeader: true, cell: (s) => s.name },
+    { content: "Email", cell: (s) => <span data-stretch="off">{s.email}</span> },
+    { content: "Plan", cell: (s) => s.plan },
+  ]}
+/>
+```
+
+- A link, a button, a field and a [column of actions](#a-column-of-actions) in the row keep their own press.
+- Everything else in the row lets a press through to the checkbox. An element that is not a link, a button, a field, a `<details>`, a dialog or a popover no longer answers the pointer: its text cannot be selected, a `title` on it does not show, and a hover style or a click handler of its own does not run. Add `data-stretch="off"` to an element, or to a cell, to take it out of the row. The example does this for the email address, so that it can be selected and copied.
+- Add `data-stretch="off"` to the Table to turn this off for every row.
+- A checkbox in another cell is pressed over the row when you add `data-stretch` to it. Without the attribute, only the one in the first cell is.
+- With a Radio in each row, to pick one row of several, put the table in a `Fieldset` with a `<legend>`, so that the group of radios has a name.
+- The checkboxes are sent with the form they are in, as any checkbox is. The Table does not keep a list of the selected rows.
+- In Safari before version 27 a table row cannot hold what is laid under it, so there the press area is the cell of the checkbox and not the whole row.
+
+### Open a page by pressing a row
+
+Add `data-stretch` to a link in a row. The link is then pressed over the whole row. Other links and buttons in the row keep their own press, and a checkbox in the first cell is pressed over its own cell.
+
+```example Table
+<Table
+  inBody={invoices}
+  inHead={[
+    {
+      content: "Invoice",
+      rowHeader: true,
+      cell: (i) => (
+        <a href={`/invoices/${i.id}`} data-stretch>
+          {i.number}
+        </a>
+      ),
+    },
+    { content: "Sent to", cell: (i) => i.name },
+    { content: "Amount", align: "end", cell: (i) => i.amount },
+  ]}
+/>
+--- astro
+<Table inHead={[{ content: "Invoice", rowHeader: true }, "Sent to", { content: "Amount", align: "end" }]}>
+  {
+    invoices.map((i) => (
+      <tr>
+        <th scope="row">
+          <a href={`/invoices/${i.id}`} data-stretch>
+            {i.number}
+          </a>
+        </th>
+        <td>{i.name}</td>
+        <td data-align="end">{i.amount}</td>
+      </tr>
+    ))
+  }
+</Table>
+--- svelte
+{#snippet invoice(i: Invoice)}<a href={`/invoices/${i.id}`} data-stretch>{i.number}</a>{/snippet}
+{#snippet name(i: Invoice)}{i.name}{/snippet}
+{#snippet amount(i: Invoice)}{i.amount}{/snippet}
+
+<Table
+  inBody={invoices}
+  inHead={[
+    { content: "Invoice", rowHeader: true, cell: invoice },
+    { content: "Sent to", cell: name },
+    { content: "Amount", align: "end", cell: amount },
+  ]}
+/>
+```
+
+`data-stretch` works the same way on a link, a button or a switch in a [Card](/docs/components/card/) and in an [Item](/docs/components/item/).
+
+### A column of actions
+
+Set `actions: true` on the last column and return the buttons of a row from its `cell`. Give the column a heading and hide it with `hideLabel`, so that a screen reader can name the column.
+
+```example Button, Table
+<Table
+  inBody={subscribers}
+  inHead={[
+    { content: "Name", rowHeader: true, cell: (s) => s.name },
+    { content: "Plan", cell: (s) => s.plan },
+    { content: "Messages", align: "end", cell: (s) => s.messages },
+    {
+      content: "Actions",
+      hideLabel: true,
+      actions: true,
+      cell: (s) => (
+        <>
+          <Button inSize="sm" commandfor={`edit-${s.id}`} command="show-modal">
+            Edit
+          </Button>
+          <Button inSize="sm" inVariant="danger" commandfor={`remove-${s.id}`} command="show-modal">
+            Remove
+          </Button>
+        </>
+      ),
+    },
+  ]}
+/>
+--- astro
+<Table
+  inHead={[
+    { content: "Name", rowHeader: true },
+    "Plan",
+    { content: "Messages", align: "end" },
+    { content: "Actions", hideLabel: true, actions: true },
+  ]}
+>
+  {
+    subscribers.map((s) => (
+      <tr>
+        <th scope="row">{s.name}</th>
+        <td>{s.plan}</td>
+        <td data-align="end">{s.messages}</td>
+        <td class="in-table-actions">
+          <Button inSize="sm" commandfor={`edit-${s.id}`} command="show-modal">Edit</Button>
+          <Button inSize="sm" inVariant="danger" commandfor={`remove-${s.id}`} command="show-modal">Remove</Button>
+        </td>
+      </tr>
+    ))
+  }
+</Table>
+--- svelte
+{#snippet name(s: Subscriber)}{s.name}{/snippet}
+{#snippet plan(s: Subscriber)}{s.plan}{/snippet}
+{#snippet messages(s: Subscriber)}{s.messages}{/snippet}
+{#snippet actions(s: Subscriber)}
+  <Button inSize="sm" commandfor={`edit-${s.id}`} command="show-modal">Edit</Button>
+  <Button inSize="sm" inVariant="danger" commandfor={`remove-${s.id}`} command="show-modal">Remove</Button>
+{/snippet}
+
+<Table
+  inBody={subscribers}
+  inHead={[
+    { content: "Name", rowHeader: true, cell: name },
+    { content: "Plan", cell: plan },
+    { content: "Messages", align: "end", cell: messages },
+    { content: "Actions", hideLabel: true, actions: true, cell: actions },
+  ]}
+/>
+```
+
+- The column is as wide as its buttons and its content does not wrap. With small buttons (`inSize="sm"`) a row is as tall as a row of text.
+- On a screen wider than [a phone](/docs/styling/#the-width-of-a-phone), the column stays at the end of the `TableScroll` while the table scrolls sideways. Set `sticky: false` on the column to leave it in its place. A browser without scroll-driven animations also leaves it in its place.
+- A press on the column, also beside its buttons, never selects the row.
+- While part of the table is under the column, its cells are painted in `--in-bg` to hide that part, with a line down their side. If a table that scrolls sideways is on another colour, such as inside a Card, set `--in-table-bg` to that colour on the Table or on what holds it. A table that does not scroll is not painted.
+- In rows written by hand, add the class `in-table-actions` to the `<td>` and to its `<th>` in the head, and `data-sticky="off"` to both for a column that scrolls away.
+
+### Cards on a phone
+
+Set `inMobile="cards"`. On [a phone](/docs/styling/#the-width-of-a-phone) every row is then a card: the cell that is the row's header is its title, every other cell is a line with the name of its column at the start and its content at the end, and a column of actions closes the card with its buttons side by side.
+
+```tsx
+<TableScroll>
+  <Table inMobile="cards" inBody={subscribers} inHead={columns} />
+</TableScroll>
+```
+
+- The Table prints the name on each cell, as `data-label`, from the heading of its column when that heading is text. A column with `rowHeader`, `hideLabel` or `actions` gets none. In rows written by hand, add `data-label` to each `<td>` yourself: CSS cannot read a column's heading from a cell.
+- A checkbox in the first cell sits beside the title, and a press on the card ticks it.
+- The head of the table is not drawn, so a link in a heading that sorts the table cannot be pressed. Offer the order another way on a phone, such as a Select above the table.
+- The card reads `--in-table-card-bg`, `--in-table-card-radius` and `--in-table-card-shadow`.
+- The width is the window's, not the table's. A table in a narrow column on a wide screen stays a table and scrolls.
+- A phone is a screen narrower than `--in-mobile`: 48rem (768 px) until you set it on the root. A Dialog and a Drawer turn into a sheet at the same width. See [the width of a phone](/docs/styling/#the-width-of-a-phone).
 
 ### Rows as lists of cells
 
@@ -197,7 +370,8 @@ Add `data-sticky` to keep the header row visible while the table scrolls.
 
 | Key | Action |
 |---|---|
-| Tab | Moves focus to a focusable `TableScroll`, then to the links and controls in the table. |
+| Tab | Moves focus to a focusable `TableScroll`, then to the links and controls in the table. A row does not take focus. |
+| Space | Ticks the focused checkbox of a row. |
 | Arrow keys | Scroll a focused `TableScroll`. |
 
 ## Accessibility
@@ -206,3 +380,5 @@ Add `data-sticky` to keep the header row visible while the table scrolls.
 - `sort` sets `aria-sort` on the heading.
 - A column whose heading is not shown still needs one. Use `hideLabel` and give `content` as text.
 - A scrolling region must be focusable to be scrolled with the keyboard. Give the `TableScroll` `tabindex="0"`, `role="region"` and an `aria-label`.
+- A row that is pressed as its checkbox or its link has no role and no tab stop of its own. A keyboard and a screen reader meet the checkbox or the link, as they do without it, so give the checkbox an `aria-label` that names its row.
+- As cards, the table is still a `<table>` and its head is still in the page. Chrome, Firefox and Safari 17 and later keep a table's roles when CSS changes its `display`. A test reads Chrome's accessibility tree: every row, heading and cell keeps its role. There the name of a cell holds its label too, "Role Owner". This has not been tried with a screen reader, nor read in Safari's or Firefox's tree.

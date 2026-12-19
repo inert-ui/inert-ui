@@ -1,7 +1,7 @@
 // The components that only show something: Alert, Badge, Card, Empty, Item,
 // Avatar, Kbd, Spinner, Progress, Meter, Skeleton, Pagination.
 import { expect, test } from "@playwright/test";
-import { style } from "./support.ts";
+import { isChecked, keyboardFocus, press, style } from "./support.ts";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/display");
@@ -227,4 +227,112 @@ test("a pagination link with rel draws its arrow, and a link is as tall as a but
     (await small.getByRole("link", { name: "2", exact: true }).boundingBox())?.height,
   ).toBeLessThan(36);
   await expect(page.locator("#small-prev")).not.toHaveCSS("opacity", "1");
+});
+
+test("a card is pressed as the link marked data-stretch, and its button as itself", async ({
+  page,
+}) => {
+  // The button first: it goes nowhere, so the page is still this one.
+  await press(page, page.locator("#card-link-compare"));
+  await press(page, page.locator("#card-link-text"));
+  await page.waitForURL(/plan=team$/);
+});
+
+test("a stretched link reads as the words it is in, and its card answers the pointer", async ({
+  page,
+}) => {
+  const link = page.locator("#card-link a");
+  await expect(link).toHaveCSS("text-decoration-line", "none");
+  await expect(link).toHaveCSS("color", await style(page.locator("#card-link h3"), "color"));
+  const ground = () => link.evaluate((el) => getComputedStyle(el, "::after").backgroundColor);
+  const resting = await ground();
+  await page.locator("#card-link-text").scrollIntoViewIfNeeded();
+  const text = await page.locator("#card-link-text").boundingBox();
+  if (!text) throw new Error("not rendered");
+  await page.mouse.move(text.x + text.width / 2, text.y + text.height / 2);
+  await expect.poll(ground).not.toBe(resting);
+});
+
+test("the ring of a stretched control goes around what it is stretched over", async ({ page }) => {
+  for (const [control, holder] of [
+    ["#card-link a", "#card-link"],
+    ["#item-switch .in-switch", "#item-switch"],
+  ] as const) {
+    const target = page.locator(control);
+    await keyboardFocus(page, target);
+    await expect(target, control).toHaveCSS("outline-style", "none");
+    const ring = await target.evaluate((el) => {
+      const after = getComputedStyle(el, "::after");
+      return {
+        style: after.outlineStyle,
+        wide: parseFloat(after.width),
+        tall: parseFloat(after.height),
+      };
+    });
+    const box = await page.locator(holder).boundingBox();
+    expect(ring.style, control).toBe("solid");
+    // As large as what holds it, less a border at most.
+    expect(ring.wide, control).toBeGreaterThan((box?.width ?? 0) - 3);
+    expect(ring.tall, control).toBeGreaterThan((box?.height ?? 0) - 3);
+  }
+});
+
+test("an item is pressed as its switch, its link or its button, whichever is marked", async ({
+  page,
+}) => {
+  const digest = page.locator("#item-switch .in-switch");
+  await press(page, page.locator("#item-switch .in-item-content span"));
+  expect(await isChecked(digest)).toBe(true);
+  // Words marked `data-stretch="off"` and a button beside them are no part of it.
+  await press(page, page.locator("#item-link-own"));
+  await press(page, page.locator("#item-link-message"));
+  expect(page.url()).toMatch(/\/display$/);
+  // A button gives when it is pressed. Stretched, it must not, or it would stop being under the pointer.
+  await press(page, page.locator("#item-button .in-item-content span"));
+  await page.waitForURL(/digest=on/);
+  expect(page.url()).toContain("export=1");
+});
+
+test("in a card or an item pressed as a whole, words answer the pointer only where marked", async ({
+  page,
+}) => {
+  /** What the pointer meets at the middle of something: its tag, as the browser answers. */
+  const met = (part: string) =>
+    page.locator(part).evaluate((el) => {
+      el.scrollIntoView({ block: "center" });
+      const box = el.getBoundingClientRect();
+      const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+      return hit?.tagName.toLowerCase();
+    });
+  // Plain words let the press through to the link or the switch laid under them. A title or a
+  // hover of their own would not be met, and they cannot be selected with the pointer.
+  expect(await met("#card-link-text")).toBe("a");
+  expect(await met("#item-switch .in-item-content span")).toBe("input");
+  // Words marked `data-stretch="off"` and a button are met themselves.
+  expect(await met("#item-link-own")).toBe("span");
+  expect(await met("#card-link-compare")).toBe("button");
+});
+
+test("an item's link takes the whole item", async ({ page }) => {
+  await press(page, page.locator("#item-link .in-item-content span"));
+  await page.waitForURL(/person=812$/);
+});
+
+test("the colour under a stretched item does not make the page scroll sideways", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 700 });
+  await page.locator("#item-link").scrollIntoViewIfNeeded();
+  const words = await page.locator("#item-link .in-item-content span").boundingBox();
+  if (!words) throw new Error("not rendered");
+  await page.mouse.move(words.x + 4, words.y + 4);
+  const link = page.locator("#item-link a");
+  await expect
+    .poll(() => link.evaluate((el) => getComputedStyle(el, "::after").boxShadow))
+    .not.toBe("none");
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    ),
+  ).toBe(true);
 });

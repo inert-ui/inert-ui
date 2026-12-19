@@ -72,6 +72,13 @@ export const good: ReactElement[] = [
       <td>Free</td>
     </tr>
   </Table>,
+  // A column of actions, cards on a phone, and a `data-` attribute on a cell given as data.
+  <Table
+    inMobile="cards"
+    data-stretch="off"
+    inHead={["Plan", { content: "Actions", hideLabel: true, actions: true, sticky: false }]}
+    inBody={[[{ content: "Free", "data-stretch": "off" }, "Edit"]]}
+  />,
   <Select
     name="size"
     inOptions={["S", "M", { value: "L", content: <b>Large</b>, disabled: true }]}
@@ -147,6 +154,10 @@ export const bad: ReactElement[] = [
   <Table inBody={people} inHead={[{ content: "Name", cell: (person) => person.name }, "Plan"]} />,
   // @ts-expect-error a cell aligns to the start or the end only
   <Table inHead={[{ content: "Seats", align: "center" }]} />,
+  // @ts-expect-error on a phone a table is cards, or what it always is
+  <Table inMobile="list" />,
+  // @ts-expect-error a column of actions is one or is not
+  <Table inHead={[{ content: "Actions", actions: "end" }]} />,
   // @ts-expect-error the options are given once: in inOptions or as children, not both
   <Select inOptions={["S"]}>
     <Option value="M">M</Option>

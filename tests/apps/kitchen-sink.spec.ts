@@ -275,6 +275,24 @@ test.describe("scripting off", () => {
     await expect(page.getByRole("rowheader", { name: "Jan Nowak" })).toHaveCount(0);
   });
 
+  test("a press anywhere on a row ticks it, and the row's own button removes that row alone", async ({
+    page,
+  }) => {
+    const row = page.getByRole("row", { name: /Jan Nowak/ });
+    const box = page.getByLabel("Select Jan Nowak");
+    // The middle of a plain cell, as a person presses it: the checkbox answers there.
+    const cell = await row.getByRole("cell", { name: /^[\d,]+$/ }).boundingBox();
+    if (!cell) throw new Error("not rendered");
+    await page.mouse.click(cell.x + cell.width / 2, cell.y + cell.height / 2);
+    await expect(box).toBeChecked();
+    // A link in the row is still a link, and the buttons at its end are still buttons.
+    await expect(row.getByRole("link", { name: "Email" })).toHaveAttribute("href", /^mailto:/);
+    await page.getByRole("button", { name: "Remove Anna Kowalska" }).click();
+    await expect(page.getByRole("status")).toHaveText("Removed: 1.");
+    await expect(page.getByRole("rowheader", { name: "Anna Kowalska" })).toHaveCount(0);
+    await expect(page.getByRole("rowheader", { name: "Jan Nowak" })).toHaveCount(1);
+  });
+
   test("a menu item opens a second dialog, which confirms before removing everyone", async ({
     page,
   }) => {

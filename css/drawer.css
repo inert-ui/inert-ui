@@ -115,8 +115,9 @@
     On a narrow screen every drawer is the bottom one, whatever its side: the
     same sheet a Dialog becomes there, as wide as the screen and no taller than
     `--in-sheet-height` of it. These rules come after the sides so they win.
+    Narrow is narrower than `--in-mobile`: see `--in-narrow` in base.css.
   */
-  @media (width < 48rem) {
+  @container style(--in-narrow: 1px) {
     :where(.in-drawer) {
       inset-block: auto 0;
       inset-inline: 0;

@@ -25,7 +25,7 @@ const HEAD = { name: "Name", country: "Country", status: "Status" } as const;
           {block.columns.map((column) => (
             <th scope="col">{HEAD[column]}</th>
           ))}
-          {block.rowActions && <th scope="col" aria-label="Actions" />}
+          {block.rowActions && <th scope="col" class="in-table-actions" aria-label="Actions" />}
         </tr>
       </thead>
       <tbody>
@@ -39,7 +39,7 @@ const HEAD = { name: "Name", country: "Country", status: "Status" } as const;
               ),
             )}
             {block.rowActions && (
-              <td>
+              <td class="in-table-actions">
                 <div class="block-row-actions">
                   {block.rowActions.map((action) => (
                     <Act

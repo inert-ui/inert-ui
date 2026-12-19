@@ -1,7 +1,7 @@
 // A consumer's bundler decides the order our files load in, and may load one
 // twice. `?reverse` links every file separately, last first. Nothing may change.
 import { expect, test } from "@playwright/test";
-import { height, style, stylesPicker } from "./support.ts";
+import { height, isChecked, press, stretchesRows, style, stylesPicker } from "./support.ts";
 
 test("controls keep one height when the files load in reverse", async ({ page }) => {
   await page.goto("/controls?reverse");
@@ -41,4 +41,25 @@ test("a recipe imported again by a later file does not undo an earlier component
   await page.goto("/field?reverse");
   const danger = await style(page.locator("#username-error"), "color");
   await expect(page.locator("#username")).toHaveCSS("border-top-color", danger);
+});
+
+// The rules that stretch a control undo what the control does when it is
+// pressed, so they have to win whatever order the files arrive in.
+test("a row and a card are still pressed as a whole when the files load in reverse", async ({
+  page,
+}) => {
+  await page.goto("/table?reverse");
+  if (await stretchesRows(page)) {
+    const row = page.locator("#members tbody tr").first();
+    await press(page, row.locator("td", { hasText: "Owner" }));
+    expect(await isChecked(row.locator(".in-checkbox"))).toBe(true);
+  }
+  // The cell of actions is as narrow as its buttons, whatever came after the rule that says so.
+  await expect(page.locator("#members tbody .in-table-actions").first()).toHaveCSS(
+    "white-space",
+    "nowrap",
+  );
+  await page.goto("/display?reverse");
+  await press(page, page.locator("#item-button .in-item-content span"));
+  await page.waitForURL(/export=1/);
 });

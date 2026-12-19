@@ -1,6 +1,6 @@
 # Platform support
 
-Facts last checked: **25–26 Nov 2026**; the switch row and the note on anchoring, 28 Nov 2026; what is behind `inOpen`, 7 Dec 2026; what 0.1.1 rests on, 12 Dec 2026; the layout primitives, 13 Dec 2026; Ambient and Halo, 14 Dec 2026; anchored transitions in Firefox, 15 Dec 2026; `closedby`, `popover="hint"`, typed `attr()`, `if()` and the note on anchoring, 17 Dec 2026. Browser support moves; re-check before relying on any row, and update the date.
+Facts last checked: **25–26 Nov 2026**; what a pressed row and a table of cards rest on, 18 Dec 2026; the switch row and the note on anchoring, 28 Nov 2026; what is behind `inOpen`, 7 Dec 2026; what 0.1.1 rests on, 12 Dec 2026; the layout primitives, 13 Dec 2026; Ambient and Halo, 14 Dec 2026; anchored transitions in Firefox, 15 Dec 2026; `closedby`, `popover="hint"`, typed `attr()`, `if()` and the note on anchoring, 17 Dec 2026. Browser support moves; re-check before relying on any row, and update the date.
 
 ## The support rule
 
@@ -110,6 +110,36 @@ Tried on 13 Dec 2026 in Chrome for Testing 158, on the fixtures. WebKit and Fire
 - `1ch` in a registered length is the element's own, so an OtpField's cells follow its font.
 - `interest-delay-start` is supported, and `normal` is half a second: a Tooltip opens that long after the pointer arrives. Chromium only, as `interestfor` is.
 - A select with `appearance: base-select` opens as a press begins, not as it ends. It matches `:active` while the button is held, and does not while an option is pressed.
+
+## What a pressed row, sticky actions and a table of cards rest on
+
+Checked on **18 Dec 2026**.
+
+| Feature | Used for | Checked how | Without it |
+|---|---|---|---|
+| A table row as the place an absolutely positioned box is measured from (`position: relative` on a `<tr>`) | A row pressed as its checkbox, and as a link marked `data-stretch` | Chrome 91 and Firefox 30 have it. Safari has it from 27.0, released 14 September 2026: its release notes say "Fixed `position: relative` on table rows", and WebKit's bug 240961 was closed on 11 April 2026 by commit 310995@main | The floor is Safari 26.2, so this is handled: there a mark is pressed over its own cell. See below |
+| `pointer-events`, `isolation`, `position: sticky` on a table cell, `float: inline-start`, `clip-path` | The same, the column of actions, and the cards | `css/use-baseline`, set to "newly available", accepts each | n/a |
+| Scroll-driven animation: `animation-timeline: scroll(nearest inline)`, moving a number registered with `@property` | Sticky actions know that part of the table is under them, and are painted and given a line only then | Baseline since October 2026 (above) | The column is not sticky: the rules are inside `@supports` |
+| A style query on a custom property (`@container style(--in-narrow: 1px)`), reading a length registered with `@property` | The width of a phone, `--in-mobile`: a Dialog and a Drawer as a sheet, a table of cards, and where a column of actions is left in its place | Chrome 111, Safari 18 and Firefox 151, by Chrome's own page on style queries (developer.chrome.com/docs/css-ui/style-queries); Mozilla's intent to ship names Firefox 151 (dev-platform, "Intent to implement & ship: CSS container style queries"). Baseline, newly available, since 19 May 2026. `css/use-baseline` accepts it. The tests of the width passed on 18 Dec 2026 in Chrome 158 here, and in CI in Playwright's Chromium 159, WebKit 27.2 and Firefox 159 | Neither answer is read: a dialog is no sheet, the table stays a table and the column is in its place |
+| A table's roles when CSS changes its `display` | A table of cards is still read as a table | Adrian Roselli's tests, "Tables, CSS Display Properties, and ARIA", updated 7 October 2023: Chromium, Gecko and WebKit keep them, WebKit from Safari 17 | Nothing here has been tried with a screen reader |
+
+No query asks whether a row is somewhere to measure from. The stylesheet asks for something the same browsers have: `@supports (appearance: base-select) or (-moz-appearance: none)`. The styled select came with Safari 27 and is in Chrome since 135, which is the floor, and Firefox has no styled select and never had the bug. When the floor is Safari 27, the query and the rule under `@supports not` go.
+
+The query stands for the fix and does not ask about it, so it can be wrong two ways. No browser released by 18 Dec 2026 is either, and neither case was run: this is what the rules of positioning say. With the styled select and without the fix, a mark's `::after` would be measured from a box outside its row, so a press on one row could tick the mark of another. With the fix and without the styled select, a mark would be pressed over its own cell only, as in Safari 26.
+
+Tried on 18 Dec 2026 in Chrome for Testing 158, on the fixtures. WebKit and Firefox run the same tests in CI.
+
+- A checkbox whose `::after` is absolutely positioned in its row, under the row's cells (`z-index: -1`, with the row a stacking context), takes a press on any cell whose `pointer-events` is `none`. The row's `:hover` still matches.
+- A `scale` on that checkbox, as it has while it is pressed, makes the checkbox what its `::after` is measured from. The stretch shrinks to the checkbox, the release lands on the cell, and no click reaches the checkbox. So a stretched control has `scale: none`.
+- With the query turned round by hand, so that Chrome took the branch written for Safari 26, a mark was pressed over its own cell, the other cells did nothing and their words could be selected.
+- A cell with `position: sticky` and `inset-inline-end: 0` stays at the end of a box with `overflow: auto` around its table, in a row that is `position: relative`.
+- An animation on `scroll(nearest inline)` does not run while the box has nothing to scroll: a registered number it sets to 1 reads 0 there, and a `color-mix()` by that number is see-through.
+- A row that is `display: grid` and a table that is `display: block` lay out as cards. A `<thead>` that is `position: absolute` and clipped takes no room.
+- As cards, Chrome's accessibility tree (`Accessibility.queryAXTree`) has the same table, rows, column headers, row headers and cells as on a desk. The name of a cell there holds the label drawn before it: "Role Owner". Not read in WebKit's or Firefox's tree.
+- A container size query does not read a variable: `@container (width < var(--bp))` never matched, with the variable set or with a fallback. A media query cannot either. A style query on a custom property did match.
+- A length registered with `@property` and set on the root to `clamp(0px, (var(--in-mobile, 48rem) - 100vw) * 9999, 1px)` reads 1px at 767 pixels and 0px at 768, and changes as the window is resized. `rem` there is the root's own text size, where a media query takes the browser's.
+- An `@property` rule in a stylesheet adopted by a shadow root registers nothing. In a shadow root on a page without the library's stylesheet the length is not registered, neither style query matches, a dialog is no sheet and the table stays a table.
+- A `<dialog>` in the top layer answers a style query from the element it is written in, and a `@starting-style` inside the query still gives the sheet where it slides from. Tried on 19 Dec 2026 in Chrome 158 here; the same tests run in CI in Playwright's WebKit and Firefox.
 
 ## What the bars, the icons and the motion of 18 Dec rest on
 

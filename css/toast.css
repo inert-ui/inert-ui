@@ -243,6 +243,24 @@
   }
 
   /*
+    Under a finger the cross answers over `--in-hit`, around the same middle.
+    It is drawn no larger, and the toast is no taller for it.
+  */
+  @media (pointer: coarse) {
+    :where(.in-toast > form[method="dialog"]) {
+      margin-block: calc((1lh - var(--in-hit)) / 2);
+      margin-inline-end: calc(
+        var(--in-space) * -1.5 - (var(--in-hit) - var(--in-control) * 0.7) / 2
+      );
+    }
+
+    :where(.in-toast-close) {
+      inline-size: var(--in-hit);
+      block-size: var(--in-hit);
+    }
+  }
+
+  /*
     A toast that leaves by itself: after `--in-toast-life` it fades and is
     gone. The clock stops while it is hovered or holds focus, so nobody is
     read out of a message.

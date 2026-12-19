@@ -1,8 +1,15 @@
 @layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+@import "./stretch.css";
 
 /*
   A data table. Sorting, filtering and paging are links and forms the server
   answers; this file only gives them a look.
+
+  A row is pressed as its checkbox: see the context layer at the end. A cell
+  of buttons at the end of a row, `in-table-actions`, stays in view while a
+  wide table scrolls sideways. On a phone a table marked
+  `data-mobile="cards"` is a list of cards, one for each row. A phone is a
+  screen narrower than `--in-mobile`: see `--in-narrow` in base.css.
 */
 @layer inert.components {
   /* A wide table scrolls here and never widens the page. */
@@ -17,8 +24,13 @@
     outline-offset: var(--in-ring-offset);
   }
 
-  /* Borders are kept separate so a sticky header takes its border along. */
+  /*
+    Borders are kept separate so a sticky header takes its border along. The
+    table keeps the order of what is inside it to itself: a sticky cell is
+    over a row here and over nothing else on the page.
+  */
   :where(.in-table) {
+    isolation: isolate;
     inline-size: 100%;
     border-collapse: separate;
     border-spacing: 0;
@@ -76,14 +88,6 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* The header stays in view while the rows scroll inside the container. */
-  :where(.in-table[data-sticky] thead th) {
-    position: sticky;
-    inset-block-start: 0;
-    z-index: 1;
-    background-color: var(--in-bg);
-  }
-
   /* A sortable heading is a link the server answers. The arrow shows the current order. */
   :where(.in-table thead th a) {
     color: inherit;
@@ -93,6 +97,17 @@
   :where(.in-table thead th a:hover) {
     color: var(--in-fg);
     text-decoration: underline;
+  }
+
+  /* The link is pressed over the whole heading, not only over its word. */
+  :where(.in-table thead th:has(> a)) {
+    position: relative;
+  }
+
+  :where(.in-table thead th > a)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
   }
 
   :where(.in-table th[aria-sort])::after {
@@ -111,16 +126,263 @@
     border-block-start: 0.4em solid currentColor;
   }
 
+  /* The header stays in view while the rows scroll inside the container. */
+  :where(.in-table[data-sticky] thead th) {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 3;
+    background-color: var(--in-table-bg, var(--in-bg));
+  }
+
+  /*
+    What can be done with a row: a cell of buttons, as narrow as they are, at
+    the end. It is never part of what selects the row.
+  */
+  :where(.in-table-actions) {
+    inline-size: 0;
+    padding-block: var(--in-space);
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  :where(.in-table-actions > * + *) {
+    margin-inline-start: calc(var(--in-space) * 2);
+  }
+
+  /*
+    A button that sends something is in a form of its own, which sits in the
+    line as a button does: on the line its words are on.
+  */
+  :where(.in-table-actions > form) {
+    display: inline-flex;
+    gap: calc(var(--in-space) * 2);
+  }
+
+  /*
+    On a wide screen it stays against the end of the box that scrolls, so the
+    buttons are in reach however far the table is scrolled. `data-sticky="off"`
+    leaves it in its place.
+
+    While part of the table is under it, it has to hide that part: it is
+    painted in the colour behind the table, `--in-table-bg`, and in the row's
+    own when the row is hovered, striped or ticked, with a line down its side.
+    Whether anything is under it is told by the scroll itself: an animation
+    on the box's scroll position sets a number to 1, and the colour is mixed
+    by that number. A table that does not scroll never starts the animation,
+    the number stays 0, and the cell is as see-through as any other. So a
+    table on a card needs `--in-table-bg` only if it scrolls sideways.
+
+    A browser that cannot tie an animation to scrolling could not tell, and
+    would have to paint the cell always. There the column is left in its place.
+  */
+  @supports (animation-timeline: scroll()) and (animation-range: 0% 100%) {
+    @property --in-table-actions-under {
+      syntax: "<number>";
+      inherits: false;
+      initial-value: 0;
+    }
+
+    /* The colour a cell hides the table with. A row that has a colour of its own sets it. */
+    @property --in-table-actions-ground {
+      syntax: "<color>";
+      inherits: false;
+      initial-value: transparent;
+    }
+
+    @container style(--in-narrow: 0px) {
+      :where(.in-table-actions:not([data-sticky="off"])) {
+        --in-table-actions-ground: var(--in-table-bg, var(--in-bg));
+
+        position: sticky;
+        inset-inline-end: 0;
+        z-index: 1;
+        background-color: color-mix(
+          in srgb,
+          var(--in-table-actions-ground) calc(var(--in-table-actions-under) * 100%),
+          transparent
+        );
+        transition: background-color var(--in-duration-slow, calc(var(--in-duration) * 2.5))
+          var(--in-ease);
+        animation-name: in-table-actions-under;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(nearest inline);
+      }
+
+      /*
+        The line down its side: there while there is more of the table to
+        come, and gone as the end arrives. It is drawn over the cell's edge
+        and is no border, so the line under the row runs on unbroken.
+      */
+      :where(.in-table-actions:not([data-sticky="off"]))::before {
+        content: "";
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 0;
+        inline-size: var(--in-border-width);
+        background-color: var(--in-border);
+        opacity: 0;
+        pointer-events: none;
+        animation-name: in-table-actions-edge;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: scroll(nearest inline);
+        animation-range: calc(100% - var(--in-space) * 6) 100%;
+      }
+
+      :where(.in-table thead .in-table-actions:not([data-sticky="off"])) {
+        z-index: 4;
+      }
+
+      /* Mixed in sRGB, a row's colour here is what it is on the cells beside it, so no edge shows. */
+      :where(.in-table tbody tr:hover > .in-table-actions:not([data-sticky="off"])) {
+        --in-table-actions-ground: color-mix(
+          in srgb,
+          var(--in-fill) 60%,
+          var(--in-table-bg, var(--in-bg))
+        );
+
+        transition-duration: var(--in-duration);
+      }
+
+      :where(
+        .in-table[data-variant="zebra"]
+          tbody
+          tr:nth-child(even)
+          > .in-table-actions:not([data-sticky="off"])
+      ) {
+        --in-table-actions-ground: var(--in-fill);
+      }
+    }
+
+    @keyframes in-table-actions-under {
+      from,
+      to {
+        --in-table-actions-under: 1;
+      }
+    }
+
+    @keyframes in-table-actions-edge {
+      from {
+        opacity: 1;
+      }
+
+      to {
+        opacity: 0;
+      }
+    }
+  }
+
   /* Forced colours paint the transparent sides too, which would make the arrow a square. */
   @media (forced-colors: active) {
     :where(.in-table th[aria-sort])::after {
       border-inline-color: Canvas;
     }
   }
+
+  /*
+    On a phone, a table that asks for it is a list of cards: one for each
+    row, with the row's heading as its title and the other cells under it,
+    each after the name of its column. The name is `data-label` on the cell:
+    CSS cannot read a column's heading from one of its cells.
+
+    The head is kept for a screen reader and is not drawn, since a card has
+    no columns to put it over.
+  */
+  @container style(--in-narrow: 1px) {
+    :where(.in-table[data-mobile="cards"]) {
+      display: block;
+    }
+
+    :where(.in-table[data-mobile="cards"] thead) {
+      position: absolute;
+      inline-size: var(--in-border-width);
+      block-size: var(--in-border-width);
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    :where(.in-table[data-mobile="cards"] tbody) {
+      display: grid;
+      gap: calc(var(--in-space) * 3 * var(--in-density));
+    }
+
+    :where(.in-table[data-mobile="cards"] tbody tr) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      column-gap: calc(var(--in-space) * 3);
+      align-items: center;
+      padding: calc(var(--in-space) * 3 * var(--in-density))
+        calc(var(--in-space) * 4 * var(--in-density));
+      border: var(--in-border-width) solid var(--in-border);
+      border-radius: var(--in-table-card-radius, var(--in-radius-lg));
+      background-color: var(--in-table-card-bg, var(--in-surface));
+      box-shadow: var(--in-table-card-shadow, var(--in-shadow-sm));
+    }
+
+    /* A card is not striped, and a finger does not hover. */
+    :where(.in-table[data-mobile="cards"] tbody tr:hover),
+    :where(.in-table[data-mobile="cards"][data-variant="zebra"] tbody tr:nth-child(even)) {
+      background-color: var(--in-table-card-bg, var(--in-surface));
+    }
+
+    /*
+      A cell is a line of the card: the name of its column at the start, and
+      what it holds at the end. The name floats, so what the cell holds stays
+      a line of text, with its spaces, and wraps beside it.
+    */
+    :where(.in-table[data-mobile="cards"] tbody :is(th, td)) {
+      display: flow-root;
+      grid-column: 1 / -1;
+      inline-size: auto;
+      min-inline-size: 0;
+      padding-block: calc(var(--in-space) * 1.25 * var(--in-density));
+      padding-inline: 0;
+      border-block-end-width: 0;
+      text-align: start;
+      white-space: normal;
+    }
+
+    :where(.in-table[data-mobile="cards"] tbody :is(th, td)[data-label]) {
+      text-align: end;
+    }
+
+    :where(.in-table[data-mobile="cards"] tbody :is(th, td)[data-label])::before {
+      content: attr(data-label);
+      float: inline-start;
+      margin-inline-end: calc(var(--in-space) * 4);
+      color: var(--in-fg-muted);
+      font-size: var(--in-text-sm);
+      font-weight: 400;
+      /* On the first line of what the cell holds, whatever size that is. */
+      line-height: calc(var(--in-text) * var(--in-leading));
+    }
+
+    /* The row's heading is the card's title. */
+    :where(.in-table[data-mobile="cards"] tbody th) {
+      font-size: var(--in-text-lg);
+    }
+
+    /* The buttons close the card, under a line, each as wide as the next. */
+    :where(.in-table[data-mobile="cards"] tbody .in-table-actions) {
+      display: flex;
+      gap: calc(var(--in-space) * 2);
+      margin-block-start: calc(var(--in-space) * 2);
+      padding-block: calc(var(--in-space) * 3) 0;
+      border-block-start: var(--in-border-width) solid var(--in-border);
+    }
+
+    :where(.in-table[data-mobile="cards"] tbody .in-table-actions > *),
+    :where(.in-table[data-mobile="cards"] tbody .in-table-actions > form > *) {
+      flex: 1 1 0;
+      margin-inline-start: 0;
+    }
+  }
 }
 
-/* A row whose checkbox is ticked is marked as selected. */
 @layer inert.context {
+  /* A row whose checkbox is ticked is marked as selected. */
   :where(.in-table tbody tr:has(.in-checkbox:checked)) {
     background-color: color-mix(
       in oklab,
@@ -131,5 +393,213 @@
 
   :where(.in-table :is(th, td) > .in-checkbox) {
     display: grid;
+  }
+
+  @container style(--in-narrow: 0px) {
+    @supports (animation-timeline: scroll()) and (animation-range: 0% 100%) {
+      :where(
+        .in-table tbody tr:has(.in-checkbox:checked) > .in-table-actions:not([data-sticky="off"])
+      ) {
+        --in-table-actions-ground: color-mix(
+          in srgb,
+          var(--in-accent) calc(var(--in-hover-mix) * 1.5),
+          var(--in-table-bg, var(--in-bg))
+        );
+      }
+    }
+  }
+
+  @container style(--in-narrow: 1px) {
+    /* A ticked card, and the mark of a card beside its title. */
+    :where(.in-table[data-mobile="cards"] tbody tr:has(.in-checkbox:checked)) {
+      border-color: color-mix(in oklab, var(--in-accent) 45%, var(--in-border));
+      background-color: color-mix(
+        in oklab,
+        var(--in-accent) calc(var(--in-hover-mix) * 1.5),
+        var(--in-table-card-bg, var(--in-surface))
+      );
+    }
+
+    :where(
+      .in-table[data-mobile="cards"] tbody tr:has(> :first-child > :is(.in-checkbox, .in-radio))
+    ) {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    :where(
+      .in-table[data-mobile="cards"] tbody tr > :first-child:has(> :is(.in-checkbox, .in-radio))
+    ) {
+      grid-area: 1 / 1;
+    }
+
+    :where(
+      .in-table[data-mobile="cards"]
+        tbody
+        tr:has(> :first-child > :is(.in-checkbox, .in-radio))
+        > th
+    ) {
+      grid-area: 1 / 2;
+    }
+  }
+
+  /*
+    A row is pressed as its checkbox, or as its radio: the one written in the
+    row's first cell. The mark is laid under the row, at the row's size, so a
+    press anywhere on the row is a press on it. The browser ticks it, and
+    nothing else is told. A link, a button or a mark anywhere in the row that
+    is marked `data-stretch` takes the row in its place.
+
+    Whatever else can be pressed keeps its own press: a link, a button, a
+    field, the cell of actions. So does anything marked `data-stretch="off"`,
+    and its words can be selected. On the table itself, `data-stretch="off"`
+    leaves every row alone.
+  */
+  :where(
+    .in-table:not([data-stretch="off"])
+      tbody
+      tr
+      > :first-child
+      > :is(.in-checkbox, .in-radio):not([data-stretch="off"])
+  )::after,
+  :where(.in-table tbody [data-stretch]:not([data-stretch="off"]))::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  /* Pressed, the mark may not move, nor be what it is measured from: see stretch.css. */
+  :where(
+    .in-table:not([data-stretch="off"])
+      tbody
+      tr
+      > :first-child
+      > :is(.in-checkbox, .in-radio):not([data-stretch="off"])
+  ) {
+    position: static;
+  }
+
+  :where(
+    .in-table:not([data-stretch="off"])
+      tbody
+      tr
+      > :first-child
+      > :is(.in-checkbox, .in-radio):not([data-stretch="off"]):active
+  ) {
+    scale: none;
+  }
+
+  /*
+    Before Safari 27 a row is not somewhere to measure from (WebKit's bug
+    240961), and the mark would be laid under the whole table. There it is
+    pressed over its own cell and no further. No query asks about the bug, so
+    the browsers are told apart by something else they have: the styled
+    select came with Safari 27 and is older in Chrome, and Firefox, which has
+    no styled select yet, never had the bug.
+  */
+  @supports not ((appearance: base-select) or (-moz-appearance: none)) {
+    :where(
+      .in-table:not([data-stretch="off"])
+        tbody
+        tr
+        > :first-child:has(> :is(.in-checkbox, .in-radio):not([data-stretch="off"]))
+    ),
+    :where(.in-table tbody :is(th, td):has([data-stretch]:not([data-stretch="off"]))) {
+      position: relative;
+    }
+  }
+
+  @supports (appearance: base-select) or (-moz-appearance: none) {
+    /* The row is where the mark is measured from, and keeps the mark under its cells. */
+    :where(
+      .in-table:not([data-stretch="off"])
+        tbody
+        tr:has(> :first-child > :is(.in-checkbox, .in-radio):not([data-stretch="off"]))
+    ),
+    :where(.in-table tbody tr:has([data-stretch]:not([data-stretch="off"]))) {
+      position: relative;
+      z-index: 0;
+      isolation: isolate;
+    }
+
+    :where(
+      .in-table:not([data-stretch="off"])
+        tbody
+        tr
+        > :first-child
+        > :is(.in-checkbox, .in-radio):not([data-stretch="off"])
+    )::after,
+    :where(.in-table tbody [data-stretch]:not([data-stretch="off"]))::after {
+      z-index: -1;
+    }
+
+    /* A press on a cell falls through to the mark. */
+    :where(
+      .in-table:not([data-stretch="off"])
+        tbody
+        tr:has(> :first-child > :is(.in-checkbox, .in-radio):not([data-stretch="off"]))
+        > :is(th, td):not(.in-table-actions)
+    ),
+    :where(
+      .in-table
+        tbody
+        tr:has([data-stretch]:not([data-stretch="off"]))
+        > :is(th, td):not(.in-table-actions)
+    ) {
+      pointer-events: none;
+    }
+
+    /*
+      What can be pressed itself is pressed itself. The mark is one of them, and
+      so is what opens over the page from inside a row, a dialog or a popover:
+      it is still a child of its cell, and would let a press through as the
+      cell does.
+    */
+    :where(
+      .in-table
+        tbody
+        :is(
+          a,
+          button,
+          input,
+          select,
+          textarea,
+          label,
+          summary,
+          details,
+          dialog,
+          [popover],
+          [tabindex],
+          [contenteditable],
+          iframe,
+          video,
+          audio,
+          [data-stretch]
+        )
+    ) {
+      pointer-events: auto;
+    }
+
+    /*
+      Where a link has taken the row, the row's own mark keeps its cell: a
+      press beside a small box should tick it, not follow the link.
+    */
+    :where(
+      .in-table:not([data-stretch="off"])
+        tbody
+        tr:has([data-stretch]:not([data-stretch="off"]))
+        > :first-child:has(> :is(.in-checkbox, .in-radio):not([data-stretch]))
+    ) {
+      position: relative;
+    }
+
+    :where(
+      .in-table:not([data-stretch="off"])
+        tbody
+        tr:has([data-stretch]:not([data-stretch="off"]))
+        > :first-child
+        > :is(.in-checkbox, .in-radio):not([data-stretch])
+    )::after {
+      z-index: auto;
+    }
   }
 }

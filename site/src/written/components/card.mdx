@@ -62,7 +62,55 @@ All props are optional. Without `inTitle` and `inDescription` the Card prints no
 </Card>
 ```
 
+### A card that is pressed as a whole
+
+Add `data-stretch` to a link or a button in the Card. It is then pressed over the whole Card: a press anywhere on the Card follows the link, the Card answers the pointer, and the focus ring goes around the Card. No script runs, and nothing wraps the Card.
+
+```example Button, Card
+<Card
+  inTitle={
+    <a href="/plans/team" data-stretch>
+      Team plan
+    </a>
+  }
+  inDescription="For a company with more than one team."
+>
+  <p>25 seats, 100,000 messages a month.</p>
+  <footer>
+    <Button>Compare</Button>
+  </footer>
+</Card>
+--- astro
+<Card>
+  <header class="in-card-header">
+    <h3><a href="/plans/team" data-stretch>Team plan</a></h3>
+    <p>For a company with more than one team.</p>
+  </header>
+  <p>25 seats, 100,000 messages a month.</p>
+  <footer>
+    <Button>Compare</Button>
+  </footer>
+</Card>
+--- svelte
+<Card>
+  <header class="in-card-header">
+    <h3><a href="/plans/team" data-stretch>Team plan</a></h3>
+    <p>For a company with more than one team.</p>
+  </header>
+  <p>25 seats, 100,000 messages a month.</p>
+  <footer>
+    <Button>Compare</Button>
+  </footer>
+</Card>
+```
+
+- Every other link, button and field in the Card keeps its own press. In the example, Compare does not follow the link.
+- Everything else in the Card lets a press through to the link. An element that is not a link, a button, a field, a `<details>`, a dialog or a popover no longer answers the pointer: its text cannot be selected, a `title` on it does not show, and a hover style or a click handler of its own does not run. Add `data-stretch="off"` to an element to take it out.
+- A stretched link is drawn in the colour of the text around it and is not underlined, since the whole Card is the link.
+- Mark one control in a Card. With two, the second one in the markup takes every press.
+
 ## Accessibility
 
+- A Card that is pressed as a whole is still a `<div>`. A keyboard and a screen reader meet the link or the button inside it, so its text has to say where it leads.
 - The title is an `<h3>`. If that does not fit the heading order of your page, write the header yourself as shown above.
 - A Card is a `<div>` with no role. It groups content visually only.

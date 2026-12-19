@@ -402,6 +402,23 @@ test("Table prints its head and body from data", async () => {
   );
 });
 
+test("a column of actions is marked as one, and for cards each cell names its column", async () => {
+  const c = await cases(rest);
+  expect(fixture("table")).toContain(
+    (c["table-actions"] ?? "").replace(/<tbody><\/tbody><\/table>$/, ""),
+  );
+  expect(c["table-cards"]).toBe(
+    normalise(
+      '<table class="in-table" data-mobile="cards"><thead><tr><th scope="col">Plan</th><th scope="col">Seats</th><th scope="col" class="in-table-actions mine" data-sticky="off">Do</th></tr></thead><tbody><tr><th scope="row">Free</th><td data-label="People">1</td><td class="in-table-actions yours" data-sticky="off">Open</td></tr></tbody></table>',
+    ),
+  );
+  expect(c["table-no-cards"]).toBe(
+    normalise(
+      '<table class="in-table"><thead><tr><th scope="col">Plan</th><th scope="col">Seats</th></tr></thead><tbody><tr><td>Free</td><td>1</td></tr></tbody></table>',
+    ),
+  );
+});
+
 test("HoverCard wires the link it is given, and Slider and DatePicker print the fixture's markup", async () => {
   const c = await cases(more);
   expect(fixture("hover-card")).toContain(c["hover-card"]);

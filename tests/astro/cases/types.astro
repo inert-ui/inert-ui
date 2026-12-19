@@ -22,6 +22,7 @@ export const good: [
   ComponentProps<typeof Select>,
   ComponentProps<typeof Accordion>,
   ComponentProps<typeof MenuItem>,
+  ComponentProps<typeof Table>,
 ] = [
   { inVariant: "primary", inSize: "sm" },
   { commandfor: "menu", command: "toggle-popover" },
@@ -31,6 +32,12 @@ export const good: [
   { inOptions: ["S", { value: "M", content: "Medium", disabled: true }] },
   { inExclusive: true, inItems: [{ summary: "Why?", content: "Because.", open: true }] },
   { action: "/archive", method: "get", name: "id", value: "42" },
+  {
+    inMobile: "cards",
+    "data-stretch": "off",
+    inHead: ["Plan", { content: "Actions", hideLabel: true, actions: true, sticky: false }],
+    inBody: [[{ content: "Free", "data-stretch": "off" }, "Edit"]],
+  },
 ];
 
 export const bad: unknown[] = [
@@ -40,6 +47,8 @@ export const bad: unknown[] = [
   { inSize: "huge" } satisfies ComponentProps<typeof Input>,
   // @ts-expect-error a table has no large size
   { inSize: "lg" } satisfies ComponentProps<typeof Table>,
+  // @ts-expect-error on a phone a table is cards, or what it always is
+  { inMobile: "list" } satisfies ComponentProps<typeof Table>,
   // @ts-expect-error an Astro component renders on the server and takes no callback
   { onInValueChange: (value: string) => value } satisfies ComponentProps<typeof Input>,
   // @ts-expect-error nor does a Dialog: it opens when the page loads, and tells nobody

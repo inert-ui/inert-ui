@@ -23,6 +23,9 @@
 16. A variant never sets a token that is read with a fallback: a custom property is inherited, and the same component inside would be given it. Set the property itself, or a working value registered with `@property` and `inherits: false`, as `grid.css` does.
 17. A font size comes from a token, also worked out with `calc()`. The lint refuses `em` and `%` for `font-size`.
 
+18. What is pressed is as large as what it stands for. A control that stands for a whole row or card is pressed over all of it: the stretch is in `stretch.css` and `table.css`, and a new holder is added there, not given a click handler. Under a finger (`@media (pointer: coarse)`) nothing that is pressed answers over less than `--in-hit`: where it should not be drawn larger, a pseudo-element of the control takes the press around it.
+19. Nothing that is stretched, or has such a pseudo-element, may be transformed while it is pressed. A `scale` makes the control the place its own pseudo-element is measured from.
+
 ## Tokens
 
 There are exactly 40 system tokens (`--in-*` in `css/tokens.css`), and a test counts them. They are the whole theming surface, so 40 is a budget.

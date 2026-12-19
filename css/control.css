@@ -91,5 +91,10 @@
     :where(:is(.in-button, .in-input, .in-select)[data-size="xl"]) {
       min-block-size: max(calc(var(--in-control) * 1.45), var(--in-hit));
     }
+
+    /* Nor narrower: a Button that holds one icon or one letter is a square there. */
+    :where(.in-button) {
+      min-inline-size: max(var(--in-control), var(--in-hit));
+    }
   }
 }

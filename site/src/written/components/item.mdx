@@ -34,6 +34,37 @@ Anything written inside the Item is placed at the end of the row.
 </Item>
 ```
 
+### A row that is pressed as a whole
+
+Add `data-stretch` to a Switch, a Checkbox, a Radio, a link or a Button in the Item. It is then pressed over the whole row: a press anywhere on the Item flips the switch or follows the link. No script runs.
+
+```example Item, Switch
+<Item inTitle="Weekly digest" inDescription="Every Monday at 9:00">
+  <Switch name="digest" aria-label="Weekly digest" data-stretch />
+</Item>
+```
+
+A link as the title, in React and Solid. In Astro and Svelte `inTitle` takes text, so write the row's markup yourself, as under [Plain HTML](#plain-html).
+
+```tsx
+<Item
+  inTitle={
+    <a href="/people/812" data-stretch>
+      Anna Kowalska
+    </a>
+  }
+  inDescription="anna@example.com"
+>
+  <Button inSize="sm">Message</Button>
+</Item>
+```
+
+- Every other link, button and field in the Item keeps its own press. In the example, Message does not follow the link.
+- Everything else in the row lets a press through to the control. An element that is not a link, a button, a field, a `<details>`, a dialog or a popover no longer answers the pointer: its text cannot be selected, a `title` on it does not show, and a hover style or a click handler of its own does not run. Add `data-stretch="off"` to an element to take it out.
+- The row is tinted under the pointer, a little past its ends: `--in-item-bleed` sets how far, and `0` keeps the tint inside the row.
+- A switch has no text of its own, so give it an `aria-label`.
+
 ## Accessibility
 
+- A row that is pressed as a whole has no role of its own. A keyboard and a screen reader meet the control inside it.
 - An Item is a `<div>` and has no list role. If screen reader users should hear "list, 2 items", add `role="list"` to the element around the Items and `role="listitem"` to each Item.

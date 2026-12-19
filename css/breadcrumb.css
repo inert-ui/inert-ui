@@ -65,6 +65,23 @@
     outline-offset: var(--in-ring-offset);
   }
 
+  /*
+    Under a finger a page answers a press above and below its words too,
+    `--in-hit` tall, and to each side as far as halfway to the next page.
+  */
+  @media (pointer: coarse) {
+    :where(.in-breadcrumb a) {
+      position: relative;
+    }
+
+    :where(.in-breadcrumb a)::after {
+      content: "";
+      position: absolute;
+      inset-block: calc((100% - var(--in-hit)) / 2);
+      inset-inline: calc(var(--in-space) * -0.75);
+    }
+  }
+
   :where(.in-breadcrumb [aria-current="page"]) {
     color: var(--in-fg);
   }

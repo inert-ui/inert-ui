@@ -1,4 +1,5 @@
 @layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
+@import "./stretch.css";
 
 /*
   A surface that groups what belongs together: an optional header, anything,

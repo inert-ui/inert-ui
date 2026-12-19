@@ -48,6 +48,15 @@ export const good: (() => JSX.Element)[] = [
       ]}
     />
   ),
+  // A column of actions, cards on a phone, and a `data-` attribute on a cell given as data.
+  () => (
+    <Table
+      inMobile="cards"
+      data-stretch="off"
+      inHead={["Plan", { content: "Actions", hideLabel: true, actions: true, sticky: false }]}
+      inBody={[[{ content: "Free", "data-stretch": "off" }, "Edit"]]}
+    />
+  ),
   () => <Select inOptions={["S", { value: "L", content: <b>Large</b>, disabled: true }]} />,
   () => <Select inMultiple inLabel="Tags" inOptions={[{ value: "css", selected: true }]} />,
   () => (
@@ -78,6 +87,8 @@ export const bad: (() => JSX.Element)[] = [
       ]}
     />
   ),
+  // @ts-expect-error on a phone a table is cards, or what it always is
+  () => <Table inMobile="list" />,
   () => (
     // @ts-expect-error the options are given once: in inOptions or as children, not both
     <Select inOptions={["S"]}>
