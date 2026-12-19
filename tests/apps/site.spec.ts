@@ -974,3 +974,20 @@ test("Styling lists the optional variables that several components read", async 
   await expect(table).toContainText("--in-motion");
   await expect(page.getByRole("heading", { name: "Motion", exact: true })).toBeVisible();
 });
+
+test("the top bar's Star and npm links say where they lead, and their names hold their words", async ({
+  page,
+}) => {
+  await page.goto("/");
+  // Each has the mark of the place before its words. The name read out holds
+  // the words that are seen, so a voice command for "Star" or "npm" finds it.
+  const star = page.getByRole("link", { name: "Star inert-ui on GitHub" }).first();
+  await expect(star).toContainText("Star");
+  await expect(star.locator("svg")).toBeVisible();
+  const npm = page.getByRole("link", { name: "inert-ui on npm" }).first();
+  await expect(npm).toHaveText("npm");
+  await expect(npm.locator("svg")).toBeVisible();
+  // npm is a plain link, underlined. Star is a button.
+  await expect(npm).toHaveCSS("text-decoration-line", "underline");
+  await expect(star).toHaveClass(/in-button/);
+});
