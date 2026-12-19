@@ -17,9 +17,6 @@ export const site = {
 // The repository's link in the top bar of a narrow screen, where Star and npm are not shown.
 export const github = { text: "GitHub", href: site.repository };
 
-/** What the two links at the end of the top bar are called. Each shows a mark, so its name is said here. */
-export const links = { github: "Star inert-ui on GitHub", npm: "inert-ui on npm" };
-
 /** A link of the top bar, or a name that opens a list of links. */
 export type NavItem =
   | { text: string; href: string }

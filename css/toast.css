@@ -53,8 +53,6 @@
     font-family: var(--in-font);
     font-size: var(--in-text);
     line-height: var(--in-leading);
-    /* A word longer than the toast is wide is broken, so it stays inside. */
-    overflow-wrap: anywhere;
     pointer-events: auto;
     opacity: 1;
     translate: 0 0;

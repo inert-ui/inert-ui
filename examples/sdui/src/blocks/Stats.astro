@@ -12,8 +12,9 @@ const { block } = Astro.props;
 const items = block.items ?? SOURCES.numbers();
 ---
 
-<div class="block-stats">
+<!-- A Stat is a div. The numbers are a list of them, and are read out as one. -->
+<div class="block-stats" role="list">
   {items.map((item) => (
-    <Stat inLabel={item.label} inValue={item.value} />
+    <Stat role="listitem" inLabel={item.label} inValue={item.value} />
   ))}
 </div>

@@ -610,6 +610,22 @@ test("no hx- attribute on any page is misspelt", async ({ page }) => {
 test.describe("with scripting off", () => {
   test.use({ javaScriptEnabled: false });
 
+  test("a message is still a toast, printed open by the server, and its button closes it", async ({
+    page,
+  }) => {
+    await page.goto("/messages");
+    // A space passes `required`, and the server turns it down.
+    await page.getByLabel("Subject").fill(" ");
+    await page.getByRole("button", { name: "Send to everyone active" }).click();
+    const toast = page.locator("#flash .in-toast");
+    await expect(toast).toBeVisible();
+    await expect(toast).toHaveText("Not sent. Check the subject.");
+    await expect(toast).toHaveAttribute("data-variant", "danger");
+    // The button is a form with method="dialog": the browser closes the toast.
+    await toast.getByRole("button", { name: "Dismiss" }).click();
+    await expect(toast).toBeHidden();
+  });
+
   test("the forms still work: filter, add with an error in the page, remove", async ({
     page,
     browserName,
@@ -774,16 +790,6 @@ test("a very long name is turned down past its limit, and one at the limit break
   expect(Math.round(lines)).toBe(2);
   const fits = () => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
   expect(await fits(), "the list is no wider than the screen").toBe(true);
-
-  // The toast and the question before removing it keep the word inside them.
-  const inside = (box: Locator) =>
-    box.evaluate((element) => element.scrollWidth <= element.clientWidth);
-  expect(await inside(page.locator("#flash .in-toast"))).toBe(true);
-  await page.getByRole("button", { name: `Remove ${name}` }).click();
-  const confirm = page.getByRole("alertdialog");
-  await expect(confirm).toBeVisible();
-  expect(await inside(confirm)).toBe(true);
-  await confirm.getByRole("button", { name: "Cancel" }).click();
 
   // Their own page holds it too.
   await page.locator("#flash .in-toast").getByRole("button", { name: "Dismiss" }).click();

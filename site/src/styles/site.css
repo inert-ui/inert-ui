@@ -151,33 +151,6 @@ header.header::before {
   font-family: var(--site-mono);
 }
 
-/* The package's link: a mark and a word, underlined as a link is. */
-.site-npm {
-  display: inline-flex;
-  align-items: center;
-  gap: calc(var(--in-space) * 1.5);
-  color: var(--in-fg);
-  font-size: var(--in-text-sm);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
-.site-npm:hover {
-  color: var(--in-accent);
-}
-
-/* The mark of the place a link leads to, before its words. */
-.site-mark {
-  display: flex;
-}
-
-.site-mark svg {
-  display: block;
-  inline-size: var(--in-icon);
-  block-size: var(--in-icon);
-  fill: currentColor;
-}
-
 @media (width < 60rem) {
   .site-nav {
     display: none;
@@ -720,22 +693,6 @@ site-theme-toggle:not(:defined) {
 
 .demo-cell-wide {
   flex: 2 1 32.5rem;
-}
-
-/*
-  A name of any length in the table: two lines at most, cut with an ellipsis,
-  and a word too long for a line is broken. It has a width of its own to wrap
-  in, so it cannot push the other columns out.
-*/
-.demo-clamp {
-  display: -webkit-box;
-  min-inline-size: 8rem;
-  max-inline-size: 14rem;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
 }
 
 /*

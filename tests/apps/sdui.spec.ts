@@ -399,3 +399,20 @@ test("Reset puts the account back as it was on a first visit", async ({ page }) 
   await expect(upgrade(page)).toBeVisible();
   await expect(page.locator("#plan")).toContainText("15,400 of 20,000");
 });
+
+test.describe("with scripting off", () => {
+  test.use({ javaScriptEnabled: false });
+
+  test("an action's message is a toast on the page that comes back, and it leaves by itself", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await upgrade(page).first().click();
+    const toast = page.locator("#flash .in-toast");
+    await expect(toast).toBeVisible();
+    await expect(toast).toHaveText("You are on Pro.");
+    // Leaving is a CSS animation with a delay, so it needs no script.
+    await expect(toast).toHaveAttribute("data-dismiss", "auto");
+    await expect(toast).toHaveCSS("animation-name", "in-toast-leave");
+  });
+});

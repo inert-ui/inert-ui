@@ -100,16 +100,6 @@
   }
 
   /*
-    A word longer than the dialog is wide is broken, so it stays inside. And
-    a dialog written inside a cell that sets its text at the end, such as a
-    table's actions, still reads from the start.
-  */
-  :where(.in-dialog) {
-    overflow-wrap: anywhere;
-    text-align: start;
-  }
-
-  /*
     Free content must look right with no parts at all: the gap spaces the
     children, so their own block margins are dropped, and a heading is a title.
   */

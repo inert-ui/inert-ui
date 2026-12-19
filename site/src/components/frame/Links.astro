@@ -1,31 +1,28 @@
 ---
-// GitHub and npm, in place of Starlight's row of icons. Each starts with the
-// mark of the place it leads to, so it is clear where a press goes. Star is a
-// button, with the count of stars. npm is a plain link, underlined.
-import github from "simple-icons/icons/github.svg?raw";
-import npm from "simple-icons/icons/npm.svg?raw";
-import { links, site } from "../../data/copy.ts";
+// Star and npm, in place of Starlight's row of icons.
+import { site } from "../../data/copy.ts";
 import { repository, stars } from "../../data/stars.ts";
-
-// The link's name is its label, so the file's own title and role are dropped.
-const mark = (svg: string) => svg.replace(/<title>[^<]*<\/title>/, "").replace(' role="img"', "");
 ---
 
-<a
-  class="in-button site-link"
-  data-size="sm"
-  data-variant="outline"
-  href={site.repository}
-  aria-label={links.github}
->
-  <span class="site-mark" aria-hidden="true" set:html={mark(github)} />
+<a class="in-button" data-size="sm" data-variant="outline" href={site.repository}>
+  <svg
+    aria-hidden="true"
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linejoin="round"
+  >
+    <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"></path>
+  </svg>
   Star
   <span class="site-stars" data-stars={repository} hidden={!stars}>
     {stars}
   </span>
 </a>
-<a class="site-npm" href={site.npm} aria-label={links.npm}>
-  <span class="site-mark" aria-hidden="true" set:html={mark(npm)} />
+<a class="in-button" data-size="sm" href={site.npm}>
   npm
 </a>
 

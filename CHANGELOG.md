@@ -2,12 +2,6 @@
 
 Until 1.0, a minor version may break. Each breaking change is marked.
 
-## Unreleased
-
-- **Checkbox:** the tick is smaller, so it has air on every side of it inside the box. It filled the box from edge to edge.
-- **Dialog, ConfirmDialog, Drawer and Toast:** a word longer than the box is wide is broken and stays inside. It ran out of the box.
-- **Dialog:** text reads from the start when the dialog is written inside a cell that sets its text at the end, such as a table's actions. A ConfirmDialog in a row had its question against the end side.
-
 ## 0.1.3
 
 Published under `latest`: `npm i inert-ui`. Three of these changes break, and each is marked: a BottomNav and a Navbar float, and a click outside closes a Dialog and a Drawer.

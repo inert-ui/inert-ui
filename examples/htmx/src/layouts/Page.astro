@@ -443,7 +443,8 @@ const pages = [
     Text of any length, in the room it has: at most two lines, cut with an
     ellipsis, and a word too long for a line is broken. CSS alone, so it holds
     for what the server prints and for what htmx swaps in. `data-lines="3"`
-    gives a third line.
+    gives a third line. The `-webkit-` lines do the work: every browser has
+    them, and the plain `line-clamp` is not in all of them yet.
   */
   .clamp {
     display: -webkit-box;

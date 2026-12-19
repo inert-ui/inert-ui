@@ -55,14 +55,6 @@ const people = [
   { name: "Jan Nowak", plan: "Free", messages: "87", status: "Active", picked: false },
   { name: "Ola Zielińska", plan: "Team", messages: "15,930", status: "Paused", picked: false },
   { name: "Piotr Wiśniewski", plan: "Pro", messages: "642", status: "Active", picked: false },
-  // A name too long for its column: it is held to two lines, with CSS alone.
-  {
-    name: "Maximiliana Wolfeschlegelsteinhausenbergerdorff-Konstantynopolitańczykowianeczka",
-    plan: "Free",
-    messages: "12",
-    status: "Active",
-    picked: false,
-  },
 ];
 ---
 
@@ -221,9 +213,7 @@ const people = [
               <td>
                 <Checkbox name="ids" aria-label={`Select ${person.name}`} checked={person.picked} />
               </td>
-              <th scope="row">
-                <span class="demo-clamp">{person.name}</span>
-              </th>
+              <th scope="row">{person.name}</th>
               <td>{person.plan}</td>
               <td data-align="end">{person.messages}</td>
               <td>
