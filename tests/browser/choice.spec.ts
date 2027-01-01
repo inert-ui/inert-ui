@@ -1,5 +1,5 @@
-import { expect, test, type Locator } from "@playwright/test";
-import { keyboardFocus, style, withCss } from "./support.ts";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+import { keyboardFocus, pixels, style, withCss, type Rgb } from "./support.ts";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/choice");
@@ -65,22 +65,61 @@ test("a checkbox, a radio and a switch each draw their mark", async ({ page }) =
   expect(await shown("#alerts")).toBe(true);
 });
 
+/**
+ * How many pixels of a picked radio's own colour are drawn on each side of
+ * its dot, along the row and the column through its middle. It is read from
+ * the page as drawn: no computed style says where a pseudo-element is.
+ */
+async function besideTheDot(
+  page: Page,
+  radio: Locator,
+): Promise<Record<"left" | "right" | "above" | "below", number>> {
+  await radio.scrollIntoViewIfNeeded();
+  const box = await radio.boundingBox();
+  if (!box) throw new Error("the radio is not on the page");
+  const at = await pixels(page);
+  const middle = { x: Math.floor(box.x + box.width / 2), y: Math.floor(box.y + box.height / 2) };
+  const apart = (a: Rgb, b: Rgb) =>
+    a.reduce((sum, value, i) => sum + Math.abs(value - (b[i] ?? 0)), 0);
+  // The dot is what the middle is drawn in, and the radio's own colour is two pixels in from its edge.
+  const dot = at(middle.x, middle.y);
+  const own = at(Math.round(box.x) + 2, middle.y);
+  // Out from the middle: past the dot, then counting for as long as it is the radio's colour.
+  const run = (dx: number, dy: number) => {
+    let [x, y, length] = [middle.x, middle.y, 0];
+    const isOwn = () => apart(at(x, y), own) < apart(at(x, y), dot);
+    for (let step = 0; !isOwn() && step < box.width; step++) [x, y] = [x + dx, y + dy];
+    for (; isOwn() && length < box.width; length++) [x, y] = [x + dx, y + dy];
+    return length;
+  };
+  return { left: run(-1, 0), right: run(1, 0), above: run(0, -1), below: run(0, 1) };
+}
+
 test("a radio's dot sits in its middle, to the pixel", async ({ page }) => {
-  // The dot has no width of its own: its border is what is drawn. A border is
-  // a whole number of pixels wide, so the ring left on either side of the dot
-  // is too, and the same on both. A dot 6.4px wide was drawn nearer one side.
-  const drawn = await page.locator("#plan-free").evaluate((el) => {
-    const dot = getComputedStyle(el, "::before");
-    const border = Number.parseFloat(dot.borderInlineStartWidth);
-    return {
-      own: [dot.inlineSize, dot.blockSize],
-      border,
-      ring: (el.clientWidth - 2 * border) / 2,
-    };
+  // The dot has no width of its own: its border is what is drawn, and a border
+  // is a whole number of pixels wide. So the dot is an even number across, as
+  // the space it sits in is. A dot 6.4px wide was drawn a pixel nearer the top.
+  // This is one pixel to a pixel, where that was seen.
+  const free = page.locator("#plan-free");
+  const drawn = await besideTheDot(page, free);
+  expect(drawn.left).toBeGreaterThan(0);
+  expect(drawn).toEqual({
+    left: drawn.left,
+    right: drawn.left,
+    above: drawn.left,
+    below: drawn.left,
   });
-  expect(drawn.own).toEqual(["0px", "0px"]);
-  expect(drawn.border).toBeGreaterThan(0);
-  expect(Number.isInteger(drawn.ring)).toBe(true);
+
+  // A larger mark, as a theme may set.
+  await page.goto(withCss("choice", ".in-radio { --in-icon: 1.5rem; }"));
+  const larger = await besideTheDot(page, free);
+  expect(larger.left).toBeGreaterThan(drawn.left);
+  expect(larger).toEqual({
+    left: larger.left,
+    right: larger.left,
+    above: larger.left,
+    below: larger.left,
+  });
 });
 
 test("the switch is a switch to assistive technology", async ({ page }) => {

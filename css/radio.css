@@ -2,35 +2,8 @@
 @import "./mark.css";
 
 @layer inert.components {
-  /*
-    A ring one pixel thin is drawn as eight sides where a screen has one pixel
-    to a pixel. Half a border more, inside it and antialiased, and it reads as
-    a circle. It is a shadow because a border is drawn a whole number of
-    pixels wide. The colours are the ring's own, as mark.css has them.
-  */
   :where(.in-radio) {
     border-radius: 50%;
-    box-shadow: inset 0 0 0 calc(var(--in-border-width) * 0.5)
-      color-mix(in oklab, var(--in-border), var(--in-fg) calc(var(--in-hover-mix) * 4));
-    transition:
-      background-color var(--in-duration) var(--in-ease),
-      border-color var(--in-duration) var(--in-ease),
-      box-shadow var(--in-duration) var(--in-ease),
-      scale var(--in-duration) var(--in-ease);
-  }
-
-  :where(.in-radio:hover:not(:disabled, :checked)) {
-    box-shadow: inset 0 0 0 calc(var(--in-border-width) * 0.5)
-      color-mix(in oklab, var(--in-border), var(--in-fg) calc(var(--in-hover-mix) * 8));
-  }
-
-  :where(.in-radio:user-invalid) {
-    box-shadow: inset 0 0 0 calc(var(--in-border-width) * 0.5) var(--in-danger);
-  }
-
-  /* Picked, it is one colour to its edge. */
-  :where(.in-radio:checked) {
-    box-shadow: none;
   }
 
   /*
@@ -39,7 +12,9 @@
     its own: a border is a whole number of pixels wide, so the dot is an even
     number across and sits in the middle of the radio to the pixel. With a
     width of its own, 0.4 of the radio, it was 6.4px and was drawn nearer one
-    side.
+    side. An `--in-icon` that leaves an odd space inside the ring, 21px say,
+    still puts the dot a pixel nearer one side: an even dot has no middle
+    there.
   */
   :where(.in-radio)::before {
     content: "";
@@ -58,12 +33,5 @@
   :where(.in-radio:checked)::before {
     opacity: 1;
     scale: 1;
-  }
-
-  /* Where colours are forced the ring is a border alone, in the system's colours. */
-  @media (forced-colors: active) {
-    :where(.in-radio) {
-      box-shadow: none;
-    }
   }
 }
