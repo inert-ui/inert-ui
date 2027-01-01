@@ -149,9 +149,9 @@ test.describe("the home page, with scripting off", () => {
       "/docs/components/dialog/",
     );
     await expect(tile.locator(".tile-head code")).toHaveText("<dialog>");
-    // The code beside the stage is what the red button is written as.
+    // The code beside the stage is what the first button is written as.
     await expect(tile.locator("pre")).toContainText("inTrigger");
-    await expect(tile.getByRole("button", { name: "Delete project" })).toBeVisible();
+    await expect(tile.getByRole("button", { name: "Publish project" })).toBeVisible();
     // Every tile's link goes to a page that was built.
     const links = await page
       .locator(".tile-head a")

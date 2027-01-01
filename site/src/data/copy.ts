@@ -84,19 +84,19 @@ export const groups = {
     // The README's line under its first example.
     line: "Modern HTML does the magic.",
     sentence: "It opens the dialog, moves focus in, closes on Esc and hands focus back.",
-    // The tile of the Dialog shows what is written for the red button beside it.
-    file: "DeleteProject.tsx",
+    // The tile of the Dialog shows what is written for the first button beside it.
+    file: "PublishProject.tsx",
     code: `import { Button, Dialog } from "inert-ui/react";
 
 // A Server Component.
-export default function DeleteProject() {
+export default function PublishProject() {
   return (
-    <Dialog inTrigger={<Button inVariant="danger">Delete project</Button>}>
-      <h2>Delete this project?</h2>
-      <p>This can't be undone.</p>
+    <Dialog inTrigger={<Button inVariant="primary">Publish project</Button>}>
+      <h2>Publish this project?</h2>
+      <p>Anyone with the link can see it.</p>
       <form method="dialog">
         <Button>Cancel</Button>
-        <Button inVariant="danger">Delete</Button>
+        <Button inVariant="primary">Publish</Button>
       </form>
     </Dialog>
   );
