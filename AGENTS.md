@@ -26,7 +26,7 @@ Hold these five ideas and most decisions follow.
 4. **Supported means Baseline in current Chrome and Safari.** Firefox is optional. Anything narrower is an enhancement with a working fallback. No polyfills.
 5. **Anything that isn't plain HTML is prefixed.** Classes `in-`, variables `--in-`, component props `in…`, callbacks `onIn…`. Native attributes pass through untouched and keep their native meaning.
 6. **No raw values in component CSS.** Every colour and size is a token or computed from tokens.
-7. **No state in components.** No `useState`, no signals, no effects, no refs, no `"use client"`. State lives in the DOM and is read with pseudo-classes. Context is allowed where a framework gives no other way to pass attributes down, and only for that: in Solid, Svelte and Vue a Select tells its `Option`s what they are in, so that one with `inMultiple` prints rows, and in Svelte a Dialog, a Popover, a Menu and a Field offer their wiring to our components inside. None of it holds state.
+7. **No state in components.** No `useState`, no signals, no effects, no refs, no `"use client"`. State lives in the DOM and is read with pseudo-classes. Context is allowed where a framework gives no other way to pass attributes down, and only for that: in Solid, Svelte and Vue a Select with `inMultiple` tells its `Option`s that they are rows, in Vue a Select with `v-model` tells them which is chosen, and in Svelte a Dialog, a Popover, a Menu and a Field offer their wiring to our components inside. None of it holds state.
 
    One prop needs an effect, and it is the only one: `inOpen` on Dialog, Drawer, ConfirmDialog, Popover and Menu, because HTML has no attribute that opens a modal or a popover. The effect is in one file per framework, is created only when the prop is passed, and holds no state: it calls `showModal()` and `close()`, or `showPopover()` and `hidePopover()`, and the browser still owns whether the element is open. Still no `"use client"`: in React a Server Component never gets that file, and `inOpen` there is an error that says to use a client component, as a callback is. A second such prop is a decision for the maintainer.
 8. **Label creative solutions.** A component that isn't a plain native element is marked *composed* in its description and its docs.
@@ -91,7 +91,7 @@ pnpm tokens         docs/tokens.md, the optional tokens, from the stylesheets
 | Temptation | Answer |
 |---|---|
 | Add a small script to make something nicer | No. The markup has to work without it. |
-| Use `useState`, a signal, a `ref` or context in a component | No. A passed callback is the only script. Context only as rule 7 allows. |
+| Use `useState`, a signal or context in a component | No. A passed callback is the only script. Context only as rule 7 allows. |
 | Add an effect, because `inOpen` has one | No. `inOpen` is the one exception in rule 7. Ask before adding a second. |
 | Add `role="menu"`, `role="tablist"` and friends | Only if the browser supplies the full keyboard model without script. |
 | Hard-code a colour, radius or pixel size | No. Token or derived from a token. The token test will fail you. |

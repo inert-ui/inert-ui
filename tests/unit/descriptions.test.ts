@@ -106,22 +106,24 @@ test("CHEATSHEET.md is up to date and lists every component", () => {
  */
 const FRAMEWORK = new Set(["Show", "For", "Loading", "Fragment"]);
 
+/** Every component's name, and every `in` prop and callback any of them takes. */
+const names = new Set(descriptions.map((d) => d.name));
+const props = new Set(
+  descriptions.flatMap((d) => [
+    ...Object.keys(d.variants ?? {}),
+    ...Object.keys(d.callbacks ?? {}),
+    ...(d.opens ? [d.opens.prop] : []),
+    ...Object.keys(d.wires ?? {}),
+    ...Object.keys(d.parts ?? {}),
+    ...(d.label ? [d.label.prop] : []),
+    ...Object.keys(d.head?.parts ?? {}),
+    ...Object.keys(d.composed?.props ?? {}),
+  ]),
+);
+
 // The skills are instructions an agent will follow, so what they name must exist.
 test("every skill has a name and a description, and names only real components and props", () => {
   const dir = path.join(root, "skills");
-  const names = new Set(descriptions.map((d) => d.name));
-  const props = new Set(
-    descriptions.flatMap((d) => [
-      ...Object.keys(d.variants ?? {}),
-      ...Object.keys(d.callbacks ?? {}),
-      ...(d.opens ? [d.opens.prop] : []),
-      ...Object.keys(d.wires ?? {}),
-      ...Object.keys(d.parts ?? {}),
-      ...(d.label ? [d.label.prop] : []),
-      ...Object.keys(d.head?.parts ?? {}),
-      ...Object.keys(d.composed?.props ?? {}),
-    ]),
-  );
   const skills = fs.readdirSync(dir);
   expect(skills.sort()).toEqual([
     "inert-ui",
@@ -154,6 +156,50 @@ test("every skill has a name and a description, and names only real components a
       `${skill}: props`,
     ).toEqual([]);
   }
+});
+
+/**
+ * What an example names that the library does not have: a component, a prop
+ * written `inVariant=`, and in a Vue template a slot written `#inTrigger` and
+ * a listener written `@in-value-change`.
+ */
+function strangers(code: string): string[] {
+  const found = (pattern: RegExp) =>
+    [...code.matchAll(pattern)].flatMap((m) => (m[1] ? [m[1]] : []));
+  const heard = (listener: string) =>
+    `on${listener.replace(/(?:^|-)([a-z])/g, (_, letter: string) => letter.toUpperCase())}`;
+  return [
+    ...found(/<([A-Z][A-Za-z]+)/g).filter((name) => !names.has(name) && !FRAMEWORK.has(name)),
+    ...found(/\b((?:onIn|in)[A-Z][A-Za-z]+)=/g).filter((name) => !props.has(name)),
+    ...found(/#(in[A-Z][A-Za-z]+)/g).filter((name) => !props.has(name)),
+    ...found(/@(in(?:-[a-z]+)+)/g).filter((listener) => !props.has(heard(listener))),
+  ];
+}
+
+// A component's page is copied from, in five frameworks, so its examples are held to the descriptions too.
+test("every example on a component's page names only real components and props", () => {
+  const dir = path.join(root, "site/src/written/components");
+  const pages = fs.readdirSync(dir).filter((file) => file.endsWith(".mdx"));
+  let examples = 0;
+  for (const page of pages) {
+    const text = fs.readFileSync(path.join(dir, page), "utf8");
+    for (const [, code = ""] of text.matchAll(/```example[^\n]*\n([\s\S]*?)```/g)) {
+      examples++;
+      expect(strangers(code), `${page}\n${code}`).toEqual([]);
+    }
+  }
+  expect(examples).toBeGreaterThan(pages.length);
+  // And it sees what it is there to see, in each of the four spellings.
+  expect(
+    strangers(
+      '<Dialgo inTitel="Saved" @in-opn-change="follow"><template #inTriger><Button /></template></Dialgo>',
+    ),
+  ).toEqual(["Dialgo", "inTitel", "inTriger", "in-opn-change"]);
+  expect(
+    strangers(
+      '<Dialog v-model:inOpen="saved" inTitle="Saved" @in-open-change="follow"><template #inTrigger><Button /></template></Dialog>',
+    ),
+  ).toEqual([]);
 });
 
 // The plain HTML someone copies has to be whole: every component is in a

@@ -308,9 +308,7 @@ test("a tool that copies only what a server imports finds the file Node resolves
   // them, so "#css/*" led it to the stylesheets and never to no-css.js. Node
   // then asked for that file and the server answered every page with an
   // error. The entry names the file outright, which a tracer follows.
-  for (const target of ["react", "vue"]) {
-    expect(read(`${target}/index.js`), target).toContain('import "../no-css.js";');
-  }
+  expect(read("vue/index.js")).toContain('import "../no-css.js";');
   // It is dropped from a bundle: only stylesheets and the commands have side effects.
   const { sideEffects } = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")) as {
     sideEffects: string[];

@@ -234,6 +234,7 @@ Built on 1 Jan 2027. `generator/vue.ts` prints one file of TypeScript per compon
 - **Vue's compiler warns about `<legend>` in `<optgroup>`.** It is valid in a select the browser styles.
 - **The development build says nothing.** The test app was built and hydrated with it by hand. The app tests run the production build.
 - **Nuxt 4 builds and runs it** with nothing in `nuxt.config`, checked by hand: see `no-css.js` in "Node and the stylesheets" in `tooling.md`.
+- **Where it ran.** The test app's 33 tests, `inOpen` and `v-model` among them, pass in Chromium, Playwright's WebKit and Firefox in CI, on Vue 3.5.49 (1 Jan 2027). Vapor mode was not tried.
 
 ## Found for Solid 2 (27 Nov 2026, Solid 2.0.4)
 

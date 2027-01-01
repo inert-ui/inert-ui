@@ -21,6 +21,8 @@ interface Compiled {
   css: string;
   /** How a compiled component names the file that holds its effects, if not by its path. */
   opener?: string;
+  /** Whether the entry names no-css.js outright, for a tool that copies only what a server imports. */
+  traced?: boolean;
 }
 
 /**
@@ -49,12 +51,14 @@ const COMPILED = {
   // does, and Node may load it by itself: the stylesheets go through "#css/".
   // There is no JSX in it. The effect behind `inOpen` is in a component that
   // is rendered only with the prop, and it does nothing on a server.
-  vue: { jsx: ts.JsxEmit.None, typings: "vue.d.ts", css: "#css/" },
+  // Nuxt's server is built by a tool that copies only the files it sees
+  // imported, so the entry names the file Node resolves a stylesheet to.
+  vue: { jsx: ts.JsxEmit.None, typings: "vue.d.ts", css: "#css/", traced: true },
 } satisfies Record<string, Compiled>;
 
 /** Compiles one target's generated TypeScript into JavaScript and type declarations. */
 export function compile(target: keyof typeof COMPILED): string[] {
-  const { jsx, typings, css, opener, ...options }: Compiled = COMPILED[target];
+  const { jsx, typings, css, opener, traced, ...options }: Compiled = COMPILED[target];
   const from = path.join(generatedDir, target);
   const out = path.join(distDir, target);
   fs.rmSync(out, { recursive: true, force: true });
@@ -105,7 +109,7 @@ export function compile(target: keyof typeof COMPILED): string[] {
     // Nuxt, reads "#css/*" as a bundler does and never sees the file Node
     // itself resolves it to. This line is how it finds that file. A bundler
     // drops the line: the package says the file has no side effects.
-    if (css === "#css/" && path.basename(fileName) === "index.js") {
+    if (traced && path.basename(fileName) === "index.js") {
       output += `import "../${NO_CSS_FILE}";\n`;
     }
     fs.mkdirSync(path.dirname(fileName), { recursive: true });
