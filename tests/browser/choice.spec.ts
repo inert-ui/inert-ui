@@ -65,6 +65,24 @@ test("a checkbox, a radio and a switch each draw their mark", async ({ page }) =
   expect(await shown("#alerts")).toBe(true);
 });
 
+test("a radio's dot sits in its middle, to the pixel", async ({ page }) => {
+  // The dot has no width of its own: its border is what is drawn. A border is
+  // a whole number of pixels wide, so the ring left on either side of the dot
+  // is too, and the same on both. A dot 6.4px wide was drawn nearer one side.
+  const drawn = await page.locator("#plan-free").evaluate((el) => {
+    const dot = getComputedStyle(el, "::before");
+    const border = Number.parseFloat(dot.borderInlineStartWidth);
+    return {
+      own: [dot.inlineSize, dot.blockSize],
+      border,
+      ring: (el.clientWidth - 2 * border) / 2,
+    };
+  });
+  expect(drawn.own).toEqual(["0px", "0px"]);
+  expect(drawn.border).toBeGreaterThan(0);
+  expect(Number.isInteger(drawn.ring)).toBe(true);
+});
+
 test("the switch is a switch to assistive technology", async ({ page }) => {
   await expect(page.getByRole("switch", { name: "Email alerts" })).toBeVisible();
   await expect(page.getByRole("radio", { name: "Pro" })).toBeVisible();

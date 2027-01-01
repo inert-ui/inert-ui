@@ -4,6 +4,7 @@ Until 1.0, a minor version may break. Each breaking change is marked.
 
 ## Unreleased
 
+- **Radio:** the dot is in the middle and the ring reads as a circle. The dot was 6.4px wide and was drawn a pixel nearer one side; it is sized by its border now, 8px in a radio of 16. A ring one pixel thin was drawn as eight sides on an ordinary screen: it has half a pixel more inside it.
 - **Checkbox:** the tick is smaller, so it has air on every side of it inside the box. It filled the box from edge to edge. It is also the same size on every page: a reset that sets `box-sizing: border-box` on `::before`, as Starlight's does, made it smaller.
 - **Dialog, ConfirmDialog, Drawer and Toast:** a word longer than the box is wide is broken and stays inside. It ran out of the box.
 - **Field:** a control with a width of its own, such as a Slider, is no wider than its field. In a field narrower than it, as on a small phone, it ran out of the field.
