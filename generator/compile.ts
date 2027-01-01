@@ -4,6 +4,7 @@
 //   dist/react/   plain JavaScript and type declarations, no "use client" anywhere
 //   dist/solid/   JSX and type declarations: the app's Solid compiler does the rest
 //   dist/astro/   the .astro files as written: Astro compiles them in the app
+//   dist/vue/     plain JavaScript and type declarations: render functions, nothing to compile
 import fs from "node:fs";
 import path from "node:path";
 import ts from "typescript";
@@ -11,7 +12,7 @@ import { distDir, root } from "../scripts/paths.ts";
 import { generatedDir } from "./index.ts";
 
 interface Compiled {
-  /** How the JSX leaves the compiler. */
+  /** How the JSX leaves the compiler. A target with none has no JSX to compile. */
   jsx: ts.JsxEmit;
   jsxImportSource?: string;
   /** The typings in types/ that this target loads, for HTML its framework does not know yet. */
@@ -44,6 +45,11 @@ const COMPILED = {
     typings: "solid.d.ts",
     css: "../css/",
   },
+  // Render functions in TypeScript, so plain JavaScript comes out, as React's
+  // does, and Node may load it by itself: the stylesheets go through "#css/".
+  // There is no JSX in it. The effect behind `inOpen` is in a component that
+  // is rendered only with the prop, and it does nothing on a server.
+  vue: { jsx: ts.JsxEmit.None, typings: "vue.d.ts", css: "#css/" },
 } satisfies Record<string, Compiled>;
 
 /** Compiles one target's generated TypeScript into JavaScript and type declarations. */

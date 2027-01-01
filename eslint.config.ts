@@ -52,12 +52,35 @@ const STATE = {
     "createProjection",
     "onSettled",
   ],
+  vue: [
+    "ref",
+    "shallowRef",
+    "customRef",
+    "reactive",
+    "shallowReactive",
+    "computed",
+    "watch",
+    "watchEffect",
+    "watchPostEffect",
+    "watchSyncEffect",
+    "effectScope",
+    "onBeforeMount",
+    "onMounted",
+    "onBeforeUpdate",
+    "onUpdated",
+    "onBeforeUnmount",
+    "onUnmounted",
+    "provide",
+    "inject",
+    "useModel",
+    "useTemplateRef",
+  ],
 };
 
-/** The imports a component may not take from a framework, but for the one named. */
-const noState = (name: keyof typeof STATE, allowed?: string) => ({
+/** The imports a component may not take from a framework, but for the ones named. */
+const noState = (name: keyof typeof STATE, ...allowed: string[]) => ({
   name,
-  importNames: STATE[name].filter((imported) => imported !== allowed),
+  importNames: STATE[name].filter((imported) => !allowed.includes(imported)),
   message: "A component holds no state. The browser owns it.",
 });
 
@@ -110,7 +133,10 @@ export default defineConfig(
     // effects and no context. An id is not state, so `useId` is allowed.
     files: ["generated/**/*.{ts,tsx}", "generator/runtime/**/*.ts"],
     rules: {
-      "no-restricted-imports": ["error", { paths: [noState("react"), noState("solid-js")] }],
+      "no-restricted-imports": [
+        "error",
+        { paths: [noState("react"), noState("solid-js"), noState("vue")] },
+      ],
     },
   },
 
@@ -122,7 +148,7 @@ export default defineConfig(
     rules: {
       "no-restricted-imports": [
         "error",
-        { paths: [noState("react", "useEffect"), noState("solid-js")] },
+        { paths: [noState("react", "useEffect"), noState("solid-js"), noState("vue")] },
       ],
     },
   },
@@ -131,7 +157,28 @@ export default defineConfig(
     rules: {
       "no-restricted-imports": [
         "error",
-        { paths: [noState("react"), noState("solid-js", "createEffect")] },
+        { paths: [noState("react"), noState("solid-js", "createEffect"), noState("vue")] },
+      ],
+    },
+  },
+  {
+    files: ["{generated/vue,generator/runtime}/vue-opener.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { paths: [noState("react"), noState("solid-js"), noState("vue", "watch", "onMounted")] },
+      ],
+    },
+  },
+  {
+    // The one use of context in the Vue components, which rule 7 names: a
+    // Select tells its Options what they are in. It passes attributes down and
+    // holds no state.
+    files: ["generated/vue/{Option,Select}.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { paths: [noState("react"), noState("solid-js"), noState("vue", "provide", "inject")] },
       ],
     },
   },

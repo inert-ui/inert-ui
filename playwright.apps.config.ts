@@ -53,6 +53,13 @@ const APPS: App[] = [
     specs: ["served.spec.ts", "hydrated.spec.ts", "svelte.spec.ts"],
   },
   {
+    name: "vue",
+    dir: "tests/apps/vue",
+    port: 4310,
+    command: "pnpm exec vite preview --strictPort --host 127.0.0.1 --port 4310",
+    specs: ["served.spec.ts", "hydrated.spec.ts", "vue.spec.ts"],
+  },
+  {
     name: "kitchen-sink",
     dir: "examples/kitchen-sink",
     port: 4304,

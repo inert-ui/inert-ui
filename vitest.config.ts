@@ -7,6 +7,7 @@ export default defineConfig({
       "tests/solid/vitest.config.ts",
       "tests/astro/vitest.config.ts",
       "tests/svelte/vitest.config.ts",
+      "tests/vue/vitest.config.ts",
     ],
   },
 });
