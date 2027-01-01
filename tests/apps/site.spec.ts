@@ -1071,12 +1071,20 @@ test.describe("the home page keeps its shape, with scripting off", () => {
         await tile("Tabs").getByLabel(tab, { exact: true }).check();
         expect(await height(), tab).toBe(before);
       }
-      // Each question open in turn, and then none.
-      const questions = tile("Accordion").locator(".in-accordion:not([inert]) summary");
-      for (const at of [1, 2, 2, 0]) {
+      // A question opens by itself: the second and the third join the first, and all are open at once.
+      const shown = tile("Accordion").locator(".in-accordion:not([inert])");
+      const questions = shown.locator("summary");
+      for (const at of [1, 2]) {
         await questions.nth(at).click();
-        expect(await height(), `question ${at}`).toBe(before);
+        expect(await height(), `question ${at} opened`).toBe(before);
       }
+      await expect(shown.locator("details[open]")).toHaveCount(3);
+      // And closes by itself, down to none.
+      for (const at of [2, 1, 0]) {
+        await questions.nth(at).click();
+        expect(await height(), `question ${at} closed`).toBe(before);
+      }
+      await expect(shown.locator("details[open]")).toHaveCount(0);
     });
   }
 

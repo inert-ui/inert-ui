@@ -633,9 +633,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Que
 
               <section>
                 <h2>Questions</h2>
-                {/* One open at a time: the questions share a name the Accordion makes. */}
+                {/* Each question opens and closes on its own, so all of them can be open. */}
                 <Accordion
-                  inExclusive
                   inItems={[
                     {
                       summary: "How much of this page is a client component?",

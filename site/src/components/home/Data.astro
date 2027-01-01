@@ -26,11 +26,11 @@ import Tile from "./Tile.astro";
 
 const { data } = groups;
 
-// An answer of the accordion pushes the page down by its own height, and the
-// answers are not the same height. So the tile keeps room for the tallest: each
-// state is printed once more, in the same place, hidden and inert, and the
-// tile is as tall as the tallest of them at any width.
-const states = faq.map((_, shown) => faq.map((item, i) => ({ ...item, open: i === shown })));
+// An answer of the accordion pushes the page down by its own height, and every
+// question can be open at once. So the tile keeps room for that: the accordion
+// is printed once more in the same place, with every answer open, hidden and
+// inert, and the tile is that tall at any width.
+const allOpen = faq.map((item) => ({ ...item, open: true }));
 
 const people = [
   { name: "Anna Kowalska", plan: "Pro", messages: "1,204", status: "Active", picked: true },
@@ -139,10 +139,8 @@ const people = [
 
   <Tile page="accordion" html="<details>" span={6}>
     <div class="tile-states">
-      <Accordion inExclusive inItems={faq} />
-      {states.map((items) => (
-        <Accordion inItems={items} inert aria-hidden="true" />
-      ))}
+      <Accordion inItems={faq} />
+      <Accordion inItems={allOpen} inert aria-hidden="true" />
     </div>
   </Tile>
 
