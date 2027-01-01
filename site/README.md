@@ -38,13 +38,19 @@ The site reads four things outside its own folder: `components/`, `snippets/`, `
 
 ## The home page
 
-Top to bottom: the hero, then groups of working examples (`Overlays.astro`, `Forms.astro`, `Data.astro`) with a note between them (`Note.astro`: styling, motion, JavaScript), then three cards into the docs.
+Top to bottom: the hero, the overlays, the note on styling, the forms, the data, the notes on motion and JavaScript, then three cards into the docs. The groups of working examples are `Overlays.astro`, `Forms.astro` and `Data.astro`, and a note is `Note.astro`.
 
 - A group is a `Section` of `Tile`s. A tile names its component with a link to its page, shows the HTML the browser gives it, and holds the component on a stage. `Tile` takes the page's name from `src/generate/pages.ts`, so a tile cannot link to a page that is not there.
 - One example needs the optional script: the toast's button is a command (`--in-show`), answered by `inert-ui/commands`, and `Toasts.astro` is the corner it is shown in. With scripting off the button is not shown and the tile prints a toast open. Everything else works with scripting off.
 - The theme switch (`Theme.astro`) is two radios and one `:has()` rule, read from `themes/ledger.css` at build. It restyles every element with the class `demo`, which is every stage, and nothing else.
 - What moves is CSS, in `src/styles/site.css` under "What moves on the home page": the hero arrives a part at a time, and a part under it rises as it is scrolled to, where the browser has `animation-timeline: view()`. None of it runs under reduced motion, and the page reads the same without it.
 - Every string is in `src/data/copy.ts`.
+
+The page does not move under the reader, and tests hold each of these:
+
+- Nothing above the theme switch takes its size from the theme, so the switch stays under the pointer when it is pressed. That is why the note on styling comes before the forms.
+- A component that changes height as it is used keeps room for its tallest state. The tab panels are the same height. The accordion's states are each printed once more, hidden and inert, in the same grid cell (`tile-states`), so the tile is as tall as the tallest of them at any width.
+- On a phone nothing reaches out of its box and the page does not scroll sideways, from 320px up, in both themes. The table is cards there (`inMobile="cards"`), and the code blocks scroll inside themselves.
 
 ## A component page
 

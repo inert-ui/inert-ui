@@ -806,8 +806,9 @@ site-theme-toggle:not(:defined) {
   background-color: var(--in-accent);
 }
 
+/* The arrow is decoration: its empty alternative keeps it out of the link's name. */
 .tile-head a::after {
-  content: "\2192";
+  content: "\2192" / "";
   opacity: 0;
   translate: calc(var(--in-space) * -1 * var(--in-motion, 1)) 0;
   transition:
@@ -931,6 +932,25 @@ site-theme-toggle:not(:defined) {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
+}
+
+/*
+  A component that changes height as it is used would move the page under it.
+  Its states are printed in one place, the first of them live and the rest
+  hidden, so the place is as tall as the tallest state and stays that tall.
+*/
+.tile-states {
+  display: grid;
+  align-items: start;
+}
+
+.tile-states > * {
+  grid-area: 1 / 1;
+  min-inline-size: 0;
+}
+
+.tile-states > [inert] {
+  visibility: hidden;
 }
 
 /*
@@ -1162,6 +1182,10 @@ site-theme-toggle:not(:defined) {
     padding-inline: 1.25rem;
   }
 
+  .home-hero {
+    padding-block: 2.5rem;
+  }
+
   .tiles {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1177,6 +1201,25 @@ site-theme-toggle:not(:defined) {
 
   .home-code {
     padding: 1rem;
+  }
+
+  /* A code block's copy button would lie on the code, which is as wide as the screen here. */
+  .home .expressive-code .copy {
+    display: none;
+  }
+
+  /* A curve's name is over its track, which is then as wide as the page allows. */
+  .home-curves {
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+
+  .home-curves dd {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.375rem;
+  }
+
+  .home-curves > div {
+    align-items: start;
   }
 }
 
@@ -1409,4 +1452,11 @@ code,
 /* A name in the first column of a table stays on one line. */
 .sl-markdown-content td:first-child code {
   white-space: nowrap;
+}
+
+/* On the narrowest phones two marks do not fit a line of the hero's table: one to a line. */
+@media (width < 23rem) {
+  .home-facts .marks {
+    grid-template-columns: max-content;
+  }
 }

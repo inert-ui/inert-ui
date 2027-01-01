@@ -3,7 +3,7 @@
 // for agents and crawlers are there.
 import fs from "node:fs";
 import path from "node:path";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { descriptions } from "../../components/index.ts";
 import { search, site } from "../../site/src/data/copy.ts";
 import { htmx } from "../../site/src/data/htmx.ts";
@@ -851,8 +851,8 @@ test.describe("what a search engine and a link preview read", () => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 2 })).toHaveText([
       "Overlays",
-      "Forms",
       "Styling",
+      "Forms",
       "Data",
       "Motion",
       "JavaScript",
@@ -1007,6 +1007,102 @@ test("a page asks for its two typefaces at once, and the browser may keep them",
 
 // On a narrow screen the top bar has no room for its links. One button opens
 // them in the library's own Drawer, with no script.
+// What the home page must not do on any screen: move under the reader, or let
+// something out of its box. A phone is where both were seen.
+test.describe("the home page keeps its shape, with scripting off", () => {
+  test.use({ javaScriptEnabled: false });
+
+  /** Everything on the home page that reaches out of the box that holds it, as a line each. */
+  const spills = (page: Page): Promise<string[]> =>
+    page.evaluate(() => {
+      const found: string[] = [];
+      const view = document.documentElement.clientWidth;
+      if (document.documentElement.scrollWidth > view) found.push("the page scrolls sideways");
+      const name = (el: Element): string => `${el.tagName.toLowerCase()}.${el.className}`;
+      // What is inside something that scrolls or clips is that thing's business.
+      const held = (el: Element, stop: Element): boolean => {
+        for (let up = el.parentElement; up && up !== stop; up = up.parentElement) {
+          if (/auto|scroll|hidden|clip/.test(getComputedStyle(up).overflowX)) return true;
+        }
+        return false;
+      };
+      const boxes = ".home-hero, .home-facts, .home-head, .tile-stage, .home-code, .home-card";
+      for (const box of document.querySelectorAll(boxes)) {
+        const edge = box.getBoundingClientRect();
+        const own = getComputedStyle(box);
+        // A stage is held to its content box: what is in its padding has left its place.
+        const padded = box.matches(".tile-stage, .home-code");
+        const start = edge.left + (padded ? parseFloat(own.paddingLeft) : 0);
+        const end = edge.right - (padded ? parseFloat(own.paddingRight) : 0);
+        for (const el of box.querySelectorAll("*")) {
+          if (el.closest("dialog:not([open]), [popover]:not(:popover-open), [inert]")) continue;
+          const style = getComputedStyle(el);
+          if (style.display === "none" || style.visibility === "hidden") continue;
+          const r = el.getBoundingClientRect();
+          if (!r.width || !r.height || held(el, box)) continue;
+          if (r.right > end + 1 || r.left < start - 1) found.push(`${name(el)} in ${name(box)}`);
+        }
+      }
+      return [...new Set(found)];
+    });
+
+  for (const width of [320, 360, 390, 430, 768, 1280]) {
+    test(`at ${width}px nothing reaches out of its box, in either theme`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/");
+      expect(await spills(page)).toEqual([]);
+      await page.getByLabel("Ledger").check();
+      expect(await spills(page)).toEqual([]);
+    });
+  }
+
+  for (const width of [360, 1000]) {
+    test(`at ${width}px a tab or a question that is pressed does not move the page`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/");
+      const height = (): Promise<number> =>
+        page.evaluate(() => document.documentElement.scrollHeight);
+      const before = await height();
+      const tile = (name: string): Locator =>
+        page.locator(".tile").filter({ has: page.getByRole("heading", { name, exact: true }) });
+      for (const tab of ["Password", "Team", "Account"]) {
+        await tile("Tabs").getByLabel(tab, { exact: true }).check();
+        expect(await height(), tab).toBe(before);
+      }
+      // Each question open in turn, and then none.
+      const questions = tile("Accordion").locator(".in-accordion:not([inert]) summary");
+      for (const at of [1, 2, 2, 0]) {
+        await questions.nth(at).click();
+        expect(await height(), `question ${at}`).toBe(before);
+      }
+    });
+  }
+
+  test("the theme switch stays under the pointer when it is pressed", async ({ page }) => {
+    await page.goto("/");
+    // Where it is on the page, whatever part of the page is on screen.
+    const top = (): Promise<number> =>
+      page
+        .locator(".home-theme")
+        .evaluate((el) => Math.round(el.getBoundingClientRect().top + window.scrollY));
+    const before = await top();
+    await page.getByLabel("Ledger").check();
+    expect(await top()).toBe(before);
+  });
+
+  test("on a phone the table is cards, and a code block has no button lying on its code", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto("/");
+    const scroll = page.locator(".home .in-table-scroll");
+    expect(await scroll.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await expect(page.locator(".home .expressive-code .copy").first()).toBeHidden();
+  });
+});
+
 test.describe("a narrow screen, with scripting off", () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 390, height: 800 } });
 
