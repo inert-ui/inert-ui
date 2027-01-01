@@ -5,7 +5,24 @@
   switch. The native look is dropped and each file draws its own mark in CSS.
 */
 @layer inert.recipes {
+  /*
+    The colour of a mark's edge, which each state below sets. It has a name so
+    that what is drawn beside the border, the radio's ring, is drawn in the
+    same colour and in step. Registered so that it is not inherited.
+  */
+  @property --in-mark-edge {
+    syntax: "<color>";
+    inherits: false;
+    initial-value: transparent;
+  }
+
   :where(.in-checkbox, .in-radio, .in-switch) {
+    --in-mark-edge: color-mix(
+      in oklab,
+      var(--in-border),
+      var(--in-fg) calc(var(--in-hover-mix) * 4)
+    );
+
     appearance: none;
     display: inline-grid;
     flex: none;
@@ -13,8 +30,7 @@
     inline-size: var(--in-icon);
     block-size: var(--in-icon);
     margin: 0;
-    border: var(--in-border-width) solid
-      color-mix(in oklab, var(--in-border), var(--in-fg) calc(var(--in-hover-mix) * 4));
+    border: var(--in-border-width) solid var(--in-mark-edge);
     background-color: var(--in-surface);
     color: var(--in-accent-fg);
     font: inherit;
@@ -22,7 +38,18 @@
     transition:
       background-color var(--in-duration) var(--in-ease),
       border-color var(--in-duration) var(--in-ease),
+      box-shadow var(--in-duration) var(--in-ease),
       scale var(--in-duration) var(--in-ease);
+  }
+
+  /*
+    A ring one pixel thin was drawn with eight flat sides. Half a border more,
+    inside it and antialiased, and it reads as a circle. It is a shadow
+    because a border is drawn a whole number of pixels wide. Picked, it is the
+    colour of what it lies on and is not seen.
+  */
+  :where(.in-radio) {
+    box-shadow: inset 0 0 0 calc(var(--in-border-width) * 0.5) var(--in-mark-edge);
   }
 
   /* A pressed box or dot gives a little. The switch stretches its thumb instead. */
@@ -35,11 +62,16 @@
   }
 
   :where(:is(.in-checkbox, .in-radio, .in-switch):hover:not(:disabled, :checked, :indeterminate)) {
-    border-color: color-mix(in oklab, var(--in-border), var(--in-fg) calc(var(--in-hover-mix) * 8));
+    --in-mark-edge: color-mix(
+      in oklab,
+      var(--in-border),
+      var(--in-fg) calc(var(--in-hover-mix) * 8)
+    );
   }
 
   :where(:is(.in-checkbox, .in-radio, .in-switch):is(:checked, :indeterminate)) {
-    border-color: var(--in-accent);
+    --in-mark-edge: var(--in-accent);
+
     background-color: var(--in-accent);
   }
 
@@ -49,7 +81,7 @@
   }
 
   :where(:is(.in-checkbox, .in-radio, .in-switch):user-invalid) {
-    border-color: var(--in-danger);
+    --in-mark-edge: var(--in-danger);
   }
 
   :where(:is(.in-checkbox, .in-radio, .in-switch):disabled) {
@@ -89,6 +121,11 @@
     :where(:is(.in-checkbox, .in-radio, .in-switch):is(:checked, :indeterminate)) {
       border-color: Highlight;
       background-color: Highlight;
+    }
+
+    /* The radio's ring is a border alone here, in the system's colours. */
+    :where(.in-radio) {
+      box-shadow: none;
     }
 
     :where(:is(.in-checkbox, .in-radio, .in-switch):disabled) {
