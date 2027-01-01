@@ -1,0 +1,26 @@
+---
+// What the library is made of, a part at a time: a line, a sentence, where to
+// read on and the code that does it. What a note shows beside that is its slot.
+// The code stands on a stage lit from its far corner: an Ambient in plain HTML.
+import "inert-ui/css/ambient.css";
+import { Code } from "@astrojs/starlight/components";
+import type { Note } from "../../data/copy.ts";
+
+interface Props {
+  note: Note;
+}
+const { note } = Astro.props;
+---
+
+<section class="home-section home-note" data-note={note.label.toLowerCase()}>
+  <div class="home-head">
+    <h2 class="site-label">{note.label}</h2>
+    <p class="home-line">{note.line}</p>
+    <p>{note.sentence}</p>
+    <a href={note.more.href}>{note.more.text}</a>
+    <slot />
+  </div>
+  <div class="home-code in-ambient" data-shape="spot" data-to="top-start">
+    <Code code={note.code} lang={note.lang} title={note.file} />
+  </div>
+</section>

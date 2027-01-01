@@ -1,0 +1,126 @@
+---
+// What opens and closes. A button's commandfor opens a dialog or a popover,
+// and the browser closes it, with no script. One thing here is opt-in script:
+// HTML has no command that shows a dialog without making it modal, so the
+// toast's button is a command of the library, answered by inert-ui/commands.
+// Where scripting is off that button is not shown, and a toast is printed open.
+import { Code } from "@astrojs/starlight/components";
+import {
+  Button,
+  Checkbox,
+  Dialog,
+  DialogBody,
+  DialogFooter,
+  Drawer,
+  Field,
+  Input,
+  Menu,
+  MenuItem,
+  MenuLink,
+  Popover,
+  Separator,
+  Toast,
+  Tooltip,
+} from "inert-ui/astro";
+import { groups } from "../../data/copy.ts";
+import Section from "./Section.astro";
+import Tile from "./Tile.astro";
+
+const { overlays } = groups;
+---
+
+<Section label={overlays.label} line={overlays.line} sentence={overlays.sentence}>
+  <Tile page="dialog" html="<dialog>" span={12} lay="row">
+    <div class="tile-code" slot="before">
+      <Code code={overlays.code} lang="tsx" title={overlays.file} />
+    </div>
+    <Dialog>
+      <Button slot="trigger" inVariant="danger">
+        Delete project
+      </Button>
+      <h2>Delete this project?</h2>
+      <p>This can't be undone.</p>
+      <form method="dialog">
+        <Button>Cancel</Button>
+        <Button inVariant="danger">Delete</Button>
+      </form>
+    </Dialog>
+    <Dialog
+      inTitle="Edit profile"
+      inDescription="Shown on your public page."
+      inBackdrop="blur"
+      closedby="any"
+    >
+      <Button slot="trigger">Edit profile</Button>
+      <Field inLabel="Display name">
+        <Input name="name" value="Vlad" />
+      </Field>
+      <DialogFooter>
+        <form method="dialog">
+          <Button>Cancel</Button>
+        </form>
+        <form method="dialog">
+          <Button inVariant="primary">Save</Button>
+        </form>
+      </DialogFooter>
+    </Dialog>
+    <Drawer inTitle="Filters" inDescription="Narrow the list." closedby="any">
+      <Button slot="trigger">Filters</Button>
+      <DialogBody>
+        <Checkbox name="active" inLabel="Active only" />
+      </DialogBody>
+      <DialogFooter>
+        <form method="dialog">
+          <Button autofocus>Close</Button>
+        </form>
+      </DialogFooter>
+    </Drawer>
+  </Tile>
+
+  <Tile page="menu" html="popover" span={3} lay="row">
+    <Menu>
+      <Button slot="trigger">Options</Button>
+      <MenuLink href="/docs/">Settings</MenuLink>
+      <MenuItem>Duplicate</MenuItem>
+      <Separator />
+      <MenuItem inVariant="danger">Delete</MenuItem>
+    </Menu>
+  </Tile>
+
+  <Tile page="popover" html="popover" span={3} lay="row">
+    <Popover>
+      <Button slot="trigger">What is this?</Button>
+      <p>
+        <strong>A popover holds anything.</strong>
+      </p>
+      <p>It opens next to its button, and closes on Esc or a click outside.</p>
+    </Popover>
+  </Tile>
+
+  <Tile page="tooltip" html="interestfor" span={3} lay="row">
+    <span class="demo-row">
+      <span>Seats</span>
+      <Tooltip inTrigger="?" inTriggerLabel="About seats">
+        Everyone who can sign in counts as a seat.
+      </Tooltip>
+    </span>
+    <Tooltip>
+      <Button slot="trigger">Archive</Button>
+      An archived project is read-only. Nothing in it is deleted.
+    </Tooltip>
+  </Tile>
+
+  <Tile page="toast" html="<dialog>" span={3} lay="row">
+    <Button commandfor="home-toast" command="--in-show">
+      {overlays.toast.show}
+    </Button>
+    <div class="tile-unscripted">
+      <Toast inTitle={overlays.toast.title} />
+    </div>
+  </Tile>
+</Section>
+
+<script>
+  // The optional script, for the one command on the page: the toast's button.
+  import "inert-ui/commands/auto";
+</script>

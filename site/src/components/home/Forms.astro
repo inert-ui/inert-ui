@@ -1,0 +1,100 @@
+---
+// What a form is made of. Every control here has a name and a value, and is
+// the browser's own input under its look.
+import {
+  Button,
+  ButtonGroup,
+  Calendar,
+  Field,
+  Fieldset,
+  Icon,
+  Input,
+  Option,
+  Radio,
+  Segment,
+  Segmented,
+  Select,
+  Slider,
+  Switch,
+  Toggle,
+} from "inert-ui/astro";
+import { groups } from "../../data/copy.ts";
+import Section from "./Section.astro";
+import Tile from "./Tile.astro";
+
+const { forms } = groups;
+---
+
+<Section label={forms.label} line={forms.line} sentence={forms.sentence}>
+  <Tile page="button" html="<button>" span={8} lay="row">
+    <Button inVariant="primary">
+      <Icon inName="check" />
+      Save
+    </Button>
+    <Button inVariant="secondary">Save draft</Button>
+    <Button inVariant="outline">Preview</Button>
+    <Button>Cancel</Button>
+    <Button inVariant="danger">Delete</Button>
+    <Button inVariant="ghost">Skip</Button>
+    <Button inVariant="link">Learn more</Button>
+  </Tile>
+
+  <Tile page="calendar" html="<table>" tall>
+    <Calendar name="due" value="2026-11-29" />
+  </Tile>
+
+  <Tile page="field" html="<label>">
+    <Field inLabel="Email" inHint="We only use it to sign you in.">
+      <Input type="email" name="email" placeholder="you@example.com" />
+    </Field>
+    <Field inLabel="Messages a month">
+      <Slider name="volume" value="40" />
+    </Field>
+  </Tile>
+
+  <Tile page="select" html="<select>">
+    <Field inLabel="Plan">
+      <Select name="plan">
+        <Option value="free">Free plan</Option>
+        <Option value="pro">Pro plan</Option>
+        <Option value="team">Team plan</Option>
+      </Select>
+    </Field>
+    <Field inLabel="Tags">
+      <Select name="tags" inMultiple inLabel="Choose tags">
+        <Option value="css">CSS</Option>
+        <Option value="html" selected>
+          HTML
+        </Option>
+        <Option value="js">JavaScript</Option>
+      </Select>
+    </Field>
+  </Tile>
+
+  <Tile page="switch" html='<input type="checkbox">'>
+    <Switch name="alerts" checked inLabel="Email alerts" />
+    <Switch name="digest" inLabel="Weekly digest" />
+  </Tile>
+
+  <Tile page="radio" html='<input type="radio">'>
+    <Fieldset>
+      <legend>Plan</legend>
+      <Radio name="plan-radio" value="free" checked inLabel="Free" />
+      <Radio name="plan-radio" value="pro" inLabel="Pro" />
+      <Radio name="plan-radio" value="team" inLabel="Team" />
+    </Fieldset>
+  </Tile>
+
+  <Tile page="segmented" html='<input type="radio">'>
+    <Segmented aria-label="View">
+      <Segment name="home-view" value="list" checked inLabel="List" />
+      <Segment name="home-view" value="board" inLabel="Board" />
+      <Segment name="home-view" value="calendar" inLabel="Calendar" />
+    </Segmented>
+    <ButtonGroup aria-label="Formatting">
+      <Toggle name="home-bold" checked inLabel="Bold" />
+      <Toggle name="home-italic" inLabel="Italic" />
+      <Toggle name="home-underline" inLabel="Underline" />
+    </ButtonGroup>
+  </Tile>
+</Section>

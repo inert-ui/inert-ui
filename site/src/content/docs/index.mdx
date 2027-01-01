@@ -5,14 +5,29 @@ template: splash
 tableOfContents: false
 ---
 
+import { notes } from "../../data/copy.ts";
 import Cards from "../../components/home/Cards.astro";
+import Curves from "../../components/home/Curves.astro";
+import Data from "../../components/home/Data.astro";
+import Forms from "../../components/home/Forms.astro";
 import Hero from "../../components/home/Hero.astro";
-import Showcase from "../../components/home/Showcase.astro";
-import Styling from "../../components/home/Styling.astro";
+import Note from "../../components/home/Note.astro";
+import Overlays from "../../components/home/Overlays.astro";
+import Theme from "../../components/home/Theme.astro";
+import Toasts from "../../components/home/Toasts.astro";
 
 <div class="home not-content">
   <Hero />
-  <Showcase />
-  <Styling />
+  <Overlays />
+  <Forms />
+  <Note note={notes.styling}>
+    <Theme />
+  </Note>
+  <Data />
+  <Note note={notes.motion}>
+    <Curves />
+  </Note>
+  <Note note={notes.javascript} />
   <Cards />
+  <Toasts />
 </div>

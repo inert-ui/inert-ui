@@ -1,5 +1,5 @@
 // inertui.dev as built: the home page's components work without Starlight's
-// script, the theme switch restyles the sheet and nothing else, and the files
+// script, the theme switch restyles the examples and nothing else, and the files
 // for agents and crawlers are there.
 import fs from "node:fs";
 import path from "node:path";
@@ -25,7 +25,7 @@ test.describe("the home page, with scripting off", () => {
   test("the hero has its two links", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "An HTML and CSS UI library for server-rendered apps.",
+      "Interactive UI primitives for server-rendered apps.",
     );
     await expect(page.getByRole("link", { name: "Get started" })).toHaveAttribute(
       "href",
@@ -75,7 +75,7 @@ test.describe("the home page, with scripting off", () => {
     expect(await ground("light")).not.toBe(await ground("dark"));
   });
 
-  test("under the sheet are notes on styling, motion and JavaScript, and the footer says whose it is and where to contribute", async ({
+  test("between the examples are notes on styling, motion and JavaScript, and the footer says whose it is and where to contribute", async ({
     page,
   }) => {
     await page.goto("/");
@@ -85,7 +85,7 @@ test.describe("the home page, with scripting off", () => {
       ["How motion works", "/docs/styling/#motion", "--in-duration"],
       ["State and callbacks", "/docs/state/", "onInOpenChange"],
     ] as const) {
-      const note = page.locator(".home-styling").filter({ hasText: link });
+      const note = page.locator(".home-note").filter({ hasText: link });
       await expect(note.getByRole("link", { name: link })).toHaveAttribute("href", href);
       await expect(note.locator("pre")).toContainText(code);
     }
@@ -119,18 +119,77 @@ test.describe("the home page, with scripting off", () => {
     await expect(page.locator(".home-facts .mark svg")).toHaveCount(7);
   });
 
-  test("the theme switch restyles the sheet and leaves the page alone", async ({ page }) => {
+  test("the theme switch restyles every example and leaves the page alone", async ({ page }) => {
     await page.goto("/");
     const colour = (name: string, role: "button" | "link") =>
       page
         .getByRole(role, { name, exact: true })
         .first()
         .evaluate((el) => getComputedStyle(el).backgroundColor);
-    const inSheet = await colour("Save", "button");
-    const onPage = await colour("Get started", "link");
+    // One example over the switch and one under it, and a button of the page itself.
+    const examples = () =>
+      Promise.all([colour("Save", "button"), colour("1", "link"), colour("Get started", "link")]);
+    const [over, under, onPage] = await examples();
     await page.getByLabel("Ledger").check();
-    expect(await colour("Save", "button")).not.toBe(inSheet);
-    expect(await colour("Get started", "link")).toBe(onPage);
+    const themed = await examples();
+    expect(themed[0]).not.toBe(over);
+    expect(themed[1]).not.toBe(under);
+    expect(themed[2]).toBe(onPage);
+  });
+
+  test("an example names its component with a link to its page, and the HTML it is made of", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const tile = page
+      .locator(".tile")
+      .filter({ has: page.getByRole("heading", { name: "Dialog" }) });
+    await expect(tile.getByRole("link", { name: "Dialog" })).toHaveAttribute(
+      "href",
+      "/docs/components/dialog/",
+    );
+    await expect(tile.locator(".tile-head code")).toHaveText("<dialog>");
+    // The code beside the stage is what the red button is written as.
+    await expect(tile.locator("pre")).toContainText("inTrigger");
+    await expect(tile.getByRole("button", { name: "Delete project" })).toBeVisible();
+    // Every tile's link goes to a page that was built.
+    const links = await page
+      .locator(".tile-head a")
+      .evaluateAll((all) => all.map((a) => a.getAttribute("href") ?? ""));
+    expect(links.length).toBeGreaterThan(15);
+    const dist = path.resolve(import.meta.dirname, "../../site/dist");
+    for (const link of links) {
+      expect(fs.existsSync(path.join(dist, link, "index.html")), link).toBe(true);
+    }
+  });
+
+  test("with scripting off the toast's tile holds a toast, printed open, and no button that needs the script", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const tile = page
+      .locator(".tile")
+      .filter({ has: page.getByRole("heading", { name: "Toast" }) });
+    await expect(tile.getByRole("button", { name: "Send campaign" })).toBeHidden();
+    const toast = tile.locator(".in-toast");
+    await expect(toast).toBeVisible();
+    await toast.getByRole("button", { name: "Dismiss" }).click();
+    await expect(toast).toBeHidden();
+  });
+
+  test("the last row is three cards into the docs, each named for its page", async ({ page }) => {
+    await page.goto("/");
+    const cards = page.locator(".home-card");
+    await expect(cards.locator(".home-card-line")).toHaveText([
+      "Installation",
+      "Introduction",
+      "Components",
+    ]);
+    expect(await cards.evaluateAll((all) => all.map((a) => a.getAttribute("href")))).toEqual([
+      "/docs/installation/",
+      "/docs/",
+      "/docs/components/",
+    ]);
   });
 });
 
@@ -790,10 +849,36 @@ test.describe("what a search engine and a link preview read", () => {
 
   test("the home page's sections are headings", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 2, name: "Components" })).toBeVisible();
-    await expect(page.getByRole("heading", { level: 2, name: "Styling" })).toBeVisible();
-    await expect(page.getByRole("heading", { level: 3 }).first()).toHaveText("Button");
+    await expect(page.getByRole("heading", { level: 2 })).toHaveText([
+      "Overlays",
+      "Forms",
+      "Styling",
+      "Data",
+      "Motion",
+      "JavaScript",
+    ]);
+    await expect(page.getByRole("heading", { level: 3 }).first()).toHaveText("Dialog");
   });
+});
+
+test("the home page's one command shows a toast in the corner of the screen, and its button closes it", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const toast = page.locator("#home-toast");
+  await expect(toast).toBeHidden();
+  const show = page.getByRole("button", { name: "Send campaign" });
+  await show.click();
+  await expect(toast).toBeVisible();
+  // It is over the page, not in the tile: it is where it was when the page has moved.
+  const box = await toast.boundingBox();
+  await page.mouse.wheel(0, 400);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  expect((await toast.boundingBox())?.y).toBe(box?.y);
+  await toast.getByRole("button", { name: "Dismiss" }).click();
+  await expect(toast).toBeHidden();
+  // With the script the tile has the button alone.
+  await expect(page.locator(".tile-unscripted .in-toast")).toBeHidden();
 });
 
 test("the theme button is one small square, and a press switches the scheme", async ({ page }) => {

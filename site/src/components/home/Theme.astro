@@ -1,0 +1,24 @@
+---
+// The theme switch: two radios and one :has() rule, with no script. The rule's
+// values are read from the Ledger theme at build, so they cannot drift from it.
+// It restyles every stage of the home page, and the page around them stays.
+import { Segment, Segmented } from "inert-ui/astro";
+import ledger from "inert-ui/themes/ledger.css?raw";
+import { themes } from "../../data/copy.ts";
+
+// The rule itself, not the word in the file's comment.
+const themed = ledger.replace(/^:root(?=\s*\{)/m, ".home:has(#theme-ledger:checked) .demo");
+if (themed === ledger) throw new Error("themes/ledger.css has no :root rule to move");
+---
+
+<style is:inline set:html={themed}></style>
+
+<div class="home-theme demo">
+  <span class="site-label" id="theme-label">
+    {themes.label}
+  </span>
+  <Segmented aria-labelledby="theme-label">
+    <Segment name="theme" id="theme-default" checked inLabel={themes.plain} />
+    <Segment name="theme" id="theme-ledger" inLabel={themes.ledger} />
+  </Segmented>
+</div>
