@@ -21,7 +21,7 @@ export default [
     name: "Checkbox",
     standards: standards.checkbox,
     kind: "native",
-    summary: "A checkbox. Put it in a Choice with its text.",
+    summary: "A checkbox. Give it `inLabel` for its words, or put it in a Choice with them.",
     element: "input",
     class: "in-checkbox",
     label,

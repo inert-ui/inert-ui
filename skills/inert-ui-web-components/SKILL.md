@@ -5,7 +5,7 @@ description: Use when inert-ui is used inside a web component or any shadow root
 
 # inert-ui in a web component
 
-Read the `inert-ui` skill first. There are no inert-ui components for web components: inside a shadow root you write the plain HTML from the cheatsheet ("Plain HTML"), and it behaves as it does on a page. The one thing a shadow root needs is the styles, because it does not see the page's stylesheets.
+Read the `inert-ui` skill first, and `inert-ui-html` for how the markup is written. There are no inert-ui components for web components: inside a shadow root you write the plain HTML from the cheatsheet ("Plain HTML"), and it behaves as it does on a page. The one thing a shadow root needs is the styles, because it does not see the page's stylesheets.
 
 ## The page loads inert-ui
 

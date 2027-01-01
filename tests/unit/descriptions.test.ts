@@ -7,8 +7,9 @@ import { component, dataAttribute } from "../../components/describe.ts";
 import { descriptions } from "../../components/index.ts";
 import { validate } from "../../components/validate.ts";
 import { cheatsheet, cheatsheetFile } from "../../generator/cheatsheet.ts";
+import { commands } from "../../generator/runtime/commands.js";
 import { snippets } from "../../scripts/page.ts";
-import { root } from "../../scripts/paths.ts";
+import { cssDir, root } from "../../scripts/paths.ts";
 
 test("every description is valid", () => {
   expect(validate(descriptions)).toEqual([]);
@@ -129,6 +130,7 @@ test("every skill has a name and a description, and names only real components a
     "inert-ui",
     "inert-ui-astro",
     "inert-ui-forms",
+    "inert-ui-html",
     "inert-ui-htmx",
     "inert-ui-solid",
     "inert-ui-svelte",
@@ -200,6 +202,87 @@ test("every example on a component's page names only real components and props",
       '<Dialog v-model:inOpen="saved" inTitle="Saved" @in-open-change="follow"><template #inTrigger><Button /></template></Dialog>',
     ),
   ).toEqual([]);
+});
+
+/**
+ * What a block of plain HTML writes that the library does not have: a class
+ * the stylesheets do not style, a `data-` attribute or a value of one that
+ * they do not read, a command the optional script does not answer, and an id
+ * that is pointed at and is not in the block.
+ */
+function strangeMarkup(html: string): string[] {
+  const css = fs
+    .readdirSync(cssDir)
+    .filter((file) => file.endsWith(".css"))
+    .map((file) => fs.readFileSync(path.join(cssDir, file), "utf8"))
+    .join("\n");
+  const classes = new Set([...css.matchAll(/\.(in-[a-z0-9-]+)/g)].map((m) => m[1]));
+  // An attribute the stylesheets read with no value, such as `data-label`, takes any:
+  // a misspelt value of one is not seen here. Nor is a value that exists on
+  // another component: the values are gathered by attribute, not by class.
+  const values = new Map<string, Set<string>>();
+  for (const [, attribute = "", value] of css.matchAll(
+    /\[(data-[a-z-]+)(?:[~|^$*]?="([^"]*)")?\]/g,
+  )) {
+    const known = values.get(attribute) ?? new Set<string>();
+    if (value !== undefined) known.add(value);
+    values.set(attribute, known);
+  }
+  const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
+  return [
+    ...[...html.matchAll(/\sclass="([^"]*)"/g)]
+      .flatMap((m) => (m[1] ?? "").split(/\s+/))
+      .filter((name) => name.startsWith("in-") && !classes.has(name)),
+    ...[...html.matchAll(/\s(data-[a-z-]+)(?:="([^"]*)")?/g)].flatMap(
+      ([, attribute = "", value]) => {
+        const known = values.get(attribute);
+        if (!known) return [attribute];
+        return value !== undefined && known.size > 0 && !known.has(value)
+          ? [`${attribute}="${value}"`]
+          : [];
+      },
+    ),
+    ...[...html.matchAll(/\scommand="(--[^"]+)"/g)]
+      .flatMap((m) => (m[1] ? [m[1]] : []))
+      .filter((command) => !(command in commands)),
+    ...[
+      ...html.matchAll(
+        /\s(?:for|form|commandfor|interestfor|aria-labelledby|aria-describedby)="([^"]+)"/g,
+      ),
+    ]
+      .flatMap((m) => (m[1] ?? "").split(" "))
+      .filter((id) => !ids.has(id))
+      .map((id) => `#${id}`),
+  ];
+}
+
+// An agent copies the plain HTML in a skill as it stands, so it is held to the stylesheets.
+test("the plain HTML in a skill is markup the stylesheets style, and each block points only at itself", () => {
+  const dir = path.join(root, "skills");
+  let blocks = 0;
+  for (const skill of fs.readdirSync(dir)) {
+    const text = fs.readFileSync(path.join(dir, skill, "SKILL.md"), "utf8");
+    for (const [, html = ""] of text.matchAll(/```html\n([\s\S]*?)```/g)) {
+      blocks++;
+      expect(strangeMarkup(html), `${skill}\n${html}`).toEqual([]);
+    }
+  }
+  expect(blocks).toBeGreaterThan(5);
+  // And it sees what it is there to see.
+  expect(
+    strangeMarkup(
+      '<button class="in-button in-buton" data-variant="big" data-tone="x" commandfor="gone" command="--in-cop">',
+    ),
+  ).toEqual(["in-buton", 'data-variant="big"', "data-tone", "--in-cop", "#gone"]);
+});
+
+// The skill for plain HTML says what each code of the debug stylesheet means.
+test("the plain HTML skill explains every code of the debug stylesheet, and no other", () => {
+  const codes = (text: string) => [...new Set(text.match(/\bIN\d{3}\b/g))].sort();
+  const debug = fs.readFileSync(path.join(cssDir, "debug.css"), "utf8");
+  const skill = fs.readFileSync(path.join(root, "skills/inert-ui-html/SKILL.md"), "utf8");
+  expect(codes(debug).length).toBeGreaterThan(10);
+  expect(codes(skill)).toEqual(codes(debug));
 });
 
 // The plain HTML someone copies has to be whole: every component is in a

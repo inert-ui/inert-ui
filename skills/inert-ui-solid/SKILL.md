@@ -94,4 +94,6 @@ Unlike React, a Dialog here sees everything rendered inside it, including what y
 - **In a Dialog's `<form method="dialog">`, every Button with `type="button"` closes it,** also one where you wrote that type yourself. Put a button that must not close the dialog outside that form.
 - **Do not add a signal, an effect or a context to open, close or tick something.** The browser keeps that state. To open a dialog when no click does, pass `inOpen`, as the `inert-ui` skill shows: `inOpen={saved()}` with `onInOpenChange={setSaved}`, or a Dialog with `inOpen` under a `<Show>`.
 - **In a Select with `inMultiple`, write `Option`, not `<option>`.** The `Option` finds out where it is and prints a checkbox row; a plain `<option>` cannot. It works from inside your own components and inside `<For>`. Tick one with `selected`, which may be a signal's value.
+- **Tabs and a Segmented hand back the picked value:** `onInValueChange={setTab}` on the `Tabs`. They are radios, so no signal is needed to show the right panel.
+- **The library's variables are typed in `style`:** `style={{ "--in-grid-min": "18rem" }}` needs no cast.
 - **A component of ours never needs `ref` to work.** A `ref` still gives you the real element, for anything of your own.

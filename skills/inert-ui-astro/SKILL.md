@@ -47,7 +47,7 @@ A prop cannot hold an element in Astro. What React takes as `inTrigger`, Astro t
 </ConfirmDialog>
 ```
 
-A Tooltip's own button goes in `slot="trigger"` too; text is enough for a small one: `<Tooltip inTrigger="?" inTriggerLabel="About seats">…</Tooltip>`.
+Every `inTrigger` is `slot="trigger"`: on a Dialog, a Drawer, a Popover, a Menu, a ConfirmDialog, a HoverCard and a NavbarMenu, whose trigger is `<NavbarToggle slot="trigger" />`. A Tooltip's own button goes there too; text is enough for a small one: `<Tooltip inTrigger="?" inTriggerLabel="About seats">…</Tooltip>`.
 
 A Table takes its rows as your own items and its columns as headings that each make their cells. A prop holds no markup in Astro, so `cell` returns text. Astro does not work out the item's type, so **write it on the parameter**; then a wrong field is an error in `astro check`. Without it the parameter is `never`, and reading a field from it is an error too, so the check reminds you.
 
@@ -89,7 +89,7 @@ For headings with markup use `slot="head"`, and for rows with markup write them 
 
 ## Text props take text
 
-`inLabel`, `inHint`, `inInvalid` and `inError` on Field, and the labels on ConfirmDialog, are strings. So are `content` in a Select's `inOptions` and `summary` and `content` in an Accordion's `inItems`; for markup there, write `Option`s or `Details` as children.
+`inLabel`, `inHint`, `inInvalid` and `inError` on Field, and the labels on ConfirmDialog, are strings. So is every other prop that holds content: `inTitle` and `inDescription` on a Dialog, a Card or a Toast, `inSummary` on Details, `inLabel` on a Checkbox or a Meter. So are `content` in a Select's `inOptions` and `summary` and `content` in an Accordion's `inItems`; for markup there, write `Option`s or `Details` as children.
 
 ```astro
 <Select name="size" inOptions={["S", "M", { value: "L", content: "Large" }]} />
@@ -139,4 +139,7 @@ if (Astro.request.method === "POST") {
 - **A Select with `inMultiple` turns every option rendered inside it into a checkbox row,** `Option` and plain `<option>` alike. Tick one with `selected`. On the server, read the values with `formData.getAll(name)`.
 - **Ids nobody wrote are `in-1`, `in-2`, counted per page.** Give a component your own `id` when something else has to point at it.
 - **A server can open a dialog only with script.** `<Dialog inOpen>` is open when the page loads: the dialog is marked `data-open`, and that page, and no other, loads a script of a few hundred bytes that opens it. It is read once, there is no `onInOpenChange`, and without JavaScript the dialog stays closed. So after a form is turned down, `inOpen={Boolean(errors.email)}` shows it again in its dialog; if it must be reachable without script, show it in the page with its `inError` instead.
+- **A message after a form is a `Toast` the answering page prints,** inside the layout's one `Toaster`. It arrives open, and its own button closes it with no script.
+- **Tabs, a Segmented and a Toggle keep their state in the browser with no script.** To start on another tab, print `checked` on that `Tab`.
+- **A button that copies, shows a password or steps a number is a command:** `<Button commandfor="id" command="--in-copy">`, with `import { listen } from "inert-ui/commands"; listen();` in a `<script>` of the page. The buttons of a `NumberField` are commands too.
 - **If a value has to be handled in the browser, that part is not an Astro component.** It belongs in a framework component loaded as an island, which is outside this skill.
