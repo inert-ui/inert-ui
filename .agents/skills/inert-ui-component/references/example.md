@@ -117,7 +117,7 @@ pnpm check
 pnpm test:browser
 ```
 
-`generated/react/Progress.tsx`, `generated/solid/Progress.tsx`, `generated/astro/Progress.astro` and `generated/svelte/Progress.svelte` now exist, and each framework's `index` exports it. Nothing was written for any of them.
+`generated/react/Progress.tsx`, `generated/solid/Progress.tsx`, `generated/astro/Progress.astro`, `generated/svelte/Progress.svelte` and `generated/vue/Progress.ts` now exist, and each framework's `index` exports it. Nothing was written for any of them.
 
 ## 8. Docs page
 
@@ -157,5 +157,5 @@ with a line in `tests/apps/kitchen-sink.spec.ts` that finds it.
 
 - **A variant:** `variants` in the description and a `[data-…]` rule per value in the CSS. Type tests with `@ts-expect-error` for a wrong value.
 - **A callback:** `callbacks` in the description, and an app test, because a handler only runs in a browser.
-- **Wiring** (`wires`, `parts`, `adopts`, `head`): contract tests in all four frameworks and app tests. Read frameworks.md first.
-- **Markup that depends on a prop or on data:** written by hand, four files. Read frameworks.md first.
+- **Wiring** (`wires`, `parts`, `adopts`, `head`): contract tests in all five frameworks and app tests. Read frameworks.md first.
+- **Markup that depends on a prop or on data:** written by hand, five files. Read frameworks.md first.

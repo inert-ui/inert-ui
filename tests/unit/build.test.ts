@@ -360,6 +360,7 @@ test("the packed tarball holds the build and leaves the repository out", () => {
     "DESIGN.md",
     "CHEATSHEET.md",
     "skills/inert-ui/SKILL.md",
+    "skills/inert-ui-html/SKILL.md",
     "README.md",
     "LICENSE",
     "package.json",

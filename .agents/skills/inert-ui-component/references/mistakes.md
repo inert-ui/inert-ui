@@ -32,6 +32,8 @@ Each of these cost a red build or a wrong component. Read before you repeat one.
 - **Do not count who took a context value.** In Svelte a new component mounts before the old one is destroyed, so "the first one takes it" left a swapped trigger unwired. Offer and take, with no bookkeeping.
 - **Calling a component as a function in a test** breaks once it returns other components. Render it.
 - **A test that lists files in `dist/`** must filter to the described components, or a helper such as `Trigger.svelte` trips it.
+- **A tool that copies only the files a server imports** never saw the file Node resolves a stylesheet to. Nitro, which builds a Nuxt server, read `#css/*` as a bundler does, and every page answered 500. The Vue entry imports `no-css.js` by name.
+- **A scratch app outside the workspace kept the old build.** npm installed the tarball it had cached under the same version, so a fix looked as if it had failed. There, unpack the new tarball over `node_modules/inert-ui` by hand. The apps in `tests/apps` are packed afresh by `node scripts/apps.ts`.
 - **Code kept inside a template string** is not type-checked, linted or formatted. Make it a file in `generator/runtime/`.
 - **Two shipped files that differ only in case** (`calendar.js` and `Calendar.js`) cannot both exist on macOS and Windows. A test fails them.
 - **A file the linter cannot resolve.** A SvelteKit app's `tsconfig` exists only after its own sync, so ESLint skips that app and `svelte-check` covers it.

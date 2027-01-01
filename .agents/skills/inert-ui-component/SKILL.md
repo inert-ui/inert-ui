@@ -1,6 +1,6 @@
 ---
 name: inert-ui-component
-description: Use when adding a component to inert-ui or changing an existing one. Walks the whole path, plain HTML and CSS first, then the description that generates React, Solid, Astro and Svelte, then tests, snippet and docs. Covers generated and hand-written components.
+description: Use when adding a component to inert-ui or changing an existing one. Walks the whole path, plain HTML and CSS first, then the description that generates React, Solid, Astro, Svelte and Vue, then tests, snippet and docs. Covers generated and hand-written components.
 metadata:
   internal: true
 ---
@@ -29,7 +29,7 @@ generator/runtime/*.ts ───────────────────
                                                               dist/<framework>/        (what npm ships)
 ```
 
-- Four targets: `react`, `solid`, `astro`, `svelte` (`TARGETS` in `generator/index.ts`).
+- Five targets: `react`, `solid`, `astro`, `svelte`, `vue` (`TARGETS` in `generator/index.ts`).
 - `generated/` and `dist/` are build output and are not in git.
 - Plain HTML is not generated. The user writes `<dialog class="in-dialog">` and links the stylesheet.
 
@@ -62,7 +62,7 @@ Do them in order. Each has a check; do not go on while one fails.
 5. **Debug stylesheet.** Open `/<name>?debug`. It must list nothing. Add the fixture to the list in `tests/browser/debug.spec.ts`.
 6. **Snippet.** `snippets/<name>.html`. It must carry the component's class, and every id it points at must be in the same file.
 7. **Description.** `components/<name>.ts`, added to `components/index.ts`, with `standards` from `components/standards.ts`. Fields and what validation refuses: [references/description.md](references/description.md).
-8. **Hand-written only:** the four source files. See [references/frameworks.md](references/frameworks.md).
+8. **Hand-written only:** the five source files, one for each framework. See [references/frameworks.md](references/frameworks.md).
 9. **Contract tests.** Render on the server, and require the output to appear in the fixture. Which frameworks: [references/tests.md](references/tests.md).
 10. **Generate and check.** `pnpm generate` (also rewrites `CHEATSHEET.md`; commit it), then `pnpm check` and `pnpm test:browser`. Run `pnpm test:apps` too if the component has wiring, a callback, or is written by hand.
 11. **Docs page.** Add the page to `site/src/generate/pages.ts` and write `site/src/written/components/<name>.mdx`: an opening line, Basic example, Examples, Keyboard, Accessibility. The API tables are made from the description. Plain developer documentation, no slogans.
@@ -79,7 +79,7 @@ It does four things:
 3. Attaches a handler only when a callback is passed, and calls the consumer's native handler first.
 4. Wires what it holds (ids, `commandfor`, `aria-describedby`), and only where the consumer wrote none.
 
-It never holds state, runs an effect, uses a ref or carries `"use client"`. An id is not state: `useId`, `createUniqueId` and `$props.id()` are allowed, for wiring only. Context is allowed in one case: where a framework gives no other way to pass attributes down (Solid and Svelte). If a component seems to need more, stop and raise it.
+It never holds state, runs an effect, uses a ref or carries `"use client"`. An id is not state: `useId` in React and in Vue, `createUniqueId` and `$props.id()` are allowed, for wiring only. Context is allowed in one case: where a framework gives no other way to pass attributes down (Solid, Svelte and Vue, as rule 7 of `AGENTS.md` lists). If a component seems to need more, stop and raise it.
 
 There is one effect in the library, and it is not a pattern to copy: `inOpen` on the dialogs, because HTML has no attribute that opens a modal. It is described once (`opens`), lives in one file per framework, and is created only when the prop is passed. A second prop like it is the maintainer's decision. See [references/frameworks.md](references/frameworks.md).
 
@@ -98,7 +98,8 @@ The full table is `docs/conventions.md`.
 ## Changing an existing component
 
 - **Markup changes are contract changes.** Edit `html/` first, then the CSS, the snippet, the description or hand-written sources, then the tests. Every framework's output moves with it.
-- **A change to the API** (a prop, a variant value, a callback) goes through the description. The skills in `skills/` are tested against the descriptions; fix their examples in the same change.
+- **A change to the API** (a prop, a variant value, a callback) goes through the description. The skills in `skills/` and the examples on the docs pages are tested against the descriptions; fix them in the same change.
+- **A class, a `data-` value or a command that changes name** fails the plain HTML in `skills/`, which is tested against the stylesheets. Fix `skills/inert-ui-html` and the snippet together.
 - **A change to a shared helper** in `generator/runtime/` touches every component that imports it. Do not change a shared reader for one component.
 - Run `pnpm generate` and commit `CHEATSHEET.md` whenever a description changes.
 

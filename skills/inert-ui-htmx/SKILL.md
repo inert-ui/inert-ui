@@ -7,7 +7,7 @@ description: Use when inert-ui is used with htmx (hx- attributes on inert-ui mar
 
 Read the `inert-ui` skill first. Nothing in the library changes for htmx: components pass `hx-` attributes through to their element, like any other attribute. A working app with every recipe here is in `examples/htmx` of the repository, and each has a page at https://inertui.dev/docs/recipes/. Written for htmx 4 (`htmx.org@next` on npm). On htmx 2, read https://inertui.dev/docs/recipes/#still-on-htmx-2 first.
 
-The examples are Astro. In plain HTML use the same attributes on the markup the cheatsheet shows.
+The examples are Astro. In plain HTML use the same attributes on the markup the cheatsheet shows, and read the `inert-ui-html` skill for how that markup is written.
 
 ## Rules
 
@@ -18,7 +18,7 @@ The examples are Astro. In plain HTML use the same attributes on the markup the 
 5. **Keep the plain form working.** Leave `action` and `method` on a form next to `hx-post`, so it works with no script.
 6. **Start from a link or a form that works as a page.** Then make its container an island (below). The server needs no endpoint for htmx.
 7. **Put focus back.** htmx returns focus to the element with the same `id` after a swap, and gives focus to `autofocus` in swapped content. Give an `id` to every control that is replaced while in use.
-8. **Fill a status message, do not replace it.** Keep `<output id="flash" role="status">` in the page and answer with `hx-swap-oob="innerHTML"`, so the live region itself stays.
+8. **Fill the corner for messages, do not replace it.** Keep one `<Toaster id="flash" role="status">` in the layout and answer with a `Toast` in an element with `hx-swap-oob="innerHTML"`, so the live region itself stays. See "A message after an action".
 9. **Send `HX-Trigger` on a 200.** The browser follows a 303 by itself and htmx never sees its headers.
 10. **Listen with `from:document`.** htmx fires a server's event on the element that asked, or on `document` when the swap removed it. `from:body` misses the second.
 
@@ -52,6 +52,22 @@ When one action shows in several places, answer it with the header `HX-Trigger: 
   <Table>…</Table>
 </div>
 ```
+
+## A message after an action
+
+The layout has one corner for toasts. It is a live region, so what htmx puts in it is read out. An answer prints the toast beside its own HTML, and htmx moves it there.
+
+```astro
+<!-- Once, last in the layout. -->
+<Toaster id="flash" role="status" />
+
+<!-- In an answer. "auto" lets a message that says "done" leave by itself. -->
+<div id="flash" hx-swap-oob="innerHTML">
+  <Toast inTitle="Subscriber added" inVariant="success" inDismiss="auto" />
+</div>
+```
+
+A problem the reader has to put right is `inVariant="danger"` with no `inDismiss`: it stays until it is closed. An error in a form belongs on its Field, with `inError`, not in a toast.
 
 ## A dialog filled as it opens
 
@@ -161,7 +177,7 @@ The island above, with the form on a page of its own: Edit links to `/sender`, t
 
 ## One action for the ticked rows
 
-One form outside the table. Each Checkbox names it with `form`, and the button that was pressed says what to do. Answer with the event, and the table reloads itself. Give the buttons ids so focus returns.
+One form outside the table. Each Checkbox names it with `form`, and the button that was pressed says what to do. Answer with the event, and the table reloads itself. Give the buttons ids so focus returns. A press anywhere on a row ticks its Checkbox: the library does that, with no script.
 
 ```astro
 <form id="bulk" action="/subscribers/bulk" method="post" hx-post="/subscribers/bulk" hx-swap="none">
