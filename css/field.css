@@ -1,8 +1,14 @@
 @layer inert.tokens, inert.base, inert.recipes, inert.components, inert.context, inert.debug;
 
 @layer inert.components {
+  /*
+    One column, no wider than the field. Left to itself the column is as wide
+    as the widest thing in it, so a control with a width of its own, such as a
+    slider, ran out of a field narrower than it.
+  */
   :where(.in-field) {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: calc(var(--in-space) * 1.5 * var(--in-density));
   }
 
