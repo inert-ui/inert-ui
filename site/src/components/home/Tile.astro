@@ -1,0 +1,35 @@
+---
+// One working example: the component's name, which is a link to its page, the
+// HTML it is made of, and the component itself on a stage. The stage is what
+// the theme switch restyles.
+import { pages, slug } from "../../generate/pages.ts";
+
+interface Props {
+  /** The component's page, as pages.ts names it. */
+  page: string;
+  /** The element or attribute the browser gives it, as it is written in HTML. */
+  html?: string;
+  /** How many of the twelve columns it takes. */
+  span?: 3 | 4 | 6 | 8 | 12;
+  /** Twice as tall as its neighbours. */
+  tall?: boolean;
+  /** What the stage does with its room: components in a row, or a column as wide as the stage. */
+  lay?: "row" | "column";
+}
+const { page, html, span = 4, tall = false, lay = "column" } = Astro.props;
+const found = pages.find((p) => p.name === page);
+if (!found) throw new Error(`The home page shows "${page}", which is not a page of pages.ts`);
+---
+
+<div class="tile" data-span={span} data-tall={tall ? "" : undefined}>
+  <div class="tile-head">
+    <h3 class="site-label">
+      <a href={`/${slug(found)}/`}>{found.title}</a>
+    </h3>
+    {html && <code>{html}</code>}
+  </div>
+  <slot name="before" />
+  <div class="tile-stage demo" data-lay={lay}>
+    <slot />
+  </div>
+</div>

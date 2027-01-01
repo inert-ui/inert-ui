@@ -1,0 +1,20 @@
+---
+// A part of the home page: its name, a line and a sentence, then what it holds.
+interface Props {
+  label: string;
+  line: string;
+  sentence: string;
+}
+const { label, line, sentence } = Astro.props;
+---
+
+<section class="home-section">
+  <div class="home-head">
+    <h2 class="site-label">{label}</h2>
+    <p class="home-line">{line}</p>
+    <p>{sentence}</p>
+  </div>
+  <div class="tiles">
+    <slot />
+  </div>
+</section>

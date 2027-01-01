@@ -57,12 +57,12 @@ export const theme = {
 };
 
 export const hero = {
-  headline: "An HTML and CSS UI library",
+  headline: "Interactive UI primitives",
   // The end of the headline, in a quieter colour.
   tagline: "for server-rendered apps.",
-  // The README's opening, so the two say the same thing.
+  // The README's opening, said shorter.
   sentence:
-    "A UI library rebuilt from first principles, with server and agentic context in mind. Dialogs, dropdowns, popovers and selects open, close and submit on modern HTML and the browser's API. No JS by default.",
+    "HTML and CSS components, rebuilt from first principles. Dialogs, dropdowns, popovers and selects open, close and submit on modern HTML and the browser's API. No JS by default.",
   // What it is at its core, in one line under the buttons: the README's list, a few words each.
   points: [
     { label: "Server-first" },
@@ -77,23 +77,58 @@ export const hero = {
   docs: { text: "Docs", href: "/docs/" },
 };
 
-export const cards = [
-  {
-    label: "Installation",
-    line: "One package - nothing to configure.",
-    href: "/docs/installation/",
-  },
-  { label: "Docs", line: "The why, the 40 variables, every component.", href: "/docs/" },
-  { label: "Components", line: "All of them on one page, working.", href: "/docs/components/" },
-];
+// The working examples, a group at a time: a name, a line and a sentence over its tiles.
+export const groups = {
+  overlays: {
+    label: "Overlays",
+    // The README's line under its first example.
+    line: "Modern HTML does the magic.",
+    sentence: "It opens the dialog, moves focus in, closes on Esc and hands focus back.",
+    // The tile of the Dialog shows what is written for the red button beside it.
+    file: "DeleteProject.tsx",
+    code: `import { Button, Dialog } from "inert-ui/react";
 
-// Under the sheet of components: what the library is made of, a part at a time.
-export const notes = [
-  {
+// A Server Component.
+export default function DeleteProject() {
+  return (
+    <Dialog inTrigger={<Button inVariant="danger">Delete project</Button>}>
+      <h2>Delete this project?</h2>
+      <p>This can't be undone.</p>
+      <form method="dialog">
+        <Button>Cancel</Button>
+        <Button inVariant="danger">Delete</Button>
+      </form>
+    </Dialog>
+  );
+}`,
+    // The toast a button of the page shows, with the opt-in script.
+    toast: {
+      show: "Send campaign",
+      title: "Campaign sent",
+      line: "Shown by a command, with the opt-in script.",
+    },
+  },
+  forms: {
+    label: "Forms",
+    line: "Native inputs, styled.",
+    sentence: "They submit with the form, and the browser validates them.",
+  },
+  data: {
+    label: "Data",
+    line: "Tables, tabs and status.",
+    sentence: "Click a row to select it.",
+  },
+};
+
+// Between the groups: what the library is made of, a part at a time.
+export const notes = {
+  styling: {
     label: "Styling",
     line: "Change a few variables and every component follows.",
     sentence:
-      "The whole look comes from 40 CSS variables. The Ledger theme in the sheet above is one :root block that sets some of them, and nothing else.",
+      "The whole look comes from 40 CSS variables. The Ledger theme sets a few of them. Switch it on and every example on this page follows.",
+    file: "theme.css",
+    lang: "css",
     code: `:root {
   --in-accent: oklch(0.55 0.17 150);
   --in-radius: 0;
@@ -101,11 +136,13 @@ export const notes = [
 }`,
     more: { text: "How styling works", href: "/docs/styling/" },
   },
-  {
+  motion: {
     label: "Motion",
     line: "Colour eases. What moves lands on a spring.",
     sentence:
-      "Two kinds of change, set once for every component, with the numbers of Material 3 Expressive. A hover arrives in 150 ms and leaves in 375, a switch and a pressed button land on a spring, a dialog leaves faster than it came. It is all CSS, and one variable turns the movement off.",
+      "A hover arrives in 150 ms and leaves in 375. A switch and a pressed button land on a spring. It is all CSS, and one variable turns the movement off.",
+    file: "theme.css",
+    lang: "css",
     code: `:root {
   --in-duration: 150ms;
   --in-ease-spring: cubic-bezier(0.42, 1.67, 0.21, 0.9);
@@ -113,15 +150,49 @@ export const notes = [
 }`,
     more: { text: "How motion works", href: "/docs/styling/#motion" },
   },
-  {
+  javascript: {
     label: "JavaScript",
     line: "A server page and a client app use the same component.",
     sentence:
       "The browser holds the state. Pass a callback and your code hears it. Pass inOpen and your code sets it. Nothing is attached until you do.",
+    file: "Settings.tsx",
+    lang: "tsx",
     code: `<Tabs onInValueChange={setView}>
 
 <Popover inOpen={open} onInOpenChange={setOpen}>`,
     more: { text: "State and callbacks", href: "/docs/state/" },
+  },
+};
+
+/** A note of the home page. */
+export type Note = (typeof notes)[keyof typeof notes];
+
+// The theme switch in the note on styling, and the two curves in the note on motion.
+export const themes = { label: "Theme", plain: "Default", ledger: "Ledger" };
+export const curves = [
+  { name: "--in-ease", line: "Colour" },
+  { name: "--in-ease-spring", line: "Movement" },
+];
+
+// The last row of the home page: where the docs start.
+export const cards = [
+  {
+    label: "Docs",
+    line: "Installation",
+    sentence: "The package, the skills for your agent, and your framework.",
+    href: "/docs/installation/",
+  },
+  {
+    label: "Docs",
+    line: "Introduction",
+    sentence: "What it is, the five ideas behind it and when it is the wrong choice.",
+    href: "/docs/",
+  },
+  {
+    label: "Docs",
+    line: "Components",
+    sentence: "Every component on one page, working.",
+    href: "/docs/components/",
   },
 ];
 
@@ -152,7 +223,7 @@ export const search = {
     path: "/og.png",
     width: 1200,
     height: 630,
-    alt: "The top of inert-ui's home page: an HTML and CSS UI library for server-rendered apps.",
+    alt: "The top of inert-ui's home page: interactive UI primitives for server-rendered apps.",
   },
   /** The pages above a page, as a trail of breadcrumbs shows them. */
   trail: {

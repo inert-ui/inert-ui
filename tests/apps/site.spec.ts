@@ -1,9 +1,9 @@
 // inertui.dev as built: the home page's components work without Starlight's
-// script, the theme switch restyles the sheet and nothing else, and the files
+// script, the theme switch restyles the examples and nothing else, and the files
 // for agents and crawlers are there.
 import fs from "node:fs";
 import path from "node:path";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { descriptions } from "../../components/index.ts";
 import { search, site } from "../../site/src/data/copy.ts";
 import { htmx } from "../../site/src/data/htmx.ts";
@@ -25,7 +25,7 @@ test.describe("the home page, with scripting off", () => {
   test("the hero has its two links", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "An HTML and CSS UI library for server-rendered apps.",
+      "Interactive UI primitives for server-rendered apps.",
     );
     await expect(page.getByRole("link", { name: "Get started" })).toHaveAttribute(
       "href",
@@ -75,7 +75,7 @@ test.describe("the home page, with scripting off", () => {
     expect(await ground("light")).not.toBe(await ground("dark"));
   });
 
-  test("under the sheet are notes on styling, motion and JavaScript, and the footer says whose it is and where to contribute", async ({
+  test("between the examples are notes on styling, motion and JavaScript, and the footer says whose it is and where to contribute", async ({
     page,
   }) => {
     await page.goto("/");
@@ -85,7 +85,7 @@ test.describe("the home page, with scripting off", () => {
       ["How motion works", "/docs/styling/#motion", "--in-duration"],
       ["State and callbacks", "/docs/state/", "onInOpenChange"],
     ] as const) {
-      const note = page.locator(".home-styling").filter({ hasText: link });
+      const note = page.locator(".home-note").filter({ hasText: link });
       await expect(note.getByRole("link", { name: link })).toHaveAttribute("href", href);
       await expect(note.locator("pre")).toContainText(code);
     }
@@ -119,18 +119,77 @@ test.describe("the home page, with scripting off", () => {
     await expect(page.locator(".home-facts .mark svg")).toHaveCount(7);
   });
 
-  test("the theme switch restyles the sheet and leaves the page alone", async ({ page }) => {
+  test("the theme switch restyles every example and leaves the page alone", async ({ page }) => {
     await page.goto("/");
     const colour = (name: string, role: "button" | "link") =>
       page
         .getByRole(role, { name, exact: true })
         .first()
         .evaluate((el) => getComputedStyle(el).backgroundColor);
-    const inSheet = await colour("Save", "button");
-    const onPage = await colour("Get started", "link");
+    // One example over the switch and one under it, and a button of the page itself.
+    const examples = () =>
+      Promise.all([colour("Save", "button"), colour("1", "link"), colour("Get started", "link")]);
+    const [over, under, onPage] = await examples();
     await page.getByLabel("Ledger").check();
-    expect(await colour("Save", "button")).not.toBe(inSheet);
-    expect(await colour("Get started", "link")).toBe(onPage);
+    const themed = await examples();
+    expect(themed[0]).not.toBe(over);
+    expect(themed[1]).not.toBe(under);
+    expect(themed[2]).toBe(onPage);
+  });
+
+  test("an example names its component with a link to its page, and the HTML it is made of", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const tile = page
+      .locator(".tile")
+      .filter({ has: page.getByRole("heading", { name: "Dialog" }) });
+    await expect(tile.getByRole("link", { name: "Dialog" })).toHaveAttribute(
+      "href",
+      "/docs/components/dialog/",
+    );
+    await expect(tile.locator(".tile-head code")).toHaveText("<dialog>");
+    // The code beside the stage is what the red button is written as.
+    await expect(tile.locator("pre")).toContainText("inTrigger");
+    await expect(tile.getByRole("button", { name: "Delete project" })).toBeVisible();
+    // Every tile's link goes to a page that was built.
+    const links = await page
+      .locator(".tile-head a")
+      .evaluateAll((all) => all.map((a) => a.getAttribute("href") ?? ""));
+    expect(links.length).toBeGreaterThan(15);
+    const dist = path.resolve(import.meta.dirname, "../../site/dist");
+    for (const link of links) {
+      expect(fs.existsSync(path.join(dist, link, "index.html")), link).toBe(true);
+    }
+  });
+
+  test("with scripting off the toast's tile holds a toast, printed open, and no button that needs the script", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const tile = page
+      .locator(".tile")
+      .filter({ has: page.getByRole("heading", { name: "Toast" }) });
+    await expect(tile.getByRole("button", { name: "Send campaign" })).toBeHidden();
+    const toast = tile.locator(".in-toast");
+    await expect(toast).toBeVisible();
+    await toast.getByRole("button", { name: "Dismiss" }).click();
+    await expect(toast).toBeHidden();
+  });
+
+  test("the last row is three cards into the docs, each named for its page", async ({ page }) => {
+    await page.goto("/");
+    const cards = page.locator(".home-card");
+    await expect(cards.locator(".home-card-line")).toHaveText([
+      "Installation",
+      "Introduction",
+      "Components",
+    ]);
+    expect(await cards.evaluateAll((all) => all.map((a) => a.getAttribute("href")))).toEqual([
+      "/docs/installation/",
+      "/docs/",
+      "/docs/components/",
+    ]);
   });
 });
 
@@ -790,10 +849,36 @@ test.describe("what a search engine and a link preview read", () => {
 
   test("the home page's sections are headings", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 2, name: "Components" })).toBeVisible();
-    await expect(page.getByRole("heading", { level: 2, name: "Styling" })).toBeVisible();
-    await expect(page.getByRole("heading", { level: 3 }).first()).toHaveText("Button");
+    await expect(page.getByRole("heading", { level: 2 })).toHaveText([
+      "Overlays",
+      "Styling",
+      "Forms",
+      "Data",
+      "Motion",
+      "JavaScript",
+    ]);
+    await expect(page.getByRole("heading", { level: 3 }).first()).toHaveText("Dialog");
   });
+});
+
+test("the home page's one command shows a toast in the corner of the screen, and its button closes it", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const toast = page.locator("#home-toast");
+  await expect(toast).toBeHidden();
+  const show = page.getByRole("button", { name: "Send campaign" });
+  await show.click();
+  await expect(toast).toBeVisible();
+  // It is over the page, not in the tile: it is where it was when the page has moved.
+  const box = await toast.boundingBox();
+  await page.mouse.wheel(0, 400);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  expect((await toast.boundingBox())?.y).toBe(box?.y);
+  await toast.getByRole("button", { name: "Dismiss" }).click();
+  await expect(toast).toBeHidden();
+  // With the script the tile has the button alone.
+  await expect(page.locator(".tile-unscripted .in-toast")).toBeHidden();
 });
 
 test("the theme button is one small square, and a press switches the scheme", async ({ page }) => {
@@ -922,6 +1007,102 @@ test("a page asks for its two typefaces at once, and the browser may keep them",
 
 // On a narrow screen the top bar has no room for its links. One button opens
 // them in the library's own Drawer, with no script.
+// What the home page must not do on any screen: move under the reader, or let
+// something out of its box. A phone is where both were seen.
+test.describe("the home page keeps its shape, with scripting off", () => {
+  test.use({ javaScriptEnabled: false });
+
+  /** Everything on the home page that reaches out of the box that holds it, as a line each. */
+  const spills = (page: Page): Promise<string[]> =>
+    page.evaluate(() => {
+      const found: string[] = [];
+      const view = document.documentElement.clientWidth;
+      if (document.documentElement.scrollWidth > view) found.push("the page scrolls sideways");
+      const name = (el: Element): string => `${el.tagName.toLowerCase()}.${el.className}`;
+      // What is inside something that scrolls or clips is that thing's business.
+      const held = (el: Element, stop: Element): boolean => {
+        for (let up = el.parentElement; up && up !== stop; up = up.parentElement) {
+          if (/auto|scroll|hidden|clip/.test(getComputedStyle(up).overflowX)) return true;
+        }
+        return false;
+      };
+      const boxes = ".home-hero, .home-facts, .home-head, .tile-stage, .home-code, .home-card";
+      for (const box of document.querySelectorAll(boxes)) {
+        const edge = box.getBoundingClientRect();
+        const own = getComputedStyle(box);
+        // A stage is held to its content box: what is in its padding has left its place.
+        const padded = box.matches(".tile-stage, .home-code");
+        const start = edge.left + (padded ? parseFloat(own.paddingLeft) : 0);
+        const end = edge.right - (padded ? parseFloat(own.paddingRight) : 0);
+        for (const el of box.querySelectorAll("*")) {
+          if (el.closest("dialog:not([open]), [popover]:not(:popover-open), [inert]")) continue;
+          const style = getComputedStyle(el);
+          if (style.display === "none" || style.visibility === "hidden") continue;
+          const r = el.getBoundingClientRect();
+          if (!r.width || !r.height || held(el, box)) continue;
+          if (r.right > end + 1 || r.left < start - 1) found.push(`${name(el)} in ${name(box)}`);
+        }
+      }
+      return [...new Set(found)];
+    });
+
+  for (const width of [320, 360, 390, 430, 768, 1280]) {
+    test(`at ${width}px nothing reaches out of its box, in either theme`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/");
+      expect(await spills(page)).toEqual([]);
+      await page.getByLabel("Ledger").check();
+      expect(await spills(page)).toEqual([]);
+    });
+  }
+
+  for (const width of [360, 1000]) {
+    test(`at ${width}px a tab or a question that is pressed does not move the page`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/");
+      const height = (): Promise<number> =>
+        page.evaluate(() => document.documentElement.scrollHeight);
+      const before = await height();
+      const tile = (name: string): Locator =>
+        page.locator(".tile").filter({ has: page.getByRole("heading", { name, exact: true }) });
+      for (const tab of ["Password", "Team", "Account"]) {
+        await tile("Tabs").getByLabel(tab, { exact: true }).check();
+        expect(await height(), tab).toBe(before);
+      }
+      // Each question open in turn, and then none.
+      const questions = tile("Accordion").locator(".in-accordion:not([inert]) summary");
+      for (const at of [1, 2, 2, 0]) {
+        await questions.nth(at).click();
+        expect(await height(), `question ${at}`).toBe(before);
+      }
+    });
+  }
+
+  test("the theme switch stays under the pointer when it is pressed", async ({ page }) => {
+    await page.goto("/");
+    // Where it is on the page, whatever part of the page is on screen.
+    const top = (): Promise<number> =>
+      page
+        .locator(".home-theme")
+        .evaluate((el) => Math.round(el.getBoundingClientRect().top + window.scrollY));
+    const before = await top();
+    await page.getByLabel("Ledger").check();
+    expect(await top()).toBe(before);
+  });
+
+  test("on a phone the table is cards, and a code block has no button lying on its code", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto("/");
+    const scroll = page.locator(".home .in-table-scroll");
+    expect(await scroll.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await expect(page.locator(".home .expressive-code .copy").first()).toBeHidden();
+  });
+});
+
 test.describe("a narrow screen, with scripting off", () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 390, height: 800 } });
 

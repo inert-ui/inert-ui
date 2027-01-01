@@ -16,7 +16,8 @@ pnpm apps site         builds the site as CI does
 
 | Path | What it is |
 |---|---|
-| `src/content/docs/index.mdx` | The home page. |
+| `src/content/docs/index.mdx` | The home page: which parts it has, in order. |
+| `src/components/home/` | The parts of the home page. See "The home page". |
 | `src/content/docs/docs/` | The written docs pages, a page for each framework, the comparison and the recipes. Their addresses start with `/docs`. |
 | `src/data/questions.ts` | The FAQ's questions and answers. The FAQ page and the `FAQPage` data in its head are both written from it. |
 | `src/written/components/<name>.mdx` | What a person writes for a component page: an opening, Basic example, Examples, Keyboard, Accessibility. |
@@ -34,6 +35,22 @@ pnpm apps site         builds the site as CI does
 | `src/styles/` | `layers.css` declares the layer order first; `site.css` is the site's stylesheet. |
 
 The site reads four things outside its own folder: `components/`, `snippets/`, `css/` and `CHEATSHEET.md`. Never `docs/`.
+
+## The home page
+
+Top to bottom: the hero, the overlays, the note on styling, the forms, the data, the notes on motion and JavaScript, then three cards into the docs. The groups of working examples are `Overlays.astro`, `Forms.astro` and `Data.astro`, and a note is `Note.astro`.
+
+- A group is a `Section` of `Tile`s. A tile names its component with a link to its page, shows the HTML the browser gives it, and holds the component on a stage. `Tile` takes the page's name from `src/generate/pages.ts`, so a tile cannot link to a page that is not there.
+- One example needs the optional script: the toast's button is a command (`--in-show`), answered by `inert-ui/commands`, and `Toasts.astro` is the corner it is shown in. With scripting off the button is not shown and the tile prints a toast open. Everything else works with scripting off.
+- The theme switch (`Theme.astro`) is two radios and one `:has()` rule, read from `themes/ledger.css` at build. It restyles every element with the class `demo`, which is every stage, and nothing else.
+- What moves is CSS, in `src/styles/site.css` under "What moves on the home page": the hero arrives a part at a time, and a part under it rises as it is scrolled to, where the browser has `animation-timeline: view()`. None of it runs under reduced motion, and the page reads the same without it.
+- Every string is in `src/data/copy.ts`.
+
+The page does not move under the reader, and tests hold each of these:
+
+- Nothing above the theme switch takes its size from the theme, so the switch stays under the pointer when it is pressed. That is why the note on styling comes before the forms.
+- A component that changes height as it is used keeps room for its tallest state. The tab panels are the same height. The accordion's states are each printed once more, hidden and inert, in the same grid cell (`tile-states`), so the tile is as tall as the tallest of them at any width.
+- On a phone nothing reaches out of its box and the page does not scroll sideways, from 320px up, in both themes. The table is cards there (`inMobile="cards"`), and the code blocks scroll inside themselves.
 
 ## A component page
 
@@ -83,7 +100,7 @@ The sitemap has a date for each page: the last commit that touched the files the
 - Colour comes from the library's variables only. The site sets none of its own, so it is also the proof that the default can be restyled.
 - Ink draws the structure. The accent marks what can be pressed and where you are. No grey text for labels.
 - Live examples sit in an element with Starlight's `not-content` class, so the docs' styles do not reach into them.
-- Every live example works with scripting off, and a test says so. The pages carry Starlight's script; the components do not need it.
+- Every live example works with scripting off, and a test says so. The pages carry Starlight's script; the components do not need it. A button that is a command is the exception: it is not shown with scripting off.
 
 ## The typefaces
 

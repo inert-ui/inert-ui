@@ -1,0 +1,15 @@
+---
+// The corner the home page's toast is shown in. It is printed closed, and the
+// button in the Toast's tile shows it. It is outside every tile, because a
+// tile makes a layer of its own, and it takes the theme that is switched on.
+import { Toast, Toaster } from "inert-ui/astro";
+import { groups } from "../../data/copy.ts";
+
+const { toast } = groups.overlays;
+---
+
+<Toaster class="demo" role="status">
+  <Toast id="home-toast" open={false} inVariant="success" inTitle={toast.title}>
+    <p>{toast.line}</p>
+  </Toast>
+</Toaster>

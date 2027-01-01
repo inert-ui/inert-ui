@@ -1,0 +1,183 @@
+---
+// What shows data and says how things stand. The table is a list of
+// subscribers, and one of them has a name too long for its column. On a phone
+// each of its rows is a card, so it does not scroll sideways.
+import {
+  Accordion,
+  Alert,
+  Badge,
+  BottomNav,
+  Breadcrumb,
+  Checkbox,
+  Field,
+  Icon,
+  Input,
+  Meter,
+  Pagination,
+  Tab,
+  Table,
+  TableScroll,
+  TabPanel,
+  Tabs,
+} from "inert-ui/astro";
+import { faq, groups } from "../../data/copy.ts";
+import Section from "./Section.astro";
+import Tile from "./Tile.astro";
+
+const { data } = groups;
+
+// An answer of the accordion pushes the page down by its own height, and the
+// answers are not the same height. So the tile keeps room for the tallest: each
+// state is printed once more, in the same place, hidden and inert, and the
+// tile is as tall as the tallest of them at any width.
+const states = faq.map((_, shown) => faq.map((item, i) => ({ ...item, open: i === shown })));
+
+const people = [
+  { name: "Anna Kowalska", plan: "Pro", messages: "1,204", status: "Active", picked: true },
+  { name: "Jan Nowak", plan: "Free", messages: "87", status: "Active", picked: false },
+  { name: "Ola Zielińska", plan: "Team", messages: "15,930", status: "Paused", picked: false },
+  { name: "Piotr Wiśniewski", plan: "Pro", messages: "642", status: "Active", picked: false },
+  // A name too long for its column: it is held to two lines, with CSS alone.
+  {
+    name: "Maximiliana Wolfeschlegelsteinhausenbergerdorff-Konstantynopolitańczykowianeczka",
+    plan: "Free",
+    messages: "12",
+    status: "Active",
+    picked: false,
+  },
+];
+---
+
+<Section label={data.label} line={data.line} sentence={data.sentence}>
+  <Tile page="table" html="<table>" span={8} tall>
+    <Breadcrumb
+      inItems={[{ content: "Home", href: "/" }, { content: "Lists", href: "/" }, "Subscribers"]}
+    />
+    <TableScroll tabindex="0" role="region" aria-label="Subscribers">
+      <Table inMobile="cards">
+        <Fragment slot="head">
+          <th scope="col" aria-label="Select"></th>
+          <th scope="col" aria-sort="ascending">
+            <a href="/">Name</a>
+          </th>
+          <th scope="col">Plan</th>
+          <th scope="col" data-align="end">
+            Messages
+          </th>
+          <th scope="col">Status</th>
+        </Fragment>
+        {people.map((person) => (
+          <tr>
+            <td>
+              <Checkbox name="ids" aria-label={`Select ${person.name}`} checked={person.picked} />
+            </td>
+            <th scope="row">
+              <span class="demo-clamp">{person.name}</span>
+            </th>
+            <td data-label="Plan">{person.plan}</td>
+            <td data-label="Messages" data-align="end">
+              {person.messages}
+            </td>
+            <td data-label="Status">
+              <Badge inVariant={person.status === "Active" ? "success" : "warning"} inDot="solid">
+                {person.status}
+              </Badge>
+            </td>
+          </tr>
+        ))}
+      </Table>
+    </TableScroll>
+    <Pagination inSize="sm" aria-label="Pages of subscribers">
+      <a rel="prev" aria-label="Previous page"></a>
+      <a href="/" aria-current="page">
+        1
+      </a>
+      <a href="/">2</a>
+      <a href="/">3</a>
+      <span>…</span>
+      <a href="/">12</a>
+      <a href="/" rel="next" aria-label="Next page"></a>
+    </Pagination>
+  </Tile>
+
+  <Tile page="alert">
+    <Alert inVariant="info" inTitle="Scheduled for Friday">
+      <p>You can still edit it until then.</p>
+    </Alert>
+    <Alert inVariant="danger" inTitle="Payment failed">
+      <p>Your card was declined.</p>
+    </Alert>
+  </Tile>
+
+  <Tile page="meter" html="<meter>">
+    <Meter inLabel="Storage used" min="0" max="100" low="60" high="85" optimum="10" value="40" />
+    <Meter inLabel="Seats taken" min="0" max="100" low="60" high="85" optimum="10" value="72" />
+  </Tile>
+
+  <Tile page="tabs" html='<input type="radio">' span={6}>
+    <Tabs>
+      <Tab name="home-tab" value="account" checked inLabel="Account" />
+      <TabPanel>
+        <Field inLabel="Display name" inHint="Shown on your public page.">
+          <Input name="display" value="Anna" />
+        </Field>
+      </TabPanel>
+      <Tab name="home-tab" value="password" inLabel="Password" />
+      <TabPanel>
+        <Field inLabel="New password" inHint="At least 12 characters.">
+          <Input type="password" name="password" autocomplete="new-password" />
+        </Field>
+      </TabPanel>
+      <Tab name="home-tab" value="team" inLabel="Team" />
+      <TabPanel>
+        <Field inLabel="Workspace" inHint="Everyone in the team sees it.">
+          <Input name="workspace" value="Acme" />
+        </Field>
+      </TabPanel>
+    </Tabs>
+  </Tile>
+
+  <Tile page="accordion" html="<details>" span={6}>
+    <div class="tile-states">
+      <Accordion inExclusive inItems={faq} />
+      {states.map((items) => (
+        <Accordion inItems={items} inert aria-hidden="true" />
+      ))}
+    </div>
+  </Tile>
+
+  <Tile page="bottom-nav" html="<nav>" span={8}>
+    <BottomNav aria-label="Example app">
+      <a href="/">
+        <Icon inName="home" />
+        Home
+      </a>
+      <a href="/" aria-current="page">
+        <Icon inName="search" />
+        Search
+      </a>
+      <a href="/">
+        <Icon inName="inbox" />
+        Inbox<Badge>3</Badge>
+      </a>
+      <a href="/">
+        <Icon inName="account_balance_wallet" />
+        Wallet
+      </a>
+    </BottomNav>
+  </Tile>
+
+  <Tile page="badge" html="<span>" lay="row">
+    <Badge>Draft</Badge>
+    <Badge inVariant="accent" inDot="pulse">
+      Live
+    </Badge>
+    <Badge inVariant="success" inDot="solid">
+      Active
+    </Badge>
+    <Badge inVariant="warning" inDot="solid">
+      Paused
+    </Badge>
+    <Badge inVariant="danger">Failed</Badge>
+  </Tile>
+</Section>

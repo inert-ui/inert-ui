@@ -1,0 +1,18 @@
+---
+// The two curves of the note on motion, each drawn by what it moves: a mark
+// that crosses its track and comes back, for ever. It is decoration, so it is
+// hidden from a screen reader, and stands still under reduced motion.
+import { curves } from "../../data/copy.ts";
+---
+
+<dl class="home-curves">
+  {curves.map((curve) => (
+    <div>
+      <dt class="site-label">{curve.line}</dt>
+      <dd>
+        <code>{curve.name}</code>
+        <span class="home-curve" style={`--curve: var(${curve.name})`} aria-hidden="true" />
+      </dd>
+    </div>
+  ))}
+</dl>
