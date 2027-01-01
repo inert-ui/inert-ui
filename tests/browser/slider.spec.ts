@@ -33,6 +33,22 @@ test("the thumb is as tall as the slider, so the track is centred on it", async 
   expect(box?.height).toBeCloseTo(16, 0);
 });
 
+test("in a field narrower than the slider, the slider is as wide as the field", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 220, height: 600 });
+  const field = page.locator(".in-field").filter({ has: page.locator("#volume") });
+  const [outer, inner] = await Promise.all([
+    field.boundingBox(),
+    page.locator("#volume").boundingBox(),
+  ]);
+  if (!outer || !inner) throw new Error("not rendered");
+  // The field is as wide as its place, which is narrower than the slider would be.
+  expect(outer.width).toBeLessThan(256);
+  expect(inner.width).toBeCloseTo(outer.width, 0);
+  expect(await field.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+});
+
 test("clicking the track moves the thumb there", async ({ page }) => {
   const volume = page.locator("#volume");
   const box = await volume.boundingBox();

@@ -6,6 +6,7 @@ Until 1.0, a minor version may break. Each breaking change is marked.
 
 - **Checkbox:** the tick is smaller, so it has air on every side of it inside the box. It filled the box from edge to edge. It is also the same size on every page: a reset that sets `box-sizing: border-box` on `::before`, as Starlight's does, made it smaller.
 - **Dialog, ConfirmDialog, Drawer and Toast:** a word longer than the box is wide is broken and stays inside. It ran out of the box.
+- **Field:** a control with a width of its own, such as a Slider, is no wider than its field. In a field narrower than it, as on a small phone, it ran out of the field.
 - **Dialog:** text reads from the start when the dialog is written inside a cell that sets its text at the end, such as a table's actions. A ConfirmDialog in a row had its question against the end side.
 
 ## 0.1.3
