@@ -328,6 +328,9 @@ test("the packed tarball holds the build and leaves the repository out", () => {
     "dist/inert-ui.css",
     "dist/inert-ui.min.css",
     "dist/css/button.css",
+    // The plain HTML skill links these two by their path in the package.
+    "dist/css/icon.css",
+    "dist/css/debug.css",
     "dist/react/index.js",
     "dist/react/index.d.ts",
     "dist/no-css.js",

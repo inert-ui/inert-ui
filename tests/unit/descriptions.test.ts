@@ -217,7 +217,9 @@ function strangeMarkup(html: string): string[] {
     .map((file) => fs.readFileSync(path.join(cssDir, file), "utf8"))
     .join("\n");
   const classes = new Set([...css.matchAll(/\.(in-[a-z0-9-]+)/g)].map((m) => m[1]));
-  // An attribute the stylesheets read with no value, such as `data-label`, takes any.
+  // An attribute the stylesheets read with no value, such as `data-label`, takes any:
+  // a misspelt value of one is not seen here. Nor is a value that exists on
+  // another component: the values are gathered by attribute, not by class.
   const values = new Map<string, Set<string>>();
   for (const [, attribute = "", value] of css.matchAll(
     /\[(data-[a-z-]+)(?:[~|^$*]?="([^"]*)")?\]/g,
@@ -272,6 +274,15 @@ test("the plain HTML in a skill is markup the stylesheets style, and each block 
       '<button class="in-button in-buton" data-variant="big" data-tone="x" commandfor="gone" command="--in-cop">',
     ),
   ).toEqual(["in-buton", 'data-variant="big"', "data-tone", "--in-cop", "#gone"]);
+});
+
+// The skill for plain HTML says what each code of the debug stylesheet means.
+test("the plain HTML skill explains every code of the debug stylesheet, and no other", () => {
+  const codes = (text: string) => [...new Set(text.match(/\bIN\d{3}\b/g))].sort();
+  const debug = fs.readFileSync(path.join(cssDir, "debug.css"), "utf8");
+  const skill = fs.readFileSync(path.join(root, "skills/inert-ui-html/SKILL.md"), "utf8");
+  expect(codes(debug).length).toBeGreaterThan(10);
+  expect(codes(skill)).toEqual(codes(debug));
 });
 
 // The plain HTML someone copies has to be whole: every component is in a
