@@ -6,13 +6,22 @@
     border-radius: 50%;
   }
 
-  /* The dot is always there and is shown when the radio is picked, so it can land on the spring. */
+  /*
+    The dot is always there and is shown when the radio is picked, so it can
+    land on the spring. It is sized by its border, with no width or height of
+    its own: a border is a whole number of pixels wide, so the dot is an even
+    number across and sits in the middle of the radio to the pixel. With a
+    width of its own, 0.4 of the radio, it was 6.4px and was drawn nearer one
+    side. An `--in-icon` that leaves an odd space inside the ring, 21px say,
+    still puts the dot a pixel nearer one side: an even dot has no middle
+    there.
+  */
   :where(.in-radio)::before {
     content: "";
-    inline-size: calc(var(--in-icon) * 0.4);
-    block-size: calc(var(--in-icon) * 0.4);
+    inline-size: 0;
+    block-size: 0;
+    border: calc(var(--in-icon) * 0.25) solid currentColor;
     border-radius: 50%;
-    background-color: currentColor;
     opacity: 0;
     scale: calc(1 - 0.6 * var(--in-motion, 1));
     transition:
