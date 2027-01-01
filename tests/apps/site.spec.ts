@@ -220,10 +220,10 @@ test("Installation has the command for the skills, and a card for each framework
   await page.goto("/docs/installation/");
   await expect(page.locator("main")).toContainText("npx -y skills add");
   const cards = page.locator("main .marks-links a");
-  await expect(cards).toHaveCount(7);
-  await expect(page.locator("main .marks-links svg")).toHaveCount(7);
+  await expect(cards).toHaveCount(8);
+  await expect(page.locator("main .marks-links svg")).toHaveCount(8);
   const addresses = await cards.evaluateAll((all) => all.map((a) => a.getAttribute("href") ?? ""));
-  expect(new Set(addresses).size).toBe(7);
+  expect(new Set(addresses).size).toBe(8);
   for (const address of addresses) expect((await request.get(address)).ok(), address).toBe(true);
 });
 
@@ -492,9 +492,9 @@ test.describe("a component page", () => {
       .evaluateAll((tabs) =>
         tabs.map((tab) => getComputedStyle(tab, "::before").getPropertyValue("mask-image")),
       );
-    expect(marks).toHaveLength(4);
+    expect(marks).toHaveLength(5);
     for (const mark of marks) expect(mark).toMatch(/^url\(/);
-    expect(new Set(marks).size).toBe(4);
+    expect(new Set(marks).size).toBe(5);
   });
 
   test("a code block has a copy button that is shown without the pointer on it", async ({
