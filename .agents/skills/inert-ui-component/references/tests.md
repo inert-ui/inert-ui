@@ -7,7 +7,7 @@
 | CSS rules | `tests/unit/css.test.ts` (automatic for every file in `css/`) | Rules 1 to 6 of css.md, and that there are exactly 40 tokens. |
 | Description | `tests/unit/descriptions.test.ts` (automatic) | Validation passes; the cheatsheet is current; a snippet exists and points only at itself; the first standard is the spec; every skill in `skills/` and every example on a component's docs page names only real components and props; the plain HTML in a skill is markup the stylesheets style. |
 | Contract | `tests/unit/react.test.tsx`, `tests/solid/solid.test.tsx`, `tests/astro/astro.test.ts` with `cases/*.astro`, `tests/svelte/svelte.test.ts` with `cases/*.svelte`, `tests/vue/vue.test.ts` with `cases/*.vue` | Rendered on the server, the output appears in the fixture. Attribute order, boolean attribute quoting and layout whitespace are ignored. |
-| Types | `tests/unit/react.types.tsx`, `tests/solid/solid.types.tsx`, `tests/vue/vue.types.tsx`, `astro check`, `svelte-check`, and `vue-tsc` in `tests/apps/vue` | A wrong variant or a wrong callback type is a compile error, through `@ts-expect-error`. |
+| Types | `tests/unit/react.types.tsx`, `tests/solid/solid.types.tsx`, `tests/vue/vue.types.tsx`, `astro check`, `svelte-check`, and `vue-tsc` on `tests/apps/vue/src/Types.vue`, the same tests written as a template | A wrong variant or a wrong callback type is a compile error, through `@ts-expect-error`. |
 | Build | `tests/unit/build.test.ts` (automatic) | Every component brings the tokens and base rules; the compiled components render the same HTML as the generated source; none is a client component. |
 | Browser | `tests/browser/<name>.spec.ts` | Behaviour with JavaScript disabled, in Chromium, WebKit and Firefox. Keyboard, focus ring, form submission, tokens restyle it. |
 | Load order | `tests/browser/order.spec.ts` | Add a case if the component has a rule in `inert.context`: the look holds with every file loaded in reverse. |
@@ -37,6 +37,8 @@ test("Button prints the fixture's markup", () => {
 Astro, Svelte and Vue render a page from `cases/` that wraps each case in `<test-case name="…">`; the test compares each case with the fixture. Vue's output has a `;` at the end of a `style` and comments around a slot's content: `tests/vue/cases.ts` reads past both.
 
 Render the component. Calling it as a function breaks on `useId` and once it returns other components.
+
+For Vue, write a type test twice: in `vue.types.tsx` and in `Types.vue`. Vue's checker reads a listener and a slot apart from the props beside them, so a line that is typed in JSX may not be in a template. There a wrong line stands under `<!-- @vue-expect-error -->`.
 
 ## Browser test habits
 
