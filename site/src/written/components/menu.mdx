@@ -21,6 +21,14 @@ A list of actions and links that opens next to its button. It is a [Popover](/do
   <MenuLink href="/settings">Settings</MenuLink>
   <MenuItem>Duplicate</MenuItem>
 </Menu>
+--- vue
+<Menu>
+  <template #inTrigger>
+    <Button>Options</Button>
+  </template>
+  <MenuLink href="/settings">Settings</MenuLink>
+  <MenuItem>Duplicate</MenuItem>
+</Menu>
 ```
 
 A `MenuLink` is a link. A `MenuItem` is a button.

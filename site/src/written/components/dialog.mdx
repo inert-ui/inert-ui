@@ -32,6 +32,17 @@ Pass the button that opens the dialog as `inTrigger`. The Dialog generates an `i
     <Button type="submit">Cancel</Button>
   </form>
 </Dialog>
+--- vue
+<Dialog>
+  <template #inTrigger>
+    <Button>Delete project</Button>
+  </template>
+  <h2>Delete this project?</h2>
+  <p>This can't be undone.</p>
+  <form method="dialog">
+    <Button>Cancel</Button>
+  </form>
+</Dialog>
 ```
 
 ## Examples
@@ -160,6 +171,10 @@ To open a dialog from a button elsewhere on the page, give the Dialog an `id` an
 <Dialog inOpen={saved} onInOpenChange={(open) => (saved = open)} inTitle="Saved">
   <p>Your changes are saved.</p>
 </Dialog>
+--- vue
+<Dialog v-model:inOpen="saved" inTitle="Saved">
+  <p>Your changes are saved.</p>
+</Dialog>
 ```
 
 The user can still close the dialog with Esc, the close button or a closing form. `onInOpenChange` is then called with `false`. Pass it, so that your state follows the dialog. `inOpen` is applied again only when its value changes.
@@ -196,6 +211,10 @@ A dialog that is added to the page is closed, so conditional rendering alone doe
     <p>Your changes are saved.</p>
   </Dialog>
 {/if}
+--- vue
+<Dialog v-if="saved" inOpen inTitle="Saved" @in-open-change="(open) => (saved = open)">
+  <p>Your changes are saved.</p>
+</Dialog>
 ```
 
 Close the dialog before you remove it. In the example, the user closes it and `onInOpenChange` then removes it. If an open dialog is removed from the page, the browser does not run its closing steps: nothing animates, and in Chrome focus is left on the page instead of returning to the element that had it.

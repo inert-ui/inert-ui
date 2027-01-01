@@ -38,7 +38,7 @@ On Windows, turn on Developer Mode before you clone, or clone with `git clone -c
 | `css/` | One stylesheet per component, and the 40 tokens. |
 | `snippets/` | Plain HTML to copy, one file per component. |
 | `components/` | One description per component. Every framework version, the cheatsheet and the docs' API tables come from it. |
-| `generator/` | The templates for React, Solid, Astro and Svelte, the helpers they share, and the few components written by hand. |
+| `generator/` | The templates for React, Solid, Astro, Svelte and Vue, the helpers they share, and the few components written by hand. |
 | `tests/` | Unit and contract tests, browser tests on the fixtures, and apps that install the packed library. |
 | `examples/` | The kitchen sink and the htmx recipes. |
 | `site/` | inertui.dev. |

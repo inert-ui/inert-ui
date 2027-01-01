@@ -131,13 +131,14 @@ test("every skill has a name and a description, and names only real components a
     "inert-ui-solid",
     "inert-ui-svelte",
     "inert-ui-theme",
+    "inert-ui-vue",
     "inert-ui-web-components",
   ]);
   for (const skill of skills) {
     const text = fs.readFileSync(path.join(dir, skill, "SKILL.md"), "utf8");
     expect(text, skill).toMatch(new RegExp(`^---\\nname: ${skill}\\ndescription: .{40,}\\n---\\n`));
     // Every example, whatever framework it is written for.
-    const code = [...text.matchAll(/```(?:tsx|astro|svelte)\n([\s\S]*?)```/g)]
+    const code = [...text.matchAll(/```(?:tsx|astro|svelte|vue)\n([\s\S]*?)```/g)]
       .map((m) => m[1] ?? "")
       .join("\n");
     const used = [...code.matchAll(/<([A-Z][A-Za-z]+)/g)].flatMap((m) => (m[1] ? [m[1]] : []));

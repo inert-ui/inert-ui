@@ -101,6 +101,13 @@ export function compile(target: keyof typeof COMPILED): string[] {
     if (path.basename(fileName) === "index.d.ts") {
       output = `/// <reference path="../types/${typings}" />\n${output}`;
     }
+    // A tool that copies only the files a server imports, as Nitro does for
+    // Nuxt, reads "#css/*" as a bundler does and never sees the file Node
+    // itself resolves it to. This line is how it finds that file. A bundler
+    // drops the line: the package says the file has no side effects.
+    if (css === "#css/" && path.basename(fileName) === "index.js") {
+      output += `import "../${NO_CSS_FILE}";\n`;
+    }
     fs.mkdirSync(path.dirname(fileName), { recursive: true });
     fs.writeFileSync(fileName, output);
     written.push(path.relative(distDir, fileName));

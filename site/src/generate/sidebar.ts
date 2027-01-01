@@ -36,6 +36,7 @@ export const sidebar: Group[] = [
       { label: "Solid", slug: "docs/solid" },
       { label: "Astro", slug: "docs/astro" },
       { label: "Svelte", slug: "docs/svelte" },
+      { label: "Vue and Nuxt", slug: "docs/vue" },
       { label: "Web components", slug: "docs/web-components" },
       { label: "Plain HTML", slug: "docs/html" },
       { label: "Server-driven UI", slug: "docs/server-driven-ui" },

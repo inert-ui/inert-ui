@@ -87,7 +87,7 @@ Tried on 12 Dec 2026 in Chrome for Testing 158, on the fixtures. WebKit and Fire
 - A mask whose stops are two registered custom properties, moved by two animations on `scroll(self block)`, fades the top edge after the first stretch of scrolling and the bottom edge until the last. A box with nothing to scroll starts neither.
 - A `display` written in a keyframe with `forwards` takes a toast out of the layout when its clock ends, and `animation-play-state: paused` on `:hover` and `:focus-within` stops the clock.
 - A button with `commandfor` and `command="--in-…"` fires a `command` event on the element it points at, with `event.command` and `event.source`. The event does not bubble: one listener on the document hears it on the way down.
-- With scripting on, `showPopover()` and `hidePopover()` called after hydration open and close a popover from React 19, Solid 2 and Svelte 5, and its `toggle` event reports each change.
+- With scripting on, `showPopover()` and `hidePopover()` called after hydration open and close a popover from React 19, Solid 2, Svelte 5 and Vue 3.5 (1 Jan 2027, Chromium), and its `toggle` event reports each change.
 - Chrome draws a `<meter>`'s value at half height when its track is `block-size: 100%`. The track is given the meter's height again.
 
 ## What the layout primitives and the components of 13 Dec rest on
@@ -260,7 +260,7 @@ Needing JS, and so candidates for the optional layer: filtering combobox, valida
 7 Dec 2026, Chrome for Testing 158, with scripting on, in the apps of `tests/apps` and the Next.js kitchen sink. This is what `inOpen` rests on. WebKit and Firefox run the same tests in CI, and had not yet when this was written.
 
 - HTML has no attribute that opens a modal dialog. `<dialog open>` is a dialog that is not modal. A modal takes a button with `command="show-modal"` or a call to `showModal()`.
-- `showModal()` called after hydration opens the dialog as a modal (`:modal` matches), from React 19.3, Solid 2.0 and Svelte 5, and from a script on an Astro 7.4 page.
+- `showModal()` called after hydration opens the dialog as a modal (`:modal` matches), from React 19.3, Solid 2.0, Svelte 5 and Vue 3.5 (1 Jan 2027, Chromium), and from a script on an Astro 7.4 page.
 - React 19.3.1 listens for `toggle` on a `<dialog>` it creates in the browser, and not on one it takes over from the server. There `onToggle` is never called; `close` and `cancel` are heard on both.
 - Next.js 16.4 with Turbopack sends the browser every client file that a Server Component imports, whether or not it is rendered, also when the import is `lazy` with `import()`. It honours the `react-server` condition in a package's `imports`.
 - Astro 7.4 prints a `<script>` written inside a condition only on a page where the condition holds. With `sideEffects` set as ours is, it drops a script that only imports a file, so the script has to call something.

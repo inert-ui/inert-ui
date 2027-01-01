@@ -1443,6 +1443,10 @@ starlight-tabs[data-sync-key="framework"] .tab:nth-child(4) {
   --mark: url("simple-icons/icons/svelte.svg");
 }
 
+starlight-tabs[data-sync-key="framework"] .tab:nth-child(5) {
+  --mark: url("simple-icons/icons/vuedotjs.svg");
+}
+
 /* Code is shown as typed: no ligature turns <!-- into an arrow. */
 code,
 .expressive-code pre {

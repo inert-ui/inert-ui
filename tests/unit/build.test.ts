@@ -82,7 +82,7 @@ test("every export in package.json points at something that was built", () => {
   }
 });
 
-for (const target of ["react", "solid", "astro", "svelte"]) {
+for (const target of ["react", "solid", "astro", "svelte", "vue"]) {
   test(`every import inside dist/${target} resolves, stylesheets included`, () => {
     const dir = path.join(distDir, target);
     const files = fs.readdirSync(dir);
@@ -112,6 +112,7 @@ test("one import is enough: every component brings the tokens and the base rules
     ["solid", ".jsx", "../css/"],
     ["astro", ".astro", "../css/"],
     ["svelte", ".svelte", "../css/"],
+    ["vue", ".js", "#css/"],
   ] as const) {
     const dir = path.join(distDir, target);
     // A composed component imports components, and gets the styles through them.
@@ -159,6 +160,38 @@ test("a Svelte component ships as source, with its helper compiled", () => {
   );
 });
 
+test("a Vue component ships compiled, as render functions, with nothing left to compile", () => {
+  const button = read("vue/Button.js");
+  expect(button).toContain('import "#css/button.css"');
+  expect(button).toContain('h("button"');
+  // No type survives, and no template: nothing in a consumer's project has to compile it.
+  expect(button).not.toMatch(/ButtonProps|interface |<template/);
+  expect(read("vue/Button.d.ts")).not.toContain(".css");
+  expect(read("vue/index.d.ts")).toContain('reference path="../types/vue.d.ts"');
+  // The slots are named in the types, so a template's checker knows them.
+  expect(read("vue/Dialog.d.ts")).toContain("SlotsType<DialogSlots>");
+  expect(manifest.exports["./vue"]).toEqual({
+    types: "./dist/vue/index.d.ts",
+    default: "./dist/vue/index.js",
+  });
+});
+
+test("Node can load the Vue components by itself, and they render what the fixture holds", () => {
+  // As for React: "#css/*" is an empty module for Node alone.
+  const html = execFileSync("node", ["tests/unit/load-vue-in-node.mjs"], {
+    cwd: root,
+    encoding: "utf8",
+  });
+  expect(normalise(html)).toBe(
+    normalise(`
+      <button type="button" commandfor="d" command="show-modal" class="in-button">Open</button>
+      <dialog id="d" aria-labelledby="d-title" class="in-dialog" closedby="any">
+        <h2 id="d-title">Title</h2>
+        <form method="dialog"><button type="submit" class="in-button">Close</button></form>
+      </dialog>`),
+  );
+});
+
 test("each compiled component still imports its own stylesheet, and none is a client component", () => {
   expect(fs.readFileSync(path.join(reactDir, "Button.js"), "utf8")).toContain(
     'import "#css/button.css"',
@@ -174,13 +207,15 @@ test("each compiled component still imports its own stylesheet, and none is a cl
 });
 
 test("the effect behind inOpen is in one file per framework, and nowhere else", () => {
-  const effect = /\b(?:useEffect|useLayoutEffect|createEffect)\b|\$effect\b/;
+  const effect =
+    /\b(?:useEffect|useLayoutEffect|createEffect)\b|\$effect\b|\b(?:watch|watchEffect|onMounted)\(/;
   const holders: Record<string, string[]> = {
     react: ["Opener.js"],
     solid: ["follow.js"],
     // Svelte's effect is a rune, which only a component can hold: the ones with `inOpen`.
     svelte: ["Dialog.svelte", "Drawer.svelte", "Menu.svelte", "Popover.svelte"],
     astro: [],
+    vue: ["vue-opener.js"],
   };
   for (const [target, allowed] of Object.entries(holders)) {
     const dir = path.join(distDir, target);
@@ -268,6 +303,21 @@ test("Node can load the React components by itself, with no bundler in between",
   });
 });
 
+test("a tool that copies only what a server imports finds the file Node resolves a stylesheet to", () => {
+  // Nitro, which builds a Nuxt server, traces imports as a bundler reads
+  // them, so "#css/*" led it to the stylesheets and never to no-css.js. Node
+  // then asked for that file and the server answered every page with an
+  // error. The entry names the file outright, which a tracer follows.
+  for (const target of ["react", "vue"]) {
+    expect(read(`${target}/index.js`), target).toContain('import "../no-css.js";');
+  }
+  // It is dropped from a bundle: only stylesheets and the commands have side effects.
+  const { sideEffects } = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")) as {
+    sideEffects: string[];
+  };
+  expect(sideEffects.some((pattern) => pattern.includes("no-css"))).toBe(false);
+});
+
 test("the packed tarball holds the build and leaves the repository out", () => {
   const out = execFileSync("npm", ["pack", "--dry-run", "--json", "--ignore-scripts"], {
     cwd: root,
@@ -301,6 +351,12 @@ test("the packed tarball holds the build and leaves the repository out", () => {
     "dist/solid/follow.js",
     "dist/astro/open-on-load.js",
     "dist/svelte/open.js",
+    "dist/vue/index.js",
+    "dist/vue/index.d.ts",
+    "dist/vue/Button.js",
+    "dist/vue/vnodes.js",
+    "dist/vue/vue-opener.js",
+    "dist/types/vue.d.ts",
     "dist/types/react.d.ts",
     "themes/ledger.css",
     "DESIGN.md",

@@ -67,7 +67,7 @@ Starting rules:
 | `IN008` | `commandfor` on something that is not a button | `[commandfor]:not(button)` |
 | `IN009` | `in-` class on the wrong element | `.in-dialog:not(dialog)`, `.in-select:not(select)`, `.in-details:not(details)` |
 | `IN010` | Popover class without the attribute | `.in-popover:not([popover])` |
-| `IN011` | A Button in a dialog's closing form that still has `type="button"`, so it closes nothing. Layer 2 fixes this itself in React, Solid and Astro; Svelte and plain HTML cannot | `form[method="dialog"] .in-button[type="button"]` |
+| `IN011` | A Button in a dialog's closing form that still has `type="button"`, so it closes nothing. Layer 2 fixes this itself in React, Solid, Astro and Vue; Svelte and plain HTML cannot | `form[method="dialog"] .in-button[type="button"]` |
 
 The variant lists in `IN003` and `IN004` are generated from the descriptions once the generator exists, so they cannot drift.
 

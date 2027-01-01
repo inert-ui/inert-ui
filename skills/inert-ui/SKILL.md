@@ -1,6 +1,6 @@
 ---
 name: inert-ui
-description: Use when building or editing UI with the inert-ui library (classes starting with in-, imports from "inert-ui/react", "inert-ui/solid" or "inert-ui/astro", or variables starting with --in-). Covers the naming rule, how components wire themselves, forms, and the mistakes to avoid.
+description: Use when building or editing UI with the inert-ui library (classes starting with in-, imports from "inert-ui/react", "inert-ui/solid", "inert-ui/astro", "inert-ui/svelte" or "inert-ui/vue", or variables starting with --in-). Covers the naming rule, how components wire themselves, forms, and the mistakes to avoid.
 ---
 
 # Building with inert-ui
@@ -14,6 +14,7 @@ The component names and the `in` props are the same everywhere. The examples her
 - **Solid 2:** read the `inert-ui-solid` skill as well.
 - **Astro:** read the `inert-ui-astro` skill as well. An element goes in a slot, and there are no callbacks.
 - **Svelte 5:** read the `inert-ui-svelte` skill as well. An element goes in a snippet, and a Dialog needs its name and its closing button's type written by hand.
+- **Vue 3 and Nuxt:** read the `inert-ui-vue` skill as well. An element goes in a slot, and `v-model` is the value and the callback in one.
 - **No framework:** see "Plain HTML" below.
 
 ## The five rules

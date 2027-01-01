@@ -216,6 +216,25 @@ Built on 28 Nov 2026. `generator/svelte.ts` prints one `.svelte` file per compon
 - **SvelteKit 3 has no `svelte.config.js`.** Its options go to `sveltekit()` in `vite.config.ts`, and `tsconfig.json` extends `$app/tsconfig`. The test app is prerendered and served as static files, then hydrated.
 - **The rich select hydrates clean.** The browser fills `<selectedcontent>` before Svelte arrives, and Svelte does not object.
 
+## Vue 3: what the template had to learn
+
+Built on 1 Jan 2027. `generator/vue.ts` prints one file of TypeScript per component: a render function, compiled to plain JavaScript like React's.
+
+- **Only the `in` props are declared.** Every native attribute arrives in `attrs` and is spread on the element, with `inheritAttrs: false`. The props are declared by name, in a list, so a boolean written with no value, `<Dialog inOpen>`, arrives as an empty string: `flag` reads it.
+- **A declared prop may be written with a dash.** `in-variant` and `inVariant` are the same prop. An undeclared one would not be, which is one more reason to declare them.
+- **An absent child is left out, not printed.** Vue prints a comment for `undefined` among an element's children. `list` and `together` drop them.
+- **A slot's content is wrapped in comments,** `<!--[-->` and `<!--]-->`, as Vue's own `<slot>` does. The contract tests read past them.
+- **A component given children that are not a function warns.** Inside the library a child component's content is passed as `() => content`.
+- **`h()` does not take `null` as children,** and `exactOptionalPropertyTypes` refuses `key: undefined`.
+- **The slots are named in the options:** `slots: Object as SlotsType<DialogSlots>`. From the setup function's own parameter they are not inferred.
+- **A generic component keeps its type parameter.** A Table's rows reach each column's `cell` because its setup function is written `<Row,>(props: TableProps<Row>, …)`.
+- **`v-model` on a `<select>` is not a value.** A server prints no chosen option from `value`, and Vue does not set it when it takes the page over. The chosen Option is marked `selected`.
+- **The rich select hydrates clean.** Its button is printed with `innerHTML`, which Vue leaves alone when it takes the page over.
+- **Vue 3.5 does not know `<search>` and `<selectedcontent>`.** In a template each needs `isCustomElement`. In a render function a tag is a string and needs nothing.
+- **Vue's compiler warns about `<legend>` in `<optgroup>`.** It is valid in a select the browser styles.
+- **The development build says nothing.** The test app was built and hydrated with it by hand. The app tests run the production build.
+- **Nuxt 4 builds and runs it** with nothing in `nuxt.config`, checked by hand: see `no-css.js` in "Node and the stylesheets" in `tooling.md`.
+
 ## Found for Solid 2 (27 Nov 2026, Solid 2.0.4)
 
 - `omit`, `children`, `createMemo` and `createUniqueId` are all a component needs. `ComponentProps` and `JSX` come from `@solidjs/web`.

@@ -15,7 +15,7 @@ See all of it in one screen: the [kitchen sink](examples/kitchen-sink), a Next.j
 ### At its core:
 * 🛡️ Server-first and safe: if it's in the library, it's interactive without leaving the server.
 * ⚡ Opt-in JS behavior if you need more interactivity-built in.
-* 🧩 Use with favourite framework (React, Astro, Svelte, Solid)
+* 🧩 Use with favourite framework (React, Astro, Svelte, Solid, Vue)
 * 🎨 Adapts to your DESIGN.md with 40 css variables
 * 🤖 Built with both humans and agents in mind.
 
@@ -68,7 +68,7 @@ One way to ask and one way to hear, on every component: [state and callbacks](ht
 ## Your favourite framework
 
 ```tsx
-import { Button, Dialog } from "inert-ui/react"; // or /solid, /astro, /svelte
+import { Button, Dialog } from "inert-ui/react"; // or /solid, /astro, /svelte, /vue
 ```
 
 No framework? One stylesheet, then plain HTML:

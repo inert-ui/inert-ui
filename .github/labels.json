@@ -20,6 +20,7 @@
     { "name": "solid", "color": "c5def5", "description": "The Solid target" },
     { "name": "astro", "color": "c5def5", "description": "The Astro target" },
     { "name": "svelte", "color": "c5def5", "description": "The Svelte target" },
+    { "name": "vue", "color": "c5def5", "description": "The Vue target" },
     { "name": "site", "color": "c5def5", "description": "inertui.dev" },
     { "name": "skills", "color": "c5def5", "description": "Skills for agents" },
     {
@@ -84,6 +85,14 @@
       "tests/svelte/",
       "tests/apps/svelte"
     ],
+    "vue": [
+      "generator/vue.ts",
+      "generator/composed/vue/",
+      "generator/runtime/vnodes.ts",
+      "generator/runtime/vue-opener.ts",
+      "tests/vue/",
+      "tests/apps/vue"
+    ],
     "site": ["site/"],
     "docs": ["docs/", "README.md", "CONTRIBUTING.md", "DESIGN.md"],
     "skills": ["skills/", ".agents/skills/"],
@@ -103,6 +112,7 @@
     "solid",
     "astro",
     "svelte",
+    "vue",
     "site",
     "skills",
     "examples",

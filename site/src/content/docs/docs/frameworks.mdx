@@ -1,6 +1,6 @@
 ---
 title: Frameworks
-description: What is the same in React, Solid, Astro and Svelte, what each one writes differently, and how to use inert-ui without a framework.
+description: What is the same in React, Solid, Astro, Svelte and Vue, what each one writes differently, and how to use inert-ui without a framework.
 ---
 
 The components have the same names and the same props in every framework. Each framework has a page with its setup and what is written differently there.
@@ -25,8 +25,9 @@ A component works without any callback: a form submits its value. Callbacks are 
 | [Solid](/docs/solid/) | `inert-ui/solid` | `inTrigger={<Button />}` | Yes | `class`, `for` |
 | [Astro](/docs/astro/) | `inert-ui/astro` | A child with `slot="trigger"` | None: a form is sent to the server | `class`, `for` |
 | [Svelte](/docs/svelte/) | `inert-ui/svelte` | A snippet named `inTrigger` | Yes | `class`, `for` |
+| [Vue and Nuxt](/docs/vue/) | `inert-ui/vue` | A slot named `inTrigger` | Yes, and `v-model` | `class`, `for` |
 
-A Dialog finds its closing Button and its heading by itself in React, Solid and Astro. In React it inspects only the elements written directly between its tags. In Svelte it cannot inspect its content, so you set `type="submit"` on the closing Button and name the dialog. Each framework's page has the details.
+A Dialog finds its closing Button and its heading by itself in React, Solid, Astro and Vue. In React and Vue it inspects only what is written between its tags, not what a component of yours renders. In Svelte it cannot inspect its content, so you set `type="submit"` on the closing Button and name the dialog. Each framework's page has the details.
 
 ## Without a framework
 

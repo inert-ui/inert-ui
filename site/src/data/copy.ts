@@ -211,8 +211,8 @@ export const search = {
   title: "inert-ui: an HTML and CSS UI component library",
   /** The home page's description, and the one a page without its own gets. */
   description:
-    "An HTML and CSS UI component library for server-rendered apps. Dialogs, tabs, toasts and selects work without client-side JavaScript in React, Next.js, Astro, Svelte, Solid and htmx.",
-  /** A component page's title. `frameworks` is "React, Solid, Astro and Svelte". */
+    "An HTML and CSS UI component library for server-rendered apps. Dialogs, tabs, toasts and selects work without client-side JavaScript in React, Next.js, Astro, Svelte, Solid, Vue and htmx.",
+  /** A component page's title. `frameworks` is "React, Solid, Astro, Svelte and Vue". */
   component: (name: string, frameworks: string): string =>
     `${name} UI component in HTML and CSS, for ${frameworks}`,
   /** The end of every component page's description. `where` also names plain HTML. */
@@ -262,7 +262,7 @@ export const llms = {
   summary:
     "An HTML and CSS UI component library for server-rendered apps. Dialogs, tabs, toasts, menus and selects run on modern HTML without client-side JavaScript and stay server components, and 40 CSS variables set the look.",
   notes: [
-    "It has components for React, Solid, Astro and Svelte. As plain HTML and one stylesheet it also works in a web component and with htmx.",
+    "It has components for React, Solid, Astro, Svelte and Vue. As plain HTML and one stylesheet it also works in a web component and with htmx.",
     "A prop that starts with `in` is the library's own. Every other prop is a native HTML attribute and keeps its meaning.",
     "No component holds state. A form submits the value, or a callback such as `onInValueChange` reads it in the browser. `inOpen` opens a dialog or a popover from code.",
     'What HTML cannot do yet, such as copying to the clipboard, is a command on a button (`command="--in-copy"`), answered by the optional `inert-ui/commands`.',

@@ -17,11 +17,12 @@ import { Button, Dialog, Field, Input } from "inert-ui/react";
 import { Button, Dialog, Field, Input } from "inert-ui/solid";
 import { Button, Dialog, Field, Input } from "inert-ui/astro";
 import { Button, Dialog, Field, Input } from "inert-ui/svelte";
+import { Button, Dialog, Field, Input } from "inert-ui/vue";
 ```
 
 One line. It brings the styles of what you import, and nothing else has to be loaded.
 
-React and Solid are written the same way, apart from what is Solid's own: `class` for `className`. Astro and Svelte are below, under "In Astro" and "In Svelte".
+React and Solid are written the same way, apart from what is Solid's own: `class` for `className`. Astro, Svelte and Vue are below, under "In Astro", "In Svelte" and "In Vue".
 
 Plain HTML: `<link rel="stylesheet" href="inert-ui.css">` and the markup under "Plain HTML" below, one block per component to copy and paste.
 
@@ -151,6 +152,32 @@ Every component also takes every attribute of the element it prints.
 - **A Field writes its control's id,** and replaces one you wrote. A plain control takes the snippet's argument: `{#snippet children(control)}<input {...control}>`.
 - **`inLabel`, `inHint`, `inInvalid` and `inError` take text.** A Textarea takes its text as `value`.
 - **Native events are lower-case:** `onchange`, `oninput`. Callbacks keep their names: `onInValueChange`.
+
+## In Vue
+
+```vue
+<Dialog>
+  <template #inTrigger>
+    <Button>Delete</Button>
+  </template>
+  <h2>Delete this?</h2>
+  <form method="dialog">
+    <Button>Cancel</Button>
+  </form>
+</Dialog>
+
+<Field inLabel="Email" inHint="We only use it to sign you in." :inError="errors.email">
+  <Input v-model="email" type="email" name="email" required />
+</Field>
+```
+
+- **An element is handed over in a slot.** `inTrigger` is `<template #inTrigger>`. The first element in it is wired, a Button of ours or a plain one.
+- **`v-model` is the value and the callback in one.** On a control it is its value or its tick, on a Select the chosen option, on Tabs and Segmented the radio that is picked. What opens takes `v-model:inOpen`. The server prints what it holds.
+- **A callback is a listener:** `@in-value-change="(value) => …"`. Native events keep their names: `@click`, `@change`.
+- **A content prop is text, or a slot of the same name:** `inTitle="Edit"` or `<template #inTitle>`.
+- **A Dialog sees what is written between its tags,** also inside our own components. A Button or a heading inside a component of yours needs `type="submit"` or `inTitle`.
+- **A Table column's `cell` is a function, or the name of a slot** that is given the row: `cell: "status"` with `<template #status="row">`.
+- **`<search>` is not an element to Vue 3.5.** Name it in `compilerOptions.isCustomElement`.
 
 ## In a web component
 

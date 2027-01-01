@@ -12,6 +12,14 @@ Pass the trail as `inItems`. An item is `{ content, href }` for a page, or a str
     "Breadcrumb",
   ]}
 />
+--- vue
+<Breadcrumb
+  :inItems="[
+    { content: 'Home', href: '/' },
+    { content: 'Components', href: '/components' },
+    'Breadcrumb',
+  ]"
+/>
 ```
 
 ## Examples

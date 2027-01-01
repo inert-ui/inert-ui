@@ -4,6 +4,8 @@ Until 1.0, a minor version may break. Each breaking change is marked.
 
 ## Unreleased
 
+- **Vue: `inert-ui/vue`.** Every component, for Vue 3.5 and later, as render functions compiled to plain JavaScript: nothing goes in `vite.config` or `nuxt.config`, and one import brings the styles. An element comes in a slot, `<template #inTrigger>`, and a content prop such as `inTitle` is text or a slot of the same name. A Dialog is named by its heading and a Button in its closing form closes it, as in React. `v-model` is the value and the callback in one: on a control, on a Select, on Tabs and Segmented, and as `v-model:inOpen` on what opens. The server prints what it holds. A Table column's `cell` is a function, or the name of a slot that is given the row. A Nuxt 4 app was built and run with it by hand.
+- **React and Vue on a traced server.** A tool that copies only the files a server imports, as Nitro does, left out the file Node resolves a stylesheet import to, and the server answered every page with an error. The entry names that file now.
 - **Checkbox:** the tick is smaller, so it has air on every side of it inside the box. It filled the box from edge to edge. It is also the same size on every page: a reset that sets `box-sizing: border-box` on `::before`, as Starlight's does, made it smaller.
 - **Dialog, ConfirmDialog, Drawer and Toast:** a word longer than the box is wide is broken and stays inside. It ran out of the box.
 - **Field:** a control with a width of its own, such as a Slider, is no wider than its field. In a field narrower than it, as on a small phone, it ran out of the field.

@@ -33,6 +33,7 @@ body:
         - Solid
         - Astro
         - Svelte
+        - Vue
         - A web component (inert-ui/shadow)
         - htmx
     validations:

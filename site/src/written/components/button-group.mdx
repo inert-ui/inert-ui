@@ -49,6 +49,17 @@ Buttons that belong together, joined into one: their borders are shared and only
     <MenuItem>Save and close</MenuItem>
   </Menu>
 </ButtonGroup>
+--- vue
+<ButtonGroup aria-label="Save">
+  <Button inVariant="primary">Save</Button>
+  <Menu>
+    <template #inTrigger>
+      <Button inVariant="primary" aria-label="More ways to save">…</Button>
+    </template>
+    <MenuItem>Save as a copy</MenuItem>
+    <MenuItem>Save and close</MenuItem>
+  </Menu>
+</ButtonGroup>
 ```
 
 ## Accessibility

@@ -54,6 +54,23 @@ The icon of the search comes from a stylesheet of its own. See [Icon](/docs/comp
   </search>
   <Button inSize="sm">Sign out</Button>
 </Navbar>
+--- vue
+<Navbar>
+  <a href="/">Acme</a>
+  <NavbarMenu aria-label="Main">
+    <template #inTrigger>
+      <NavbarToggle />
+    </template>
+    <a href="/" aria-current="page">Overview</a>
+    <a href="/subscribers">Subscribers</a>
+    <a href="/campaigns">Campaigns</a>
+  </NavbarMenu>
+  <search>
+    <Icon inName="search" />
+    <Input type="search" name="q" placeholder="Search" aria-label="Search" />
+  </search>
+  <Button inSize="sm">Sign out</Button>
+</Navbar>
 ```
 
 ## Examples

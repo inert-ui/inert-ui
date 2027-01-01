@@ -323,7 +323,7 @@ export function componentPage(page: Page, from: Sources): string {
           "This component has no variables of its own. It is styled by the [shared variables](/docs/styling/).",
         ]),
     ...section("Examples", [
-      "Examples without framework tabs use React syntax. [Frameworks](/docs/frameworks/) lists what differs in Solid, Astro and Svelte.",
+      "Examples without framework tabs use React syntax. [Frameworks](/docs/frameworks/) lists what differs in Solid, Astro, Svelte and Vue.",
     ]),
     ...section("Keyboard"),
     ...section("Accessibility"),
