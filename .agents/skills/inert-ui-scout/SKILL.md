@@ -76,6 +76,7 @@ One sentence: the most useful thing in this report, or "Nothing to act on."
 - The pages you read, as links.
 ```
 
+- The rows above show the form, and are from earlier reports. Do not report them again: a Dialog prints `closedby="any"` since 17 Dec 2026.
 - Level is native, enhanced or composed, as in `docs/components.md`.
 - "Polish" is for components that exist; its action is polish, enhance or watch. Name the files that would change, so that whoever picks it up can start from `.agents/skills/inert-ui-component/SKILL.md`. A change to a component's markup or props is the maintainer's to decide: the report proposes it and nothing more.
 - Every claim about a browser has a version, and comes from the data file or a page you read in this run. If you could not check it, say "not checked".

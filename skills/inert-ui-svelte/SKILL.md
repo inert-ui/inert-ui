@@ -48,7 +48,7 @@ A callback hands back the value: `onInValueChange={(value) => (plan = value)}`.
 </Dialog>
 ```
 
-Our Button in the snippet is pointed at the dialog for you. The same goes for `Popover`, `Menu` and `ConfirmDialog`. A plain element is handed the attributes instead:
+Our Button in the snippet is pointed at the dialog for you. The same goes for `Drawer`, `Popover`, `Menu`, `ConfirmDialog`, `HoverCard` and `NavbarMenu`, whose trigger is a `NavbarToggle`. A plain element is handed the attributes instead:
 
 ```svelte
 <Popover>
@@ -118,3 +118,5 @@ Our control inside is tied to the label, the hint and the error. Do not give it 
 - **In a Select with `inMultiple`, write `Option`, not `<option>`.** It works from inside your own components and inside `{#each}`. Tick one with `selected`.
 - **Do not add `$state` or an effect to open, close or tick something.** The browser keeps that state.
 - **To open a dialog when no click does,** pass `inOpen`, as the `inert-ui` skill shows. It is the one prop that needs JavaScript.
+- **A prop that holds content takes text:** `inTitle="Saved"` on a Dialog, a Card or a Toast, `inSummary` on Details. For a title with markup, write the heading inside, and name a Dialog with `aria-labelledby`.
+- **Tabs and a Segmented hand back the picked value:** `onInValueChange={(value) => (tab = value)}` on the `Tabs`. They are radios, so no state is needed to show the right panel.
