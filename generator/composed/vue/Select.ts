@@ -2,7 +2,15 @@
 // Select prints other markup altogether, so it is not generated. It is held to
 // html/select.html and html/multi-select.html like the rest.
 import { defineComponent, Fragment, h, isVNode, provide, useId } from "vue";
-import type { IntrinsicElementAttributes, SlotsType, VNode } from "vue";
+import type {
+  AllowedComponentProps,
+  ComponentCustomProps,
+  DefineSetupFnComponent,
+  IntrinsicElementAttributes,
+  SlotsType,
+  VNode,
+  VNodeProps,
+} from "vue";
 import { chosen, Option, type OptionProps, PICKED, type Picked, row } from "./Option.ts";
 import {
   after,
@@ -44,35 +52,32 @@ interface Shared extends Native {
   inOptions?: readonly (string | SelectOption)[] | undefined;
 }
 
-/** A Select that takes one value: every attribute of `<select>`. */
-export interface SingleSelectProps extends Shared {
-  inMultiple?: false | undefined;
-  inLabel?: undefined;
-  /** inert-ui: Called with the value of the chosen option when the choice changes. */
-  onInValueChange?: ((value: string) => void) | undefined;
-  /** What `v-model` holds: the value of the chosen option. The server prints that option as the one chosen. */
-  modelValue?: string | number | undefined;
+/**
+ * What a Select takes. `Many` is whether it takes several values, and a type
+ * checker reads it from `inMultiple`: it decides what the callback and
+ * `v-model` are given, one value or a list of them.
+ *
+ * With several, every attribute goes to the closed control, a `<button>`;
+ * `name` goes to the checkboxes and `class` to the box around both.
+ */
+export interface SelectPropsOf<Many extends boolean = false> extends Shared {
+  /** inert-ui: Whether several options can be chosen. The form gets one value for each ticked option, under the same `name`. */
+  inMultiple?: Many | undefined;
+  /** inert-ui: The text on the closed multi-select, followed by a count of the ticked options. Required with `inMultiple`, here or as a slot of the same name. */
+  inLabel?: (Many extends true ? string | number : never) | undefined;
+  /** inert-ui: Called with the value of the chosen option when the choice changes. With `inMultiple`, with an array of every ticked value. */
+  onInValueChange?: ((value: Many extends true ? string[] : string) => void) | undefined;
+  /** What `v-model` holds: the value of the chosen option, which the server prints as the one chosen. With `inMultiple`, the ticked values. */
+  modelValue?: (Many extends true ? readonly string[] : string | number) | undefined;
   /** The listener `v-model` passes. Write `v-model`, not this. */
-  "onUpdate:modelValue"?: ((value: string) => void) | undefined;
+  "onUpdate:modelValue"?: ((value: Many extends true ? string[] : string) => void) | undefined;
 }
 
-/**
- * A Select that takes several values. Every attribute goes to the closed
- * control, a `<button>`; `name` goes to the checkboxes and `class` to the box
- * around both.
- */
-export interface MultipleSelectProps extends Shared {
-  /** inert-ui: Whether several options can be chosen. The form gets one value for each ticked option, under the same `name`. */
-  inMultiple: true;
-  /** inert-ui: The text on the closed multi-select, followed by a count of the ticked options. Required with `inMultiple`, here or as a slot of the same name. */
-  inLabel?: string | number | undefined;
-  /** inert-ui: Called with an array of every ticked value when an option is ticked or unticked. */
-  onInValueChange?: ((values: string[]) => void) | undefined;
-  /** What `v-model` holds: the ticked values. Without it, an Option starts ticked with `selected`. */
-  modelValue?: readonly string[] | undefined;
-  /** The listener `v-model` passes. Write `v-model`, not this. */
-  "onUpdate:modelValue"?: ((values: string[]) => void) | undefined;
-}
+/** A Select that takes one value: every attribute of `<select>`. */
+export type SingleSelectProps = SelectPropsOf;
+
+/** A Select that takes several values. */
+export type MultipleSelectProps = SelectPropsOf<true> & { inMultiple: true };
 
 export type SelectProps = SingleSelectProps | MultipleSelectProps;
 
@@ -82,6 +87,16 @@ export interface SelectSlots {
   /** inert-ui: The text on the closed multi-select, as markup. */
   inLabel?: () => VNode[];
 }
+
+/**
+ * The Select as a type checker sees it: `Many` is read from `inMultiple`. Vue
+ * would give the union of the two forms, and against a union a listener
+ * written in a template has no type for its parameter. So the type is
+ * written here and the component is given it.
+ */
+type SelectComponent = new <Many extends boolean = false>(
+  props: SelectPropsOf<Many> & VNodeProps & AllowedComponentProps & ComponentCustomProps,
+) => InstanceType<DefineSetupFnComponent<SelectPropsOf<Many>, [], SlotsType<SelectSlots>>>;
 
 /** The options given as data, made into the `Option`s they stand for. */
 function listed(options: readonly (string | SelectOption)[]): VNode[] {
@@ -235,4 +250,4 @@ export const Select = /* @__PURE__ */ ours(
       ],
     },
   ),
-);
+) as unknown as SelectComponent;

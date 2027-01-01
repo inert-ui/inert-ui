@@ -81,7 +81,7 @@ const columns = [
 </template>
 ```
 
-In React and Solid the row type is inferred from `inBody`. In Astro, write the type on the parameter of `cell`. In Svelte, `cell` is a snippet that takes the row, with the type written on its parameter.
+In React, Solid and Vue the row type is inferred from `inBody`. In Vue that holds for a `cell` function written in the template and for the slot a column names; a function written in the script needs the type on its parameter. In Astro, write the type on the parameter of `cell`. In Svelte, `cell` is a snippet that takes the row, with the type written on its parameter.
 
 ## Examples
 

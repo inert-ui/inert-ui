@@ -101,6 +101,23 @@ A prop that prints content takes text: `inTitle="Edit profile"`. For markup, wri
 </Field>
 ```
 
+## TypeScript
+
+The components are typed, and `vue-tsc` checks a template against them: a variant or a size that does not exist, a wrong value of a native attribute, what `v-model` holds, what a callback is given, and a slot a component does not have.
+
+- A Table reads the type of a row from `inBody`. A column's `cell` function and the slot a column names are both given it, with no type written.
+- A Select's callback and `v-model` are given one value, or with `inMultiple` a list of them.
+- A prop name that is misspelt is not an error by default, because Vue passes an unknown attribute through to the element. Vue's strict mode makes it one. With it, also allow `data-` attributes, which the library uses for `data-stretch` and `data-span`:
+
+```json
+{
+  "vueCompilerOptions": {
+    "strictTemplates": true,
+    "dataAttributes": ["data-*"]
+  }
+}
+```
+
 ## What to know
 
 - A prop may be written `inVariant` or `in-variant`. Both are the same prop.

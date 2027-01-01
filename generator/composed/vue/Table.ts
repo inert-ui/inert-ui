@@ -2,7 +2,17 @@
 // `inBody` it prints the head and the body itself, which one description cannot
 // say. It is held to html/table.html like the rest.
 import { Comment, defineComponent, Fragment, h, isVNode } from "vue";
-import type { IntrinsicElementAttributes, SetupContext, SlotsType, VNode, VNodeChild } from "vue";
+import type {
+  AllowedComponentProps,
+  ComponentCustomProps,
+  DefineSetupFnComponent,
+  IntrinsicElementAttributes,
+  SetupContext,
+  SlotsType,
+  VNode,
+  VNodeChild,
+  VNodeProps,
+} from "vue";
 import { type Children, ours, rendered, type Rendered } from "./vnodes.ts";
 import "../../css/tokens.css";
 import "../../css/base.css";
@@ -104,14 +114,24 @@ export type TableProps<Row = unknown> = Shared &
       }
   );
 
-export interface TableSlots {
+export interface TableSlots<Row = never> {
   /** The rows of the table with `inHead`, or the whole table without it. */
   default?: () => VNode[];
   /** inert-ui: The column headings as `<th>`s of your own, in place of the prop. They are printed as they are. */
   inHead?: () => VNode[];
   /** A slot a column names in `cell`. It is given the row's item. */
-  [cell: string]: ((row: never) => VNode[]) | undefined;
+  [cell: string]: ((row: Row) => VNode[]) | undefined;
 }
+
+/**
+ * The Table as a type checker sees it: a slot that a column names is given a
+ * row of the type `inBody` holds. Vue cannot work that out by itself, because
+ * a component's slots are named in its options, outside the function that
+ * knows `Row`. So the type is written here and the component is given it.
+ */
+type TableComponent = new <Row>(
+  props: TableProps<Row> & VNodeProps & AllowedComponentProps & ComponentCustomProps,
+) => InstanceType<DefineSetupFnComponent<TableProps<Row>, [], SlotsType<TableSlots<Row>>>>;
 
 /** An object with settings, as opposed to something Vue renders. */
 const isObject = (value: unknown): value is object =>
@@ -287,4 +307,4 @@ export const Table = /* @__PURE__ */ ours(
       props: ["inVariant", "inSize", "inMobile", "inHead", "inBody"],
     },
   ),
-);
+) as unknown as TableComponent;

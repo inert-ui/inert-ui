@@ -138,15 +138,18 @@ const columns = [
 
 <template>
   <Table :inBody="subscribers" :inHead="columns">
-    <template #status="s: Subscriber">
+    <template #status="s">
       <Badge>{{ s.active ? "Active" : "Paused" }}</Badge>
     </template>
   </Table>
 </template>
 ```
 
+The Table reads the row's type from `inBody`, so `s` in the slot is a `Subscriber` with no type written. A `cell` function written in the template is given it too. One written in the script, as above, needs the type on its parameter.
+
 ## Things that will catch you
 
+- **Check a template with `vue-tsc`.** A wrong variant, a wrong `v-model` and a slot that does not exist are errors. A misspelt prop name is one only with `"strictTemplates": true` in `vueCompilerOptions`; set `"dataAttributes": ["data-*"]` beside it, for `data-stretch` and `data-span`.
 - **One control in a Field.** The first element written in it is the control. It keeps an `id` you wrote, or gets one.
 - **A Button inside a Dialog is not its trigger.** Only what is in the `inTrigger` slot is.
 - **In a Select, write `Option`.** An `Option` is found anywhere, also inside a component of yours and in a `v-for`. A plain `<option>` works where it is written between the Select's tags.
