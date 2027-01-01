@@ -81,7 +81,7 @@ export const hero = {
 export const groups = {
   overlays: {
     label: "Overlays",
-    // The README's line under its first example.
+    // The README's line under its first example. The example here is another: it publishes, where the README's deletes.
     line: "Modern HTML does the magic.",
     sentence: "It opens the dialog, moves focus in, closes on Esc and hands focus back.",
     // The tile of the Dialog shows what is written for the first button beside it.
