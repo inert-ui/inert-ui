@@ -46,6 +46,7 @@ There is one copy of everything. `CLAUDE.md` is a link to this file and `.claude
 | Design a component's props | `inert-ui-dx` |
 | Triage an issue, review a pull request, propose a change | `inert-ui-review` |
 | Run the platform scout | `inert-ui-scout` |
+| Write text that a person or an agent must not misread: a review, a pull request, an error message | `asd-ste100` |
 
 The skills in `skills/` are a different thing: they ship in the package, for agents that build with the library. Their examples are tested against the descriptions, so a change to a component's API has to fix them too.
 

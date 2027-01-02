@@ -62,12 +62,12 @@ What happens next:
 
 1. **ci** runs types, lint, unit tests, and the browser and app tests in Chromium, WebKit and Firefox.
 2. **The check bot** labels the pull request, reads the diff against the rules a diff can show, and keeps one comment with what it found and how the tests went. It runs nothing from your branch.
-3. **The review bot** may add a review written by a model. It is advice. A maintainer with write access starts it with `/review`.
+3. **The review bot** may add a review written by a model. It is short: five findings at most, each a defect, a broken rule, a missing test or a change that the description does not declare. It is advice. A maintainer with write access starts it with `/review`.
 4. **A person reviews.** The check bot asks the maintainer once there is nothing left to fix and the tests are green. A person makes every decision.
 
 ## Working with an agent
 
-The repository is set up for it, whichever agent you use: [`AGENTS.md`](AGENTS.md) holds the rules, and `.agents/skills/` holds the skills for adding a component, designing props, reviewing, and running the scout. `CLAUDE.md` and `.claude/skills` are links to those two, so there is one copy to read and to edit. Pull requests written by an agent are welcome. Say which agent, and whether you have read the diff. You are the author either way.
+The repository is set up for it, whichever agent you use: [`AGENTS.md`](AGENTS.md) holds the rules, and `.agents/skills/` holds the skills for adding a component, designing props, reviewing, running the scout, and writing in Simplified Technical English. `CLAUDE.md` and `.claude/skills` are links to those two, so there is one copy to read and to edit. Pull requests written by an agent are welcome. Say which agent, and whether you have read the diff. You are the author either way.
 
 ## Issues
 
