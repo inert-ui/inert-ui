@@ -93,8 +93,9 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-  # The library as a consumer has it: packed, installed into five apps, built
-  # by Vite, Solid's start mode, Astro, SvelteKit and Next.js, then used in a browser.
+  # The library as a consumer has it: packed, installed into each app, built by
+  # Vite (for React and for Vue), Solid's start mode, Astro, SvelteKit and
+  # Next.js, then used in a browser.
   apps:
     runs-on: ubuntu-latest
     strategy:
@@ -121,6 +122,7 @@ jobs:
           --project=solid-${{ matrix.engine }}
           --project=astro-${{ matrix.engine }}
           --project=svelte-${{ matrix.engine }}
+          --project=vue-${{ matrix.engine }}
           --project=kitchen-sink-${{ matrix.engine }}
           --project=htmx-${{ matrix.engine }}
           --project=sdui-${{ matrix.engine }}

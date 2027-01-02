@@ -1,6 +1,6 @@
 ---
 name: inert-ui
-description: Use when building or editing UI with the inert-ui library (classes starting with in-, imports from "inert-ui/react", "inert-ui/solid" or "inert-ui/astro", or variables starting with --in-). Covers the naming rule, how components wire themselves, forms, and the mistakes to avoid.
+description: Use when building or editing UI with the inert-ui library (classes starting with in-, imports from "inert-ui/react", "inert-ui/solid", "inert-ui/astro", "inert-ui/svelte" or "inert-ui/vue", or variables starting with --in-). Covers the naming rule, how components wire themselves, forms, and the mistakes to avoid.
 ---
 
 # Building with inert-ui
@@ -14,7 +14,8 @@ The component names and the `in` props are the same everywhere. The examples her
 - **Solid 2:** read the `inert-ui-solid` skill as well.
 - **Astro:** read the `inert-ui-astro` skill as well. An element goes in a slot, and there are no callbacks.
 - **Svelte 5:** read the `inert-ui-svelte` skill as well. An element goes in a snippet, and a Dialog needs its name and its closing button's type written by hand.
-- **No framework:** see "Plain HTML" below.
+- **Vue 3 and Nuxt:** read the `inert-ui-vue` skill as well. An element goes in a slot, and `v-model` is the value and the callback in one.
+- **No framework:** read the `inert-ui-html` skill as well. You write the markup and its ids yourself.
 
 ## The five rules
 
@@ -154,6 +155,7 @@ When a click opens the dialog, use `inTrigger`: no state and no script. `inOpen`
 - **`Button` prints `type="button"`.** In your own form, the submit button needs `type="submit"`.
 - **In React, a Dialog only sees what is written between its tags.** If a Button or the heading is created inside another component of yours, write `type="submit"` on that Button and give the Dialog `aria-label`.
 - **A panel from the edge of the screen is a `Drawer`:** a Dialog with `inSide`, wired the same way. Do not position a Dialog yourself.
+- **A click outside closes a Dialog and a Drawer.** One that holds a form someone fills in takes `closedby="closerequest"`, so a stray click does not lose what was typed.
 - **For one question and two buttons, use `ConfirmDialog`.** Give it `action` to send a form, or `onInConfirm` to be called. For any other layout, compose a `Dialog`.
 - **A Field wraps exactly one control.**
 - **Options are `Option`s, and every one needs a `value`.** They may contain markup (`<small>`, a `Badge`); write them so the text alone still reads correctly.
@@ -178,7 +180,7 @@ When a click opens the dialog, use `inTrigger`: no state and no script. `inOpen`
 
 ## Plain HTML
 
-The same components without a framework are the markup in the "Prints" column of the cheatsheet. A variant is `data-variant`, a size is `data-size`, and the ids and `commandfor` are written by hand:
+The same components without a framework are the markup in the "Prints" column of the cheatsheet. A variant is `data-variant`, a size is `data-size`, and the ids and `commandfor` are written by hand. The `inert-ui-html` skill has the rest: what the server prints for state, and what each debug code means.
 
 ```html
 <button class="in-button" type="button" commandfor="confirm" command="show-modal">Delete</button>

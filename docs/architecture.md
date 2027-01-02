@@ -1,6 +1,6 @@
 # Architecture
 
-Layers 1 and 2 are built, for React, Solid 2, Astro and Svelte 5. Layer 3 is not. The code samples in "Layer 2: the generator" were written before the code and show the idea; the real output is in `generated/` after `pnpm generate`, and it differs in detail. "Wiring" below was rewritten on 27 Nov 2026 from what was built and tested.
+Layers 1 and 2 are built, for React, Solid 2, Astro, Svelte 5 and Vue 3. Layer 3 is not. The code samples in "Layer 2: the generator" were written before the code and show the idea; the real output is in `generated/` after `pnpm generate`, and it differs in detail. "Wiring" below was rewritten on 27 Nov 2026 from what was built and tested.
 
 ## Three layers
 
@@ -244,6 +244,7 @@ The code is one function, `setOpen` in `generator/runtime/open.ts`. Each framewo
 | React | `Opener.ts`, rendered by the Dialog when `inOpen` or `onInOpenChange` is passed | Imported as `#opener`. Under the `react-server` condition that name gives `Opener.server.ts`, which throws with the reason: in a Server Component `inOpen` is an error, as a callback is. No file has `"use client"`. |
 | Solid | `follow.ts`, called when `"inOpen" in props` | `createEffect` does nothing on the server. |
 | Svelte | a `$effect` in the Dialog | A rune has to be in a component. |
+| Vue | `vue-opener.ts`, a component the Dialog renders when `inOpen` is passed | `onMounted` and a `watch`. Neither runs on a server. `onInOpenChange` is a listener for the element's own `toggle`. |
 | Astro | none: the dialog is marked `data-open`, and `open-on-load.ts` opens what is marked | Read once, when the page loads. Only a page that prints such a dialog gets the script. |
 
 Why React goes through `#opener`. The first version made the Opener a client component inside the library, so that a Server Component could pass `inOpen`. Next.js 16 sends the browser every client file a Server Component imports, whether or not it is rendered, so every page with a Dialog got 0.6 kB of the library, and "client JS: 0 kB" stopped being true for the kitchen sink. With the conditional import a page a server renders gets none, and the price is that `inOpen` needs a client component there.
@@ -275,6 +276,7 @@ What each framework allows, which is the "only if possible" part:
 | Solid 2 | `inTrigger={<Button>…</Button>}`, the same | The component reads what was rendered and writes the attributes there. See below. | Built. |
 | Astro | `<Button slot="trigger">…</Button>` | The slot is rendered to text and the attributes are written into its first tag. | Built. |
 | Svelte 5 | `{#snippet inTrigger(wire)}<Button {...wire}>…</Button>{/snippet}` | A created element cannot be changed, so the component hands the attributes to a function. | Planned. May not be needed: see Solid. |
+| Vue 3 | `<template #inTrigger><Button>…</Button></template>` | A slot hands over vnodes, which can be read and cloned with more props, as React's elements can. | Built. |
 | Angular | `<button inButton [inTriggerFor]="dialog">` with `<in-dialog #dialog>` | A template reference in place of an id string. | Planned. |
 | HTML | `id` and `commandfor`, by hand | There is nothing to generate. | n/a |
 
@@ -319,6 +321,10 @@ This applies to every component that can be composed this way. A component does 
 Field makes an id, puts it on the Input, points the label's `for` at it, and adds the hint and the error to `aria-describedby`. With an error it also sets `aria-invalid`. The Input stays an ordinary Input.
 
 **Button and its type.** `Button` prints `type="button"`, so it never submits a form by accident. In `<form method="dialog">` inside a Dialog that would make a Cancel button do nothing, so Dialog gives such a Button `type="submit"` unless a type was written.
+
+**How it is done in Vue, and its limits.** A slot hands a component a tree of vnodes, so the walk is React's: `mapVNodes` in `generator/runtime/vnodes.ts` reads what is written between the component's tags and clones what it changes. A slot of an element's children is read at once. A component of ours in the tree is entered: its default slot is called there and then, and handed on as it was mapped, which is how a Button in a DialogFooter is reached. A component of the consumer's is not entered, because its slot may take arguments only it knows. So a Dialog does not see what such a component renders, the limit React has. Vue calls a slot that a render function reads with its fast paths off, so a vnode in it may be replaced.
+
+Two things are Vue's own. `v-model` is the state contract in Vue's spelling: the template declares `modelValue` and its listener wherever a description has a callback for a value or a tick, a group ticks the radio whose value it holds (`pick`), and what opens takes `v-model:inOpen`. And a Select says what it is through `provide`, which an Option reads with `inject`: the one use of context, as rule 7 has it for Solid and Svelte. That finds an Option inside a component of the consumer's, and it is how `v-model` on a Select marks the chosen option on the server, where a `<select>` has no value to set.
 
 **How it is done in Svelte, and its limits.** A Svelte component cannot read or change what it holds, on the server or in the browser: a snippet is opaque. So nothing is rewritten. The holder offers the attributes through context (`offer` and `take` in `generator/runtime/context.ts`), and our component inside takes them: a Button in an `inTrigger` snippet, a control in a Field. A plain element gets the same attributes as the snippet's argument.
 

@@ -33,6 +33,18 @@ A dialog that asks one question and has two buttons: one that goes ahead and one
     <Button inVariant="danger">Delete project</Button>
   {/snippet}
 </ConfirmDialog>
+--- vue
+<ConfirmDialog
+  inTitle="Delete this project?"
+  inDescription="This can't be undone."
+  inConfirmLabel="Delete"
+  inVariant="danger"
+  action="/projects/42/delete"
+>
+  <template #inTrigger>
+    <Button inVariant="danger">Delete project</Button>
+  </template>
+</ConfirmDialog>
 ```
 
 `inTitle` is the question and `inConfirmLabel` is the text of the button that goes ahead. Both are required.

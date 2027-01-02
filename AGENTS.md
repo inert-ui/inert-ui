@@ -6,7 +6,7 @@ This file is for work *on* the library. To build an app *with* it, read `skills/
 
 ## What it is, in one paragraph
 
-`commandfor` opens a dialog, `<form method="dialog">` closes it, `popover` gives light dismiss, `appearance: base-select` makes a select stylable. There is no component state, so a component renders the same on a server and in a browser. On top of the CSS sits a set of generated, typed components for React, Solid, Astro and Svelte that only print that HTML. JavaScript is optional and comes last.
+`commandfor` opens a dialog, `<form method="dialog">` closes it, `popover` gives light dismiss, `appearance: base-select` makes a select stylable. There is no component state, so a component renders the same on a server and in a browser. On top of the CSS sits a set of generated, typed components for React, Solid, Astro, Svelte and Vue that only print that HTML. JavaScript is optional and comes last.
 
 ## The mental model
 
@@ -26,7 +26,7 @@ Hold these five ideas and most decisions follow.
 4. **Supported means Baseline in current Chrome and Safari.** Firefox is optional. Anything narrower is an enhancement with a working fallback. No polyfills.
 5. **Anything that isn't plain HTML is prefixed.** Classes `in-`, variables `--in-`, component props `in…`, callbacks `onIn…`. Native attributes pass through untouched and keep their native meaning.
 6. **No raw values in component CSS.** Every colour and size is a token or computed from tokens.
-7. **No state in components.** No `useState`, no signals, no effects, no refs, no `"use client"`. State lives in the DOM and is read with pseudo-classes. Context is allowed where a framework gives no other way to pass attributes down, and only for that: in Solid and Svelte a Select with `inMultiple` tells its `Option`s that they are rows, and in Svelte a Dialog, a Popover, a Menu and a Field offer their wiring to our components inside. None of it holds state.
+7. **No state in components.** No `useState`, no signals, no effects, no refs, no `"use client"`. State lives in the DOM and is read with pseudo-classes. Context is allowed where a framework gives no other way to pass attributes down, and only for that: in Solid, Svelte and Vue a Select with `inMultiple` tells its `Option`s that they are rows, in Vue a Select with `v-model` tells them which is chosen, and in Svelte a Dialog, a Popover, a Menu and a Field offer their wiring to our components inside. None of it holds state.
 
    One prop needs an effect, and it is the only one: `inOpen` on Dialog, Drawer, ConfirmDialog, Popover and Menu, because HTML has no attribute that opens a modal or a popover. The effect is in one file per framework, is created only when the prop is passed, and holds no state: it calls `showModal()` and `close()`, or `showPopover()` and `hidePopover()`, and the browser still owns whether the element is open. Still no `"use client"`: in React a Server Component never gets that file, and `inOpen` there is an error that says to use a client component, as a callback is. A second such prop is a decision for the maintainer.
 8. **Label creative solutions.** A component that isn't a plain native element is marked *composed* in its description and its docs.
@@ -114,7 +114,7 @@ pnpm tokens         docs/tokens.md, the optional tokens, from the stylesheets
 
 ## What does not exist yet
 
-Vue. Angular. A filtering combobox and a validation enhancer in the optional script. See `ROADMAP.md`.
+Angular. A filtering combobox and a validation enhancer in the optional script. See `ROADMAP.md`.
 
 ## Glossary
 

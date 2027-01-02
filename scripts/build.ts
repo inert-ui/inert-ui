@@ -5,6 +5,7 @@
 //   solid/*.jsx, *.d.ts              the generated components, types removed, JSX kept
 //   astro/*.astro                    the generated components, as source
 //   svelte/*.svelte                  the generated components, as source
+//   vue/*.js, *.d.ts                 the generated components, compiled
 //   types/*.d.ts                     typings for HTML that frameworks do not know yet
 //   shadow/*.js, *.d.ts              the stylesheet as an object a shadow root can adopt
 //   commands/*.js, *.d.ts            the optional script: commands for what HTML cannot do yet
@@ -76,6 +77,7 @@ export async function build(): Promise<Output[]> {
     ...compile("solid"),
     ...compileAstro(),
     ...compileSvelte(),
+    ...compile("vue"),
   ]);
   for (const file of compiled) {
     outputs.push({ file, bytes: fs.statSync(path.join(distDir, file)).size });
@@ -90,7 +92,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
   const count = (dir: string) => outputs.filter((o) => o.file.startsWith(`${dir}/`)).length;
   console.log(
-    ["css", "react", "solid", "astro", "svelte"]
+    ["css", "react", "solid", "astro", "svelte", "vue"]
       .map((dir) => `dist/${dir}/  ${count(dir)} files`)
       .join("   "),
   );

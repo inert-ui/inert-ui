@@ -36,7 +36,8 @@ Nothing in the library needs script. This layer is for what the platform cannot 
 
 ## Frameworks
 
-- **Vue 3.** Not started. It needs what each framework here has: a template in `generator/`, the composed components written by hand, type tests, a test app and a skill.
+- **Vue: Vapor mode.** The Vue components are render functions, and they read what a slot hands over. A component compiled in Vapor mode hands over no vnodes, so wiring written there is not verified.
+- **Vue: Nuxt in the tests.** A Nuxt 4 app was built and run by hand with the package. The apps in the tests are Vite's.
 - **Angular,** as directives on native elements (`<button inButton>`), not as components. It needs its own build, its own callbacks (`(inValueChange)`) and one stylesheet line from the user, so it is a milestone of its own.
 - **Astro 5 and 6.** The peer range is `>=7` because that is what is tested.
 - **A precompiled Solid build,** for tools that do not know the `solid` export condition.

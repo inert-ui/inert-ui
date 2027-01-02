@@ -12,6 +12,8 @@ For progress through a task, use [Progress](/docs/components/progress/).
 <Meter value="40" max="100" aria-label="Storage used" />
 --- svelte
 <Meter value={40} max={100} aria-label="Storage used" />
+--- vue
+<Meter value="40" max="100" aria-label="Storage used" />
 ```
 
 ## Examples
@@ -28,6 +30,8 @@ For progress through a task, use [Progress](/docs/components/progress/).
 <Meter min="0" max="100" low="25" high="75" optimum="10" value="90" aria-label="Seats taken" />
 --- svelte
 <Meter min={0} max={100} low={25} high={75} optimum={10} value={90} aria-label="Seats taken" />
+--- vue
+<Meter min="0" max="100" low="25" high="75" optimum="10" value="90" aria-label="Seats taken" />
 ```
 
 The three colours are `--in-success`, `--in-warning` and `--in-danger`. `--in-meter-good`, `--in-meter-fair` and `--in-meter-poor` change them for the meter alone.
@@ -62,6 +66,8 @@ A `<span>` among the words goes to the end of the line, in muted text. Use it fo
 <Meter inLabel="Storage used" value="40" max="100" />
 --- svelte
 <Meter inLabel="Storage used" value={40} max={100} />
+--- vue
+<Meter inLabel="Storage used" value="40" max="100" />
 ```
 
 ## Accessibility

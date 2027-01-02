@@ -7,6 +7,7 @@ import htmx from "simple-icons/icons/htmx.svg?raw";
 import react from "simple-icons/icons/react.svg?raw";
 import solid from "simple-icons/icons/solid.svg?raw";
 import svelte from "simple-icons/icons/svelte.svg?raw";
+import vue from "simple-icons/icons/vuedotjs.svg?raw";
 import webComponents from "simple-icons/icons/webcomponentsdotorg.svg?raw";
 
 export interface Mark {
@@ -30,6 +31,7 @@ export const frameworks: Mark[] = [
   { name: "Solid", icon: bare(solid), href: "/docs/solid/" },
   { name: "Astro", icon: bare(astro), href: "/docs/astro/" },
   { name: "Svelte", icon: bare(svelte), href: "/docs/svelte/" },
+  { name: "Vue", icon: bare(vue), href: "/docs/vue/" },
 ];
 
 /** What it works with as plain HTML and one stylesheet. */

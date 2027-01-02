@@ -12,10 +12,11 @@ import { cheatsheet, cheatsheetFile } from "./cheatsheet.ts";
 import { react } from "./react.ts";
 import { solid } from "./solid.ts";
 import { svelte } from "./svelte.ts";
+import { holdsSlots, vue } from "./vue.ts";
 
 export const generatedDir = path.join(root, "generated");
 
-export const TARGETS = ["react", "solid", "astro", "svelte"] as const;
+export const TARGETS = ["react", "solid", "astro", "svelte", "vue"] as const;
 export type Target = (typeof TARGETS)[number];
 
 /**
@@ -146,6 +147,27 @@ function sources(target: Target): Record<string, string> {
           include: ["**/*", "../../types/css.d.ts"],
           exclude: [],
         }),
+      };
+    case "vue":
+      return {
+        ...Object.fromEntries(
+          descriptions.map((d) => {
+            const file = `${d.name}.ts`;
+            return [file, d.composed ? composed(target, file) : vue(d)];
+          }),
+        ),
+        "vnodes.ts": runtime("vnodes.ts"),
+        "month.ts": runtime("month.ts"),
+        "open.ts": runtime("open.ts"),
+        "vue-opener.ts": runtime("vue-opener.ts"),
+        "index.ts":
+          banner +
+          descriptions
+            .map(
+              (d) =>
+                `export { ${d.name}, type ${d.name}Props${holdsSlots(d) ? `, type ${d.name}Slots` : ""} } from "./${d.name}.ts";`,
+            )
+            .join("\n"),
       };
   }
 }

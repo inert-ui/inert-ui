@@ -4,6 +4,7 @@
 //   dist/react/   plain JavaScript and type declarations, no "use client" anywhere
 //   dist/solid/   JSX and type declarations: the app's Solid compiler does the rest
 //   dist/astro/   the .astro files as written: Astro compiles them in the app
+//   dist/vue/     plain JavaScript and type declarations: render functions, nothing to compile
 import fs from "node:fs";
 import path from "node:path";
 import ts from "typescript";
@@ -11,7 +12,7 @@ import { distDir, root } from "../scripts/paths.ts";
 import { generatedDir } from "./index.ts";
 
 interface Compiled {
-  /** How the JSX leaves the compiler. */
+  /** How the JSX leaves the compiler. A target with none has no JSX to compile. */
   jsx: ts.JsxEmit;
   jsxImportSource?: string;
   /** The typings in types/ that this target loads, for HTML its framework does not know yet. */
@@ -20,6 +21,8 @@ interface Compiled {
   css: string;
   /** How a compiled component names the file that holds its effects, if not by its path. */
   opener?: string;
+  /** Whether the entry names no-css.js outright, for a tool that copies only what a server imports. */
+  traced?: boolean;
 }
 
 /**
@@ -44,11 +47,18 @@ const COMPILED = {
     typings: "solid.d.ts",
     css: "../css/",
   },
+  // Render functions in TypeScript, so plain JavaScript comes out, as React's
+  // does, and Node may load it by itself: the stylesheets go through "#css/".
+  // There is no JSX in it. The effect behind `inOpen` is in a component that
+  // is rendered only with the prop, and it does nothing on a server.
+  // Nuxt's server is built by a tool that copies only the files it sees
+  // imported, so the entry names the file Node resolves a stylesheet to.
+  vue: { jsx: ts.JsxEmit.None, typings: "vue.d.ts", css: "#css/", traced: true },
 } satisfies Record<string, Compiled>;
 
 /** Compiles one target's generated TypeScript into JavaScript and type declarations. */
 export function compile(target: keyof typeof COMPILED): string[] {
-  const { jsx, typings, css, opener, ...options }: Compiled = COMPILED[target];
+  const { jsx, typings, css, opener, traced, ...options }: Compiled = COMPILED[target];
   const from = path.join(generatedDir, target);
   const out = path.join(distDir, target);
   fs.rmSync(out, { recursive: true, force: true });
@@ -94,6 +104,13 @@ export function compile(target: keyof typeof COMPILED): string[] {
     }
     if (path.basename(fileName) === "index.d.ts") {
       output = `/// <reference path="../types/${typings}" />\n${output}`;
+    }
+    // A tool that copies only the files a server imports, as Nitro does for
+    // Nuxt, reads "#css/*" as a bundler does and never sees the file Node
+    // itself resolves it to. This line is how it finds that file. A bundler
+    // drops the line: the package says the file has no side effects.
+    if (traced && path.basename(fileName) === "index.js") {
+      output += `import "../${NO_CSS_FILE}";\n`;
     }
     fs.mkdirSync(path.dirname(fileName), { recursive: true });
     fs.writeFileSync(fileName, output);

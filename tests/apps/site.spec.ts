@@ -112,11 +112,12 @@ test.describe("the home page, with scripting off", () => {
       "Solid",
       "Astro",
       "Svelte",
+      "Vue",
       "Web components",
       "htmx",
       "Plain HTML",
     ]);
-    await expect(page.locator(".home-facts .mark svg")).toHaveCount(7);
+    await expect(page.locator(".home-facts .mark svg")).toHaveCount(8);
   });
 
   test("the theme switch restyles every example and leaves the page alone", async ({ page }) => {
@@ -219,10 +220,10 @@ test("Installation has the command for the skills, and a card for each framework
   await page.goto("/docs/installation/");
   await expect(page.locator("main")).toContainText("npx -y skills add");
   const cards = page.locator("main .marks-links a");
-  await expect(cards).toHaveCount(7);
-  await expect(page.locator("main .marks-links svg")).toHaveCount(7);
+  await expect(cards).toHaveCount(8);
+  await expect(page.locator("main .marks-links svg")).toHaveCount(8);
   const addresses = await cards.evaluateAll((all) => all.map((a) => a.getAttribute("href") ?? ""));
-  expect(new Set(addresses).size).toBe(7);
+  expect(new Set(addresses).size).toBe(8);
   for (const address of addresses) expect((await request.get(address)).ok(), address).toBe(true);
 });
 
@@ -239,6 +240,7 @@ test("each framework has a page of its own, with its import and a title that nam
     ["solid", "Solid", "inert-ui/solid", /Solid 2/],
     ["astro", "Astro", "inert-ui/astro", /Astro/],
     ["svelte", "Svelte", "inert-ui/svelte", /Svelte 5 and SvelteKit/],
+    ["vue", "Vue and Nuxt", "inert-ui/vue", /Vue 3 and Nuxt/],
     ["web-components", "Web components", "inert-ui/shadow", /web components and Lit/],
     ["html", "Plain HTML", "unpkg.com/inert-ui", /plain HTML/],
   ] as const;
@@ -466,6 +468,7 @@ test.describe("a component page", () => {
         "Solid",
         "Astro",
         "Svelte",
+        "Vue",
       ]);
       // Each tab imports from its own framework's entry.
       await expect(first.locator("[role=tabpanel]"), p.name).toContainText([
@@ -473,6 +476,7 @@ test.describe("a component page", () => {
         /inert-ui\/solid|class=/,
         /inert-ui\/astro|class=/,
         /inert-ui\/svelte|class=/,
+        /inert-ui\/vue|class=/,
       ]);
     }
   });
@@ -488,9 +492,9 @@ test.describe("a component page", () => {
       .evaluateAll((tabs) =>
         tabs.map((tab) => getComputedStyle(tab, "::before").getPropertyValue("mask-image")),
       );
-    expect(marks).toHaveLength(4);
+    expect(marks).toHaveLength(5);
     for (const mark of marks) expect(mark).toMatch(/^url\(/);
-    expect(new Set(marks).size).toBe(4);
+    expect(new Set(marks).size).toBe(5);
   });
 
   test("a code block has a copy button that is shown without the pointer on it", async ({
@@ -687,7 +691,7 @@ test("the file for agents names every component and every recipe", async ({ requ
   for (const p of pages) expect(full, p.title).toContain(`\n# ${p.title}\n`);
   expect(full).toContain("\n# A modal dialog loaded with htmx\n");
   // The examples for each framework are in it, not only the first tab.
-  for (const framework of ["react", "solid", "astro", "svelte"]) {
+  for (const framework of ["react", "solid", "astro", "svelte", "vue"]) {
     expect(full).toContain(`from "inert-ui/${framework}"`);
   }
 });
@@ -789,11 +793,11 @@ test.describe("what a search engine and a link preview read", () => {
     for (const p of pages) {
       const html = built(`docs/components/${p.name}`);
       expect(read(html, "title"), p.name).toBe(
-        `${p.title} UI component in HTML and CSS, for React, Solid, Astro and Svelte | inert-ui`,
+        `${p.title} UI component in HTML and CSS, for React, Solid, Astro, Svelte and Vue | inert-ui`,
       );
       const description = read(html, "description") ?? "";
       expect(description, p.name).toMatch(
-        /\. Works without client-side JavaScript in React, Solid, Astro, Svelte and plain HTML\.$/,
+        /\. Works without client-side JavaScript in React, Solid, Astro, Svelte, Vue and plain HTML\.$/,
       );
       expect(description.length, p.name).toBeGreaterThan(110);
       expect(read(html, "og:description"), p.name).toBe(description);

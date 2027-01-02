@@ -75,8 +75,12 @@ const IN_OPEN: Readonly<Record<string, RegExp>> = {
   "generator/runtime/Opener.ts": /\buseEffect\b/g,
   "generator/runtime/follow.ts": /\bcreateEffect\b/g,
   "generator/svelte.ts": /\$effect\b/g,
+  "generator/runtime/vue-opener.ts": /\b(watch|onMounted)\s*\(/g,
   "generator/runtime/Opener.server.ts": /["']use client["']/g,
 };
+
+/** The files of the Vue target. Its names for state are ordinary words, so they are looked for there only, and as calls. */
+const VUE = /^generator\/(vue\.ts|composed\/vue\/.+\.ts|runtime\/(vnodes|vue-opener)\.ts)$/;
 
 const LINE_RULES: readonly LineRule[] = [
   {
@@ -89,18 +93,27 @@ const LINE_RULES: readonly LineRule[] = [
     allows: IN_OPEN,
   },
   {
+    level: "fix",
+    rule: "No state in components",
+    text: "A component holds no state, runs no effect and is never a client component. The browser owns the state (rule 7).",
+    files: VUE,
+    finds:
+      /\b(ref|shallowRef|customRef|reactive|shallowReactive|computed|watch|watchEffect|watchPostEffect|watchSyncEffect|onBeforeMount|onMounted|onUpdated|onUnmounted|useModel|useTemplateRef)\s*\(/,
+    allows: IN_OPEN,
+  },
+  {
     level: "look",
     rule: "The effect behind inOpen",
     text: "Rule 7 allows one effect: the one behind `inOpen`, and this is its file. It holds no state and is created only when the prop is passed. A second prop with an effect is a decision for the maintainer.",
-    files: /^generator\/(runtime\/(Opener|follow)|svelte)\.ts$/,
-    finds: /\b(useEffect|createEffect)\b|\$effect\b/,
+    files: /^generator\/(runtime\/(Opener|follow|vue-opener)|svelte)\.ts$/,
+    finds: /\b(useEffect|createEffect)\b|\$effect\b|\b(watch|onMounted)\s*\(/,
   },
   {
     level: "look",
     rule: "Context",
-    text: "Context is allowed only where a framework gives no other way to pass attributes down (Solid and Svelte), and it never holds state. Say in the pull request why it is needed.",
+    text: "Context is allowed only where a framework gives no other way to pass attributes down (Solid, Svelte and Vue), and it never holds state. Say in the pull request why it is needed.",
     files: /^generator\/.+\.(ts|tsx|astro|svelte)$/,
-    finds: /\b(createContext|useContext|setContext|getContext)\b/,
+    finds: /\b(createContext|useContext|setContext|getContext)\b|\b(provide|inject)\s*\(/,
   },
   {
     level: "fix",
@@ -293,7 +306,7 @@ export function componentChecklist(files: readonly ChangedFile[]): [string, bool
     ["Browser test in `tests/browser/`", touched(/^tests\/browser\//)],
     ["Snippet in `snippets/`", touched(/^snippets\//)],
     ["Description in `components/`, listed in `index.ts`", touched(/^components\/index\.ts$/)],
-    ["Contract test", touched(/^tests\/(unit\/react\.test\.tsx|solid\/|astro\/|svelte\/)/)],
+    ["Contract test", touched(/^tests\/(unit\/react\.test\.tsx|solid\/|astro\/|svelte\/|vue\/)/)],
     ["`CHEATSHEET.md` regenerated", touched(/^CHEATSHEET\.md$/)],
     [
       "Docs page: `site/src/generate/pages.ts` and `site/src/written/components/`",

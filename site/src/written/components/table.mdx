@@ -57,9 +57,31 @@ const subscribers: Subscriber[] = await getSubscribers();
     { content: "Messages", align: "end", cell: messages },
   ]}
 />
+--- vue
+<script setup lang="ts">
+import { Table } from "inert-ui/vue";
+
+interface Subscriber {
+  name: string;
+  plan: string;
+  messages: number;
+}
+defineProps<{ subscribers: Subscriber[] }>();
+
+// A column makes its cells with a function that takes the row.
+const columns = [
+  { content: "Name", rowHeader: true, cell: (s: Subscriber) => s.name },
+  { content: "Plan", cell: (s: Subscriber) => s.plan },
+  { content: "Messages", align: "end" as const, cell: (s: Subscriber) => s.messages },
+];
+</script>
+
+<template>
+  <Table :inBody="subscribers" :inHead="columns" />
+</template>
 ```
 
-In React and Solid the row type is inferred from `inBody`. In Astro, write the type on the parameter of `cell`. In Svelte, `cell` is a snippet that takes the row, with the type written on its parameter.
+In React, Solid and Vue the row type is inferred from `inBody`. In Vue that holds for a `cell` function written in the template and for the slot a column names; a function written in the script needs the type on its parameter. In Astro, write the type on the parameter of `cell`. In Svelte, `cell` is a snippet that takes the row, with the type written on its parameter.
 
 ## Examples
 
@@ -191,6 +213,19 @@ Add `data-stretch` to a link in a row. The link is then pressed over the whole r
     { content: "Amount", align: "end", cell: amount },
   ]}
 />
+--- vue
+<Table
+  :inBody="invoices"
+  :inHead="[
+    { content: 'Invoice', rowHeader: true, cell: 'invoice' },
+    { content: 'Sent to', cell: (i) => i.name },
+    { content: 'Amount', align: 'end', cell: (i) => i.amount },
+  ]"
+>
+  <template #invoice="i">
+    <a :href="`/invoices/${i.id}`" data-stretch>{{ i.number }}</a>
+  </template>
+</Table>
 ```
 
 `data-stretch` works the same way on a link, a button or a switch in a [Card](/docs/components/card/) and in an [Item](/docs/components/item/).
@@ -264,6 +299,23 @@ Set `actions: true` on the last column and return the buttons of a row from its 
     { content: "Actions", hideLabel: true, actions: true, cell: actions },
   ]}
 />
+--- vue
+<Table
+  :inBody="subscribers"
+  :inHead="[
+    { content: 'Name', rowHeader: true, cell: (s) => s.name },
+    { content: 'Plan', cell: (s) => s.plan },
+    { content: 'Messages', align: 'end', cell: (s) => s.messages },
+    { content: 'Actions', hideLabel: true, actions: true, cell: 'actions' },
+  ]"
+>
+  <template #actions="s">
+    <Button inSize="sm" :commandfor="`edit-${s.id}`" command="show-modal">Edit</Button>
+    <Button inSize="sm" inVariant="danger" :commandfor="`remove-${s.id}`" command="show-modal">
+      Remove
+    </Button>
+  </template>
+</Table>
 ```
 
 - The column is as wide as its buttons and its content does not wrap. With small buttons (`inSize="sm"`) a row is as tall as a row of text.
@@ -363,6 +415,10 @@ Add `data-sticky` to keep the header row visible while the table scrolls.
 --- svelte
 <TableScroll tabindex={0} role="region" aria-label="Subscribers">
   <Table inBody={subscribers} inHead={columns} />
+</TableScroll>
+--- vue
+<TableScroll tabindex="0" role="region" aria-label="Subscribers">
+  <Table :inBody="subscribers" :inHead="columns" />
 </TableScroll>
 ```
 

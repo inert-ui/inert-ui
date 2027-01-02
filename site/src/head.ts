@@ -16,7 +16,7 @@ type Head = StarlightRouteData["head"];
 
 const list = new Intl.ListFormat("en-GB");
 const names = frameworks.map((mark) => mark.name);
-/** "React, Solid, Astro and Svelte", and the same with plain HTML at its end. */
+/** "React, Solid, Astro, Svelte and Vue", and the same with plain HTML at its end. */
 const inFrameworks = list.format(names);
 const everywhere = list.format([...names, search.plain]);
 

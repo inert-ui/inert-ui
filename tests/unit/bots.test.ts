@@ -55,6 +55,15 @@ test("state, effects and client components are found in the generator", () => {
   expect(
     rules([file("generator/composed/solid/Tabs.tsx", ["const [open] = createSignal(false);"])]),
   ).toContain("fix: No state in components");
+  // Vue's names for state are ordinary words, so they are found as calls, in Vue's files.
+  expect(rules([file("generator/composed/vue/Tabs.ts", ["const open = ref(false);"])])).toContain(
+    "fix: No state in components",
+  );
+  expect(rules([file("generator/vue.ts", ['"watch(() => props.inOpen, follow);",'])])).toContain(
+    "fix: No state in components",
+  );
+  expect(rules([file("generator/composed/vue/Calendar.ts", ["href: href(to),"])])).toEqual([]);
+  expect(rules([file("generator/composed/vue/Tabs.ts", ["const id = useId();"])])).toEqual([]);
   // An id is not state, and an app may hold all the state it likes.
   expect(rules([file("generator/composed/react/Tabs.tsx", ["const id = useId();"])])).toEqual([]);
   expect(
@@ -76,6 +85,8 @@ test("the effect behind inOpen is allowed in its one file per framework, and onl
     lines("generator/runtime/Opener.ts", "useEffect"),
     lines("generator/runtime/follow.ts", "createEffect"),
     lines("generator/svelte.ts", "$effect"),
+    lines("generator/runtime/vue-opener.ts", "onMounted(follow)"),
+    lines("generator/runtime/vue-opener.ts", "watch(()"),
   ];
   for (const effect of effects) {
     expect(added(effect.patch).length, effect.filename).toBeGreaterThan(0);
@@ -98,12 +109,16 @@ test("the effect behind inOpen is allowed in its one file per framework, and onl
   expect(rules([file("generator/runtime/Opener.server.ts", ["useEffect(() => {});"])])).toContain(
     fix,
   );
+  expect(rules([file("generator/runtime/vue-opener.ts", ["const open = ref(false);"])])).toContain(
+    fix,
+  );
   // And the same effect in any other file is a second one.
   expect(rules([file("generator/composed/react/Popover.tsx", ["useEffect(() => {});"])])).toEqual([
     fix,
   ]);
   expect(rules([file("generator/runtime/open.ts", ["createEffect(() => {});"])])).toEqual([fix]);
   expect(rules([file("generator/solid.ts", ['"$effect(() => {});",'])])).toEqual([fix]);
+  expect(rules([file("generator/runtime/vnodes.ts", ["onMounted(() => {});"])])).toEqual([fix]);
 });
 
 test("context is something to look at, not something to fix", () => {

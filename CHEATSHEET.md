@@ -17,13 +17,14 @@ import { Button, Dialog, Field, Input } from "inert-ui/react";
 import { Button, Dialog, Field, Input } from "inert-ui/solid";
 import { Button, Dialog, Field, Input } from "inert-ui/astro";
 import { Button, Dialog, Field, Input } from "inert-ui/svelte";
+import { Button, Dialog, Field, Input } from "inert-ui/vue";
 ```
 
 One line. It brings the styles of what you import, and nothing else has to be loaded.
 
-React and Solid are written the same way, apart from what is Solid's own: `class` for `className`. Astro and Svelte are below, under "In Astro" and "In Svelte".
+React and Solid are written the same way, apart from what is Solid's own: `class` for `className`. Astro, Svelte and Vue are below, under "In Astro", "In Svelte" and "In Vue".
 
-Plain HTML: `<link rel="stylesheet" href="inert-ui.css">` and the markup under "Plain HTML" below, one block per component to copy and paste.
+Plain HTML: `<link rel="stylesheet" href="inert-ui.css">` and the markup under "Plain HTML" below, one block per component to copy and paste. The `inert-ui-html` skill says how to write it.
 
 ## Components
 
@@ -39,7 +40,7 @@ Plain HTML: `<link rel="stylesheet" href="inert-ui.css">` and the markup under "
 | `Slider` | `<input class="in-slider" type="range">` | `onInValueChange`: called with the new value, a string | A number picked from a range by dragging the thumb or with the arrow keys. A range input: `min`, `max`, `step` and `value` are its own, and the track before the thumb is filled. |
 | `DatePicker` | `<input class="in-input in-date-picker" type="date">` | `inSize`: `"xs"`, `"sm"`, `"lg"`, `"xl"` → `data-size`<br>`onInValueChange`: called with the new value, a string | A date input, the same height as an Input. The calendar that opens is the browser's own, so it works with a keyboard, a screen reader and on a phone, and cannot be styled. The value is `YYYY-MM-DD`; `min` and `max` limit it. |
 | `Field` | `<div class="in-field">` | `inLabel`: content → `<label class="in-label">`<br>`inHint`: content → `<p class="in-hint">`<br>`inInvalid`: content → `<p class="in-error">`<br>`inError`: content → `<p class="in-error">` | A label, a hint and error messages around one control. Give it the control as its child; it writes the ids that tie them together. |
-| `Checkbox` | `<input class="in-checkbox" type="checkbox">` | `inLabel`: text → the control inside `<label class="in-choice">`<br>`onInCheckedChange`: called with true or false | A checkbox. Put it in a Choice with its text. |
+| `Checkbox` | `<input class="in-checkbox" type="checkbox">` | `inLabel`: text → the control inside `<label class="in-choice">`<br>`onInCheckedChange`: called with true or false | A checkbox. Give it `inLabel` for its words, or put it in a Choice with them. |
 | `Radio` | `<input class="in-radio" type="radio">` | `inLabel`: text → the control inside `<label class="in-choice">` | One option of several. Radios that share a `name` form a group; put them in a Fieldset. |
 | `Switch` | `<input class="in-switch" type="checkbox" switch role="switch">` | `inLabel`: text → the control inside `<label class="in-choice">`<br>`onInCheckedChange`: called with true or false | A checkbox drawn as a switch, and announced as one. For a setting that applies at once. |
 | `Choice` | `<label class="in-choice">` | none of its own | The label around a Checkbox, Radio or Switch and its text. Clicking the text ticks the control, and there is no id to write. |
@@ -165,8 +166,8 @@ Every component also takes every attribute of the element it prints.
   action="/projects/42/delete"
 />
 
-// A choice. The label wraps the control, so there is no id.
-<Choice><Checkbox name="terms" required /> I accept the terms</Choice>
+// A choice. `inLabel` prints the label around the control, so there is no id.
+<Checkbox name="terms" required inLabel="I accept the terms" />
 
 // A select: submitted with the form, or handled in the browser.
 <Select name="plan" onInValueChange={setPlan}>
@@ -238,6 +239,32 @@ Every component also takes every attribute of the element it prints.
 - **A Field writes its control's id,** and replaces one you wrote. A plain control takes the snippet's argument: `{#snippet children(control)}<input {...control}>`.
 - **`inLabel`, `inHint`, `inInvalid` and `inError` take text.** A Textarea takes its text as `value`.
 - **Native events are lower-case:** `onchange`, `oninput`. Callbacks keep their names: `onInValueChange`.
+
+## In Vue
+
+```vue
+<Dialog>
+  <template #inTrigger>
+    <Button>Delete</Button>
+  </template>
+  <h2>Delete this?</h2>
+  <form method="dialog">
+    <Button>Cancel</Button>
+  </form>
+</Dialog>
+
+<Field inLabel="Email" inHint="We only use it to sign you in." :inError="errors.email">
+  <Input v-model="email" type="email" name="email" required />
+</Field>
+```
+
+- **An element is handed over in a slot.** `inTrigger` is `<template #inTrigger>`. The first element in it is wired, a Button of ours or a plain one.
+- **`v-model` is the value and the callback in one.** On a control it is its value or its tick, on a Select the chosen option, on Tabs and Segmented the radio that is picked. What opens takes `v-model:inOpen`. The server prints what it holds.
+- **A callback is a listener:** `@in-value-change="(value) => …"`. Native events keep their names: `@click`, `@change`.
+- **A content prop is text, or a slot of the same name:** `inTitle="Edit"` or `<template #inTitle>`.
+- **A Dialog sees what is written between its tags,** also inside our own components. A Button or a heading inside a component of yours needs `type="submit"` or `inTitle`.
+- **A Table column's `cell` is a function, or the name of a slot** that is given the row: `cell: "status"` with `<template #status="row">`.
+- **`<search>` is not an element to Vue 3.5.** Name it in `compilerOptions.isCustomElement`.
 
 ## In a web component
 
@@ -1201,7 +1228,7 @@ No framework: one stylesheet, then markup. Each block works as pasted. Ids are y
 - **React: Dialog only sees what you write inside it.** A Button or a heading created inside your own component's render is not seen: write `type="submit"` on that Button and give the dialog `aria-label`. Solid and Astro read what was rendered, so they see it.
 - **Field wraps exactly one control.** Two controls, or a control wrapped in another element, need their ids written by hand.
 - **Always give an `Option` a `value`.** Write option content so the text alone reads correctly; Firefox shows only the text.
-- **A Select with `inMultiple` is not a `<select>`.** It is a button, a popover and checkboxes. `name` goes to the checkboxes, `class` to the box around the parts, the rest to the button. There is no `required`: check on the server. Ticked to begin with is `defaultValue={["css"]}` in React and `selected` on the Option in Solid and Astro.
+- **A Select with `inMultiple` is not a `<select>`.** It is a button, a popover and checkboxes. `name` goes to the checkboxes, `class` to the box around the parts, the rest to the button. There is no `required`: check on the server. Ticked to begin with is `defaultValue={["css"]}` in React and `selected` on the Option in Solid, Astro, Svelte and Vue.
 - **React: a Select with `inMultiple` only sees the options you write inside it,** as a Dialog does. Solid: use `Option` there, not a plain `<option>`.
 - **A Menu is links and buttons reached with Tab.** It has no menu role and no arrow keys.
 - **A callback needs the browser, and so does `inOpen`.** In React, pass them only from a client component. Without them the component stays on the server. From a Server Component `inOpen` is an error that says so.

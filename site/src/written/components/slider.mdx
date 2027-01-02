@@ -6,6 +6,10 @@ A number picked from a range, by dragging the thumb or with the arrow keys. It i
 <Field inLabel="Volume">
   <Slider name="volume" min={0} max={100} />
 </Field>
+--- vue
+<Field inLabel="Volume">
+  <Slider name="volume" min="0" max="100" />
+</Field>
 ```
 
 `min` and `max` are 0 and 100 by default. Without a starting value, the thumb starts in the middle.
@@ -32,6 +36,8 @@ Use `defaultValue` in React and `value` in Solid, Astro and Svelte.
 <Slider name="volume" value={30} />
 --- svelte
 <Slider name="volume" value={30} />
+--- vue
+<Slider name="volume" value="30" />
 ```
 
 ### Reading the value in the browser

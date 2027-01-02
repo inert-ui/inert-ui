@@ -24,6 +24,15 @@ A dialog that slides in from an edge of the screen and fills that edge. On a nar
     <Button type="submit">Close</Button>
   </form>
 </Drawer>
+--- vue
+<Drawer inTitle="Filters">
+  <template #inTrigger>
+    <Button>Filters</Button>
+  </template>
+  <form method="dialog">
+    <Button>Close</Button>
+  </form>
+</Drawer>
 ```
 
 ## Examples

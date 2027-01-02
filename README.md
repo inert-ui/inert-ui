@@ -68,7 +68,7 @@ One way to ask and one way to hear, on every component: [state and callbacks](ht
 ## Your favourite framework
 
 ```tsx
-import { Button, Dialog } from "inert-ui/react"; // or /solid, /astro, /svelte
+import { Button, Dialog } from "inert-ui/react"; // or /solid, /astro, /svelte, /vue
 ```
 
 No framework? One stylesheet, then plain HTML:

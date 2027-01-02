@@ -32,6 +32,13 @@ With text as `inTrigger`, the Tooltip prints a small ghost Button with that text
   {/snippet}
   Everyone who can sign in counts as a seat.
 </Tooltip>
+--- vue
+<Tooltip>
+  <template #inTrigger>
+    <Button inSize="sm">What is a seat?</Button>
+  </template>
+  Everyone who can sign in counts as a seat.
+</Tooltip>
 ```
 
 ### A trigger elsewhere on the page

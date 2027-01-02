@@ -30,7 +30,7 @@ export const questions: Question[] = [
   {
     question: "Is it a React UI library?",
     answer:
-      "Yes. `inert-ui/react` is a React component library for React 19 and Next.js, and every component in it is a Server Component. The same components exist for Solid, Astro and Svelte, and as plain HTML. See [React and Next.js](/docs/react/).",
+      "Yes. `inert-ui/react` is a React component library for React 19 and Next.js, and every component in it is a Server Component. The same components exist for Solid, Astro, Svelte and Vue, and as plain HTML. See [React and Next.js](/docs/react/).",
   },
   {
     question: "Does it work with JavaScript turned off?",
@@ -55,7 +55,7 @@ export const questions: Question[] = [
   {
     question: "Which frameworks does it support?",
     answer:
-      "React 19, Solid 2, Astro 7 and Svelte 5.20, and later versions of each. As plain HTML and one stylesheet it also works in web components and with htmx. There are no Vue or Angular components yet. See [Frameworks](/docs/frameworks/).",
+      "React 19, Solid 2, Astro 7, Svelte 5.20 and Vue 3.5, and later versions of each. As plain HTML and one stylesheet it also works in web components and with htmx. There are no Angular components yet. See [Frameworks](/docs/frameworks/).",
   },
   {
     question: "Can I use it with htmx?",
@@ -95,7 +95,7 @@ export const questions: Question[] = [
   {
     question: "How is it different from shadcn/ui?",
     answer:
-      "shadcn/ui copies React components into your project. They are styled with Tailwind CSS and built on Base UI or Radix, which keep their state in client-side JavaScript. inert-ui is a package of native HTML elements styled with CSS variables, with the same components in React, Solid, Astro, Svelte and plain HTML. See the [Comparison](/docs/compare/).",
+      "shadcn/ui copies React components into your project. They are styled with Tailwind CSS and built on Base UI or Radix, which keep their state in client-side JavaScript. inert-ui is a package of native HTML elements styled with CSS variables, with the same components in React, Solid, Astro, Svelte, Vue and plain HTML. See the [Comparison](/docs/compare/).",
   },
   {
     question: "Is it accessible?",

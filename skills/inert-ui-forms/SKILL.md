@@ -1,6 +1,6 @@
 ---
 name: inert-ui-forms
-description: Use when building a form with inert-ui: fields, validation in the browser and on the server, checkboxes, radios, selects, and forms inside dialogs. Forms work with no script and submit to a server action or a URL.
+description: Use when building a form with inert-ui: fields, validation in the browser and on the server, checkboxes, radios, selects, number, date, code, rating and file inputs, and forms inside dialogs. Forms work with no script and submit to a server action or a URL.
 ---
 
 # Forms with inert-ui
@@ -46,18 +46,18 @@ export default function Signup({ errors }: { errors?: { email?: string } }) {
 ## Choices
 
 ```tsx
-<Choice><Checkbox name="terms" required /> I accept the terms</Choice>
+<Checkbox name="terms" required inLabel="I accept the terms" />
 
 <Fieldset>
   <legend>Plan</legend>
-  <Choice><Radio name="plan" value="free" defaultChecked /> Free</Choice>
-  <Choice><Radio name="plan" value="pro" /> Pro</Choice>
+  <Radio name="plan" value="free" defaultChecked inLabel="Free" />
+  <Radio name="plan" value="pro" inLabel="Pro" />
 </Fieldset>
 
-<Choice><Switch name="alerts" /> Email alerts</Choice>
+<Switch name="alerts" inLabel="Email alerts" />
 ```
 
-A `Choice` is the label around the control and its text. Radios always sit in a `Fieldset` with a `<legend>`.
+`inLabel` prints the label around the control, so a press on the words ticks it and there is no id. Radios always sit in a `Fieldset` with a `<legend>`. For a label that holds markup, write a `Choice` around the control and its words.
 
 ## One of many, and several of many
 
@@ -69,6 +69,10 @@ A `Choice` is the label around the control and its text. Radios always sit in a 
   </Select>
 </Field>
 
+<Field inLabel="Size">
+  <Select name="size" inOptions={["S", "M", { value: "L", content: "Large" }]} />
+</Field>
+
 <Field inLabel="Tags" inHint="As many as you like.">
   <Select name="tags" inMultiple inLabel="Choose tags">
     <Option value="css">CSS</Option>
@@ -77,13 +81,46 @@ A `Choice` is the label around the control and its text. Radios always sit in a 
 </Field>
 ```
 
-The second sends one `tags` for each ticked option: read them on the server with `formData.getAll("tags")`. `inLabel` is the text on the closed control, which also shows how many are ticked. Ticked to begin with: `defaultValue={["css"]}` on the Select in React, `selected` on the Option in Solid and Astro.
+`inOptions` is the options as data: a string is both the value and the text. The last Select sends one `tags` for each ticked option: read them on the server with `formData.getAll("tags")`. Its `inLabel` is the text on the closed control, which also shows how many are ticked.
+
+Chosen to begin with: `defaultValue="pro"`, or `defaultValue={["css"]}` for several, on the Select in React. In Solid, Astro, Svelte and Vue write `selected` on the Option.
+
+## The other controls
+
+Each is a native input, so a form sends it and `required`, `min`, `max` and `step` work as HTML has them.
+
+| For | Use | It is |
+|---|---|---|
+| A few lines of text | `Textarea` | a `<textarea>` |
+| One of two to five, side by side | `Segmented` of `Segment`s with one `name` | radios |
+| On or off, drawn as a button | `Toggle`, several in a `ButtonGroup` | a checkbox |
+| A number from a range | `Slider` | a range input |
+| A number with buttons to step it | `NumberField` around an `<Input type="number">` | a number input; the buttons need `inert-ui/commands` |
+| A date | `DatePicker`, or `Calendar` for a month in the page | a date input; radios |
+| A code of a few digits | `OtpField` | one text input, `maxlength` cells |
+| A score in stars | `Rating` | a range input |
+| A file | `FileInput`, `inVariant="dropzone"` for a large area | a file input |
+| A unit or a button joined to an input | `InputGroup` with `InputGroupText` or a `Button` | a `<div>` around them |
+
+```tsx
+<Field inLabel="Seats">
+  <NumberField inDecrease="One seat fewer" inIncrease="One seat more">
+    <Input type="number" name="seats" defaultValue={2} min={1} max={10} />
+  </NumberField>
+</Field>
+
+<Segmented aria-label="Billing">
+  <Segment name="billing" value="month" defaultChecked inLabel="Monthly" />
+  <Segment name="billing" value="year" inLabel="Yearly" />
+</Segmented>
+```
+
+A `Button`, an `Input` and a `Select` of one `inSize` are the same height, so a row of them lines up.
 
 ## A form in a dialog
 
 ```tsx
-<Dialog inTrigger={<Button>Add subscriber</Button>}>
-  <DialogHeader><h2>Add subscriber</h2></DialogHeader>
+<Dialog inTrigger={<Button>Add subscriber</Button>} inTitle="Add subscriber" closedby="closerequest">
   <DialogBody>
     <form id="new-subscriber" action={addSubscriber}>
       <Field inLabel="Name" inInvalid="Enter a name.">
@@ -98,7 +135,9 @@ The second sends one `tags` for each ticked option: read them on the server with
 </Dialog>
 ```
 
-Forms cannot be nested. Keep the Cancel form and the real form apart, and point the submit button at the real one with `form="…"`.
+- **Forms cannot be nested.** Keep the Cancel form and the real form apart, and point the submit button at the real one with `form="…"`.
+- **`closedby="closerequest"` keeps it open on a click outside.** A Dialog closes on one by default, and what was typed would be lost.
+- **To show the server's errors in the dialog again,** print it with `inOpen` when there are errors. That needs JavaScript: see "Opening a dialog from code" in the `inert-ui` skill. Where the form must work without script, give it a page of its own.
 
 ## Do not
 
@@ -106,6 +145,7 @@ Forms cannot be nested. Keep the Cancel form and the real form apart, and point 
 - Do not track input values in state to validate them. Read them on the server.
 - Do not give a field two controls, or wrap the control in another element inside `Field`.
 - Do not hide the server error behind a toast. `inError` puts it where the field is.
+- Do not build a stepper, a star rating or a code field from buttons and state. `NumberField`, `Rating` and `OtpField` are inputs a form sends.
 
 ## Limits to tell the user about
 
@@ -113,3 +153,9 @@ Forms cannot be nested. Keep the Cancel form and the real form apart, and point 
 - `inInvalid` is one message per field, whatever the rule that failed.
 - A Select with `inMultiple` has no `required`: HTML cannot ask for "at least one" checkbox. Check on the server and answer with `inError`.
 - A Select with `inMultiple` shows a count when closed. Without script it cannot show the chosen names.
+- The buttons of a `NumberField` are not shown where scripting is off. The input keeps the arrows the browser draws.
+- A `DatePicker` opens the browser's own calendar, which cannot be styled.
+
+## In other frameworks, and in plain HTML
+
+The examples are React. Solid is written the same way. In Astro, Svelte and Vue read that framework's skill as well: text props take text, and Vue has `v-model`. In plain HTML a Field is a `<div class="in-field">` with the label's `for` and the ids written by hand, and a server's error is `<p class="in-error" data-source="server">`: see the `inert-ui-html` skill.

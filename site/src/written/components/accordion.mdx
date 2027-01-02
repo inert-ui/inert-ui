@@ -11,6 +11,13 @@ Pass the items as `inItems`. Each item has a `summary` and its `content`.
     { summary: "Can I cancel?", content: "At any time, from the billing page." },
   ]}
 />
+--- vue
+<Accordion
+  :inItems="[
+    { summary: 'Is it free?', content: 'Yes.' },
+    { summary: 'Can I cancel?', content: 'At any time, from the billing page.' },
+  ]"
+/>
 ```
 
 ## Examples

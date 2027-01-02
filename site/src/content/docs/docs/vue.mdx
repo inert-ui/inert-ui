@@ -1,0 +1,134 @@
+---
+title: Vue and Nuxt
+description: Use inert-ui in Vue 3 and Nuxt. A trigger is a slot, v-model holds a value or whether something is open, and no ref is needed to open a dialog.
+head:
+  - tag: title
+    content: UI components for Vue 3 and Nuxt | inert-ui
+---
+
+The components in `inert-ui/vue` have the same names and the same props as in React. They hold no state, so they need no `ref` to open, close or tick anything. This page lists what is written differently in Vue.
+
+The components support Vue 3.5 and later.
+
+## Set up
+
+```
+npm install inert-ui
+```
+
+```vue
+<script setup>
+import { Button, Dialog } from "inert-ui/vue";
+</script>
+```
+
+Nothing goes in `vite.config` or `nuxt.config`. The import also loads the styles of the components you import. The components are plain JavaScript, so nothing in your project has to compile them.
+
+## A trigger is a slot
+
+Where React takes an element as `inTrigger`, Vue takes a slot named `inTrigger`.
+
+```vue
+<script setup>
+import { Button, Dialog } from "inert-ui/vue";
+</script>
+
+<template>
+  <Dialog>
+    <template #inTrigger>
+      <Button inVariant="danger">Delete project</Button>
+    </template>
+    <h2>Delete this project?</h2>
+    <form method="dialog">
+      <Button>Cancel</Button>
+    </form>
+  </Dialog>
+</template>
+```
+
+The first element in the slot is connected to the dialog, whether it is a Button or a plain `<button>`. The same applies to a Popover, a Menu, a Tooltip, a HoverCard and a ConfirmDialog.
+
+The Dialog is named by its first heading, and a Button in its `<form method="dialog">` closes it. Both apply to what is written between the Dialog's tags, also inside a component of the library such as a DialogFooter. A Button or a heading inside a component of your own is not seen: set `type="submit"` on that Button, and give the Dialog `inTitle` or `aria-label`.
+
+## v-model
+
+`v-model` is the value and the callback in one.
+
+```vue
+<Input v-model="name" name="name" />
+<Checkbox v-model="agreed" inLabel="I accept the terms" />
+<Select v-model="plan" name="plan">
+  <Option value="free">Free</Option>
+  <Option value="pro">Pro</Option>
+</Select>
+<Tabs v-model="tab">…</Tabs>
+```
+
+| On | `v-model` holds |
+|---|---|
+| Input, Textarea, Slider, DatePicker, OtpField, Rating, Calendar | The value, a string |
+| Checkbox, Switch, Toggle | `true` or `false` |
+| Radio, Tab, Segment | The `value` of the one that is picked |
+| Select | The value of the chosen option. With `inMultiple`, an array of the ticked values |
+| Tabs, Segmented | The `value` of the radio that is picked |
+| Dialog, Drawer, ConfirmDialog, Popover, Menu | `v-model:inOpen`: whether it is open |
+| Details, Toast | `v-model:open`: whether it is open |
+
+The server prints what `v-model` holds: the chosen option is marked `selected` and the picked tab is `checked`, so the page is right before Vue runs.
+
+A component works without `v-model`: a form submits its value.
+
+## Callbacks and events
+
+A callback is a listener, and it is called with the value: `@in-value-change="(value) => (plan = value)"`. Native events keep their names: `@click`, `@change`, `@input`.
+
+To open a dialog when no click does, use `v-model:inOpen`. It needs JavaScript: without it the dialog stays closed.
+
+```vue
+<Dialog v-model:inOpen="saved" inTitle="Saved">
+  <p>Your changes are saved.</p>
+</Dialog>
+```
+
+## Content as a slot
+
+A prop that prints content takes text: `inTitle="Edit profile"`. For markup, write a slot of the same name.
+
+```vue
+<Field>
+  <template #inLabel>Email <small>optional</small></template>
+  <Input type="email" name="email" />
+</Field>
+```
+
+## TypeScript
+
+The components are typed, and `vue-tsc` checks a template against them: a variant or a size that does not exist, a wrong value of a native attribute, what `v-model` holds, what a callback is given, and a slot a component does not have.
+
+- A Table reads the type of a row from `inBody`. A column's `cell` function and the slot a column names are both given it, with no type written.
+- A Select's callback and `v-model` are given one value, or with `inMultiple` a list of them.
+- A prop name that is misspelt is not an error by default, because Vue passes an unknown attribute through to the element. Vue's strict mode makes it one. With it, also allow `data-` attributes, which the library uses for `data-stretch` and `data-span`:
+
+```json
+{
+  "vueCompilerOptions": {
+    "strictTemplates": true,
+    "dataAttributes": ["data-*"]
+  }
+}
+```
+
+## What to know
+
+- A prop may be written `inVariant` or `in-variant`. Both are the same prop.
+- A Field ties its label, hint and error to the first element written in it. That control keeps an `id` you wrote, or gets one.
+- A Table column's `cell` is a function that takes the row, or the name of a slot that is given the row. See [Table](/docs/components/table/).
+- In a Select with `inMultiple`, an `Option` is found anywhere, also inside a component of yours. A plain `<option>` is found where it is written between the Select's tags.
+- Vue warns when it compiles `<legend>` inside `<optgroup>`. That markup is valid in a select the browser styles, and the warning can be ignored.
+- Vue 3.5 does not know `<search>` or `<selectedcontent>` as elements. Written in a template, each is looked for as a component and nothing is printed. Tell Vue they are elements: `compilerOptions: { isCustomElement: (tag) => tag === "search" || tag === "selectedcontent" }` in the Vue plugin's `template` option, or `vue.compilerOptions` in `nuxt.config`. A Select prints its own `<selectedcontent>` and needs none of this.
+
+## Next steps
+
+- [Components](/docs/components/): every component with its examples and API.
+- [Styling](/docs/styling/): change the look with CSS variables.
+- [Agents](/docs/agents/): the `inert-ui-vue` skill has these rules for a coding agent.

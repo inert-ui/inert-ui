@@ -26,7 +26,7 @@ Limitation is the library's strength. "We don't build that, and here is the HTML
 
 1. Read the issue. Search for duplicates.
 2. Decide what it is: `bug`, `feature`, `component`, `docs` or `question`.
-3. Add the area labels that apply: `css`, `components`, `react`, `solid`, `astro`, `svelte`, `site`, `skills`, `examples`.
+3. Add the area labels that apply: `css`, `components`, `react`, `solid`, `astro`, `svelte`, `vue`, `site`, `skills`, `examples`.
 4. Add at most one state label:
    - `needs-info`: a bug without the browser and version, the framework and version, or the markup. Ask for exactly what is missing.
    - `needs-decision`: a new component, prop, callback or token that passes questions 1 to 3.

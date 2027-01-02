@@ -216,6 +216,29 @@ Built on 28 Nov 2026. `generator/svelte.ts` prints one `.svelte` file per compon
 - **SvelteKit 3 has no `svelte.config.js`.** Its options go to `sveltekit()` in `vite.config.ts`, and `tsconfig.json` extends `$app/tsconfig`. The test app is prerendered and served as static files, then hydrated.
 - **The rich select hydrates clean.** The browser fills `<selectedcontent>` before Svelte arrives, and Svelte does not object.
 
+## Vue 3: what the template had to learn
+
+Built on 1 Jan 2027. `generator/vue.ts` prints one file of TypeScript per component: a render function, compiled to plain JavaScript like React's.
+
+- **Only the `in` props are declared.** Every native attribute arrives in `attrs` and is spread on the element, with `inheritAttrs: false`. The props are declared by name, in a list, so a boolean written with no value, `<Dialog inOpen>`, arrives as an empty string: `flag` reads it.
+- **A declared prop may be written with a dash.** `in-variant` and `inVariant` are the same prop. An undeclared one would not be, which is one more reason to declare them.
+- **An absent child is left out, not printed.** Vue prints a comment for `undefined` among an element's children. `list` and `together` drop them.
+- **A slot's content is wrapped in comments,** `<!--[-->` and `<!--]-->`, as Vue's own `<slot>` does. The contract tests read past them.
+- **A component given children that are not a function warns.** Inside the library a child component's content is passed as `() => content`.
+- **`h()` does not take `null` as children,** and `exactOptionalPropertyTypes` refuses `key: undefined`.
+- **The slots are named in the options:** `slots: Object as SlotsType<DialogSlots>`. From the setup function's own parameter they are not inferred.
+- **A generic component keeps its type parameter.** A Table's rows reach each column's `cell` because its setup function is written `<Row,>(props: TableProps<Row>, …)`.
+- **A slot cannot name that type parameter.** A component's slots are named in its options, outside the function that knows `Row`, and from the function's own parameter they are not inferred. So the Table is given a written type, `TableComponent`, whose slots are `TableSlots<Row>`: a slot a column names is given the row, with no type written in the template.
+- **Vue's checker reads a listener apart from the props beside it.** Against a union of two forms of props, a listener in a template has no type for its parameter, though the same line in JSX has. So the Select is one generic interface, `SelectPropsOf<Many>`, with `Many` read from `inMultiple`, and is given a written type too. A conditional type around the whole props did not work: JSX infers from the instance's `$props`, which Vue maps, and the answer was lost.
+- **The type tests are written twice.** `tests/vue/vue.types.tsx` is JSX, and `tests/apps/vue/src/Types.vue` is a template, read by `vue-tsc` with `strictTemplates`. The second found what the first could not see: the two points above.
+- **`v-model` on a `<select>` is not a value.** A server prints no chosen option from `value`, and Vue does not set it when it takes the page over. The chosen Option is marked `selected`.
+- **The rich select hydrates clean.** Its button is printed with `innerHTML`, which Vue leaves alone when it takes the page over.
+- **Vue 3.5 does not know `<search>` and `<selectedcontent>`.** In a template each needs `isCustomElement`. In a render function a tag is a string and needs nothing.
+- **Vue's compiler warns about `<legend>` in `<optgroup>`.** It is valid in a select the browser styles.
+- **The development build says nothing.** The test app was built and hydrated with it by hand. The app tests run the production build.
+- **Nuxt 4 builds and runs it** with nothing in `nuxt.config`, checked by hand: see `no-css.js` in "Node and the stylesheets" in `tooling.md`.
+- **Where it ran.** The test app's 33 tests, `inOpen` and `v-model` among them, pass in Chromium, Playwright's WebKit and Firefox in CI, on Vue 3.5.49 (1 Jan 2027). Vapor mode was not tried.
+
 ## Found for Solid 2 (27 Nov 2026, Solid 2.0.4)
 
 - `omit`, `children`, `createMemo` and `createUniqueId` are all a component needs. `ComponentProps` and `JSX` come from `@solidjs/web`.

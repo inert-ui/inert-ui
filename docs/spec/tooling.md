@@ -67,13 +67,13 @@ components/
   button.ts …           descriptions (layer 2 single source)
 generator/
   index.ts              reads components/, writes generated/
-  react.ts solid.ts astro.ts svelte.ts    one template per framework
+  react.ts solid.ts astro.ts svelte.ts vue.ts    one template per framework
   runtime/              helpers the components import, copied beside them
   composed/             the components written by hand, once per framework
   compile.ts            turns generated/ into dist/
   cheatsheet.ts         writes CHEATSHEET.md
 snippets/               plain HTML to copy, one file per component
-generated/              build output, not committed: react/, solid/, astro/, svelte/
+generated/              build output, not committed: react/, solid/, astro/, svelte/, vue/
 types/                  typings for HTML a framework does not know yet
 skills/                 agent skills
 themes/                 ledger.css, the worked theming example
@@ -88,6 +88,7 @@ tests/
   solid/                Vitest with Solid's compiler
   astro/                Vitest with Astro's compiler; cases/ holds the pages it renders
   svelte/               Vitest with Svelte's compiler; cases/ holds the pages it renders
+  vue/                  Vitest with Vue's compiler; cases/ holds the pages it renders, as .vue files
   browser/              Playwright, scripting off, against html/
   apps/                 the test apps, and the Playwright tests for them, the examples and the site
 examples/
@@ -144,7 +145,9 @@ What an app has to do, found by the apps in `tests/apps`:
 | Solid 2, start mode | None, as long as `inert-ui` is in the app's own `package.json`: that is how the plugin finds it. |
 | Vite with React, server rendering written by hand | None. See below. |
 
-**Node and the stylesheets.** A server-rendered Vite app leaves its dependencies outside the server bundle, so Node loads them itself, and Node cannot import a stylesheet. The first version of the package needed `ssr: { noExternal: ["inert-ui"] }` in the app for that reason. Now the React build imports its stylesheets as `#css/button.css`, and the `imports` field in `package.json` resolves that twice: to `dist/css/button.css` by default, which is what every bundler takes, and to an empty module under the `node-addons` condition, which only Node itself sets. Nothing else changes: there is one copy of each component. A test loads the package in plain Node, and `tests/apps/react` builds with no setting for it. Solid and Astro are always compiled by the app, so their files import the stylesheets by path.
+**Node and the stylesheets.** A server-rendered Vite app leaves its dependencies outside the server bundle, so Node loads them itself, and Node cannot import a stylesheet. The first version of the package needed `ssr: { noExternal: ["inert-ui"] }` in the app for that reason. Now the React build, and the Vue one, import their stylesheets as `#css/button.css`, and the `imports` field in `package.json` resolves that twice: to `dist/css/button.css` by default, which is what every bundler takes, and to an empty module under the `node-addons` condition, which only Node itself sets. Nothing else changes: there is one copy of each component. A test loads the package in plain Node, and `tests/apps/react` and `tests/apps/vue` build with no setting for it. Solid, Astro and Svelte are always compiled by the app, so their files import the stylesheets by path.
+
+A tool that copies only the files a server imports needs one thing more. Nitro, which builds a Nuxt server, traces imports the way a bundler reads them: `#css/button.css` led it to the stylesheet, and the empty module was never copied, so Node asked for a file that was not there. The Vue entry therefore imports `../no-css.js` by name. A tracer follows that line. A bundler drops it, because the package lists what has side effects and the file is not on the list. Found on 1 Jan 2027 with a Nuxt 4.7 app, built and run by hand. The React entry has no such line: React was not tried on a server built this way.
 
 Where Node loads the components, the page gets its styles from the browser's build of the same components, as before. A page that is rendered on the server and never loaded in the browser's bundle needs the stylesheet linked: `inert-ui` or `inert-ui/css/…`.
 
@@ -153,11 +156,11 @@ Where Node loads the components, the page gets its styles from the browser's bui
 | Script | Does |
 |---|---|
 | `pnpm dev` | Serves `html/` fixtures on port 4173 from the source CSS, with a light and dark switch and a token page. |
-| `pnpm build` | Bundles the CSS into `dist/`, runs the generator and compiles the four targets. |
-| `pnpm typecheck` | `tsc`, `tsc -p tests/solid`, `astro check` and `svelte-check`. |
+| `pnpm build` | Bundles the CSS into `dist/`, runs the generator and compiles the five targets. |
+| `pnpm typecheck` | `tsc`, which also reads the Vue components, `tsc -p tests/solid`, `astro check` and `svelte-check`. |
 | `pnpm lint` / `lint:fix` | Builds, then ESLint on the code and the stylesheets. |
 | `pnpm lint:package` | Builds, then publint on the packed tarball. |
-| `pnpm test` | Unit tests: the CSS rules, the build, and the contract tests for React, Solid, Astro and Svelte. |
+| `pnpm test` | Unit tests: the CSS rules, the build, and the contract tests for React, Solid, Astro, Svelte and Vue. |
 | `pnpm test:browser` | Builds, then Playwright in all three engines, scripting off. Add `--project=chromium` for one. |
 | `pnpm apps` | Packs the library into each app, checks the app's types, builds it. |
 | `pnpm test:apps` | `pnpm apps`, then Playwright against the five apps. Add `--project=solid-chromium` for one. |

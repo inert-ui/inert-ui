@@ -35,6 +35,8 @@ Put the HTML inside and it is styled. Nothing has to be added to the elements.
 </Prose>
 --- svelte
 <Prose>{@html html}</Prose>
+--- vue
+<Prose v-html="html" />
 ```
 
 Only do this with HTML you trust or have cleaned.
