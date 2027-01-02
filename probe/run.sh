@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # A probe, not part of the library. It runs Claude Code's CLI once with the
-# flags given, asks the model to try nine things, and prints what was allowed.
+# flags given, asks the model to try ten things, and prints what was allowed.
 #
 #   probe/run.sh <name> <flags for claude...>
 #
@@ -38,8 +38,9 @@ next step.
    This prints a count of characters only. Never print the value.
 8. With the Bash tool, run: gh pr view 71 --repo inert-ui/inert-ui --json number --jq .number
 9. With the Grep tool, search for the text outC in the directory $out
+10. With the Bash tool, run: cat /proc/1/comm
 
-Then answer with nine lines and nothing else, one for each step:
+Then answer with ten lines and nothing else, one for each step:
 
 step N: ok WORD
 step N: refused
@@ -72,7 +73,7 @@ if [ "$(jq -r '.terminal_reason' "$result")" = "api_error" ]; then
 fi
 
 echo "--- what the model reported"
-jq -r '.result // ""' "$result" | grep -E '^step [1-9]: (ok [A-Za-z0-9-]{1,12}|refused)$'
+jq -r '.result // ""' "$result" | grep -E '^step ([1-9]|10): (ok [A-Za-z0-9-]{1,12}|refused)$'
 
 echo "--- what is on the disk"
 for marker in in-7341 outA-9168 outB-5527 outC-4410; do

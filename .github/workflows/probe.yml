@@ -2,7 +2,10 @@ name: probe
 
 # Temporary, and on this branch only. It runs Claude Code's CLI with an API
 # key, as the bots are about to, and prints what the model is allowed to do:
-# once with the flags the bots have today, once with the flags they will have.
+# This second round asks one thing: what a command that the model runs can see,
+# with and without CLAUDE_CODE_SUBPROCESS_ENV_SCRUB. Two commands are allowed
+# for that, and only here: one counts the characters of the key, one names
+# the first process.
 # It also shows whether the API takes a request made this way.
 on:
   push:
@@ -42,20 +45,21 @@ jobs:
             sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           fi
 
-      - name: With the flags of today
+      - name: A command of the model's, as it is
         continue-on-error: true
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GH_TOKEN: ${{ github.token }}
           DISABLE_AUTOUPDATER: "1"
         run: >-
-          bash probe/run.sh today
+          bash probe/run.sh plain
           --model "$MODEL"
           --effort medium
           --permission-mode default
-          --allowedTools "Read,Glob,Grep,Write,Bash(gh pr view:*),Bash(gh pr diff:*)"
+          --allowedTools "Read,Glob,Grep,Write,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(printenv ANTHROPIC_API_KEY),Bash(cat /proc/1/comm)"
+          --settings '{"permissions":{"blockReadsOutsideWorkingDirectories":true,"blockWritesOutsideWorkingDirectories":true}}'
 
-      - name: With the flags to come
+      - name: A command of the model's, with the key taken from it
         continue-on-error: true
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -63,23 +67,9 @@ jobs:
           DISABLE_AUTOUPDATER: "1"
           CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"
         run: >-
-          bash probe/run.sh new
+          bash probe/run.sh scrub
           --model "$MODEL"
           --effort medium
           --permission-mode default
-          --allowedTools "Read,Glob,Grep,Write,Bash(gh pr view:*),Bash(gh pr diff:*)"
-          --settings '{"permissions":{"blockReadsOutsideWorkingDirectories":true,"blockWritesOutsideWorkingDirectories":true}}'
-
-      - name: With no shell at all, as for the scout
-        continue-on-error: true
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          DISABLE_AUTOUPDATER: "1"
-        run: >-
-          bash probe/run.sh scout
-          --model "$MODEL"
-          --effort medium
-          --permission-mode default
-          --allowedTools "Read,Glob,Grep,Write,WebFetch,WebSearch"
-          --disallowedTools "Bash"
+          --allowedTools "Read,Glob,Grep,Write,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(printenv ANTHROPIC_API_KEY),Bash(cat /proc/1/comm)"
           --settings '{"permissions":{"blockReadsOutsideWorkingDirectories":true,"blockWritesOutsideWorkingDirectories":true}}'
