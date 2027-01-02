@@ -329,6 +329,7 @@ test("the skills for working on the library are internal, and their links resolv
   const dir = path.join(root, ".agents", "skills");
   const skills = fs.readdirSync(dir).sort();
   expect(skills).toEqual([
+    "asd-ste100",
     "inert-ui-component",
     "inert-ui-dx",
     "inert-ui-review",
