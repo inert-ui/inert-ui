@@ -18,7 +18,7 @@ Without `inCols` there are as many columns as fit, and they stretch to fill the 
 
 ### The most columns
 
-`inCols` is the most columns there may be, as a whole number. Three columns stay three until a third of the row is narrower than the minimum. Then there are two, then one. A short last row keeps the width of its columns.
+`inCols` is the most columns there may be: a whole number, 1 or more. Three columns stay three until a third of the row is narrower than the minimum. Then there are two, then one. A short last row keeps the width of its columns.
 
 ```example Grid, Card
 <Grid inCols="3">
@@ -33,7 +33,7 @@ The count is written as text, as HTML writes it: `inCols="3"`.
 
 ### A count above six
 
-Every supported browser knows the counts `1` to `6`. Any other count is read from the attribute as a number, and that needs Chrome 133, Safari 27.3 or Firefox 155. An older browser takes the count from `--in-grid-cols`, which is 12 unless it is set. So where a count above six has to hold in an older Safari too, set the variable to the same number.
+Every supported browser knows the counts `1` to `6`. Any other count is read from the attribute as a number, and that needs Chrome 133, Safari 27.3 or Firefox 155. An older browser takes the count from `--in-grid-cols`, which is 12 unless it is set. So where a count above six has to hold in an older Safari too, set the variable to the same number. A value that is no count, such as `0`, leaves the count to the variable in every browser.
 
 ```example Grid
 <Grid inCols="8" inMin="none" style={{ "--in-grid-cols": "8" }}>…</Grid>

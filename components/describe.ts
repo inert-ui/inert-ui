@@ -15,9 +15,11 @@ export interface Variant {
   /** Allowed values. Each becomes a string literal in the prop's type. */
   values: readonly string[];
   /**
-   * The prop takes any whole number, written as text: a count. The stylesheet
-   * then reads the attribute as a number, and `values` are the counts that
-   * have a selector of their own, for a browser that cannot.
+   * The prop is a count: a whole number, 1 or more, written as text. The
+   * stylesheet then reads the attribute as a number, and `values` are the
+   * counts that have a selector of their own, for a browser that cannot.
+   * The type cannot say "1 or more": it takes `"0"` and `"-2"` too, and the
+   * stylesheet has to treat those as no count.
    */
   whole?: true;
   doc: string;
@@ -262,7 +264,7 @@ export const variantType = (variant: Variant): string =>
 /** What a variant's prop takes, as the docs say it. */
 export const variantValues = (variant: Variant): string =>
   variant.whole
-    ? `any whole number, as text: ${code('"3"')}`
+    ? `a whole number, 1 or more, as text: ${code('"3"')}`
     : variant.values.map((value) => code(`"${value}"`)).join(", ");
 
 /**
