@@ -4,7 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { code, dataAttribute, type Description } from "../components/describe.ts";
+import { code, dataAttribute, variantValues, type Description } from "../components/describe.ts";
 import { descriptions } from "../components/index.ts";
 import { snippets } from "../scripts/page.ts";
 import { root } from "../scripts/paths.ts";
@@ -41,8 +41,7 @@ function prints(d: Description): string {
 function props(d: Description): string {
   const lines = [
     ...Object.entries(d.variants ?? {}).map(
-      ([prop, v]) =>
-        `${code(prop)}: ${v.values.map((value) => code(`"${value}"`)).join(", ")} → ${code(dataAttribute(prop))}`,
+      ([prop, v]) => `${code(prop)}: ${variantValues(v)} → ${code(dataAttribute(prop))}`,
     ),
     ...Object.entries(d.wires ?? {}).map(([prop]) => `${code(prop)}: an element; wired for you`),
     ...Object.entries(d.parts ?? {}).map(

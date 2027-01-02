@@ -14,6 +14,12 @@ export type Reader = "value" | "checked" | "open";
 export interface Variant {
   /** Allowed values. Each becomes a string literal in the prop's type. */
   values: readonly string[];
+  /**
+   * The prop takes any whole number, written as text: a count. The stylesheet
+   * then reads the attribute as a number, and `values` are the counts that
+   * have a selector of their own, for a browser that cannot.
+   */
+  whole?: true;
   doc: string;
 }
 
@@ -245,6 +251,19 @@ export function dataAttribute(prop: string): string {
   const name = prop.slice(2);
   return `data-${name.replace(/[A-Z]/g, (c, i: number) => (i ? "-" : "") + c.toLowerCase())}`;
 }
+
+/**
+ * The type of a variant's prop, as TypeScript writes it: one of its values,
+ * or for a count any whole number as text. `"8"` is one and `"2.5"` is not.
+ */
+export const variantType = (variant: Variant): string =>
+  variant.whole ? "`${bigint}`" : variant.values.map((value) => JSON.stringify(value)).join(" | ");
+
+/** What a variant's prop takes, as the docs say it. */
+export const variantValues = (variant: Variant): string =>
+  variant.whole
+    ? `any whole number, as text: ${code('"3"')}`
+    : variant.values.map((value) => code(`"${value}"`)).join(", ");
 
 /**
  * Default attributes whose value is a number. A description writes every

@@ -176,8 +176,13 @@ export const bad: ReactElement[] = [
   </Accordion>,
   // @ts-expect-error a form is sent by post or get
   <MenuItem action="/archive" method="put" />,
-  // @ts-expect-error a grid has one to six columns
+  // A grid's count is any whole number.
   <Grid inCols="7" />,
+  <Grid inCols="12" />,
+  // @ts-expect-error a count is a whole number
+  <Grid inCols="2.5" />,
+  // @ts-expect-error a count is a number, not a word
+  <Grid inCols="auto" />,
   // @ts-expect-error the count is written as HTML writes it, as text
   <Grid inCols={3} />,
   // @ts-expect-error a gap is none, sm, lg or xl

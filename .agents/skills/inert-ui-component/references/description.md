@@ -31,7 +31,7 @@ Add the file to `components/index.ts`. The order there is the order of the expor
 | `css` | The stylesheet the component imports, relative to `css/`. |
 | `builds` | Another component it is built on: it carries that class and loads that stylesheet too. Menu and HoverCard build on Popover, Drawer on Dialog, DatePicker on Input. |
 | `attrs` | Default attributes, printed before the consumer's so theirs win. Button: `type="button"`. Checkbox: `type="checkbox"`. |
-| `variants` | Prefixed prop to allowed values. `inVariant` renders `data-variant`; `inSide` renders `data-side`. Each value needs a `[data-…="…"]` rule in the CSS. |
+| `variants` | Prefixed prop to allowed values. `inVariant` renders `data-variant`; `inSide` renders `data-side`. Each value needs a `[data-…="…"]` rule in the CSS. With `whole: true` the prop is a count and takes any whole number: the CSS then has to read the attribute with `attr(data-… type(<integer>)`, in a custom property, and the values are the counts that keep a rule of their own for a browser that cannot. A Grid's `inCols` is the one today. |
 | `callbacks` | Prefixed callback, the native event it wraps (`input` for what is typed, `change` for what is chosen), and what it hands back: `value`, `checked` or `open`. |
 | `wires` | An element taken as a prop and pointed at the component. `"$id"` in its attrs is the component's id. `inTrigger` on Dialog, Drawer, Popover, Menu, HoverCard. |
 | `opens` | A prop that opens and closes the component from code, through an effect. `inOpen` on Dialog and Drawer, and nowhere else: validation refuses it on anything but a `<dialog>`. |

@@ -43,6 +43,21 @@ test("Grid prints its attributes from its props", () => {
       </Grid>
     )),
   );
+  // A count with no selector of its own is printed as it is written.
+  expect(fixture("layout")).toContain(
+    render(() => (
+      <Grid inCols="8" inMin="none" inGap="sm" id="grid-eight">
+        <Badge>One</Badge>
+        <Badge>Two</Badge>
+        <Badge>Three</Badge>
+        <Badge>Four</Badge>
+        <Badge>Five</Badge>
+        <Badge>Six</Badge>
+        <Badge>Seven</Badge>
+        <Badge>Eight</Badge>
+      </Grid>
+    )),
+  );
 });
 
 test("Ambient prints a variable set in style, and Halo its shape", () => {

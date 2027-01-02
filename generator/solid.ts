@@ -22,6 +22,7 @@ import {
   isVoid,
   NUMERIC,
   stylesheets,
+  variantType,
 } from "../components/describe.ts";
 
 /** The native event behind a callback, as a Solid prop. */
@@ -86,7 +87,7 @@ export function solid(d: Description, all: readonly Description[]): string {
     ...variants.map(
       ([prop, v]) =>
         doc(`${v.doc} Sets ${code(dataAttribute(prop))}.`, "  ") +
-        `  ${prop}?: ${v.values.map(literal).join(" | ")} | undefined;`,
+        `  ${prop}?: ${variantType(v)} | undefined;`,
     ),
     ...(opens ? [doc(opens.doc, "  ") + `  ${opens.prop}?: boolean | undefined;`] : []),
     ...callbacks.map(

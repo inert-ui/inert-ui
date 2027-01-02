@@ -17,6 +17,7 @@ import {
   headSuffix,
   isVoid,
   stylesheets,
+  variantType,
   type Description,
   type Inner,
 } from "../components/describe.ts";
@@ -69,7 +70,7 @@ export function astro(d: Description, all: readonly Description[]): string {
     ...variants.map(
       ([prop, v]) =>
         doc(`${v.doc} Sets ${code(dataAttribute(prop))}.`) +
-        `  ${prop}?: ${v.values.map(literal).join(" | ")} | undefined;`,
+        `  ${prop}?: ${variantType(v)} | undefined;`,
     ),
     ...(opens
       ? [

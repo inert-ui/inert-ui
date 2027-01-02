@@ -41,6 +41,12 @@ export function validate(descriptions: readonly Description[]): string[] {
         if (!css.includes(selector))
           say(`${prop}="${value}" has no rule: ${selector} is not in the CSS`);
       }
+      // A count other than the listed ones reaches the stylesheet only as a number it reads.
+      if (variant.whole && !css.includes(`attr(${dataAttribute(prop)} type(<integer>)`)) {
+        say(
+          `${prop} takes any whole number, and the CSS never reads ${dataAttribute(prop)} as one`,
+        );
+      }
     }
     for (const prop of Object.keys(d.callbacks ?? {})) {
       if (!/^onIn[A-Z]/.test(prop)) say(`callback ${prop} lacks the prefix`);

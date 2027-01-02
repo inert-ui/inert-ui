@@ -36,6 +36,18 @@ import {
       <Badge>Four</Badge>
     </Grid>
   </test-case>
+  <test-case name="grid-count">
+    <Grid inCols="8" inMin="none" inGap="sm" id="grid-eight">
+      <Badge>One</Badge>
+      <Badge>Two</Badge>
+      <Badge>Three</Badge>
+      <Badge>Four</Badge>
+      <Badge>Five</Badge>
+      <Badge>Six</Badge>
+      <Badge>Seven</Badge>
+      <Badge>Eight</Badge>
+    </Grid>
+  </test-case>
   <test-case name="ambient">
     <Ambient class="lit" id="ambient-color" style="--in-ambient-color: #18587a">
       <h3>Tide Tapes</h3>

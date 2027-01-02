@@ -22,7 +22,8 @@ export default [
     variants: {
       inCols: {
         values: ["1", "2", "3", "4", "5", "6"],
-        doc: "The most columns there may be: `1` to `6`. Fewer are shown while they would be narrower than the minimum. Without it there are as many as fit, and they stretch to fill the row.",
+        whole: true,
+        doc: "The most columns there may be, as a whole number: `3`. Fewer are shown while they would be narrower than the minimum. Without it there are as many as fit, and they stretch to fill the row. A count above `6` needs a browser that reads an attribute as a number. For one that does not, set `--in-grid-cols` to the same count.",
       },
       inMin: {
         values: ["none", "sm", "lg"],
