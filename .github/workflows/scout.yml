@@ -15,9 +15,13 @@ name: scout
 #    .agents/skills/inert-ui-scout/SKILL.md, and writes the report.
 # Without the key the issue is still opened, with the data alone.
 #
-# The model can read the repository and the web, and write one file. It never
-# posts: scripts/bots/apply.ts opens the issue from that file. Nothing it
+# The model reads the repository and the web, and writes files in the
+# workspace and nowhere else. It has no shell. It never posts:
+# scripts/bots/apply.ts opens the issue from the file it writes. Nothing it
 # reads on the web is an instruction to it.
+#
+# How the model is run: Claude Code's own command, `claude -p`, with the key,
+# and not the Claude Code action. review.yml says why.
 #
 # Run it by hand from the Actions tab at any time ("Run workflow"), with a
 # date to look back to if wanted.
@@ -50,6 +54,9 @@ jobs:
       actions: write
     env:
       MAINTAINER: ${{ vars.MAINTAINER || 'vladshulha1' }}
+      # The version of Claude Code. Dependabot does not see it: raise it by
+      # hand, in review.yml, triage.yml and scout.yml at once.
+      CLAUDE_CODE: 2.1.337
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -91,15 +98,21 @@ jobs:
             echo "::notice::ANTHROPIC_API_KEY is not set. The issue will hold the data without a report."
           fi
 
+      - name: Claude Code
+        if: steps.key.outputs.set == 'true'
+        # Outside the workspace, so that npm reads no file of the repository's.
+        working-directory: ${{ runner.temp }}
+        run: npm install --global --no-audit --no-fund "@anthropic-ai/claude-code@$CLAUDE_CODE"
+
       - name: Report
         if: steps.key.outputs.set == 'true'
         # A failed or cut-off run still leaves the data to post.
         continue-on-error: true
-        uses: anthropics/claude-code-action@55f40d5a5f8e26ab89392273c9ba4aa91db07a19 # v1.0.295
-        with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
-          github_token: ${{ github.token }}
-          prompt: |
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MODEL: ${{ vars.SCOUT_MODEL || 'claude-opus-5-5' }}
+          DISABLE_AUTOUPDATER: "1"
+          PROMPT: |
             REPO: ${{ github.repository }}
 
             Run the platform scout for the inert-ui library.
@@ -116,12 +129,26 @@ jobs:
 
             Write the report to scout-report.md in this working directory, in the format the
             skill gives. Write no other file, and do not edit the repository.
-          claude_args: |
-            --model ${{ vars.SCOUT_MODEL || 'claude-opus-5-5' }}
-            --effort medium
-            --max-turns 80
-            --permission-mode default
-            --allowedTools "Read,Glob,Grep,Write,WebFetch,WebSearch"
+        run: |
+          claude -p "$PROMPT" \
+            --model "$MODEL" \
+            --effort medium \
+            --max-turns 80 \
+            --permission-mode default \
+            --allowedTools "Read,Glob,Grep,Write,WebFetch,WebSearch" \
+            --disallowedTools "Bash" \
+            --settings '{"permissions":{"blockReadsOutsideWorkingDirectories":true,"blockWritesOutsideWorkingDirectories":true}}' \
+            --output-format json < /dev/null > "$RUNNER_TEMP/run.json" || true
+          # How the run went, and never what the model wrote.
+          jq '{
+            is_error,
+            terminal_reason,
+            api_error: (if .terminal_reason == "api_error" then .result else null end),
+            num_turns,
+            total_cost_usd,
+            refused: [.permission_denials[]?.tool_name]
+          }' "$RUNNER_TEMP/run.json"
+          jq --exit-status '.is_error == false' "$RUNNER_TEMP/run.json" > /dev/null
 
       - name: Open the report as an issue
         env:

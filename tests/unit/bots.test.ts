@@ -364,3 +364,34 @@ test("the skills for working on the library are internal, and their links resolv
     expect(fs.existsSync(path.join(root, name)), name).toBe(true);
   }
 });
+
+// The bots that use a model run it with Claude Code's own command and the
+// key. A run that the Claude Code action starts is billed as Claude Code, and
+// the monthly API credit of a Claude plan does not pay for that. The run must
+// also say what it is, so nothing here may give it another name.
+test("a bot runs the model with the command, on one version, in the workspace only", () => {
+  const bots = ["review", "triage", "scout"].map((name) =>
+    fs.readFileSync(path.join(root, ".github", "workflows", `${name}.yml`), "utf8"),
+  );
+  const versions = bots.map((text) => /^ {6}CLAUDE_CODE: (\d+\.\d+\.\d+)$/m.exec(text)?.[1]);
+  expect(versions[0]).toBeDefined();
+  expect(new Set(versions).size).toBe(1);
+  for (const text of bots) {
+    expect(text).not.toContain("claude-code-action@");
+    expect(text).toContain(
+      'npm install --global --no-audit --no-fund "@anthropic-ai/claude-code@$CLAUDE_CODE"',
+    );
+    expect(text).not.toMatch(/^\s+CLAUDE_CODE_(?:ENTRYPOINT|ACTION):/m);
+    // The file tools read and write the workspace and nowhere else.
+    expect(text).toContain(
+      `--settings '{"permissions":{"blockReadsOutsideWorkingDirectories":true,"blockWritesOutsideWorkingDirectories":true}}'`,
+    );
+    // Where the model may run a command, the command gets no key, and the
+    // runner is given what Claude Code needs to run it apart: without that
+    // step no command runs. Where the model may not, it has no shell at all.
+    const shell = text.includes("Bash(gh ");
+    expect(text.includes('CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"')).toBe(shell);
+    expect(text.includes("kernel.apparmor_restrict_unprivileged_userns=0")).toBe(shell);
+    expect(text.includes('--disallowedTools "Bash"')).toBe(!shell);
+  }
+});
