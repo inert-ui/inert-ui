@@ -320,8 +320,12 @@ test.describe("scripting off", () => {
     const second = page.getByText("What happens when I press Add subscriber?");
     await second.click();
     await expect(page.getByText("The browser opens a modal dialog")).toBeVisible();
-    // The questions share a name, so opening one closes the other.
-    await expect(page.getByText("None of it.")).toBeHidden();
+    // Each question opens on its own, so the first stays open beside it.
+    await expect(page.getByText("None of it.")).toBeVisible();
+    // And closes on its own.
+    await second.click();
+    await expect(page.getByText("The browser opens a modal dialog")).toBeHidden();
+    await expect(page.getByText("None of it.")).toBeVisible();
   });
 });
 

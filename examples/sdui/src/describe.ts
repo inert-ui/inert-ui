@@ -120,7 +120,6 @@ export function describe(): Screen {
 
   blocks.push({
     type: "accordion",
-    exclusive: true,
     items: [
       {
         title: "Who decides what this screen shows?",
