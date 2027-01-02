@@ -1,0 +1,38 @@
+name: probe
+
+# Temporary, and on this branch only. It opens the Grid's stylesheet of pull
+# request #73 in engines that are older than typed attr(), from an old
+# Playwright, and prints how many columns each value of data-cols gives.
+on:
+  push:
+    branches: [bots-claude-p-probe]
+
+permissions: {}
+
+jobs:
+  old-engines:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: An old Playwright, outside the workspace
+        run: |
+          mkdir "$RUNNER_TEMP/old"
+          cp probe/grid.mjs probe/grid.css css/tokens.css "$RUNNER_TEMP/old/"
+          cd "$RUNNER_TEMP/old"
+          npm init -y > /dev/null
+          npm install --no-audit --no-fund playwright@1.55.0
+          npx playwright install --with-deps webkit firefox chromium
+
+      - name: Count the columns
+        working-directory: ${{ runner.temp }}/old
+        run: node grid.mjs
