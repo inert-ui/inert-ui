@@ -386,10 +386,12 @@ test("a bot runs the model with the command, on one version, in the workspace on
     expect(text).toContain(
       `--settings '{"permissions":{"blockReadsOutsideWorkingDirectories":true,"blockWritesOutsideWorkingDirectories":true}}'`,
     );
-    // Where the model may run a command, the command gets no key. Where it
-    // may not, it has no shell at all.
+    // Where the model may run a command, the command gets no key, and the
+    // runner is given what Claude Code needs to run it apart: without that
+    // step no command runs. Where the model may not, it has no shell at all.
     const shell = text.includes("Bash(gh ");
     expect(text.includes('CLAUDE_CODE_SUBPROCESS_ENV_SCRUB: "1"')).toBe(shell);
+    expect(text.includes("kernel.apparmor_restrict_unprivileged_userns=0")).toBe(shell);
     expect(text.includes('--disallowedTools "Bash"')).toBe(!shell);
   }
 });

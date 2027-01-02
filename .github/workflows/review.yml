@@ -20,7 +20,7 @@ name: review
 #  - The model reads and writes files in the workspace and nowhere else. Of
 #    commands, it runs `gh pr view`, `gh pr diff` and the few that Claude Code
 #    gives any run because they only read, such as `uname`. A command that
-#    it runs gets no Anthropic key.
+#    it runs gets no Anthropic key and sees no process but its own.
 #  - It never posts. It writes one file, and scripts/bots/apply.ts posts that:
 #    one comment, mentions made silent, anything shaped like a key removed.
 #    The script is copied out of the workspace before the model runs.
@@ -119,10 +119,11 @@ jobs:
 
       - name: A namespace of its own for a command of the model's
         if: steps.key.outputs.set == 'true'
-        # With CLAUDE_CODE_SUBPROCESS_ENV_SCRUB, Claude Code runs a command in a
-        # process namespace of its own where it can. This is what it needs for
-        # that on Linux, as the Claude Code action installs it.
-        continue-on-error: true
+        # With CLAUDE_CODE_SUBPROCESS_ENV_SCRUB, Claude Code runs a command of
+        # the model's in a process namespace of its own. On this runner it can
+        # do that only after this step, which is what the Claude Code action
+        # does too. Without it every command fails (tried 2 Jan 2027, Claude
+        # Code 2.1.337), so a failure here stops the job.
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends bubblewrap socat
