@@ -128,8 +128,12 @@ export const bad: VNode[] = [
   <Accordion inItems={[{ summary: "Why?" }]} />,
   // @ts-expect-error a form is sent by post or get
   <MenuItem action="/archive" method="put" />,
-  // @ts-expect-error a grid has one to six columns
+  // A grid's count is any whole number.
   <Grid inCols="7" />,
+  // @ts-expect-error a count is a whole number
+  <Grid inCols="2.5" />,
+  // @ts-expect-error a count is a number, not a word
+  <Grid inCols="auto" />,
   // @ts-expect-error a gap is none, sm, lg or xl
   <Stack inGap="md" />,
   // @ts-expect-error a ratio is one of the listed ones; any other is set with the variable

@@ -40,6 +40,19 @@ test("the checks catch a wrong description", () => {
 
   const missing = validate([{ ...wrong, name: "Chart", css: "chart.css", class: "in-chart" }]);
   expect(missing).toEqual(["Chart: css/chart.css does not exist"]);
+
+  // A prop that takes any whole number needs a stylesheet that reads the attribute as one.
+  const count = validate([
+    {
+      ...wrong,
+      name: "Button",
+      variants: { inSize: { values: ["sm"], whole: true, doc: "" } },
+      wires: {},
+    },
+  ]);
+  expect(count).toEqual([
+    "Button: inSize takes any whole number, and the CSS never reads data-size as one",
+  ]);
 });
 
 test("the checks catch a wrong standard", () => {
@@ -228,6 +241,10 @@ function strangeMarkup(html: string): string[] {
     if (value !== undefined) known.add(value);
     values.set(attribute, known);
   }
+  // An attribute the stylesheets read as a number takes any whole number.
+  const counted = new Set(
+    [...css.matchAll(/attr\((data-[a-z-]+) type\(<integer>\)/g)].map((m) => m[1]),
+  );
   const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));
   return [
     ...[...html.matchAll(/\sclass="([^"]*)"/g)]
@@ -237,9 +254,8 @@ function strangeMarkup(html: string): string[] {
       ([, attribute = "", value]) => {
         const known = values.get(attribute);
         if (!known) return [attribute];
-        return value !== undefined && known.size > 0 && !known.has(value)
-          ? [`${attribute}="${value}"`]
-          : [];
+        if (value === undefined || known.size === 0 || known.has(value)) return [];
+        return counted.has(attribute) && /^\d+$/.test(value) ? [] : [`${attribute}="${value}"`];
       },
     ),
     ...[...html.matchAll(/\scommand="(--[^"]+)"/g)]
@@ -274,6 +290,12 @@ test("the plain HTML in a skill is markup the stylesheets style, and each block 
       '<button class="in-button in-buton" data-variant="big" data-tone="x" commandfor="gone" command="--in-cop">',
     ),
   ).toEqual(["in-buton", 'data-variant="big"', "data-tone", "--in-cop", "#gone"]);
+  // A Grid's count is any whole number, and nothing else.
+  expect(strangeMarkup('<div class="in-grid" data-cols="8" data-gap="sm">')).toEqual([]);
+  expect(strangeMarkup('<div class="in-grid" data-cols="2.5" data-gap="8">')).toEqual([
+    'data-cols="2.5"',
+    'data-gap="8"',
+  ]);
 });
 
 // The skill for plain HTML says what each code of the debug stylesheet means.

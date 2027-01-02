@@ -1,6 +1,6 @@
 // The components that only place things: Grid, Stack, Container, AspectRatio.
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { withCss } from "./support.ts";
+import { readsCounts, withCss } from "./support.ts";
 
 async function box(locator: Locator) {
   const found = await locator.boundingBox();
@@ -55,6 +55,81 @@ test("data-cols is the most columns there may be, at every width in between", as
     await width(page, viewport);
     const room = (await box(grid)).width;
     expect(await firstRow(grid), `at ${viewport}px`).toBe(fits(room));
+  }
+});
+
+/** How many columns a grid has room for. With `data-cols` the empty ones count too. */
+const columns = (grid: Locator): Promise<number> =>
+  grid.evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(" ").length);
+
+test("data-cols takes a count that has no selector, where the engine reads an attribute as a number", async ({
+  page,
+}) => {
+  await page.goto("/layout");
+  test.skip(
+    !(await readsCounts(page)),
+    "this engine has no typed attr(): the count is then what the tokens say, and the next test is for it",
+  );
+  await width(page, 1000);
+  const grid = page.locator("#grid-eight");
+  expect(await columns(grid)).toBe(8);
+  expect(await firstRow(grid)).toBe(8);
+  // A count that has a selector is the same in every engine.
+  expect(await columns(page.locator("#grid-fixed"))).toBe(4);
+  expect(await columns(page.locator("#outer-grid"))).toBe(2);
+});
+
+test("where the engine cannot read the count, a count above six is what the tokens say", async ({
+  page,
+}) => {
+  await page.goto("/layout");
+  test.skip(
+    await readsCounts(page),
+    "this engine reads the count: the test before this one is for it",
+  );
+  await width(page, 1000);
+  // As it was before a count was read: 12 unless `--in-grid-cols` is set.
+  expect(await columns(page.locator("#grid-eight"))).toBe(12);
+  expect(await columns(page.locator("#grid-fixed"))).toBe(4);
+  expect(await columns(page.locator("#outer-grid"))).toBe(2);
+});
+
+// What a browser without typed attr() does, made to happen in every engine:
+// the value that should hold the count is not a whole number when it is used.
+test("with no number read, the six counts and the tokens still answer", async ({ page }) => {
+  await page.goto(
+    withCss("layout", ".in-grid { --in-grid-read: none; } #grid-three { --in-grid-cols: 5; }"),
+  );
+  await width(page, 1000);
+  expect(await columns(page.locator("#grid-eight"))).toBe(12);
+  expect(await columns(page.locator("#grid-fixed"))).toBe(4);
+  expect(await columns(page.locator("#outer-grid"))).toBe(2);
+  // A count that has a selector is not moved by the token either.
+  expect(await firstRow(page.locator("#grid-three"))).toBe(3);
+});
+
+test("--in-grid-cols gives a count above six to an engine that cannot read it", async ({
+  page,
+}) => {
+  await page.goto(withCss("layout", "#grid-eight { --in-grid-cols: 8; }"));
+  await width(page, 1000);
+  const grid = page.locator("#grid-eight");
+  expect(await columns(grid)).toBe(8);
+  expect(await firstRow(grid)).toBe(8);
+});
+
+test("a count that is read wins over --in-grid-cols, and a value that is no count leaves it", async ({
+  page,
+}) => {
+  await page.goto(withCss("layout", "#grid-eight, #grid-fixed { --in-grid-cols: 5; }"));
+  await width(page, 1000);
+  expect(await columns(page.locator("#grid-eight"))).toBe((await readsCounts(page)) ? 8 : 5);
+  expect(await columns(page.locator("#grid-fixed"))).toBe(4);
+  for (const value of ["0", "-2", "2.5", "auto", ""]) {
+    await page
+      .locator("#grid-eight")
+      .evaluate((el, cols) => el.setAttribute("data-cols", cols), value);
+    expect(await columns(page.locator("#grid-eight")), `data-cols="${value}"`).toBe(5);
   }
 });
 

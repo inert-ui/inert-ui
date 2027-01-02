@@ -2,6 +2,10 @@
 
 Until 1.0, a minor version may break. Each breaking change is marked.
 
+## Unreleased
+
+- **Grid: `inCols` takes any whole number, 1 or more.** `inCols="8"`, or `data-cols="8"` in plain HTML, is eight columns at most, where a count was one of `1` to `6`. A count above six is read from the attribute as a number, and that needs Chrome 133, Safari 27.3 or Firefox 155. An older browser takes the count from `--in-grid-cols`, so set that to the same number where the count has to hold there too. The prop's type is a whole number written as text: `"2.5"` and `{3}` are errors.
+
 ## 0.2.0
 
 Published under `latest`: `npm i inert-ui`. Vue is the fifth framework, as `inert-ui/vue`. None of these changes break.

@@ -33,7 +33,7 @@ interface Description {
   /** The stylesheet the component imports, relative to css/. */
   css: `${string}.css`;
   /** Prefixed prop to allowed values. `inVariant` renders `data-variant`. */
-  variants?: Record<`in${string}`, { values: readonly string[]; doc: string }>;
+  variants?: Record<`in${string}`, { values: readonly string[]; whole?: true; doc: string }>;
   /** Prefixed callbacks. Each is attached only when it is passed. */
   callbacks?: Record<`onIn${string}`, { event: string; read: "value" | "checked" | "open"; doc: string }>;
   /** Elements the component takes as a prop and points at itself. "$id" is the component's id. */
@@ -157,7 +157,7 @@ Astro components accept no callbacks. An Astro user who wants one uses a framewo
 ### Typing
 
 - Every prefixed prop gets a doc comment beginning `inert-ui:`, taken from `docs` in the description. After the prefix, the first sentence says what the prop is, naming the thing, not "it"; a boolean starts "Whether", a callback "Called with"; at most one more sentence gives the default or what happens without it. The composed components' hand-written comments follow the same rule.
-- Variant values are a union of string literals.
+- Variant values are a union of string literals. A variant with `whole` is a count and takes any whole number as text, typed `` `${bigint}` ``: a Grid's `inCols`.
 - `onInValueChange` is typed `(value: string) => void`, or `(values: string[]) => void` on a component whose reader is `values`.
 - A wrong variant value must be a type error. Add a type-level test for it.
 

@@ -21,6 +21,15 @@ export function stylesPicker(page: Page): Promise<boolean> {
   return page.evaluate(() => CSS.supports("appearance: base-select"));
 }
 
+/**
+ * Whether this engine reads an attribute as a number: typed `attr()`. Where
+ * it does not, a Grid knows the counts that have a selector, and takes any
+ * other from `--in-grid-cols`. The tests check that instead.
+ */
+export function readsCounts(page: Page): Promise<boolean> {
+  return page.evaluate(() => CSS.supports("inline-size", "attr(data-cols type(<length>))"));
+}
+
 /** A fixture with a consumer's stylesheet loaded after the library's. */
 export const withCss = (fixture: string, css: string): string =>
   `/${fixture}?css=${encodeURIComponent(css)}`;

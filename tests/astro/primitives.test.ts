@@ -19,6 +19,8 @@ async function cases(): Promise<Record<string, string>> {
 test("Grid, Stat, TimelineItem, Steps and ChatBubble print the fixture's markup", async () => {
   const c = await cases();
   expect(fixture("layout")).toContain(c.grid);
+  // A count with no selector of its own is printed as it is written.
+  expect(fixture("layout")).toContain(c["grid-count"]);
   for (const name of ["stat", "stat-icon", "timeline-item", "steps", "chat-bubble"]) {
     expect(fixture("content"), name).toContain(c[name]);
   }

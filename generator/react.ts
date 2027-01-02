@@ -21,6 +21,7 @@ import {
   isVoid,
   NUMERIC,
   stylesheets,
+  variantType,
 } from "../components/describe.ts";
 
 /** React calls the native `input` event `onChange`, and warns about a `value` without one. */
@@ -123,7 +124,7 @@ export function react(d: Description): string {
     ...variants.map(
       ([prop, v]) =>
         doc(`${v.doc} Sets ${code(dataAttribute(prop))}.`, "  ") +
-        `  ${prop}?: ${v.values.map(literal).join(" | ")} | undefined;`,
+        `  ${prop}?: ${variantType(v)} | undefined;`,
     ),
     ...(opens
       ? [doc(`${opens.doc} ${NEEDS_CLIENT}`, "  ") + `  ${opens.prop}?: boolean | undefined;`]

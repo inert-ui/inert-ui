@@ -1,6 +1,6 @@
 # Platform support
 
-Facts last checked: **25–26 Nov 2026**; what a pressed row and a table of cards rest on, 18 Dec 2026; the switch row and the note on anchoring, 28 Nov 2026; what is behind `inOpen`, 7 Dec 2026; what 0.1.1 rests on, 12 Dec 2026; the layout primitives, 13 Dec 2026; Ambient and Halo, 14 Dec 2026; anchored transitions in Firefox, 15 Dec 2026; `closedby`, `popover="hint"`, typed `attr()`, `if()` and the note on anchoring, 17 Dec 2026. Browser support moves; re-check before relying on any row, and update the date.
+Facts last checked: **25–26 Nov 2026**; what a pressed row and a table of cards rest on, 18 Dec 2026; the switch row and the note on anchoring, 28 Nov 2026; what is behind `inOpen`, 7 Dec 2026; what 0.1.1 rests on, 12 Dec 2026; the layout primitives, 13 Dec 2026; Ambient and Halo, 14 Dec 2026; anchored transitions in Firefox, 15 Dec 2026; `closedby`, `popover="hint"`, typed `attr()`, `if()` and the note on anchoring, 17 Dec 2026; typed `attr()` again, and what the linter parses of it, 2 Jan 2027. Browser support moves; re-check before relying on any row, and update the date.
 
 ## The support rule
 
@@ -30,7 +30,7 @@ The rule is enforced by lint. `css/use-baseline` in `eslint.config.ts` fails a s
 | `<input type="checkbox" switch>` | `role="switch"` | No | 17.4 | No | Enhancement |
 | `<dialog closedby>` | Click outside to close | 134 | 27.3 | 141 | Supported. Below Safari 27.3, Esc and the buttons |
 | `popover="hint"` | Tooltip stacking | 151 | 27.3 | 153 | Supported, and not used: see below |
-| Typed `attr()`: `attr(x type(<integer>))` | A selector for each value of an attribute | 133 | 27.3 | 155 | Supported, and not used: see below |
+| Typed `attr()`: `attr(x type(<integer>))` | Any count in a Grid's `data-cols` | 133 | 27.3 | 155 | Supported. Below Safari 27.3, the counts `1` to `6` and `--in-grid-cols`: see below |
 | `if()` | A selector for each variant | 137 | 27.3 | No | Supported, and not used: see below |
 | `interestfor` | Hover and focus triggers | 142 | No | No | Enhancement |
 | `focusgroup` | Roving tabindex, arrow keys | 150 | No | No | Enhancement |
@@ -46,7 +46,7 @@ The row above and the Firefox floor of 147 are right, and so is "Firefox 162": t
 
 ## What Safari 27.3 brought
 
-Safari 27.3 shipped on 14 Dec 2026 (WebKit, "WebKit Features for Safari 27.3", which names all four). The versions are from MDN's browser-compat-data. Both were read on **17 Dec 2026**. Nothing here was tried in Safari, and Playwright's WebKit in CI is 27.2, so no test of ours has run any of it in WebKit.
+Safari 27.3 shipped on 14 Dec 2026 (WebKit, "WebKit Features for Safari 27.3", which names all four). The versions are from MDN's browser-compat-data. Both were read on **17 Dec 2026**, and the data again on 2 Jan 2027 for typed `attr()` (8.1.14, the same). Nothing here was tried in Safari. On 17 Dec 2026 Playwright's WebKit in CI was 27.2, and no test of ours had run any of it in WebKit. On 2 Jan 2027 that same WebKit reads typed `attr()`: it is ahead of Safari 27.2 there, and is no stand-in for a Safari below 27.3.
 
 Each of the four now meets the support rule. The floor is still Safari 26.2, so what matters is what a browser between the floor and 27.3 does.
 
@@ -54,7 +54,7 @@ Each of the four now meets the support rule. The floor is still Safari 26.2, so 
 |---|---|---|
 | `<dialog closedby>` | The attribute is ignored. Esc and the buttons close the dialog | A Dialog and a Drawer print `closedby="any"`, and a ConfirmDialog `closedby="closerequest"`, since 17 Dec 2026 |
 | `popover="hint"` | The value is not known, and the popover is a manual one: Esc and a click outside do not close it. CSS cannot give a fallback. The same in Firefox below 153 | A Tooltip and a HoverCard stay `popover` (auto) until the floor is Safari 27.3 and Firefox 153 |
-| Typed `attr()` | The declaration is dropped, or in a custom property is invalid when it is used | Usable behind `@supports`, with today's selectors as the fallback. A Grid's `data-cols` is the first place: `css/grid.css` has a rule for each of `1` to `6`. Not done: on 17 Dec 2026 the parser of `@eslint/css` 2.0 refuses `type(<integer>)` in a property and in `@supports`, so a stylesheet with it fails lint |
+| Typed `attr()` | The declaration is dropped, or in a custom property is invalid when it is used | A Grid reads `data-cols` with it since 2 Jan 2027, in a custom property and with no `@supports`. `--in-grid-read` is registered as a whole number that starts at 0. A browser that cannot read the attribute has a value there that is no whole number, so it has 0, and the count is then one of the six selectors or `--in-grid-cols`, as before. Why not `@supports`: the parser of the linter still refuses `type(<integer>)` in a property and in an `@supports` condition (`@eslint/css` 2.0.1 with `@eslint/css-tree` 4.1.4, and 4.1.5, the newest: tried 2 Jan 2027). In a custom property it parses. Tried on 2 Jan 2027: the count is read in Chromium 159, Firefox 159 and Playwright's WebKit 27.2. Those are the three engines of CI, so the test for an engine that cannot read it is skipped in all three, and one more test makes the fallback happen in each. The fallback itself was seen in Playwright's WebKit 26.0 and in Firefox 141, both from Playwright 1.55: `data-cols="3"` is 3 columns, and `data-cols="8"` is 12, or what `--in-grid-cols` says. Not tried in Safari |
 | `if()` | The whole declaration is dropped | Not usable without a second declaration for every one it replaces, which saves nothing. Wait for the floor |
 
 The scout's own data, web-features, did not have Safari 27.3 on 17 Dec 2026. Until it does, a report will say of these four rows in `scripts/scout-watch.ts` that the data does not show them in both browsers. That is the data being late. Leave the rows as they are.

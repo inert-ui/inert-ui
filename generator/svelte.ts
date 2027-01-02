@@ -22,6 +22,7 @@ import {
   isVoid,
   NUMERIC,
   stylesheets,
+  variantType,
 } from "../components/describe.ts";
 
 /** Default attributes that are booleans in HTML. In a description they are written as HTML writes them: `open: ""`. */
@@ -70,7 +71,7 @@ export function svelte(d: Description): string {
     ...variants.map(
       ([prop, v]) =>
         doc(`${v.doc} Sets ${code(dataAttribute(prop))}.`) +
-        `    ${prop}?: ${v.values.map(literal).join(" | ")} | undefined;`,
+        `    ${prop}?: ${variantType(v)} | undefined;`,
     ),
     ...(opens ? [doc(opens.doc) + `    ${opens.prop}?: boolean | undefined;`] : []),
     ...callbacks.map(

@@ -36,15 +36,15 @@ export const WATCH: Readonly<Record<string, Watched>> = {
   "cascade-layers": { standing: "supported", for: "Every stylesheet" },
   "scroll-driven-animations": { standing: "supported", for: "Scroll shadows" },
   "dialog-closedby": { standing: "supported", for: "Dialog and Drawer closing on a click outside" },
+  attr: {
+    standing: "supported",
+    for: "Any count in a Grid's data-cols. Below Safari 27.3 the six selectors and --in-grid-cols answer",
+  },
   // In both browsers, and nothing uses them: each waits for the floor in
   // docs/platform.md, or for a fallback. See "What Safari 27.3 brought" there.
   "popover-hint": {
     standing: "supported",
     for: "Tooltip and HoverCard that leave an open menu alone, once the floor is Safari 27.3 and Firefox 153",
-  },
-  attr: {
-    standing: "supported",
-    for: "Any count in a Grid's data-cols, with today's selectors as the fallback",
   },
   if: {
     standing: "supported",

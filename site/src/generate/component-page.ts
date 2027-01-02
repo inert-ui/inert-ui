@@ -4,7 +4,12 @@
 import { optionalTokens } from "../../../scripts/tokens.ts";
 import fs from "node:fs";
 import path from "node:path";
-import { dataAttribute, type Description, type Kind } from "../../../components/describe.ts";
+import {
+  dataAttribute,
+  variantValues,
+  type Description,
+  type Kind,
+} from "../../../components/describe.ts";
 import { expandExamples } from "./examples.ts";
 import { type Page, pages } from "./pages.ts";
 import { plain } from "./plain.ts";
@@ -125,7 +130,7 @@ function prints(d: Description): string[][] {
     ]),
     ...Object.entries(d.variants ?? {}).map(([prop, v]) => [
       code(dataAttribute(prop)),
-      `Set by ${code(prop)}: ${v.values.map((value) => code(`"${value}"`)).join(", ")}. Not printed when the prop is not set.`,
+      `Set by ${code(prop)}: ${variantValues(v)}. Not printed when the prop is not set.`,
     ]),
     ...Object.entries(d.wires ?? {}).flatMap(([prop, w]) =>
       Object.entries(w.attrs).map(([name, value]) => [

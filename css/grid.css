@@ -25,6 +25,18 @@
     initial-value: 12;
   }
 
+  /*
+    The count that `data-cols` holds, where a browser reads an attribute as a
+    number: typed `attr()`, from Chrome 133 and Safari 27.3. In a browser that
+    does not, the value is not a whole number when it is used, and a registered
+    property then has its initial value. So 0 means "not read".
+  */
+  @property --in-grid-read {
+    syntax: "<integer>";
+    inherits: false;
+    initial-value: 0;
+  }
+
   @property --in-grid-floor {
     syntax: "<length-percentage>";
     inherits: false;
@@ -69,6 +81,17 @@
   }
 
   :where(.in-grid[data-cols]) {
+    --in-grid-read: attr(data-cols type(<integer>), 0);
+    /*
+      Any count, not only the six that have a selector below. It is the number
+      that was read, and what the tokens say when none was: the second half is
+      multiplied by 0 once a count of 1 or more is read.
+    */
+    --in-grid-count: calc(
+      max(0, var(--in-grid-read)) + (1 - min(1, max(0, var(--in-grid-read)))) *
+        var(--in-grid-cols, 12)
+    );
+
     grid-template-columns: repeat(
       auto-fill,
       minmax(
@@ -94,6 +117,10 @@
     grid-column: 1 / -1;
   }
 
+  /*
+    The counts that every supported browser knows, typed `attr()` or not. They
+    come after the rule above, so where a number was read they say the same.
+  */
   :where(.in-grid[data-cols="1"]) {
     --in-grid-count: 1;
   }

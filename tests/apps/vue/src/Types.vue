@@ -6,7 +6,7 @@
 // a Vue project writes them, and Vue's checker reads a template its own way:
 // a listener and a slot are checked apart from the props beside them.
 import { ref } from "vue";
-import { Button, Checkbox, Dialog, Input, Select, Table, Tabs } from "inert-ui/vue";
+import { Button, Checkbox, Dialog, Grid, Input, Select, Table, Tabs } from "inert-ui/vue";
 
 interface Person {
   name: string;
@@ -22,6 +22,7 @@ const open = ref(false);
 <template>
   <!-- What is right. -->
   <Button inVariant="primary" inSize="sm" type="submit" disabled data-stretch>Save</Button>
+  <Grid inCols="8" />
   <Input v-model="name" type="email" required inSize="lg" />
   <Checkbox v-model="open" inLabel="Terms" @in-checked-change="(checked) => (open = !checked)" />
   <Tabs v-model="name" @in-value-change="(value) => (name = value.trim())" />
@@ -52,6 +53,8 @@ const open = ref(false);
   <Button inVariant="loud" />
   <!-- @vue-expect-error a size the component does not have -->
   <Input inSize="huge" />
+  <!-- @vue-expect-error a count is a whole number -->
+  <Grid inCols="2.5" />
   <!-- @vue-expect-error a prop that is misspelt: this one needs strictTemplates -->
   <Button inVarient="primary" />
   <!-- @vue-expect-error a value HTML does not have for a native attribute -->
