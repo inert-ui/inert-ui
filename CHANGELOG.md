@@ -2,7 +2,9 @@
 
 Until 1.0, a minor version may break. Each breaking change is marked.
 
-## Unreleased
+## 0.2.0
+
+Published under `latest`: `npm i inert-ui`. Vue is the fifth framework, as `inert-ui/vue`. None of these changes break.
 
 - **Vue: `inert-ui/vue`.** Every component, for Vue 3.5 and later, as render functions compiled to plain JavaScript: nothing goes in `vite.config` or `nuxt.config`, and one import brings the styles. An element comes in a slot, `<template #inTrigger>`, and a content prop such as `inTitle` is text or a slot of the same name. A Dialog is named by its heading and a Button in its closing form closes it, as in React. `v-model` is the value and the callback in one: on a control, on a Select, on Tabs and Segmented, and as `v-model:inOpen` on what opens. The server prints what it holds. A Table column's `cell` is a function, or the name of a slot that is given the row. A Nuxt 4 app was built and run with it by hand.
 - **For agents: a skill for plain HTML, and the others brought up to date.** `inert-ui-html` is new: the markup written by hand, the ids that tie two elements together, what the server prints for state, and what each code of the debug stylesheet means. The forms skill writes a choice with `inLabel`, names every newer control and keeps a dialog that holds a form open on a click outside. The theme skill maps the variables added since 0.1.0. The htmx skill prints a message as a Toast in the page's Toaster. The plain HTML in every skill is now tested against the stylesheets, and the examples on the docs pages against the descriptions.
